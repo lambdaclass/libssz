@@ -1,0 +1,23 @@
+name = "kraken-crosscheck"
+defaultTargets = ["KrakenCrossCheck"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+# Kraken's instruction semantics, pinned by commit. Its `lean-toolchain` is the one in this
+# directory, which is why this is a package of its own and not part of `../lean`.
+[[require]]
+name = "Kraken"
+git = "https://github.com/AeneasVerif/kraken.git"
+rev = "566929d10a5870f9d43d64e86701542faef2adb4"
+
+# The very file the proofs in `../lean` use, compiled here with Kraken's toolchain: it is not
+# a copy. It imports only `Std`.
+[[lean_lib]]
+name = "LibsszIntrinsics"
+srcDir = "../lean"
+roots = ["Libssz.Merkle.Intrinsics"]
+
+[[lean_lib]]
+name = "KrakenCrossCheck"
