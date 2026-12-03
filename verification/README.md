@@ -75,6 +75,8 @@ lean/
 scripts/                       post-processing of the Aeneas output, and proof generators
 difftest/                      libssz vs libssz before the rewrite vs Lean model vs EthLib
 difftest-merkle/               SHA kernels: CPU vs instruction models vs Aeneas model vs EthLib vs sha2
+kraken-crosscheck/             the x86 instruction models vs Kraken's x64 semantics (a Lake
+                               package of its own)
 ```
 
 Pipeline:
@@ -113,6 +115,14 @@ make extract CHARON=/path/to/charon AENEAS=/path/to/aeneas
 
 `git diff lean/` then shows how the model changed, and `make proofs` whether the proofs still
 hold.
+
+The cross-check against Kraken is a separate target, because Kraken pins another Lean toolchain:
+
+```bash
+make kraken-crosscheck   # lake build in kraken-crosscheck/ + the axioms check
+```
+
+The first run downloads that toolchain and Kraken. It needs neither Mathlib nor Aeneas.
 
 ## What has to be trusted
 
@@ -156,6 +166,10 @@ hold.
   x86-64, and it caught 17 of 17 bugs planted in the models). The Arm models are checked
   against vectors stored in `difftest-merkle/vectors/` by `tests/neon.rs`, which runs on an
   AArch64 machine (3,891 cases, no mismatches, on an Apple M4 Max).
+
+  Six of the eight x86 models are also proven equal, on every input, to the definition of the
+  same instruction in Kraken's x64 semantics (see [Cross-check against Kraken](#cross-check-against-kraken)).
+  The models stay in the trusted base: Kraken's definitions are written by hand too.
 * **The unverified dispatch to the kernels:** the `unsafe` calls in `Sha2Hasher` are correct if
   `shani::available()` / `neon::available()` tell the truth about the CPU; the fallback path
   with the `sha2` crate; and `shaniHasher` / `neonHasher`, the Lean copies of what
@@ -192,6 +206,57 @@ other `axiom` is left.
 * `difftest-merkle/`: the CPU's SHA and SIMD instructions against their Lean models, and the
   SHA-NI kernel against its Aeneas model, EthLib and the `sha2` crate.
 
+## Cross-check against Kraken
+
+[Kraken](https://github.com/AeneasVerif/kraken) is a Lean semantics of x64 assembly. Its
+definitions are written by hand, independently of ours, and its test suite runs each
+instruction through the semantics and through the processor and compares the registers.
+`kraken-crosscheck/` proves that six of the eight x86 models in
+`lean/Libssz/Merkle/Intrinsics.lean` say the same as Kraken:
+
+| libssz model | instruction | Kraken's definition |
+|---|---|---|
+| `_mm_add_epi32` | `paddd` | `BitVec.packedBinOp 32 (· + ·)` |
+| `_mm_shuffle_epi32` | `pshufd` | `BitVec.shuffleDwords` |
+| `_mm_alignr_epi8` | `palignr` | `BitVec.alignBytes` |
+| `_mm_sha256msg1_epu32` | `sha256msg1` | `Sha256.msg1` |
+| `_mm_sha256msg2_epu32` | `sha256msg2` | `Sha256.msg2` |
+| `_mm_sha256rnds2_epu32` | `sha256rnds2` | `Sha256.rounds2` |
+
+Each one has two theorems in `KrakenCrossCheck/X64.lean`:
+
+```lean
+theorem sha256rnds2_eq (cdgh abef wk : M128) :
+    toBV (_mm_sha256rnds2_epu32 cdgh abef wk) =
+      Sha256.rounds2 (toBV cdgh) (toBV abef) (toBV wk)
+
+theorem sha256rnds2_interp (d r : RegMm) (p : Std.Rco Int64) (s : MachineData)
+    (next : MachineData → Effects) :
+    (AvxOperation.sha256rnds2 (.avx (.xmm d)) (.avx (.xmm r))).interp p s next =
+      next (s.setAvxLegacyReg (.xmm d)
+        (toBV (_mm_sha256rnds2_epu32 (x s d) (x s r) (x s .mm0))))
+```
+
+* **`*_eq`**: the two definitions are the same function, for every input (and every 8-bit
+  immediate, for `pshufd` and `palignr`). `toBV` turns our four `UInt32` lanes into Kraken's
+  `BitVec 128`, lane 0 in the low bits. It is a bijection (`toBV_ofBV`, `ofBV_toBV`).
+* **`*_interp`**: in Kraken's interpreter, the instruction on two `xmm` registers writes to the
+  destination what our model gives for the destination and the source, in that order, and
+  changes nothing else. `sha256rnds2` also reads `xmm0`. This checks the order of the
+  arguments, which the first theorem takes as given.
+
+The package compiles `lean/Libssz/Merkle/Intrinsics.lean` itself, not a copy, so the theorems
+are about the definitions the kernel proofs use. `Axioms.lean` reports 14 theorems that use
+only Lean's standard axioms. The proofs avoid `bv_decide` and `native_decide`, which would add
+trust in Lean's compiler.
+
+Not covered:
+
+* `_mm_set_epi32` and `_mm_extract_epi32`: Kraken has no `pinsrd` or `pextrd`.
+* Which instruction, and with which operands, the compiler emits for each intrinsic. The
+  theorems say what the instruction computes, not that the kernel compiles to it.
+* The Arm models: Kraken's AArch64 semantics has no vector registers.
+
 ## Versions
 
 * EthLib `cdd16763847e2a6cf52f01128cc1ce618a8c516c`.
@@ -199,3 +264,5 @@ other `axiom` is left.
   commit pinned in Aeneas' `charon-pin`.
 * Lean `v4.35.0`, Mathlib `56a0058` (resolved through Aeneas and EthLib; see
   `lean/lake-manifest.json`).
+* For `kraken-crosscheck/` only: Kraken `566929d10a5870f9d43d64e86701542faef2adb4` and the Lean
+  toolchain it pins, `nightly-2026-09-21`.
