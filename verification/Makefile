@@ -13,6 +13,9 @@
 #   make difftest        differential tests: the Lean model and EthLib against the Rust code,
 #                        and the CPU's SHA instructions and the SHA-NI kernel against their
 #                        Lean models
+#   make kraken-crosscheck
+#                        proves that the x86 instruction models agree with Kraken's x64
+#                        semantics, and prints the axioms of those theorems
 #
 # Tools: Charon and Aeneas at the commits in README.md, and Lean through elan.
 
@@ -42,7 +45,8 @@ CODE_TYPES  := lean/Libssz/SszTypes/Code
 
 AENEAS_FLAGS := -backend lean -dest lean -split-files -loops-to-rec -all-computable
 
-.PHONY: extract extract-codec extract-merkle extract-neon extract-types proofs difftest clean
+.PHONY: extract extract-codec extract-merkle extract-neon extract-types proofs difftest \
+        kraken-crosscheck clean
 
 extract: extract-codec extract-merkle extract-neon extract-types
 
@@ -118,6 +122,13 @@ difftest:
 	cd lean && lake build difftest difftest-merkle
 	cd difftest && cargo test --release -- --nocapture --test-threads 1
 	cd difftest-merkle && cargo test --release -- --nocapture --test-threads 1
+
+# kraken-crosscheck/ is a Lake package of its own, with the Lean toolchain that Kraken pins. It
+# compiles lean/Libssz/Merkle/Intrinsics.lean itself, not a copy, and proves that six of its
+# instruction models equal Kraken's definition of the same instruction. Fails on `sorry` or any
+# axiom other than Lean's standard ones.
+kraken-crosscheck:
+	cd kraken-crosscheck && lake build && lake env lean Axioms.lean 2>&1 | python3 -I ../scripts/check_axioms.py Axioms.lean
 
 clean:
 	rm -f $(LLBC_CODEC) $(LLBC_MERKLE) $(LLBC_NEON) $(LLBC_TYPES)

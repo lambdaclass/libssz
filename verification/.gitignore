@@ -1,4 +1,5 @@
 /lean/.lake/
+/kraken-crosscheck/.lake/
 /*.llbc
 /difftest/target/
 /difftest-merkle/target/
