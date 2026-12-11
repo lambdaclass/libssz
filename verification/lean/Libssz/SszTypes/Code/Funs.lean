@@ -687,6 +687,17 @@ def hash_tree_root.basic_items_bytes
     hash_tree_root.basic_items_bytes_loop libsszencodeSszEncodeInst iter
       (alloc.vec.Vec.new Std.U8)
 
+/-- [libssz_types::hash_tree_root::basic_chunk_limit]:
+    Source: 'crates/ssz-types/src/hash_tree_root.rs', lines 33:0-35:1 -/
+def hash_tree_root.basic_chunk_limit
+  (n : Std.Usize) (size : Std.Usize) : Result Std.Usize := do
+  let i ← n / 32#usize
+  let i1 ← i * size
+  let i2 ← n % 32#usize
+  let i3 ← i2 * size
+  let i4 ← core.num.Usize.div_ceil i3 32#usize
+  i1 + i4
+
 /-- [libssz_types::vector::{impl core::ops::deref::Deref<[T]> for libssz_types::vector::SszVector<T, N>}::deref]:
     Source: 'crates/ssz-types/src/vector.rs', lines 48:4-50:5
     Visibility: public -/
@@ -706,7 +717,7 @@ def vector.SszVector.len
   ok N
 
 /-- [libssz_types::hash_tree_root::{impl libssz_merkle::HashTreeRoot for libssz_types::vector::SszVector<T, N>}::hash_tree_root]:
-    Source: 'crates/ssz-types/src/hash_tree_root.rs', lines 33:4-46:5
+    Source: 'crates/ssz-types/src/hash_tree_root.rs', lines 41:4-54:5
     Visibility: public -/
 def vector.SszVector.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   {T : Type} {T2 : Type} {N : Std.Usize} (libssz_merkleHashTreeRootInst :
@@ -723,8 +734,7 @@ def vector.SszVector.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
     let s1 := alloc.vec.Vec.deref v
     let chunks ← libssz_merkle.pack s1
     let i ← libsszencodeSszEncodeInst.fixed_size
-    let i1 ← N * i
-    let max_chunks ← core.num.Usize.div_ceil i1 32#usize
+    let max_chunks ← hash_tree_root.basic_chunk_limit N i
     let (s2, _) ← lift (alloc.vec.Vec.deref_mut chunks)
     let (a, _) ←
       libssz_merkle.merkleize_in_place libssz_merkleSha256HasherInst hasher s2
@@ -767,7 +777,7 @@ def list.SszList.len
   ok (alloc.vec.Vec.len self)
 
 /-- [libssz_types::hash_tree_root::{impl libssz_merkle::HashTreeRoot for libssz_types::list::SszList<T, N>}::hash_tree_root]:
-    Source: 'crates/ssz-types/src/hash_tree_root.rs', lines 53:4-68:5
+    Source: 'crates/ssz-types/src/hash_tree_root.rs', lines 61:4-76:5
     Visibility: public -/
 def list.SszList.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   {T : Type} {T2 : Type} {N : Std.Usize} (libssz_merkleHashTreeRootInst :
@@ -785,8 +795,7 @@ def list.SszList.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
     let s1 := alloc.vec.Vec.deref v
     let chunks ← libssz_merkle.pack s1
     let i ← libsszencodeSszEncodeInst.fixed_size
-    let i1 ← N * i
-    let max_chunks ← core.num.Usize.div_ceil i1 32#usize
+    let max_chunks ← hash_tree_root.basic_chunk_limit N i
     let (s2, _) ← lift (alloc.vec.Vec.deref_mut chunks)
     let (root, _) ←
       libssz_merkle.merkleize_in_place libssz_merkleSha256HasherInst hasher s2
@@ -812,7 +821,7 @@ def list.SszList.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
       length
 
 /-- Trait implementation: [libssz_types::hash_tree_root::{impl libssz_merkle::HashTreeRoot for libssz_types::list::SszList<T, N>}]
-    Source: 'crates/ssz-types/src/hash_tree_root.rs', lines 52:0-69:1 -/
+    Source: 'crates/ssz-types/src/hash_tree_root.rs', lines 60:0-77:1 -/
 @[reducible]
 impl_def list.SszList.Insts.Libssz_merkleHashTreeRoot {T : Type} (N :
   Std.Usize) (libssz_merkleHashTreeRootInst : _root_.libssz_merkle.HashTreeRoot T)
@@ -838,7 +847,7 @@ impl_def list.SszList.Insts.Libssz_merkleHashTreeRoot {T : Type} (N :
 }
 
 /-- [libssz_types::hash_tree_root::{impl libssz_merkle::HashTreeRoot for libssz_types::bitvector::SszBitvector<N>}::hash_tree_root]:
-    Source: 'crates/ssz-types/src/hash_tree_root.rs', lines 75:4-79:5
+    Source: 'crates/ssz-types/src/hash_tree_root.rs', lines 83:4-87:5
     Visibility: public -/
 def bitvector.SszBitvector.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   {T1 : Type} {N : Std.Usize} (libssz_merkleSha256HasherInst :
@@ -856,7 +865,7 @@ def bitvector.SszBitvector.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   ok a
 
 /-- [libssz_types::hash_tree_root::{impl libssz_merkle::HashTreeRoot for libssz_types::bitlist::SszBitlist<N>}::hash_tree_root]:
-    Source: 'crates/ssz-types/src/hash_tree_root.rs', lines 86:4-92:5
+    Source: 'crates/ssz-types/src/hash_tree_root.rs', lines 94:4-100:5
     Visibility: public -/
 def bitlist.SszBitlist.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   {T1 : Type} {N : Std.Usize} (libssz_merkleSha256HasherInst :

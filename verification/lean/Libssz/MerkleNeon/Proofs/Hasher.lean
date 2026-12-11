@@ -71,10 +71,10 @@ theorem merkleize_neon (hash : Unit → Slice Std.U8 → Result Node) (chunks : 
 invariants required by `BeaconState.hash_tree_root.spec`. -/
 theorem beacon_state_neon (hash : Unit → Slice Std.U8 → Result Node) {VRL : Std.Usize}
     (x : libssz_types.verif_example.BeaconState VRL)
-    (hvrl : 8 * VRL.val ≤ Usize.max)
     (hbr : x.block_roots.length = 8192) (hsr : x.state_roots.length = 8192)
     (hhr : x.historical_roots.length ≤ 16777216) (hev : x.eth1_data_votes.length ≤ 2048)
     (hval : x.validators.length ≤ VRL.val) (hbal : x.balances.length ≤ VRL.val)
+    (hbal8 : 8 * x.balances.length ≤ Usize.max)
     (hrm : x.randao_mixes.length = 65536) (hsl : x.slashings.length = 8192)
     (hpa : x.previous_epoch_attestations.length ≤ 4096)
     (hpa' : ∀ a ∈ x.previous_epoch_attestations.val,
@@ -89,6 +89,6 @@ theorem beacon_state_neon (hash : Unit → Slice Std.U8 → Result Node) {VRL : 
           (Libssz.SszTypes.stateFields VRL)) (Libssz.SszTypes.stateV x)
           = .ok (bytes r.val) ⦄ :=
   Libssz.SszTypes.BeaconState.hash_tree_root.spec (neonHasher hash) () (neon_lawful hash)
-    x hvrl hbr hsr hhr hev hval hbal hrm hsl hpa hpa' hca hca' hjb
+    x hbr hsr hhr hev hval hbal hbal8 hrm hsl hpa hpa' hca hca' hjb
 
 end Libssz.MerkleNeon
