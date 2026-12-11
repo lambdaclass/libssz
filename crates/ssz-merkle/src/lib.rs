@@ -173,13 +173,28 @@ fn merkleize_progressive_inner(
 }
 
 /// Mix in an active_fields bitvector: hash_nodes(root, pack_bits(active_fields)).
+///
+/// # Panics
+///
+/// If `active_fields` is not a legal EIP-7495 configuration: empty, longer than 256 entries,
+/// or ending in `0`.
+/// Each of these would hash as another configuration: entries past 256 fall outside the one
+/// chunk that is mixed in, and trailing zeros do not show in it.
 #[cfg(feature = "alloc")]
 pub fn mix_in_active_fields(
     hasher: &impl Sha256Hasher,
     root: &Node,
     active_fields: &[bool],
 ) -> Node {
-    // active_fields is at most 256 bits = 1 chunk
+    assert!(
+        active_fields.len() <= 256,
+        "active_fields has {} entries; EIP-7495 allows at most 256",
+        active_fields.len()
+    );
+    assert!(
+        active_fields.last() == Some(&true),
+        "active_fields must be non-empty and end in 1, as EIP-7495 requires"
+    );
     let mut bits_bytes = vec![0u8; active_fields.len().div_ceil(8)];
     for (i, &active) in active_fields.iter().enumerate() {
         if active {
