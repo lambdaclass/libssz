@@ -146,6 +146,25 @@ pub fn bitfield_methods<const N: usize>(
     ssz_decode_methods::<SszBitvector<N>>(bytes);
 }
 
+#[allow(clippy::too_many_arguments, reason = "one extraction root")]
+/// Calls every codec method of a list and a vector of any item type.
+///
+/// The extraction then brings their full implementations; nothing else uses it.
+pub fn collection_methods<T: SszEncode + SszDecode, const N: usize>(
+    l: &SszList<T, N>,
+    v: &SszVector<T, N>,
+    ls: &[SszList<T, N>],
+    vs: &[SszVector<T, N>],
+    bytes: &[u8],
+    buf: &mut Vec<u8>,
+    out: &mut [u8],
+) {
+    ssz_encode_methods(l, ls, buf, out);
+    ssz_encode_methods(v, vs, buf, out);
+    ssz_decode_methods::<SszList<T, N>>(bytes);
+    ssz_decode_methods::<SszVector<T, N>>(bytes);
+}
+
 /// Calls each `SszDecode` method once (see `ssz_encode_methods`).
 pub fn ssz_decode_methods<T: SszDecode>(bytes: &[u8]) {
     let _ = T::is_fixed_size();
