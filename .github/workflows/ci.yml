@@ -108,10 +108,13 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             target
-          key: build-${{ steps.lock.outputs.rustc }}-${{ hashFiles('Cargo.lock') }}
+          # Each leg keeps its own cache. Under one key shared with the build
+          # job, only the first job to finish saves, and the targets and
+          # features the other two compile are never cached.
+          key: test-${{ matrix.features }}-${{ steps.lock.outputs.rustc }}-${{ hashFiles('Cargo.lock') }}
           restore-keys: |
-            build-${{ steps.lock.outputs.rustc }}-
-            build-
+            test-${{ matrix.features }}-${{ steps.lock.outputs.rustc }}-
+            test-${{ matrix.features }}-
       - run: cargo test --workspace --exclude spec-tests ${{ matrix.args }}
 
   doc:
@@ -199,21 +202,18 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       # Resolve Cargo.lock for the cache key; see the clippy job.
-      - id: lock
-        run: |
-          cargo generate-lockfile
-          echo "rustc=$(rustc -V | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
+      - run: cargo generate-lockfile
       # Only the dependency sources are cached, not `target`: cargo-llvm-cov reports on
       # every instrumented test binary it finds there, so binaries left over from other
-      # branches would be counted as uncovered code.
+      # branches would be counted as uncovered code. Sources do not depend on the
+      # compiler, so its version is not part of this key.
       - uses: actions/cache@v6
         with:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
-          key: coverage-deps-${{ steps.lock.outputs.rustc }}-${{ hashFiles('Cargo.lock') }}
+          key: coverage-deps-${{ hashFiles('Cargo.lock') }}
           restore-keys: |
-            coverage-deps-${{ steps.lock.outputs.rustc }}-
             coverage-deps-
       - uses: taiki-e/install-action@v2
         with:
