@@ -1,4 +1,6 @@
-use libssz::{ContainerDecoder, ContainerEncoder, DecodeError, SszDecode, SszEncode};
+use libssz::{
+    decode_vector, ContainerDecoder, ContainerEncoder, DecodeError, SszDecode, SszEncode,
+};
 
 // ── bool ──
 
@@ -628,4 +630,85 @@ fn uint_list_decode_rejects_partial_item() {
             })
         );
     }
+}
+
+#[test]
+fn vector_decode_matches_list_decode_on_its_own_encoding() {
+    // A vector encodes as a list of the same items.
+    let items: Vec<Vec<u8>> = vec![vec![1, 2], vec![], vec![3]];
+    let bytes = items.to_ssz();
+    assert_eq!(decode_vector::<Vec<u8>>(&bytes, 3), Ok(items));
+    let words = vec![1u64, 2, 3];
+    assert_eq!(decode_vector::<u64>(&words.to_ssz(), 3), Ok(words));
+}
+
+#[test]
+fn vector_decode_rejects_wrong_byte_size() {
+    // 3 items of 8 bytes take 24 bytes; any other size is refused with both sizes.
+    for n in [0usize, 8, 16, 23, 25, 32] {
+        assert_eq!(
+            decode_vector::<u64>(&vec![0u8; n], 3),
+            Err(DecodeError::InvalidFixedLength {
+                expected: 24,
+                got: n
+            })
+        );
+    }
+}
+
+#[test]
+fn vector_decode_rejects_zero_size_items() {
+    assert_eq!(
+        decode_vector::<[u8; 0]>(&[], 3),
+        Err(DecodeError::InvalidByteLength {
+            expected: 0,
+            got: 0
+        })
+    );
+}
+
+#[test]
+fn vector_decode_saturates_an_impossible_size() {
+    // `usize::MAX` items of 8 bytes cannot be held, so every input is refused.
+    assert_eq!(
+        decode_vector::<u64>(&[0; 8], usize::MAX),
+        Err(DecodeError::InvalidFixedLength {
+            expected: usize::MAX,
+            got: 8
+        })
+    );
+    assert_eq!(
+        decode_vector::<Vec<u8>>(&[0; 8], usize::MAX),
+        Err(DecodeError::InvalidByteLength {
+            expected: usize::MAX,
+            got: 8
+        })
+    );
+}
+
+#[test]
+fn vector_decode_of_no_items_takes_only_empty_input() {
+    assert_eq!(decode_vector::<Vec<u8>>(&[], 0), Ok(vec![]));
+    assert_eq!(decode_vector::<u64>(&[], 0), Ok(vec![]));
+    // Items of no width are refused, except in the empty vector, whose encoding is empty.
+    assert_eq!(decode_vector::<[u8; 0]>(&[], 0), Ok(vec![]));
+    for (bytes, got) in [(&[4u8, 0, 0, 0][..], 4), (&[0u8; 8][..], 8)] {
+        let expected = DecodeError::InvalidFixedLength { expected: 0, got };
+        assert_eq!(decode_vector::<Vec<u8>>(bytes, 0), Err(expected.clone()));
+        assert_eq!(decode_vector::<u64>(bytes, 0), Err(expected));
+    }
+}
+
+#[test]
+fn vector_decode_checks_the_offset_table() {
+    // First offset 8 for 2 items, then an offset before it.
+    assert_eq!(
+        decode_vector::<Vec<u8>>(&[8, 0, 0, 0, 4, 0, 0, 0], 2),
+        Err(DecodeError::OffsetsAreNotMonotonicallyIncreasing)
+    );
+    // An offset past the end.
+    assert!(matches!(
+        decode_vector::<Vec<u8>>(&[8, 0, 0, 0, 9, 0, 0, 0], 2),
+        Err(DecodeError::OffsetOutOfBounds { .. })
+    ));
 }
