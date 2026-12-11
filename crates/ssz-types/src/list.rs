@@ -186,6 +186,21 @@ impl<T: SszDecode, const N: usize> SszDecode for SszList<T, N> {
     fn from_ssz_bytes(bytes: &[u8]) -> Result<Self, DecodeError> {
         decode_list_with_max(bytes, N).map(Self)
     }
+
+    // The trait's default method, written out here unchanged (see `ssz_append_fixed_slice`).
+    fn ssz_decode_fixed_vec(bytes: &[u8]) -> Result<Vec<Self>, DecodeError> {
+        let item_size = <Self as SszDecode>::fixed_size();
+        assert!(item_size != 0, "chunk size must be non-zero");
+        let count = bytes.len() / item_size;
+        let mut result = Vec::with_capacity(count);
+        let mut i = 0;
+        while i < count {
+            let start = i * item_size;
+            result.push(Self::from_ssz_bytes(&bytes[start..start + item_size])?);
+            i += 1;
+        }
+        Ok(result)
+    }
 }
 
 #[cfg(test)]
