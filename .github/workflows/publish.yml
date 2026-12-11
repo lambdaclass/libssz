@@ -21,7 +21,7 @@ jobs:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CRATES_IO_TOKEN }}
         run: |
           OUTPUT=$(cargo publish --package libssz 2>&1) || {
-            if echo "$OUTPUT" | grep -q "already exists"; then
+            if grep -q "already exists" <<<"$OUTPUT"; then
               echo "libssz already published, continuing"
             else
               echo "$OUTPUT"
@@ -37,7 +37,7 @@ jobs:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CRATES_IO_TOKEN }}
         run: |
           OUTPUT=$(cargo publish --package libssz-merkle 2>&1) || {
-            if echo "$OUTPUT" | grep -q "already exists"; then
+            if grep -q "already exists" <<<"$OUTPUT"; then
               echo "libssz-merkle already published, continuing"
             else
               echo "$OUTPUT"
@@ -53,7 +53,7 @@ jobs:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CRATES_IO_TOKEN }}
         run: |
           OUTPUT=$(cargo publish --package libssz-types 2>&1) || {
-            if echo "$OUTPUT" | grep -q "already exists"; then
+            if grep -q "already exists" <<<"$OUTPUT"; then
               echo "libssz-types already published, continuing"
             else
               echo "$OUTPUT"
@@ -69,7 +69,7 @@ jobs:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CRATES_IO_TOKEN }}
         run: |
           OUTPUT=$(cargo publish --package libssz-derive 2>&1) || {
-            if echo "$OUTPUT" | grep -q "already exists"; then
+            if grep -q "already exists" <<<"$OUTPUT"; then
               echo "libssz-derive already published, continuing"
             else
               echo "$OUTPUT"
