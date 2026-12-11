@@ -1,4 +1,6 @@
 #[cfg(feature = "alloc")]
+use alloc::boxed::Box;
+#[cfg(feature = "alloc")]
 use alloc::vec::Vec;
 
 use crate::error::DecodeError;
@@ -22,10 +24,16 @@ pub trait SszDecode: Sized {
     #[cfg(feature = "alloc")]
     fn ssz_decode_fixed_vec(bytes: &[u8]) -> Result<Vec<Self>, DecodeError> {
         let item_size = Self::fixed_size();
-        bytes
-            .chunks_exact(item_size)
-            .map(Self::from_ssz_bytes)
-            .collect()
+        assert!(item_size != 0, "chunk size must be non-zero");
+        let count = bytes.len() / item_size;
+        let mut result = Vec::with_capacity(count);
+        let mut i = 0;
+        while i < count {
+            let start = i * item_size;
+            result.push(Self::from_ssz_bytes(&bytes[start..start + item_size])?);
+            i += 1;
+        }
+        Ok(result)
     }
 }
 
@@ -54,53 +62,37 @@ impl SszDecode for bool {
             b => Err(DecodeError::InvalidBooleanByte(b)),
         }
     }
+
+    #[cfg(feature = "alloc")]
+    fn ssz_decode_fixed_vec(bytes: &[u8]) -> Result<Vec<Self>, DecodeError> {
+        let count = bytes.len();
+        let mut result = Vec::with_capacity(count);
+        let mut i = 0;
+        while i < count {
+            result.push(Self::from_ssz_bytes(&bytes[i..i + 1])?);
+            i += 1;
+        }
+        Ok(result)
+    }
 }
 
 // ── Unsigned integers ──
 
-fn decode_uint<const N: usize, T>(
-    bytes: &[u8],
-    from_le_bytes: impl FnOnce([u8; N]) -> T,
-) -> Result<T, DecodeError> {
+/// Copies `bytes` into `arr` if it has exactly `N` bytes.
+///
+/// The caller provides the array instead of getting it back inside the `Result`: in a
+/// `Result<[u8; N], DecodeError>` the array is misaligned (it comes after the discriminant
+/// byte) and, for `N = 16`, the compiler ended up assembling the `u128` piece by piece.
+#[inline(always)]
+fn decode_uint<const N: usize>(bytes: &[u8], arr: &mut [u8; N]) -> Result<(), DecodeError> {
     if bytes.len() != N {
         return Err(DecodeError::InvalidFixedLength {
             expected: N,
             got: bytes.len(),
         });
     }
-    let mut arr = [0u8; N];
     arr.copy_from_slice(bytes);
-    Ok(from_le_bytes(arr))
-}
-
-#[cfg(feature = "alloc")]
-fn decode_fixed_vec_le<T>(bytes: &[u8], item_size: usize) -> Result<Vec<T>, DecodeError> {
-    #[cfg(target_endian = "little")]
-    {
-        if !bytes.len().is_multiple_of(item_size) {
-            return Err(DecodeError::InvalidByteLength {
-                expected: item_size,
-                got: bytes.len(),
-            });
-        }
-        let count = bytes.len() / item_size;
-        let mut result = Vec::<T>::with_capacity(count);
-        unsafe {
-            core::ptr::copy_nonoverlapping(
-                bytes.as_ptr(),
-                result.as_mut_ptr() as *mut u8,
-                bytes.len(),
-            );
-            result.set_len(count);
-        }
-        Ok(result)
-    }
-    #[cfg(not(target_endian = "little"))]
-    {
-        let _ = bytes;
-        let _ = item_size;
-        unreachable!()
-    }
+    Ok(())
 }
 
 impl SszDecode for u8 {
@@ -114,19 +106,15 @@ impl SszDecode for u8 {
     }
 
     fn from_ssz_bytes(bytes: &[u8]) -> Result<Self, DecodeError> {
-        decode_uint::<1, Self>(bytes, Self::from_le_bytes)
+        let mut arr = [0u8; 1];
+        decode_uint::<1>(bytes, &mut arr)?;
+        Ok(Self::from_le_bytes(arr))
     }
 
     #[cfg(feature = "alloc")]
     fn ssz_decode_fixed_vec(bytes: &[u8]) -> Result<Vec<Self>, DecodeError> {
-        #[cfg(target_endian = "little")]
-        {
-            decode_fixed_vec_le(bytes, 1)
-        }
-        #[cfg(not(target_endian = "little"))]
-        {
-            bytes.chunks_exact(1).map(Self::from_ssz_bytes).collect()
-        }
+        // One byte per item: the list is the input itself (a `memcpy`).
+        Ok(bytes.to_vec())
     }
 }
 
@@ -141,19 +129,23 @@ impl SszDecode for u16 {
     }
 
     fn from_ssz_bytes(bytes: &[u8]) -> Result<Self, DecodeError> {
-        decode_uint::<2, Self>(bytes, Self::from_le_bytes)
+        let mut arr = [0u8; 2];
+        decode_uint::<2>(bytes, &mut arr)?;
+        Ok(Self::from_le_bytes(arr))
     }
 
     #[cfg(feature = "alloc")]
+    #[inline]
     fn ssz_decode_fixed_vec(bytes: &[u8]) -> Result<Vec<Self>, DecodeError> {
-        #[cfg(target_endian = "little")]
-        {
-            decode_fixed_vec_le(bytes, 2)
+        if !bytes.len().is_multiple_of(2) {
+            return Err(DecodeError::InvalidByteLength {
+                expected: 2,
+                got: bytes.len(),
+            });
         }
-        #[cfg(not(target_endian = "little"))]
-        {
-            bytes.chunks_exact(2).map(Self::from_ssz_bytes).collect()
-        }
+        // `&[u8]` viewed as `&[[u8; 2]]`, one chunk per item; the copy happens separately.
+        let (chunks, _) = bytes.as_chunks::<2>();
+        Ok(u16s_from_le_chunks(chunks).into_vec())
     }
 }
 
@@ -168,19 +160,23 @@ impl SszDecode for u32 {
     }
 
     fn from_ssz_bytes(bytes: &[u8]) -> Result<Self, DecodeError> {
-        decode_uint::<4, Self>(bytes, Self::from_le_bytes)
+        let mut arr = [0u8; 4];
+        decode_uint::<4>(bytes, &mut arr)?;
+        Ok(Self::from_le_bytes(arr))
     }
 
     #[cfg(feature = "alloc")]
+    #[inline]
     fn ssz_decode_fixed_vec(bytes: &[u8]) -> Result<Vec<Self>, DecodeError> {
-        #[cfg(target_endian = "little")]
-        {
-            decode_fixed_vec_le(bytes, 4)
+        if !bytes.len().is_multiple_of(4) {
+            return Err(DecodeError::InvalidByteLength {
+                expected: 4,
+                got: bytes.len(),
+            });
         }
-        #[cfg(not(target_endian = "little"))]
-        {
-            bytes.chunks_exact(4).map(Self::from_ssz_bytes).collect()
-        }
+        // `&[u8]` viewed as `&[[u8; 4]]`, one chunk per item; the copy happens separately.
+        let (chunks, _) = bytes.as_chunks::<4>();
+        Ok(u32s_from_le_chunks(chunks).into_vec())
     }
 }
 
@@ -195,19 +191,23 @@ impl SszDecode for u64 {
     }
 
     fn from_ssz_bytes(bytes: &[u8]) -> Result<Self, DecodeError> {
-        decode_uint::<8, Self>(bytes, Self::from_le_bytes)
+        let mut arr = [0u8; 8];
+        decode_uint::<8>(bytes, &mut arr)?;
+        Ok(Self::from_le_bytes(arr))
     }
 
     #[cfg(feature = "alloc")]
+    #[inline]
     fn ssz_decode_fixed_vec(bytes: &[u8]) -> Result<Vec<Self>, DecodeError> {
-        #[cfg(target_endian = "little")]
-        {
-            decode_fixed_vec_le(bytes, 8)
+        if !bytes.len().is_multiple_of(8) {
+            return Err(DecodeError::InvalidByteLength {
+                expected: 8,
+                got: bytes.len(),
+            });
         }
-        #[cfg(not(target_endian = "little"))]
-        {
-            bytes.chunks_exact(8).map(Self::from_ssz_bytes).collect()
-        }
+        // `&[u8]` viewed as `&[[u8; 8]]`, one chunk per item; the copy happens separately.
+        let (chunks, _) = bytes.as_chunks::<8>();
+        Ok(u64s_from_le_chunks(chunks).into_vec())
     }
 }
 
@@ -222,20 +222,80 @@ impl SszDecode for u128 {
     }
 
     fn from_ssz_bytes(bytes: &[u8]) -> Result<Self, DecodeError> {
-        decode_uint::<16, Self>(bytes, Self::from_le_bytes)
+        let mut arr = [0u8; 16];
+        decode_uint::<16>(bytes, &mut arr)?;
+        Ok(Self::from_le_bytes(arr))
     }
 
     #[cfg(feature = "alloc")]
+    #[inline]
     fn ssz_decode_fixed_vec(bytes: &[u8]) -> Result<Vec<Self>, DecodeError> {
-        #[cfg(target_endian = "little")]
-        {
-            decode_fixed_vec_le(bytes, 16)
+        if !bytes.len().is_multiple_of(16) {
+            return Err(DecodeError::InvalidByteLength {
+                expected: 16,
+                got: bytes.len(),
+            });
         }
-        #[cfg(not(target_endian = "little"))]
-        {
-            bytes.chunks_exact(16).map(Self::from_ssz_bytes).collect()
-        }
+        // `&[u8]` viewed as `&[[u8; 16]]`, one chunk per item; the copy happens separately.
+        let (chunks, _) = bytes.as_chunks::<16>();
+        Ok(u128s_from_le_chunks(chunks).into_vec())
     }
+}
+
+// ── From little-endian chunks to integers (for `ssz_decode_fixed_vec`) ──
+//
+// The iterator knows its exact length, so `collect` allocates once and writes without
+// zeroing first; on little-endian the compiler turns the loop into a `memcpy`... as long
+// as it knows that `chunks` and the new `Vec` do not overlap, and it only knows that for
+// sure when `chunks` is a parameter of the function containing the loop. Hence
+// `inline(never)`: inlined into an arbitrary caller they become a loop of 32 bytes at a
+// time (with a thousand `u64`s, ~75% slower). Two more details, both measured:
+//
+//  - the empty list is handled separately. Otherwise the loop's destination is "the empty
+//    `Vec`'s pointer or the freshly allocated memory", and with that doubt there is no
+//    `memcpy` either;
+//  - they return `Box<[T]>`, not `Vec<T>`. A `Box<[T]>` is a pointer and a length, and is
+//    returned in two registers; a `Vec<T>` is three words, is returned through memory, and
+//    re-reading them cost the caller up to ~8 ns per call. `into_vec` is free.
+
+#[cfg(feature = "alloc")]
+#[inline(never)]
+fn u16s_from_le_chunks(chunks: &[[u8; 2]]) -> Box<[u16]> {
+    if chunks.is_empty() {
+        return Vec::new().into_boxed_slice();
+    }
+    let items: Vec<u16> = chunks.iter().map(|c| u16::from_le_bytes(*c)).collect();
+    items.into_boxed_slice()
+}
+
+#[cfg(feature = "alloc")]
+#[inline(never)]
+fn u32s_from_le_chunks(chunks: &[[u8; 4]]) -> Box<[u32]> {
+    if chunks.is_empty() {
+        return Vec::new().into_boxed_slice();
+    }
+    let items: Vec<u32> = chunks.iter().map(|c| u32::from_le_bytes(*c)).collect();
+    items.into_boxed_slice()
+}
+
+#[cfg(feature = "alloc")]
+#[inline(never)]
+fn u64s_from_le_chunks(chunks: &[[u8; 8]]) -> Box<[u64]> {
+    if chunks.is_empty() {
+        return Vec::new().into_boxed_slice();
+    }
+    let items: Vec<u64> = chunks.iter().map(|c| u64::from_le_bytes(*c)).collect();
+    items.into_boxed_slice()
+}
+
+#[cfg(feature = "alloc")]
+#[inline(never)]
+fn u128s_from_le_chunks(chunks: &[[u8; 16]]) -> Box<[u128]> {
+    if chunks.is_empty() {
+        return Vec::new().into_boxed_slice();
+    }
+    let items: Vec<u128> = chunks.iter().map(|c| u128::from_le_bytes(*c)).collect();
+    items.into_boxed_slice()
 }
 
 // ── Fixed-size byte arrays ──
@@ -260,13 +320,9 @@ fn decode_byte_array_vec<const N: usize>(bytes: &[u8]) -> Result<Vec<[u8; N]>, D
             got: bytes.len(),
         });
     }
-    let count = bytes.len() / N;
-    let mut result = Vec::<[u8; N]>::with_capacity(count);
-    unsafe {
-        core::ptr::copy_nonoverlapping(bytes.as_ptr(), result.as_mut_ptr() as *mut u8, bytes.len());
-        result.set_len(count);
-    }
-    Ok(result)
+    // `&[u8]` viewed as `&[[u8; N]]` and copied in one go (a `memcpy`), without `unsafe`.
+    let (chunks, _) = bytes.as_chunks::<N>();
+    Ok(chunks.to_vec())
 }
 
 impl<const N: usize> SszDecode for [u8; N] {
@@ -304,6 +360,23 @@ impl<T: SszDecode> SszDecode for Vec<T> {
 
     fn from_ssz_bytes(bytes: &[u8]) -> Result<Self, DecodeError> {
         decode_list_with_max(bytes, usize::MAX)
+    }
+
+    // Same as the trait default (`fixed_size()` is 0, so it panics like
+    // `chunks_exact(0)`), written out here for the same reason as in `SszEncode`.
+    #[cfg(feature = "alloc")]
+    fn ssz_decode_fixed_vec(bytes: &[u8]) -> Result<Vec<Self>, DecodeError> {
+        let item_size = Self::fixed_size();
+        assert!(item_size != 0, "chunk size must be non-zero");
+        let count = bytes.len() / item_size;
+        let mut result = Vec::with_capacity(count);
+        let mut i = 0;
+        while i < count {
+            let start = i * item_size;
+            result.push(Self::from_ssz_bytes(&bytes[start..start + item_size])?);
+            i += 1;
+        }
+        Ok(result)
     }
 }
 
@@ -391,10 +464,20 @@ fn decode_variable_length_items_with_max<T: SszDecode>(
     }
 
     // Read all offsets, with bytes.len() as a sentinel for the last item's end.
-    let mut offsets = Vec::with_capacity(num_items + 1);
-    for i in 0..num_items {
+    let offsets = read_item_offsets(bytes, num_items)?;
+
+    // Decode each item from its slice.
+    decode_items(bytes, &offsets, num_items)
+}
+
+/// The `num_items` offsets of a list of variable-size items, validated (increasing and
+/// within `bytes`), followed by `bytes.len()`.
+fn read_item_offsets(bytes: &[u8], num_items: usize) -> Result<Vec<usize>, DecodeError> {
+    let mut offsets: Vec<usize> = Vec::with_capacity(num_items + 1);
+    let mut i = 0;
+    while i < num_items {
         let offset = read_offset(bytes, i * BYTES_PER_LENGTH_OFFSET)?;
-        if offsets.last().is_some_and(|&last| offset < last) {
+        if i > 0 && offset < offsets[i - 1] {
             return Err(DecodeError::OffsetsAreNotMonotonicallyIncreasing);
         }
         if offset > bytes.len() {
@@ -404,14 +487,25 @@ fn decode_variable_length_items_with_max<T: SszDecode>(
             });
         }
         offsets.push(offset);
+        i += 1;
     }
     offsets.push(bytes.len());
+    Ok(offsets)
+}
 
-    // Decode each item from its slice.
-    offsets
-        .windows(2)
-        .map(|pair| T::from_ssz_bytes(&bytes[pair[0]..pair[1]]))
-        .collect()
+/// Decodes item `j` from `bytes[offsets[j]..offsets[j + 1]]`, for `j < num_items`.
+fn decode_items<T: SszDecode>(
+    bytes: &[u8],
+    offsets: &[usize],
+    num_items: usize,
+) -> Result<Vec<T>, DecodeError> {
+    let mut result = Vec::with_capacity(num_items);
+    let mut j = 0;
+    while j < num_items {
+        result.push(T::from_ssz_bytes(&bytes[offsets[j]..offsets[j + 1]])?);
+        j += 1;
+    }
+    Ok(result)
 }
 
 /// Read a 4-byte little-endian offset at the given byte position.
@@ -434,9 +528,18 @@ pub struct ContainerDecoder<'a> {
     bytes: &'a [u8],
     fixed_part_len: usize,
     cursor: usize,
-    offsets: Vec<usize>,
+    // The offsets of the variable fields read so far, in order: the first
+    // `INLINE_OFFSETS` in `inline_offsets` and the rest in `spilled_offsets`. This way a
+    // container with up to `INLINE_OFFSETS` variable fields is decoded without allocating
+    // memory for the offsets.
+    inline_offsets: [usize; INLINE_OFFSETS],
+    spilled_offsets: Vec<usize>,
+    num_offsets: usize,
     variable_index: usize,
 }
+
+/// How many offsets a `ContainerDecoder` stores without allocating.
+const INLINE_OFFSETS: usize = 8;
 
 impl<'a> ContainerDecoder<'a> {
     /// Create a new decoder. `fixed_part_len` is the expected total size of the
@@ -453,7 +556,9 @@ impl<'a> ContainerDecoder<'a> {
             bytes,
             fixed_part_len,
             cursor: 0,
-            offsets: Vec::new(),
+            inline_offsets: [0; INLINE_OFFSETS],
+            spilled_offsets: Vec::new(),
+            num_offsets: 0,
             variable_index: 0,
         })
     }
@@ -477,20 +582,16 @@ impl<'a> ContainerDecoder<'a> {
     /// Call this for each variable field in order during the fixed-part pass.
     pub fn read_variable_offset(&mut self) -> Result<(), DecodeError> {
         let offset = read_offset(self.bytes, self.cursor)?;
+        let n = self.num_offsets;
         // First offset must point to the start of the variable part
-        if self.offsets.is_empty() {
+        if n == 0 {
             if offset != self.fixed_part_len {
                 return Err(DecodeError::InvalidFirstOffset {
                     expected: self.fixed_part_len,
                     got: offset,
                 });
             }
-        } else if offset
-            < *self
-                .offsets
-                .last()
-                .expect("bug: offsets verified non-empty")
-        {
+        } else if offset < self.offset_at(n - 1) {
             return Err(DecodeError::OffsetsAreNotMonotonicallyIncreasing);
         }
         if offset > self.bytes.len() {
@@ -499,25 +600,41 @@ impl<'a> ContainerDecoder<'a> {
                 length: self.bytes.len(),
             });
         }
-        self.offsets.push(offset);
+        if n < INLINE_OFFSETS {
+            self.inline_offsets[n] = offset;
+        } else {
+            self.spilled_offsets.push(offset);
+        }
+        self.num_offsets = n + 1;
         self.cursor += BYTES_PER_LENGTH_OFFSET;
         Ok(())
+    }
+
+    /// The `i`-th of the offsets read so far (`i < self.num_offsets`).
+    #[inline]
+    fn offset_at(&self, i: usize) -> usize {
+        if i < INLINE_OFFSETS {
+            self.inline_offsets[i]
+        } else {
+            self.spilled_offsets[i - INLINE_OFFSETS]
+        }
     }
 
     /// Decode the next variable-length field. Must be called after all
     /// fixed-part reads (decode_fixed / read_variable_offset) are done.
     pub fn decode_variable<T: SszDecode>(&mut self) -> Result<T, DecodeError> {
         let idx = self.variable_index;
-        if idx >= self.offsets.len() {
+        let n = self.num_offsets;
+        if idx >= n {
             return Err(DecodeError::InvalidByteLength {
                 expected: idx + 1,
-                got: self.offsets.len(),
+                got: n,
             });
         }
 
-        let start = self.offsets[idx];
-        let end = if idx + 1 < self.offsets.len() {
-            self.offsets[idx + 1]
+        let start = self.offset_at(idx);
+        let end = if idx + 1 < n {
+            self.offset_at(idx + 1)
         } else {
             self.bytes.len()
         };
@@ -535,5 +652,32 @@ impl<'a> ContainerDecoder<'a> {
             });
         }
         Ok(())
+    }
+
+    /// Fixed-part step for one field, as `ssz-derive` used to write it inline: a fixed-size
+    /// field is decoded, a variable-size one records its offset. The macro calls this method
+    /// so that each field is a single call with `?` (see `ssz-derive`).
+    #[doc(hidden)]
+    pub fn decode_fixed_part<T: SszDecode>(&mut self) -> Result<Option<T>, DecodeError> {
+        if T::is_fixed_size() {
+            Ok(Some(self.decode_fixed::<T>()?))
+        } else {
+            self.read_variable_offset()?;
+            Ok(None)
+        }
+    }
+
+    /// Variable-part step for one field: the already decoded value if it is fixed-size, or
+    /// its body if it is variable-size.
+    #[doc(hidden)]
+    pub fn decode_variable_part<T: SszDecode>(
+        &mut self,
+        fixed: Option<T>,
+    ) -> Result<T, DecodeError> {
+        if T::is_fixed_size() {
+            Ok(fixed.unwrap())
+        } else {
+            self.decode_variable::<T>()
+        }
     }
 }
