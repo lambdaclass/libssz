@@ -94,8 +94,42 @@ fn mix_in_selector_matches_reference(input: (u64, u8)) {
 #[ephyra::test(gen = (gens::int(0u64..=u64::MAX), gens::vec(gens::bool()).len(1..=256)))]
 fn mix_in_active_fields_matches_reference(input: (u64, Vec<bool>)) {
     let root = chunks_from(&[input.0])[0];
+    // A legal configuration ends in 1.
+    let mut active_fields = input.1;
+    *active_fields.last_mut().unwrap() = true;
     assert_eq!(
-        mix_in_active_fields(&Sha2Hasher, &root, &input.1),
-        reference::mix_in_active_fields(&root, &input.1)
+        mix_in_active_fields(&Sha2Hasher, &root, &active_fields),
+        reference::mix_in_active_fields(&root, &active_fields)
     );
+}
+
+#[test]
+fn mix_in_active_fields_full_chunk() {
+    let root = chunks_from(&[7])[0];
+    assert_eq!(
+        mix_in_active_fields(&Sha2Hasher, &root, &[true; 256]),
+        reference::mix_in_active_fields(&root, &[true; 256])
+    );
+}
+
+#[test]
+#[should_panic(expected = "at most 256")]
+fn mix_in_active_fields_rejects_257_entries() {
+    // Without the bound, entry 256 falls past the one mixed-in chunk and changes nothing.
+    let mut active_fields = vec![false; 257];
+    active_fields[256] = true;
+    mix_in_active_fields(&Sha2Hasher, &[0u8; 32], &active_fields);
+}
+
+#[test]
+#[should_panic(expected = "end in 1")]
+fn mix_in_active_fields_rejects_trailing_zero() {
+    // Without the check, [1, 0] hashes as [1].
+    mix_in_active_fields(&Sha2Hasher, &[0u8; 32], &[true, false]);
+}
+
+#[test]
+#[should_panic(expected = "non-empty")]
+fn mix_in_active_fields_rejects_empty() {
+    mix_in_active_fields(&Sha2Hasher, &[0u8; 32], &[]);
 }
