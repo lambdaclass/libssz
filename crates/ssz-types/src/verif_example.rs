@@ -1,5 +1,5 @@
 //! Example containers for the formal proofs of `hash_tree_root` against the EthLib
-//! specification, for types with lists, progressive lists and vectors.
+//! specification, for types with lists, progressive lists, progressive bitlists and vectors.
 //!
 //! These are consensus-layer containers (phase0 and altair, with mainnet sizes) that
 //! have `SszList` and `SszVector`, with the `#[derive(HashTreeRoot)]` from `crates/ssz-derive`:
@@ -21,7 +21,7 @@ use libssz_merkle::verif_example::{
 };
 use libssz_merkle::{HashTreeRoot, Sha256Hasher};
 
-use crate::{ProgressiveList, SszBitlist, SszBitvector, SszList, SszVector};
+use crate::{ProgressiveBitlist, ProgressiveList, SszBitlist, SszBitvector, SszList, SszVector};
 
 /// phase0: two vectors of roots.
 #[derive(HashTreeRoot)]
@@ -180,6 +180,22 @@ pub fn progressive_list_methods<T: SszEncode + SszDecode + HashTreeRoot>(
     ssz_encode_methods(l, ls, buf, out);
     ssz_decode_methods::<ProgressiveList<T>>(bytes);
     let _ = l.hash_tree_root(hasher);
+}
+
+/// Calls every codec method and the root of a progressive bitlist.
+///
+/// The extraction then brings their full implementations; nothing else uses it.
+pub fn progressive_bitlist_methods(
+    b: &ProgressiveBitlist,
+    bs: &[ProgressiveBitlist],
+    bytes: &[u8],
+    buf: &mut Vec<u8>,
+    out: &mut [u8],
+    hasher: &impl Sha256Hasher,
+) {
+    ssz_encode_methods(b, bs, buf, out);
+    ssz_decode_methods::<ProgressiveBitlist>(bytes);
+    let _ = b.hash_tree_root(hasher);
 }
 
 /// Calls each `SszDecode` method once (see `ssz_encode_methods`).
