@@ -44,6 +44,17 @@ abbrev libssz.decode.SszDecode.ssz_decode_fixed_vec.default
     _root_.libssz_codec.error.DecodeError) :=
   _root_.libssz_codec.decode.SszDecode.ssz_decode_fixed_vec.default (Self := Self) (SszDecodeInst := SszDecodeInst)
 
+/-- [libssz::decode::{impl libssz::decode::SszDecode for alloc::vec::Vec<T>}::from_ssz_bytes]:
+    Source: 'crates/ssz/src/decode.rs', lines 361:4-361:64
+    Name pattern: [libssz::decode::{libssz::decode::SszDecode<alloc::vec::Vec<@T>>}::from_ssz_bytes]
+    Visibility: public -/
+/- Link: the same Rust declaration as `libssz_codec.alloc.vec.Vec.Insts.LibsszDecodeSszDecode.from_ssz_bytes`, from the codec extraction. -/
+abbrev alloc.vec.Vec.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  {T : Type} (SszDecodeInst : _root_.libssz_codec.decode.SszDecode T) :
+  Slice Std.U8 → Result (core.result.Result (alloc.vec.Vec T)
+    _root_.libssz_codec.error.DecodeError) :=
+  _root_.libssz_codec.alloc.vec.Vec.Insts.LibsszDecodeSszDecode.from_ssz_bytes (T := T) (SszDecodeInst := SszDecodeInst)
+
 /-- [libssz::decode::decode_list_with_max]:
     Source: 'crates/ssz/src/decode.rs', lines 386:0-389:32
     Name pattern: [libssz::decode::decode_list_with_max]
@@ -418,6 +429,16 @@ abbrev libssz_merkle.merkleize_in_place
   T0 → Slice (Array Std.U8 32#usize) → Option Std.Usize → Result ((Array
     Std.U8 32#usize) × (Slice (Array Std.U8 32#usize))) :=
   _root_.libssz_merkle.merkleize_in_place (T0 := T0) (Sha256HasherInst := Sha256HasherInst)
+
+/-- [libssz_merkle::merkleize_progressive]:
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 370:0-370:81
+    Name pattern: [libssz_merkle::merkleize_progressive]
+    Visibility: public -/
+/- Link: the same Rust declaration as `libssz_merkle.merkleize_progressive`, from the tree extraction. -/
+abbrev libssz_merkle.merkleize_progressive
+  {T0 : Type} (Sha256HasherInst : _root_.libssz_merkle.Sha256Hasher T0) :
+  T0 → Slice (Array Std.U8 32#usize) → Result (Array Std.U8 32#usize) :=
+  _root_.libssz_merkle.merkleize_progressive (T0 := T0) (Sha256HasherInst := Sha256HasherInst)
 
 /-- [libssz_merkle::mix_in_length]:
     Source: 'crates/ssz-merkle/src/lib.rs', lines 414:0-414:84
