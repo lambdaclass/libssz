@@ -79,6 +79,14 @@ fn ssz_attrs(input: &DeriveInput) -> SszAttrs {
             _ => panic!("#[ssz(enum_behaviour = \"union\")] applies to enums"),
         }
     }
+    // The spec makes a container with no fields illegal: it would encode to nothing and hash
+    // to the zero node, like no value at all. A transparent wrapper has its own rule.
+    if let (Data::Struct(data), false) = (&input.data, parsed.transparent) {
+        assert!(
+            !data.fields.is_empty(),
+            "an SSZ container needs at least one field"
+        );
+    }
 
     parsed
 }
@@ -1213,6 +1221,48 @@ mod tests {
         ssz_attrs(&parse_quote! {
             #[ssz(enum_behaviour = "union", transparent)]
             enum U { A(u8) }
+        });
+    }
+
+    #[test]
+    fn container_accepts_one_field() {
+        ssz_attrs(&parse_quote! { struct S { a: u8 } });
+        ssz_attrs(&parse_quote! { struct S(u8); });
+    }
+
+    #[test]
+    #[should_panic(expected = "at least one field")]
+    fn container_rejects_no_named_field() {
+        ssz_attrs(&parse_quote! { struct S {} });
+    }
+
+    #[test]
+    #[should_panic(expected = "at least one field")]
+    fn container_rejects_unit_struct() {
+        ssz_attrs(&parse_quote! { struct S; });
+    }
+
+    #[test]
+    #[should_panic(expected = "at least one field")]
+    fn container_rejects_empty_tuple_struct() {
+        ssz_attrs(&parse_quote! { struct S(); });
+    }
+
+    #[test]
+    fn transparent_keeps_its_own_rule() {
+        // The derive rejects this later, with "requires exactly one field".
+        ssz_attrs(&parse_quote! {
+            #[ssz(transparent)]
+            struct W;
+        });
+    }
+
+    #[test]
+    #[should_panic(expected = "at least one field")]
+    fn progressive_container_rejects_no_field() {
+        ssz_attrs(&parse_quote! {
+            #[ssz(progressive_container)]
+            struct S {}
         });
     }
 
