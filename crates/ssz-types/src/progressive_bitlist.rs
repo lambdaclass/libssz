@@ -8,6 +8,21 @@ use libssz_merkle::{
     merkleize_progressive, mix_in_length, pack_bits, HashTreeRoot, Node, Sha256Hasher,
 };
 
+/// The most bits a decoded bitlist holds.
+///
+/// The encoding adds a delimiter bit, so `len + 1` must still fit in a `usize`.
+const MAX_BITS: usize = usize::MAX - 1;
+
+/// The bit count of an encoding of `len` bytes, with the delimiter at bit `delimiter` of the last.
+///
+/// A count past the cap is refused, so the delimiter still fits.
+fn progressive_bit_len(len: usize, delimiter: usize) -> Result<usize, DecodeError> {
+    decoded_bit_len(len, delimiter, MAX_BITS).map_err(|got| DecodeError::InvalidByteLength {
+        expected: MAX_BITS,
+        got,
+    })
+}
+
 /// A progressive bitlist: ordered variable-length collection of booleans **without limit**.
 ///
 /// Serialization is identical to `Bitlist[N]` (uses delimiter bit).
@@ -153,16 +168,7 @@ impl SszDecode for ProgressiveBitlist {
         }
 
         let highest_bit = 7 - last_byte.leading_zeros() as usize;
-        // The bit count must fit in a `usize`.
-        let bit_len = match decoded_bit_len(bytes.len(), highest_bit, usize::MAX) {
-            Ok(bit_len) => bit_len,
-            Err(got) => {
-                return Err(DecodeError::InvalidByteLength {
-                    expected: usize::MAX,
-                    got,
-                })
-            }
-        };
+        let bit_len = progressive_bit_len(bytes.len(), highest_bit)?;
 
         // Copy bytes, clear the delimiter bit
         let mut data = SmallVec::from_slice(bytes);
@@ -249,5 +255,20 @@ mod tests {
             pb.set(i, true).unwrap();
         }
         assert_eq!(pb.count_ones(), 5);
+    }
+
+    #[test]
+    fn decode_cap_leaves_room_for_the_delimiter() {
+        // These bytes carry `usize::MAX` bits with the top delimiter, one past the cap.
+        let len = usize::MAX / 8 + 1;
+        assert_eq!(
+            progressive_bit_len(len, 7),
+            Err(DecodeError::InvalidByteLength {
+                expected: MAX_BITS,
+                got: usize::MAX
+            })
+        );
+        assert_eq!(progressive_bit_len(len, 6), Ok(MAX_BITS));
+        assert!(MAX_BITS.checked_add(1).is_some());
     }
 }
