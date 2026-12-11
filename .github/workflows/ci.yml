@@ -169,6 +169,9 @@ jobs:
     needs: clippy
     runs-on: ubuntu-latest
     steps:
+      # The runner image's package index goes stale between image builds, and
+      # the valgrind install below then asks for files the mirrors dropped.
+      - run: sudo apt-get update
       - uses: actions/checkout@v7
       # Resolve Cargo.lock for the cache key; see the clippy job.
       - id: lock
