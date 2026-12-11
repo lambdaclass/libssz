@@ -36,27 +36,36 @@ jobs:
       - run: rustup component add rustfmt
       - run: cargo fmt --all -- --check
 
-  clippy:
-    name: Clippy
-    needs: fmt
+  lockfiles:
+    name: Lockfiles
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      # Cargo.lock is not committed, so resolve it here: the key then changes
-      # when a dependency or the compiler does, and the build uses this lock.
-      - id: lock
-        run: |
-          cargo generate-lockfile
-          echo "rustc=$(rustc -V | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
+      # The cache keys hash the committed lockfiles. When a manifest changes
+      # and a lockfile does not follow, cargo rewrites it during the build and
+      # the key no longer describes what was built. --locked fails instead.
+      - run: cargo metadata --locked --format-version 1 > /dev/null
+      - run: cargo metadata --locked --format-version 1 --manifest-path fuzz/Cargo.toml > /dev/null
+
+  clippy:
+    name: Clippy
+    needs: [fmt, lockfiles]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # The cache key changes when the compiler or the committed Cargo.lock
+      # does. The other jobs key their caches the same way.
+      - id: rustc
+        run: echo "version=$(rustc -V | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@v6
         with:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
             target
-          key: clippy-${{ steps.lock.outputs.rustc }}-${{ hashFiles('Cargo.lock') }}
+          key: clippy-${{ steps.rustc.outputs.version }}-${{ hashFiles('Cargo.lock') }}
           restore-keys: |
-            clippy-${{ steps.lock.outputs.rustc }}-
+            clippy-${{ steps.rustc.outputs.version }}-
             clippy-
       - run: rustup component add clippy
       - run: cargo clippy --workspace --all-targets --exclude spec-tests -- -D warnings
@@ -67,20 +76,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      # Resolve Cargo.lock for the cache key; see the clippy job.
-      - id: lock
-        run: |
-          cargo generate-lockfile
-          echo "rustc=$(rustc -V | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
+      - id: rustc
+        run: echo "version=$(rustc -V | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@v6
         with:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
             target
-          key: build-${{ steps.lock.outputs.rustc }}-${{ hashFiles('Cargo.lock') }}
+          key: build-${{ steps.rustc.outputs.version }}-${{ hashFiles('Cargo.lock') }}
           restore-keys: |
-            build-${{ steps.lock.outputs.rustc }}-
+            build-${{ steps.rustc.outputs.version }}-
             build-
       - run: cargo build --workspace --all-targets --exclude spec-tests
 
@@ -97,11 +103,8 @@ jobs:
             args: "--no-default-features --features alloc"
     steps:
       - uses: actions/checkout@v7
-      # Resolve Cargo.lock for the cache key; see the clippy job.
-      - id: lock
-        run: |
-          cargo generate-lockfile
-          echo "rustc=$(rustc -V | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
+      - id: rustc
+        run: echo "version=$(rustc -V | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@v6
         with:
           path: |
@@ -111,9 +114,9 @@ jobs:
           # Each leg keeps its own cache. Under one key shared with the build
           # job, only the first job to finish saves, and the targets and
           # features the other two compile are never cached.
-          key: test-${{ matrix.features }}-${{ steps.lock.outputs.rustc }}-${{ hashFiles('Cargo.lock') }}
+          key: test-${{ matrix.features }}-${{ steps.rustc.outputs.version }}-${{ hashFiles('Cargo.lock') }}
           restore-keys: |
-            test-${{ matrix.features }}-${{ steps.lock.outputs.rustc }}-
+            test-${{ matrix.features }}-${{ steps.rustc.outputs.version }}-
             test-${{ matrix.features }}-
       - run: cargo test --workspace --exclude spec-tests ${{ matrix.args }}
 
@@ -123,20 +126,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      # Resolve Cargo.lock for the cache key; see the clippy job.
-      - id: lock
-        run: |
-          cargo generate-lockfile
-          echo "rustc=$(rustc -V | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
+      - id: rustc
+        run: echo "version=$(rustc -V | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@v6
         with:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
             target
-          key: doc-${{ steps.lock.outputs.rustc }}-${{ hashFiles('Cargo.lock') }}
+          key: doc-${{ steps.rustc.outputs.version }}-${{ hashFiles('Cargo.lock') }}
           restore-keys: |
-            doc-${{ steps.lock.outputs.rustc }}-
+            doc-${{ steps.rustc.outputs.version }}-
             doc-
       - run: cargo doc --workspace --no-deps --exclude spec-tests
         env:
@@ -149,20 +149,17 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: rustup target add thumbv7m-none-eabi riscv64imac-unknown-none-elf
-      # Resolve Cargo.lock for the cache key; see the clippy job.
-      - id: lock
-        run: |
-          cargo generate-lockfile
-          echo "rustc=$(rustc -V | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
+      - id: rustc
+        run: echo "version=$(rustc -V | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@v6
         with:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
             target
-          key: no-std-${{ steps.lock.outputs.rustc }}-${{ hashFiles('Cargo.lock') }}
+          key: no-std-${{ steps.rustc.outputs.version }}-${{ hashFiles('Cargo.lock') }}
           restore-keys: |
-            no-std-${{ steps.lock.outputs.rustc }}-
+            no-std-${{ steps.rustc.outputs.version }}-
             no-std-
       - run: cargo check -p libssz -p libssz-types -p libssz-merkle --target thumbv7m-none-eabi --no-default-features --features alloc
       - run: cargo check -p libssz -p libssz-types -p libssz-merkle --target riscv64imac-unknown-none-elf --no-default-features --features alloc
@@ -176,20 +173,17 @@ jobs:
       # the valgrind install below then asks for files the mirrors dropped.
       - run: sudo apt-get update
       - uses: actions/checkout@v7
-      # Resolve Cargo.lock for the cache key; see the clippy job.
-      - id: lock
-        run: |
-          cargo generate-lockfile
-          echo "rustc=$(rustc -V | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
+      - id: rustc
+        run: echo "version=$(rustc -V | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@v6
         with:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
             target
-          key: iai-${{ steps.lock.outputs.rustc }}-${{ hashFiles('Cargo.lock') }}
+          key: iai-${{ steps.rustc.outputs.version }}-${{ hashFiles('Cargo.lock') }}
           restore-keys: |
-            iai-${{ steps.lock.outputs.rustc }}-
+            iai-${{ steps.rustc.outputs.version }}-
             iai-
       - run: sudo apt-get install -y valgrind
       - run: cargo install iai-callgrind-runner --version 0.14.2
@@ -201,8 +195,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      # Resolve Cargo.lock for the cache key; see the clippy job.
-      - run: cargo generate-lockfile
       # Only the dependency sources are cached, not `target`: cargo-llvm-cov reports on
       # every instrumented test binary it finds there, so binaries left over from other
       # branches would be counted as uncovered code. Sources do not depend on the
@@ -232,20 +224,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      # Resolve Cargo.lock for the cache key; see the clippy job.
-      - id: lock
-        run: |
-          cargo generate-lockfile
-          echo "rustc=$(rustc -V | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
+      - id: rustc
+        run: echo "version=$(rustc -V | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@v6
         with:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
             target
-          key: spec-tests-build-${{ steps.lock.outputs.rustc }}-${{ hashFiles('Cargo.lock') }}
+          key: spec-tests-build-${{ steps.rustc.outputs.version }}-${{ hashFiles('Cargo.lock') }}
           restore-keys: |
-            spec-tests-build-${{ steps.lock.outputs.rustc }}-
+            spec-tests-build-${{ steps.rustc.outputs.version }}-
             spec-tests-build-
       - uses: actions/cache@v6
         with:

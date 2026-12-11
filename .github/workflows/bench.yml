@@ -18,20 +18,17 @@ jobs:
         with:
           fetch-depth: 0
       - uses: dtolnay/rust-toolchain@stable
-      # Cargo.lock is gitignored, so resolve it first or the key never changes.
-      - id: lock
-        run: |
-          cargo generate-lockfile
-          echo "rustc=$(rustc -V | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
+      - id: rustc
+        run: echo "version=$(rustc -V | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@v6
         with:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
             target
-          key: bench-${{ steps.lock.outputs.rustc }}-${{ hashFiles('Cargo.lock') }}
+          key: bench-${{ steps.rustc.outputs.version }}-${{ hashFiles('Cargo.lock') }}
           restore-keys: |
-            bench-${{ steps.lock.outputs.rustc }}-
+            bench-${{ steps.rustc.outputs.version }}-
             bench-
       - name: Benchmark PR branch
         run: cargo bench --workspace --bench encode --bench decode --bench hash_tree_root --bench merkle --bench differential -- --save-baseline pr
