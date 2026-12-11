@@ -3,7 +3,7 @@ use alloc::vec::Vec;
 
 use core::ops::{Deref, DerefMut, Index, IndexMut};
 
-use libssz::{DecodeError, SszDecode, SszEncode};
+use libssz::{decode_vector, DecodeError, SszDecode, SszEncode};
 
 use crate::error::TypeError;
 
@@ -188,14 +188,7 @@ impl<T: SszDecode, const N: usize> SszDecode for SszVector<T, N> {
     }
 
     fn from_ssz_bytes(bytes: &[u8]) -> Result<Self, DecodeError> {
-        let vec = Vec::<T>::from_ssz_bytes(bytes)?;
-        if vec.len() != N {
-            return Err(DecodeError::InvalidFixedLength {
-                expected: N,
-                got: vec.len(),
-            });
-        }
-        Ok(Self(vec))
+        decode_vector(bytes, N).map(Self)
     }
 }
 
@@ -278,15 +271,89 @@ mod tests {
 
     #[test]
     fn decode_wrong_element_count() {
-        // Encode a 3-element vector, try to decode as 4-element
+        // 3 items of 2 bytes, where 4 items take 8 bytes.
         let v: SszVector<u16, 3> = SszVector::try_from(vec![1u16, 2, 3]).unwrap();
         let encoded = v.to_ssz();
         let err = SszVector::<u16, 4>::from_ssz_bytes(&encoded).unwrap_err();
         assert_eq!(
             err,
             DecodeError::InvalidFixedLength {
-                expected: 4,
-                got: 3
+                expected: 8,
+                got: 6
+            }
+        );
+    }
+
+    #[derive(Debug)]
+    struct FixedTenBytes;
+
+    impl SszDecode for FixedTenBytes {
+        fn is_fixed_size() -> bool {
+            true
+        }
+
+        fn fixed_size() -> usize {
+            10
+        }
+
+        fn from_ssz_bytes(_bytes: &[u8]) -> Result<Self, DecodeError> {
+            panic!("fixed item decoder should not run for a vector of the wrong size")
+        }
+    }
+
+    #[derive(Debug)]
+    struct VariableItem;
+
+    impl SszDecode for VariableItem {
+        fn is_fixed_size() -> bool {
+            false
+        }
+
+        fn fixed_size() -> usize {
+            0
+        }
+
+        fn from_ssz_bytes(_bytes: &[u8]) -> Result<Self, DecodeError> {
+            panic!("variable item decoder should not run for a vector of the wrong count")
+        }
+    }
+
+    #[test]
+    fn decode_rejects_fixed_size_before_items() {
+        // 3 items of 10 bytes, where 2 items take 20 bytes.
+        let err = SszVector::<FixedTenBytes, 2>::from_ssz_bytes(&[0; 30]).unwrap_err();
+        assert_eq!(
+            err,
+            DecodeError::InvalidFixedLength {
+                expected: 20,
+                got: 30
+            }
+        );
+    }
+
+    #[test]
+    fn decode_rejects_first_offset_before_items() {
+        // The first offset says 3 items, where 2 items have a table of 8 bytes.
+        let bytes = [12, 0, 0, 0, 12, 0, 0, 0, 12, 0, 0, 0];
+        let err = SszVector::<VariableItem, 2>::from_ssz_bytes(&bytes).unwrap_err();
+        assert_eq!(
+            err,
+            DecodeError::InvalidFirstOffset {
+                expected: 8,
+                got: 12
+            }
+        );
+    }
+
+    #[test]
+    fn decode_rejects_input_shorter_than_offset_table() {
+        // 2 items need 8 bytes of offsets.
+        let err = SszVector::<VariableItem, 2>::from_ssz_bytes(&[8, 0, 0, 0]).unwrap_err();
+        assert_eq!(
+            err,
+            DecodeError::InvalidByteLength {
+                expected: 8,
+                got: 4
             }
         );
     }

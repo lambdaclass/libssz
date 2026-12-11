@@ -421,6 +421,67 @@ pub fn decode_list_with_max<T: SszDecode>(
     }
 }
 
+/// Decode an SSZ vector of exactly `len` items.
+///
+/// The size, or the offset table, is checked against `len` before any item is decoded.
+#[inline]
+pub fn decode_vector<T: SszDecode>(bytes: &[u8], len: usize) -> Result<Vec<T>, DecodeError> {
+    // An empty vector is no SSZ type; it holds only the empty input, whatever its items.
+    if len == 0 {
+        if !bytes.is_empty() {
+            return Err(DecodeError::InvalidFixedLength {
+                expected: 0,
+                got: bytes.len(),
+            });
+        }
+        return Ok(Vec::new());
+    }
+    if T::is_fixed_size() {
+        let item_size = T::fixed_size();
+        // No zero-size item can be read, as in a list.
+        if item_size == 0 {
+            return Err(DecodeError::InvalidByteLength {
+                expected: 0,
+                got: bytes.len(),
+            });
+        }
+        // `len` items of `item_size` bytes; a product past `usize::MAX` matches no input.
+        let expected = match item_size.checked_mul(len) {
+            Some(expected) => expected,
+            None => usize::MAX,
+        };
+        if bytes.len() != expected {
+            return Err(DecodeError::InvalidFixedLength {
+                expected,
+                got: bytes.len(),
+            });
+        }
+        T::ssz_decode_fixed_vec(bytes)
+    } else {
+        // The table of `len` offsets must fit before the first body.
+        let table = match BYTES_PER_LENGTH_OFFSET.checked_mul(len) {
+            Some(table) => table,
+            None => usize::MAX,
+        };
+        if bytes.len() < table {
+            return Err(DecodeError::InvalidByteLength {
+                expected: table,
+                got: bytes.len(),
+            });
+        }
+        // The first body starts right after the table.
+        let first_offset = read_offset(bytes, 0)?;
+        if first_offset != table {
+            return Err(DecodeError::InvalidFirstOffset {
+                expected: table,
+                got: first_offset,
+            });
+        }
+        let offsets = read_item_offsets(bytes, len)?;
+        decode_items(bytes, &offsets, len)
+    }
+}
+
 /// Decode a bounded list of variable-length items from SSZ bytes.
 fn decode_variable_length_items_with_max<T: SszDecode>(
     bytes: &[u8],
