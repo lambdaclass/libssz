@@ -44,14 +44,24 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@nightly
 
+      # Key on the nightly's commit hash: the version number stays the same
+      # across weeks of nightlies, whose builds cannot be reused.
+      # rust-toolchain.toml pins stable and overrides the default toolchain
+      # set above, so name the nightly explicitly.
+      - id: rustc
+        run: |
+          echo "commit=$(rustc +nightly -vV | sed -n 's/^commit-hash: //p')" >> "$GITHUB_OUTPUT"
+
       - uses: actions/cache@v6
         with:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
             fuzz/target
-          key: fuzz-deps-${{ hashFiles('fuzz/Cargo.lock') }}
-          restore-keys: fuzz-deps-
+          key: fuzz-deps-${{ steps.rustc.outputs.commit }}-${{ hashFiles('fuzz/Cargo.lock') }}
+          restore-keys: |
+            fuzz-deps-${{ steps.rustc.outputs.commit }}-
+            fuzz-deps-
 
       - run: cargo install cargo-fuzz --locked
 
@@ -99,14 +109,24 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@nightly
 
+      # Key on the nightly's commit hash: the version number stays the same
+      # across weeks of nightlies, whose builds cannot be reused.
+      # rust-toolchain.toml pins stable and overrides the default toolchain
+      # set above, so name the nightly explicitly.
+      - id: rustc
+        run: |
+          echo "commit=$(rustc +nightly -vV | sed -n 's/^commit-hash: //p')" >> "$GITHUB_OUTPUT"
+
       - uses: actions/cache@v6
         with:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
             fuzz/target
-          key: fuzz-deps-${{ hashFiles('fuzz/Cargo.lock') }}
-          restore-keys: fuzz-deps-
+          key: fuzz-deps-${{ steps.rustc.outputs.commit }}-${{ hashFiles('fuzz/Cargo.lock') }}
+          restore-keys: |
+            fuzz-deps-${{ steps.rustc.outputs.commit }}-
+            fuzz-deps-
 
       - run: cargo install cargo-fuzz --locked
 
