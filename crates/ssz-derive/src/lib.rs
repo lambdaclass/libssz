@@ -70,8 +70,64 @@ fn ssz_attrs(input: &DeriveInput) -> SszAttrs {
     if parsed.active_fields.is_some() && !parsed.progressive_container {
         panic!("#[ssz(active_fields = [...])] requires #[ssz(progressive_container)]");
     }
+    if parsed.union_enum && (parsed.transparent || parsed.progressive_container) {
+        panic!("#[ssz(enum_behaviour = \"union\")] does not combine with other #[ssz] keys");
+    }
+    if parsed.union_enum {
+        match &input.data {
+            Data::Enum(data) => validate_union(data),
+            _ => panic!("#[ssz(enum_behaviour = \"union\")] applies to enums"),
+        }
+    }
 
     parsed
+}
+
+/// The most options a union can have: selectors above 127 are reserved.
+///
+/// Source: consensus-specs, ssz/simple-serialize.md, "Union".
+const MAX_UNION_OPTIONS: usize = 128;
+
+/// Check a union enum against the SSZ rules for `Union[...]`.
+///
+/// The selector of a variant is its position, so the rules on selectors are rules on the variants.
+///
+/// Source: consensus-specs, ssz/simple-serialize.md, "Union" and "Illegal types".
+///
+/// # Panics
+///
+/// - The enum has no variant, or more than 128.
+/// - A variant has an explicit discriminant, which would not be its selector.
+/// - A unit variant, the spec's `None`, is not first, or is the only variant.
+/// - A variant holds two or more values, named fields, or an empty tuple.
+fn validate_union(data: &syn::DataEnum) {
+    let count = data.variants.len();
+    assert!(count > 0, "a union needs at least one option");
+    assert!(
+        count <= MAX_UNION_OPTIONS,
+        "a union has at most {MAX_UNION_OPTIONS} options, found {count}"
+    );
+    for (i, variant) in data.variants.iter().enumerate() {
+        let name = &variant.ident;
+        // An explicit discriminant would read as the selector, but the selector is the position.
+        assert!(
+            variant.discriminant.is_none(),
+            "union variant `{name}` has an explicit discriminant; its selector is its position"
+        );
+        match &variant.fields {
+            Fields::Unnamed(f) if f.unnamed.len() == 1 => {}
+            Fields::Unit if i == 0 => {
+                assert!(
+                    count > 1,
+                    "a union cannot have `None` (`{name}`) as its only option"
+                );
+            }
+            Fields::Unit => {
+                panic!("union variant `{name}` holds no value; only the first option may be `None`")
+            }
+            _ => panic!("union variant `{name}` must hold one unnamed value, as in `{name}(T)`"),
+        }
+    }
 }
 
 /// Parse an `active_fields` array literal such as `[1, 0, 1]` into booleans.
@@ -758,6 +814,10 @@ fn derive_decode_union_enum(
 ///   own root, adding no tree level of its own.
 /// - `#[ssz(enum_behaviour = "union")]` is required on enums, and mixes the
 ///   selector into the root.
+///   The selector of a variant is its position, so variants take no explicit discriminants.
+///   A union has 1 to 128 variants, since selectors above 127 are reserved.
+///   Each variant holds one unnamed value.
+///   Only the first variant may be a unit variant, the spec's `None`, and only if another follows.
 /// - `#[ssz(progressive_container)]` merkleizes as an EIP-7495
 ///   `ProgressiveContainer`.
 ///
@@ -1023,5 +1083,145 @@ fn derive_htr_union_enum(
                 }
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use syn::parse_quote;
+
+    /// A union enum with `count` options, each holding a `u8`.
+    fn union_of(count: usize) -> DeriveInput {
+        let variants = (0..count).map(|i| quote::format_ident!("V{i}"));
+        parse_quote! {
+            #[ssz(enum_behaviour = "union")]
+            enum U { #(#variants(u8)),* }
+        }
+    }
+
+    #[test]
+    fn union_accepts_legal_shapes() {
+        // One option, 128 options (top selector 127), and `None` first followed by a value.
+        ssz_attrs(&union_of(1));
+        ssz_attrs(&union_of(MAX_UNION_OPTIONS));
+        ssz_attrs(&parse_quote! {
+            #[ssz(enum_behaviour = "union")]
+            enum U { None, Some(u8) }
+        });
+    }
+
+    #[test]
+    #[should_panic(expected = "at most 128 options, found 129")]
+    fn union_rejects_selector_past_127() {
+        // 129 options, so the last selector is 128, the first reserved value.
+        ssz_attrs(&union_of(MAX_UNION_OPTIONS + 1));
+    }
+
+    #[test]
+    #[should_panic(expected = "at least one option")]
+    fn union_rejects_no_option() {
+        ssz_attrs(&union_of(0));
+    }
+
+    #[test]
+    #[should_panic(expected = "only the first option may be `None`")]
+    fn union_rejects_none_after_first() {
+        ssz_attrs(&parse_quote! {
+            #[ssz(enum_behaviour = "union")]
+            enum U { Some(u8), None }
+        });
+    }
+
+    #[test]
+    #[should_panic(expected = "as its only option")]
+    fn union_rejects_lone_none() {
+        ssz_attrs(&parse_quote! {
+            #[ssz(enum_behaviour = "union")]
+            enum U { None }
+        });
+    }
+
+    #[test]
+    #[should_panic(expected = "explicit discriminant")]
+    fn union_rejects_discriminant() {
+        ssz_attrs(&parse_quote! {
+            #[ssz(enum_behaviour = "union")]
+            enum U { A = 1, B = 0 }
+        });
+    }
+
+    #[test]
+    #[should_panic(expected = "explicit discriminant")]
+    fn union_rejects_discriminant_on_value() {
+        ssz_attrs(&parse_quote! {
+            #[ssz(enum_behaviour = "union")]
+            #[repr(u8)]
+            enum U { A(u8) = 1, B(u16) }
+        });
+    }
+
+    #[test]
+    #[should_panic(expected = "must hold one unnamed value")]
+    fn union_rejects_two_values() {
+        ssz_attrs(&parse_quote! {
+            #[ssz(enum_behaviour = "union")]
+            enum U { A(u8, u8), B(u16) }
+        });
+    }
+
+    #[test]
+    #[should_panic(expected = "must hold one unnamed value")]
+    fn union_rejects_named_value() {
+        ssz_attrs(&parse_quote! {
+            #[ssz(enum_behaviour = "union")]
+            enum U { A { x: u8 }, B(u16) }
+        });
+    }
+
+    #[test]
+    #[should_panic(expected = "must hold one unnamed value")]
+    fn union_rejects_empty_tuple() {
+        ssz_attrs(&parse_quote! {
+            #[ssz(enum_behaviour = "union")]
+            enum U { A(), B(u16) }
+        });
+    }
+
+    #[test]
+    #[should_panic(expected = "does not combine")]
+    fn union_rejects_progressive_container() {
+        ssz_attrs(&parse_quote! {
+            #[ssz(enum_behaviour = "union", progressive_container)]
+            enum U { A(u8) }
+        });
+    }
+
+    #[test]
+    #[should_panic(expected = "explicit discriminant")]
+    fn union_rejects_discriminant_after_first() {
+        ssz_attrs(&parse_quote! {
+            #[ssz(enum_behaviour = "union")]
+            #[repr(u8)]
+            enum U { A(u8), B(u16) = 5 }
+        });
+    }
+
+    #[test]
+    #[should_panic(expected = "does not combine")]
+    fn union_rejects_transparent() {
+        ssz_attrs(&parse_quote! {
+            #[ssz(enum_behaviour = "union", transparent)]
+            enum U { A(u8) }
+        });
+    }
+
+    #[test]
+    #[should_panic(expected = "applies to enums")]
+    fn union_rejects_struct() {
+        ssz_attrs(&parse_quote! {
+            #[ssz(enum_behaviour = "union")]
+            struct S { a: u8 }
+        });
     }
 }
