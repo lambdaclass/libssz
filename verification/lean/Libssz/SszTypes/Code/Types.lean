@@ -83,7 +83,7 @@ namespace libssz_types
 /- Link: this is `_root_.libssz_merkle.verif_example.AttestationData`, from the tree extraction; the code below names it that way. -/
 
 /-- Trait declaration: [smallvec::Array]
-    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/smallvec-1.16.5/src/lib.rs', lines 2580:0-2580:22
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/smallvec-1.16.6/src/lib.rs', lines 2549:0-2549:22
     Name pattern: [smallvec::Array]
     Visibility: public -/
 @[rust_trait "smallvec::Array"]
