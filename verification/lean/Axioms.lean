@@ -536,6 +536,8 @@ open Libssz.SszTypes in
 open Libssz.SszTypes in
 #print axioms deserialize_bitList
 open Libssz.SszTypes in
+#print axioms bitlist.decoded_bit_len.spec
+open Libssz.SszTypes in
 #print axioms SszBitlist.from_ssz_bytes.spec
 open Libssz.SszTypes in
 #print axioms SszList.from_ssz_bytes.spec
