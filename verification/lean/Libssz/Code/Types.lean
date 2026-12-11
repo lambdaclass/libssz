@@ -70,7 +70,7 @@ def decode.u64s_from_le_chunks.closure := Unit
 def decode.u128s_from_le_chunks.closure := Unit
 
 /-- [libssz::decode::ContainerDecoder]
-    Source: 'crates/ssz/src/decode.rs', lines 527:0-539:1
+    Source: 'crates/ssz/src/decode.rs', lines 588:0-600:1
     Visibility: public -/
 structure decode.ContainerDecoder where
   bytes : Slice Std.U8

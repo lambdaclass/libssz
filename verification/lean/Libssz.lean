@@ -9,6 +9,7 @@ public import Libssz.Proofs.Uint
 public import Libssz.Proofs.Lists
 public import Libssz.Proofs.VarLists
 public import Libssz.Proofs.VarEncode
+public import Libssz.Proofs.Vectors
 public import Libssz.Proofs.Container
 public import Libssz.Proofs.FixedContainers
 public import Libssz.Merkle.Code.Funs
@@ -31,5 +32,6 @@ public import Libssz.SszTypes.Code.Funs
 public import Libssz.SszTypes.Proofs.Roots
 public import Libssz.SszTypes.Proofs.Payload
 public import Libssz.SszTypes.Proofs.Bits
+public import Libssz.SszTypes.Proofs.Codec
 public import Libssz.SszTypes.Proofs.Blocks
 public import Libssz.MerkleNeon.Proofs.Hasher

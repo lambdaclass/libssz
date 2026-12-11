@@ -44,6 +44,28 @@ abbrev libssz.decode.SszDecode.ssz_decode_fixed_vec.default
     _root_.libssz_codec.error.DecodeError) :=
   _root_.libssz_codec.decode.SszDecode.ssz_decode_fixed_vec.default (Self := Self) (SszDecodeInst := SszDecodeInst)
 
+/-- [libssz::decode::decode_list_with_max]:
+    Source: 'crates/ssz/src/decode.rs', lines 386:0-389:32
+    Name pattern: [libssz::decode::decode_list_with_max]
+    Visibility: public -/
+/- Link: the same Rust declaration as `libssz_codec.decode.decode_list_with_max`, from the codec extraction. -/
+abbrev libssz.decode.decode_list_with_max
+  {T : Type} (SszDecodeInst : _root_.libssz_codec.decode.SszDecode T) :
+  Slice Std.U8 → Std.Usize → Result (core.result.Result (alloc.vec.Vec T)
+    _root_.libssz_codec.error.DecodeError) :=
+  _root_.libssz_codec.decode.decode_list_with_max (T := T) (SszDecodeInst := SszDecodeInst)
+
+/-- [libssz::decode::decode_vector]:
+    Source: 'crates/ssz/src/decode.rs', lines 428:0-428:91
+    Name pattern: [libssz::decode::decode_vector]
+    Visibility: public -/
+/- Link: the same Rust declaration as `libssz_codec.decode.decode_vector`, from the codec extraction. -/
+abbrev libssz.decode.decode_vector
+  {T : Type} (SszDecodeInst : _root_.libssz_codec.decode.SszDecode T) :
+  Slice Std.U8 → Std.Usize → Result (core.result.Result (alloc.vec.Vec T)
+    _root_.libssz_codec.error.DecodeError) :=
+  _root_.libssz_codec.decode.decode_vector (T := T) (SszDecodeInst := SszDecodeInst)
+
 /-- [libssz::encode::SszEncode::to_ssz]:
     Source: 'crates/ssz/src/encode.rs', lines 24:4-24:31
     Name pattern: [libssz::encode::SszEncode::to_ssz]
