@@ -647,9 +647,46 @@ theorem deserialize_bitList (N : Nat) (D : Bytes) :
   simp only [deserialize, Bind.bind, Except.bind, Pure.pure, Except.pure]
   cases unpackDelimited (some N) D <;> rfl
 
+/-- **`decoded_bit_len`**: the bit count `8 · (len - 1) + d` if it is at most `max`; otherwise an
+error carrying that count, or `usize::MAX` when the count does not fit in a `usize`. -/
+theorem bitlist.decoded_bit_len.spec (len d max : Std.Usize) (hlen : 0 < len.val) (hd : d.val < 8) :
+    libssz_types.bitlist.decoded_bit_len len d max ⦃ r =>
+      match r with
+      | .Ok b => b.val = 8 * (len.val - 1) + d.val ∧ b.val ≤ max.val
+      | .Err e => max.val < 8 * (len.val - 1) + d.val ∧
+          (e.val = 8 * (len.val - 1) + d.val ∨
+            (Usize.max < 8 * (len.val - 1) + d.val ∧ e.val = Usize.max)) ⦄ := by
+  unfold libssz_types.bitlist.decoded_bit_len
+  have hm := max.hBounds
+  step as ⟨ f, hf ⟩
+  step as ⟨ q, hq ⟩
+  split
+  · rename_i hbig
+    simp only [WP.spec_ok]
+    have hbig' : q.val < f.val := by simpa using hbig
+    refine ⟨ ?_, Or.inr ⟨ ?_, ?_ ⟩ ⟩ <;> scalar_tac
+  · rename_i hsmall
+    have hsmall' : f.val ≤ q.val := by simpa using hsmall
+    have h7 : Usize.max % 8 = 7 := by
+      rcases System.Platform.numBits_eq with h | h <;>
+        simp [Usize.max_def, Usize.numBits_def, UScalarTy.numBits, h]
+    step as ⟨ m, hmv ⟩
+    have hmd : m.val + d.val ≤ Usize.max := by omega
+    step as ⟨ b, hbv ⟩
+    split
+    · rename_i hgt
+      simp only [WP.spec_ok]
+      have hgt' : max.val < b.val := by simpa using hgt
+      exact ⟨ by omega, Or.inl (by omega) ⟩
+    · rename_i hle
+      simp only [WP.spec_ok]
+      have hle' : b.val ≤ max.val := by simpa using hle
+      exact ⟨ by omega, hle' ⟩
+
 /-- **Decode `SszBitlist<N>`**: the result is EthLib's for `Bitlist[N]`, and what it accepts has
-canonical bytes and at most `N` bits. It requires that `8 · length` fits in a `usize` (the Rust
-code computes the number of bits). -/
+canonical bytes and at most `N` bits. It requires that `8 · length` fits in a `usize`: past that
+the Rust rejects the input with `usize::MAX` in place of the bit count, which EthLib computes
+exactly (`bitlist.decoded_bit_len.spec`). -/
 theorem SszBitlist.from_ssz_bytes.spec {N : Std.Usize} (s : Slice Std.U8)
     (hs8 : 8 * s.length ≤ Usize.max) :
     libssz_types.bitlist.SszBitlist.Insts.LibsszDecodeSszDecode.from_ssz_bytes N s ⦃ r =>
@@ -723,31 +760,21 @@ theorem SszBitlist.from_ssz_bytes.spec {N : Std.Usize} (s : Slice Std.U8)
           omega), hlz]
       step as ⟨ hb, hhb ⟩
       have hhb' : hb.val = Nat.log 2 last.val := by rw [hhb, hcast]; omega
-      step as ⟨ i5, hi5 ⟩
-      step as ⟨ i6, hi6 ⟩
-      step as ⟨ bit_len, hbl ⟩
-      have hbl' : bit_len.val = 8 * (s.length - 1) + Nat.log 2 last.val := by
-        rw [hbl, hi6, hi5, hhb']; simp; ring
+      step with bitlist.decoded_bit_len.spec (Slice.len s) hb N (by simp; omega)
+        (by omega) as ⟨ r, hr ⟩
+      rw [Slice.len_val, hhb'] at hr
       have hhB : highestBit (byte last) = Nat.log 2 last.val := by
         rw [highestBit_log _ (by intro e; apply hlnz; simpa using congrArg UInt8.toNat e),
           Libssz.Proofs.byte_toNat]
       have hbz : (byte last == 0) = false := by
         simp only [beq_eq_false_iff_ne, ne_eq]
         intro e; apply hlnz; simpa using congrArg UInt8.toNat e
-      have hbl'' : bit_len.val = 8 * (s.val.length - 1) + Nat.log 2 last.val := by
-        rw [hbl']
-      split
-      · rename_i hgt
-        rw [WP.spec_ok]
-        have hgt' : N.val < bit_len.val := by simpa using hgt
-        have hu : unpackDelimited (some N.val) (bytes s.val) =
-            .error (.overLimit N.val bit_len.val) := by
-          simp [unpackDelimited, hne, hfin, hbz, hhB, ← hbl'', hgt', throw, throwThe,
-            MonadExceptOf.throw, Bind.bind, Except.bind]
-        rw [hu]
-        exact ⟨Libssz.Proofs.ErrMatch.overLimit N bit_len, fun x hx => by cases hx⟩
-      · rename_i hle
-        have hle' : bit_len.val ≤ N.val := by simpa using hle
+      cases r with
+      | Ok bit_len =>
+        dsimp only
+        obtain ⟨ hbl', hle' ⟩ := hr
+        have hbl'' : bit_len.val = 8 * (s.val.length - 1) + Nat.log 2 last.val := by
+          rw [hbl']
         have hu : unpackDelimited (some N.val) (bytes s.val) =
             .ok (unpackBits (bytes s.val) bit_len.val) := by
           simp [unpackDelimited, hne, hfin, hbz, hhB, ← hbl'', Nat.not_lt.mpr hle', Pure.pure,
@@ -862,6 +889,22 @@ theorem SszBitlist.from_ssz_bytes.spec {N : Std.Usize} (s : Slice Std.U8)
             rcases Nat.eq_or_lt_of_le hol with he | hlt
             · simp [← he]
             · rw [testBit_above_log _ _ hlt]; rfl
+
+      | Err bit_len =>
+        dsimp only
+        rw [WP.spec_ok]
+        obtain ⟨ hgt', hbl' | ⟨ hbig, _ ⟩ ⟩ := hr
+        swap
+        · omega
+        have hbl'' : bit_len.val = 8 * (s.val.length - 1) + Nat.log 2 last.val := by
+          rw [hbl']
+        have hgt'' : N.val < bit_len.val := by omega
+        have hu : unpackDelimited (some N.val) (bytes s.val) =
+            .error (.overLimit N.val bit_len.val) := by
+          simp [unpackDelimited, hne, hfin, hbz, hhB, ← hbl'', hgt'', throw, throwThe,
+            MonadExceptOf.throw, Bind.bind, Except.bind]
+        rw [hu]
+        exact ⟨Libssz.Proofs.ErrMatch.overLimit N bit_len, fun x hx => by cases hx⟩
 
 /-! ## Containers with bitfields -/
 

@@ -233,8 +233,25 @@ impl_def bitlist.SszBitlist.Insts.LibsszEncodeSszEncode (N : Std.Usize) :
     (bitlist.SszBitlist.Insts.LibsszEncodeSszEncode N)
 }
 
+/-- [libssz_types::bitlist::decoded_bit_len]:
+    Source: 'crates/ssz-types/src/bitlist.rs', lines 192:0-204:1 -/
+def bitlist.decoded_bit_len
+  (len : Std.Usize) (delimiter : Std.Usize) (max : Std.Usize) :
+  Result (core.result.Result Std.Usize Std.Usize)
+  := do
+  let full_bytes ← len - 1#usize
+  let i ← core.num.Usize.MAX / 8#usize
+  if full_bytes > i
+  then ok (core.result.Result.Err core.num.Usize.MAX)
+  else
+    let i1 ← full_bytes * 8#usize
+    let bit_len ← i1 + delimiter
+    if bit_len > max
+    then ok (core.result.Result.Err bit_len)
+    else ok (core.result.Result.Ok bit_len)
+
 /-- [libssz_types::bitlist::{impl libssz::decode::SszDecode for libssz_types::bitlist::SszBitlist<N>}::from_ssz_bytes]:
-    Source: 'crates/ssz-types/src/bitlist.rs', lines 200:4-243:5
+    Source: 'crates/ssz-types/src/bitlist.rs', lines 217:4-256:5
     Visibility: public -/
 def bitlist.SszBitlist.Insts.LibsszDecodeSszDecode.from_ssz_bytes
   (N : Std.Usize) (bytes : Slice Std.U8) :
@@ -255,22 +272,17 @@ def bitlist.SszBitlist.Insts.LibsszDecodeSszDecode.from_ssz_bytes
       let i3 ← lift (UScalar.cast .Usize i2)
       let highest_bit ← 7#usize - i3
       let i4 := Slice.len bytes
-      let i5 ← i4 - 1#usize
-      let i6 ← i5 * 8#usize
-      let bit_len ← i6 + highest_bit
-      if bit_len > N
-      then
-        ok (core.result.Result.Err (_root_.libssz_codec.error.DecodeError.InvalidByteLength
-          N bit_len))
-      else
+      let r ← bitlist.decoded_bit_len i4 highest_bit N
+      match r with
+      | core.result.Result.Ok bit_len =>
         if highest_bit < 7#usize
         then
-          let i7 ← highest_bit + 1#usize
-          let i8 ← 1#u8 <<< i7
-          let i9 ← i8 - 1#u8
-          let mask_above_delimiter ← lift (~~~ i9)
-          let i10 ← lift (last_byte &&& mask_above_delimiter)
-          if i10 != 0#u8
+          let i5 ← highest_bit + 1#usize
+          let i6 ← 1#u8 <<< i5
+          let i7 ← i6 - 1#u8
+          let mask_above_delimiter ← lift (~~~ i7)
+          let i8 ← lift (last_byte &&& mask_above_delimiter)
+          if i8 != 0#u8
           then
             ok (core.result.Result.Err
               _root_.libssz_codec.error.DecodeError.ExcessBitsNotZero)
@@ -278,17 +290,17 @@ def bitlist.SszBitlist.Insts.LibsszDecodeSszDecode.from_ssz_bytes
             let sv ←
               smallvec.SmallVec.from_slice (ArrayT64.Insts.SmallvecArray
                 Std.U8) core.marker.CopyU8 bytes
-            let i11 ← 1#u8 <<< highest_bit
-            let i12 ← lift (~~~ i11)
-            let i13 := Slice.len bytes
-            let i14 ← i13 - 1#usize
-            let (i15, index_mut_back) ←
+            let i9 ← 1#u8 <<< highest_bit
+            let i10 ← lift (~~~ i9)
+            let i11 := Slice.len bytes
+            let i12 ← i11 - 1#usize
+            let (i13, index_mut_back) ←
               smallvec.SmallVec.Insts.CoreOpsIndexIndexMut.index_mut
                 (ArrayT64.Insts.SmallvecArray Std.U8)
-                (core.slice.index.SliceIndexUsizeSlice Std.U8) sv i14
-            let i16 ← lift (i15 &&& i12)
+                (core.slice.index.SliceIndexUsizeSlice Std.U8) sv i12
+            let i14 ← lift (i13 &&& i10)
             let needed_bytes ← core.num.Usize.div_ceil bit_len 8#usize
-            let sv1 := index_mut_back i16
+            let sv1 := index_mut_back i14
             let sv2 ←
               smallvec.SmallVec.truncate (ArrayT64.Insts.SmallvecArray Std.U8)
                 sv1 needed_bytes
@@ -297,31 +309,34 @@ def bitlist.SszBitlist.Insts.LibsszDecodeSszDecode.from_ssz_bytes
           let sv ←
             smallvec.SmallVec.from_slice (ArrayT64.Insts.SmallvecArray Std.U8)
               core.marker.CopyU8 bytes
-          let i7 ← 1#u8 <<< highest_bit
-          let i8 ← lift (~~~ i7)
-          let i9 := Slice.len bytes
-          let i10 ← i9 - 1#usize
-          let (i11, index_mut_back) ←
+          let i5 ← 1#u8 <<< highest_bit
+          let i6 ← lift (~~~ i5)
+          let i7 := Slice.len bytes
+          let i8 ← i7 - 1#usize
+          let (i9, index_mut_back) ←
             smallvec.SmallVec.Insts.CoreOpsIndexIndexMut.index_mut
               (ArrayT64.Insts.SmallvecArray Std.U8)
-              (core.slice.index.SliceIndexUsizeSlice Std.U8) sv i10
-          let i12 ← lift (i11 &&& i8)
+              (core.slice.index.SliceIndexUsizeSlice Std.U8) sv i8
+          let i10 ← lift (i9 &&& i6)
           let needed_bytes ← core.num.Usize.div_ceil bit_len 8#usize
-          let sv1 := index_mut_back i12
+          let sv1 := index_mut_back i10
           let sv2 ←
             smallvec.SmallVec.truncate (ArrayT64.Insts.SmallvecArray Std.U8)
               sv1 needed_bytes
           ok (core.result.Result.Ok { bytes := sv2, len := bit_len })
+      | core.result.Result.Err got =>
+        ok (core.result.Result.Err (_root_.libssz_codec.error.DecodeError.InvalidByteLength
+          N got))
 
 /-- [libssz_types::bitlist::{impl libssz::decode::SszDecode for libssz_types::bitlist::SszBitlist<N>}::fixed_size]:
-    Source: 'crates/ssz-types/src/bitlist.rs', lines 196:4-198:5
+    Source: 'crates/ssz-types/src/bitlist.rs', lines 213:4-215:5
     Visibility: public -/
 def bitlist.SszBitlist.Insts.LibsszDecodeSszDecode.fixed_size
   (N : Std.Usize) : Result Std.Usize := do
   ok 0#usize
 
 /-- [libssz_types::bitlist::{impl libssz::decode::SszDecode for libssz_types::bitlist::SszBitlist<N>}::ssz_decode_fixed_vec]: loop 0:
-    Source: 'crates/ssz-types/src/bitlist.rs', lines 252:8-258:5
+    Source: 'crates/ssz-types/src/bitlist.rs', lines 265:8-271:5
     Visibility: public -/
 @[rust_loop]
 def bitlist.SszBitlist.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop
@@ -354,7 +369,7 @@ def bitlist.SszBitlist.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop
 partial_fixpoint
 
 /-- [libssz_types::bitlist::{impl libssz::decode::SszDecode for libssz_types::bitlist::SszBitlist<N>}::ssz_decode_fixed_vec]:
-    Source: 'crates/ssz-types/src/bitlist.rs', lines 246:4-258:5
+    Source: 'crates/ssz-types/src/bitlist.rs', lines 259:4-271:5
     Visibility: public -/
 def bitlist.SszBitlist.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec
   (N : Std.Usize) (bytes : Slice Std.U8) :
@@ -370,14 +385,14 @@ def bitlist.SszBitlist.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec
     bytes item_size count result 0#usize
 
 /-- [libssz_types::bitlist::{impl libssz::decode::SszDecode for libssz_types::bitlist::SszBitlist<N>}::is_fixed_size]:
-    Source: 'crates/ssz-types/src/bitlist.rs', lines 192:4-194:5
+    Source: 'crates/ssz-types/src/bitlist.rs', lines 209:4-211:5
     Visibility: public -/
 def bitlist.SszBitlist.Insts.LibsszDecodeSszDecode.is_fixed_size
   (N : Std.Usize) : Result Bool := do
   ok false
 
 /-- Trait implementation: [libssz_types::bitlist::{impl libssz::decode::SszDecode for libssz_types::bitlist::SszBitlist<N>}]
-    Source: 'crates/ssz-types/src/bitlist.rs', lines 191:0-259:1 -/
+    Source: 'crates/ssz-types/src/bitlist.rs', lines 208:0-272:1 -/
 @[reducible]
 def bitlist.SszBitlist.Insts.LibsszDecodeSszDecode (N : Std.Usize) :
   _root_.libssz_codec.decode.SszDecode (bitlist.SszBitlist N) := {
