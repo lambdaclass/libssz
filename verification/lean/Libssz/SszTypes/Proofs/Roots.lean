@@ -237,9 +237,51 @@ theorem pack_le_cap (chunks : alloc.vec.Vec Node) (C : Bytes) (hc : chunksOf chu
   simp only [chunksForBytes]
   exact Nat.div_le_div_right (by omega)
 
+/-- With `n = 32 q + r`, `⌈n · k / 32⌉ = q · k + ⌈r · k / 32⌉`, for every `k`. -/
+theorem chunksForBytes_mul (n k : Nat) :
+    chunksForBytes (n * k) = n / 32 * k + (n % 32 * k + 31) / 32 := by
+  have hn : n * k = 32 * (n / 32 * k) + n % 32 * k := by
+    conv_lhs => rw [← Nat.div_add_mod n 32]
+    ring
+  simp only [chunksForBytes, bytesPerChunk]
+  rw [hn]
+  generalize n / 32 * k = A
+  generalize n % 32 * k = B
+  omega
+
+/-- **`basic_chunk_limit`**: `⌈n · k / 32⌉` nodes, for any `n`, when the item size `k` is
+at most 32. -/
+theorem basic_chunk_limit.spec (n k : Std.Usize) (hk : k.val ≤ 32) :
+    libssz_types.hash_tree_root.basic_chunk_limit n k ⦃ r =>
+      r.val = chunksForBytes (n.val * k.val) ⦄ := by
+  have hq : n.val / 32 * k.val ≤ n.val :=
+    le_trans (Nat.mul_le_mul_left _ hk) (Nat.div_mul_le_self n.val 32)
+  have hr : n.val % 32 * k.val ≤ 31 * 32 := Nat.mul_le_mul (by omega) hk
+  have hc : chunksForBytes (n.val * k.val) ≤ n.val := by
+    simp only [chunksForBytes, bytesPerChunk]
+    have : n.val * k.val ≤ n.val * 32 := Nat.mul_le_mul_left _ hk
+    omega
+  have hsum := chunksForBytes_mul n.val k.val
+  unfold libssz_types.hash_tree_root.basic_chunk_limit
+  step as ⟨ q, hqv ⟩
+  have hqk : q.val * k.val ≤ Usize.max := by rw [hqv]; scalar_tac
+  step as ⟨ a, hav ⟩
+  step as ⟨ m, hmv ⟩
+  have hmk : m.val * k.val ≤ Usize.max := by rw [hmv]; scalar_tac
+  step as ⟨ b, hbv ⟩
+  step as ⟨ c, hcv ⟩
+  have hn : n.val ≤ Usize.max := by scalar_tac
+  rw [hqv] at hav; rw [hmv] at hbv; rw [hbv, Nat.ceilDiv_eq_add_pred_div] at hcv
+  generalize n.val / 32 * k.val = A at hsum hav
+  generalize n.val % 32 * k.val = B at hsum hcv
+  have hac : a.val + c.val ≤ Usize.max := by omega
+  step as ⟨ r, hrv ⟩
+  omega
+
 include hl in
 /-- **The basic-item path of `SszList<T, N>`**, for any `T` that says it is basic and has
-fixed size `k`: the bytes built by `basic_items_bytes`, as nodes, merkleized with capacity
+fixed size `k`, which must be at most 32 (true of every SSZ basic type: 1, 2, 4, 8, 16 or 32
+bytes): the bytes built by `basic_items_bytes`, as nodes, merkleized with capacity
 `⌈N · k / 32⌉` nodes, and the length mixed in on the right. -/
 theorem SszList.basic_rust {T : Type} {N : Std.Usize} (HI : libssz_merkle.HashTreeRoot T)
     (EI : libssz_codec.encode.SszEncode T)
@@ -247,7 +289,7 @@ theorem SszList.basic_rust {T : Type} {N : Std.Usize} (HI : libssz_merkle.HashTr
     (l : libssz_types.list.SszList T N) (C : Bytes)
     (hbytes : libssz_types.hash_tree_root.basic_items_bytes EI (alloc.vec.Vec.deref l)
       ⦃ out => bytes out.val = C ⦄)
-    (hcap : N.val * k.val ≤ Usize.max) (hC : C.size ≤ N.val * k.val) :
+    (hk32 : k.val ≤ 32) (hC : C.size ≤ N.val * k.val) :
     libssz_types.list.SszList.Insts.Libssz_merkleHashTreeRoot.hash_tree_root HI EI inst l h ⦃ r =>
       (merkleizeBoundedUnchecked (packBytes C) (some (chunksForBytes (N.val * k.val)))).map
         (fun root => mixIn root (lengthWord l.length)) = .ok (bytes r.val) ⦄ := by
@@ -263,10 +305,7 @@ theorem SszList.basic_rust {T : Type} {N : Std.Usize} (HI : libssz_merkle.HashTr
   have hc' : chunksOf chunks.val = packBytes C := by
     rw [hc]; congr 1; simpa [alloc.vec.Vec.deref] using hb
   simp only [hk, bind_ok]
-  step as ⟨ i1, hi1 ⟩
-  step as ⟨ cap, hcapv ⟩
-  have hcap' : cap.val = chunksForBytes (N.val * k.val) := by
-    rw [hcapv, hi1, Nat.ceilDiv_eq_add_pred_div]; rfl
+  step with basic_chunk_limit.spec N k hk32 as ⟨ cap, hcap' ⟩
   simp only [lift, bind_ok, alloc.vec.Vec.deref_mut]
   step with merkleize_in_place.spec inst h hl chunks.slice (some cap) (by
       intro n hn; simp only [Option.some.injEq] at hn; subst hn
@@ -282,14 +321,15 @@ theorem SszList.basic_rust {T : Type} {N : Std.Usize} (HI : libssz_merkle.HashTr
   rw [e1]
 
 include hl in
-/-- **The basic-item path of `SszVector<T, N>`**: the same, without mixing in the length. -/
+/-- **The basic-item path of `SszVector<T, N>`**: the same, without mixing in the length, and
+with the same assumption that `k` is at most 32. -/
 theorem SszVector.basic_rust {T : Type} {N : Std.Usize} (HI : libssz_merkle.HashTreeRoot T)
     (EI : libssz_codec.encode.SszEncode T)
     (hbasic : HI.is_basic_type = ok true) (k : Std.Usize) (hk : EI.fixed_size = ok k)
     (v : libssz_types.vector.SszVector T N) (C : Bytes)
     (hbytes : libssz_types.hash_tree_root.basic_items_bytes EI (alloc.vec.Vec.deref v)
       ⦃ out => bytes out.val = C ⦄)
-    (hcap : N.val * k.val ≤ Usize.max) (hC : C.size ≤ N.val * k.val) :
+    (hk32 : k.val ≤ 32) (hC : C.size ≤ N.val * k.val) :
     libssz_types.vector.SszVector.Insts.Libssz_merkleHashTreeRoot.hash_tree_root HI EI inst v h ⦃ r =>
       merkleizeBoundedUnchecked (packBytes C) (some (chunksForBytes (N.val * k.val))) =
         .ok (bytes r.val) ⦄ := by
@@ -304,10 +344,7 @@ theorem SszVector.basic_rust {T : Type} {N : Std.Usize} (HI : libssz_merkle.Hash
   have hc' : chunksOf chunks.val = packBytes C := by
     rw [hc]; congr 1; simpa [alloc.vec.Vec.deref] using hb
   simp only [hk, bind_ok]
-  step as ⟨ i1, hi1 ⟩
-  step as ⟨ cap, hcapv ⟩
-  have hcap' : cap.val = chunksForBytes (N.val * k.val) := by
-    rw [hcapv, hi1, Nat.ceilDiv_eq_add_pred_div]; rfl
+  step with basic_chunk_limit.spec N k hk32 as ⟨ cap, hcap' ⟩
   simp only [lift, bind_ok, alloc.vec.Vec.deref_mut]
   step with merkleize_in_place.spec inst h hl chunks.slice (some cap) (by
       intro n hn; simp only [Option.some.injEq] at hn; subst hn
@@ -336,10 +373,9 @@ theorem bytes_size32 (a : Std.Array Std.U8 32#usize) : (bytes a.val).size = 32 :
 include hl in
 /-- **`SszList<u64, N>`** (for example `attesting_indices`): the `hash_tree_root` is EthLib's
 for `List[uint64, N]`. It requires that the list has at most `N` items (the type guarantees
-it) and that `8 · N` fits in a `usize` (the Rust code computes `N * 8` and panics if it does not
-fit). -/
+it) and that its `8 · length` bytes fit in a `usize`, as they do for any list in memory. -/
 theorem SszListU64.hash_tree_root.spec {N : Std.Usize} (l : libssz_types.list.SszList Std.U64 N)
-    (hlen : l.length ≤ N.val) (hcap : 8 * N.val ≤ Usize.max) :
+    (hlen : l.length ≤ N.val) (hmem : 8 * l.length ≤ Usize.max) :
     libssz_types.list.SszList.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
       libssz_types.U64.Insts.Libssz_merkleHashTreeRoot
       libssz_types.U64.Insts.LibsszEncodeSszEncode inst l h ⦃ r =>
@@ -349,7 +385,7 @@ theorem SszListU64.hash_tree_root.spec {N : Std.Usize} (l : libssz_types.list.Ss
   have hCs : C.size = 8 * l.length := by rw [hC, concatParts_uint_size]
   have h8 : (8#usize : Std.Usize).val = 8 := rfl
   apply WP.spec_mono (SszList.basic_rust inst h hl _ _ rfl 8#usize rfl l C ?_
-    (by rw [h8]; omega) (by rw [hCs, h8]; have := hlen; nlinarith))
+    (by rw [h8]; decide) (by rw [hCs, h8]; have := hlen; nlinarith))
   · intro r hr
     rw [hashTreeRoot_list_basic Desc.uint64 rfl rfl N.val _ _ (by simpa using hlen)
       (serializeEach_u64 l.val), packElements_concat, ← hC, List.length_map]
@@ -366,7 +402,7 @@ include hl in
 /-- **`SszVector<u64, N>`** (for example `slashings`): EthLib's for `Vector[uint64, N]`. -/
 theorem SszVectorU64.hash_tree_root.spec {N : Std.Usize}
     (v : libssz_types.vector.SszVector Std.U64 N)
-    (hlen : v.length = N.val) (hcap : 8 * N.val ≤ Usize.max) :
+    (hlen : v.length = N.val) (hmem : 8 * v.length ≤ Usize.max) :
     libssz_types.vector.SszVector.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
       libssz_types.U64.Insts.Libssz_merkleHashTreeRoot
       libssz_types.U64.Insts.LibsszEncodeSszEncode inst v h ⦃ r =>
@@ -376,7 +412,7 @@ theorem SszVectorU64.hash_tree_root.spec {N : Std.Usize}
   have hCs : C.size = 8 * v.length := by rw [hC, concatParts_uint_size]
   have h8 : (8#usize : Std.Usize).val = 8 := rfl
   apply WP.spec_mono (SszVector.basic_rust inst h hl _ _ rfl 8#usize rfl v C ?_
-    (by rw [h8]; omega) (by rw [hCs, h8, hlen]; omega))
+    (by rw [h8]; decide) (by rw [hCs, h8, hlen]; omega))
   · intro r hr
     rw [hashTreeRoot_vector_basic Desc.uint64 rfl rfl N.val _ _ (by simpa using hlen)
       (serializeEach_u64 v.val), packElements_concat, ← hC]

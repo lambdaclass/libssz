@@ -26,6 +26,14 @@ pub(crate) fn basic_items_bytes<T: SszEncode>(items: &[T]) -> Vec<u8> {
     }
 }
 
+/// The chunks that `n` basic items of `size` bytes fill: `ceil(n * size / 32)`.
+///
+/// With `n = 32 q + r`, that is `q * size + ceil(r * size / 32)`, which cannot overflow when
+/// `size` is at most 32, as every basic size is.
+fn basic_chunk_limit(n: usize, size: usize) -> usize {
+    n / 32 * size + (n % 32 * size).div_ceil(32)
+}
+
 // ── SszVector<T, N> ──
 // Vector is a fixed-length composite. HTR = merkleize(field_roots) with no mix_in_length.
 
@@ -34,7 +42,7 @@ impl<T: HashTreeRoot + SszEncode, const N: usize> HashTreeRoot for SszVector<T, 
         if T::is_basic_type() {
             // Basic type vector: pack serialized bytes, merkleize with limit = ceil(N * size / 32)
             let mut chunks = pack(&basic_items_bytes(self));
-            let max_chunks = (N * T::fixed_size()).div_ceil(32);
+            let max_chunks = basic_chunk_limit(N, T::fixed_size());
             merkleize_in_place(hasher, &mut chunks, Some(max_chunks))
         } else {
             // Composite type vector: the item roots (containers hash theirs together), then
@@ -55,7 +63,7 @@ impl<T: HashTreeRoot + SszEncode, const N: usize> HashTreeRoot for SszList<T, N>
         if T::is_basic_type() {
             // Basic type list: pack serialized bytes
             let mut chunks = pack(&basic_items_bytes(self));
-            let max_chunks = (N * T::fixed_size()).div_ceil(32);
+            let max_chunks = basic_chunk_limit(N, T::fixed_size());
             let root = merkleize_in_place(hasher, &mut chunks, Some(max_chunks));
             mix_in_length(hasher, &root, length)
         } else {
@@ -148,6 +156,42 @@ mod tests {
         let inner_root = merkleize(&Sha2Hasher, &chunks, Some(2));
         let expected = mix_in_length(&Sha2Hasher, &inner_root, 3);
         assert_eq!(root, expected);
+    }
+
+    #[test]
+    fn list_u64_limit_past_usize_bytes() {
+        // A limit whose byte size, N * 8, does not fit in a usize.
+        const N: usize = usize::MAX / 8 + 1;
+        let mut list: SszList<u64, N> = SszList::new();
+        list.push(7).unwrap();
+        let root = list.hash_tree_root(&Sha2Hasher);
+
+        // ceil(N * 8 / 32) = ceil(N / 4) chunks.
+        let inner_root = merkleize(&Sha2Hasher, &pack(&7u64.to_le_bytes()), Some(N.div_ceil(4)));
+        assert_eq!(root, mix_in_length(&Sha2Hasher, &inner_root, 1));
+    }
+
+    #[test]
+    fn basic_chunk_limit_matches_spec_formula() {
+        // The spec's ceil(n * size / 32), computed where it cannot overflow.
+        fn spec(n: usize, size: usize) -> usize {
+            (n as u128 * size as u128).div_ceil(32) as usize
+        }
+        let edges = [
+            usize::MAX / 32,
+            usize::MAX / 2 + 1,
+            usize::MAX - 1,
+            usize::MAX,
+        ];
+        for n in (0..300).chain(edges) {
+            for size in 0..=32 {
+                assert_eq!(
+                    basic_chunk_limit(n, size),
+                    spec(n, size),
+                    "n = {n}, size = {size}"
+                );
+            }
+        }
     }
 
     #[test]
