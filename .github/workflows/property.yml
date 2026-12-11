@@ -46,3 +46,5 @@ jobs:
         with:
           name: ephyra-${{ github.run_id }}
           path: property-tests/.ephyra/
+          # .ephyra is a hidden directory, which the action skips by default.
+          include-hidden-files: true
