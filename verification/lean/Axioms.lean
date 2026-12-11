@@ -396,6 +396,10 @@ open Libssz.SszTypes in
 open Libssz.SszTypes in
 #print axioms pack_le_cap
 open Libssz.SszTypes in
+#print axioms chunksForBytes_mul
+open Libssz.SszTypes in
+#print axioms basic_chunk_limit.spec
+open Libssz.SszTypes in
 #print axioms SszList.basic_rust
 open Libssz.SszTypes in
 #print axioms SszVector.basic_rust
