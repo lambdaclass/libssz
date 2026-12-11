@@ -16,6 +16,7 @@ terminates without panicking and its result `r` satisfies `P`. `P` compares `r` 
 | `bool`, `u8`…`u128`: encode and decode | `U64.ssz_append.spec`, `U64.from_ssz_bytes.spec`, … | `Libssz/Proofs/Bool.lean`, `Uint.lean` |
 | lists of fixed-size items (integers, `bool`, `[u8; N]`) | `U64.decode_list.spec`, `U64.encode_list.spec`, … | `Libssz/Proofs/Lists.lean` |
 | lists of variable-size items, generic in the item | `decode_var_list.spec`, `encode_var_list.agrees` | `Libssz/Proofs/VarLists.lean`, `VarEncode.lean` |
+| vectors of fixed-size or variable-size items, generic in the item | `decode_fixed_vector.spec`, `decode_var_vector.spec` | `Libssz/Proofs/Vectors.lean` |
 | containers, on the code `#[derive]` generates | `Example.from_ssz_bytes.spec`, `Example.encode.agrees` | `Libssz/Proofs/Container.lean` |
 | fixed-size consensus containers (`Checkpoint`, `Fork`, `Validator`, …) | `Validator.from_ssz_bytes.spec`, … | `Libssz/Proofs/FixedContainers.lean` |
 | the SHA-NI kernel (x86-64) computes `combine` | `hash_pair.spec`, `hash_pairs_x2.spec`, `hash_pairs_x4.spec`, `hash_layer.spec` | `Libssz/Merkle/Proofs/Kernel.lean` |
@@ -23,8 +24,10 @@ terminates without panicking and its result `r` satisfies `P`. `P` compares `r` 
 | the tree: `merkleize`, `pack`, `mix_in_length`, progressive | `merkleize.spec`, `pack.spec`, `mix_in_length.spec`, … | `Libssz/Merkle/Proofs/Tree.lean`, `Pack.lean`, `Zero.lean` |
 | `hash_tree_root` of basic types, `[u8; N]`, `Vec<T>`, containers | `Validator.hash_tree_root.spec`, `VecU64.hash_tree_root.spec`, … | `Libssz/Merkle/Proofs/Types.lean`, `Vecs.lean`, `Composite.lean` |
 | `SszList`, `SszVector`, bitfields, `BeaconBlock`, `BeaconState` (phase0) | `SszListU64.hash_tree_root.spec`, `BeaconState.hash_tree_root.spec`, … | `Libssz/SszTypes/Proofs/` |
+| `SszList` and `SszVector`: decode generic in the item; encode of `u8`, `u64` and `[u8; M]` items | `SszList.from_ssz_bytes.spec`, `SszVector.from_ssz_bytes.spec`, `SszVectorU64.ssz_append.spec`, … | `Libssz/SszTypes/Proofs/Codec.lean` |
+| `ProgressiveList` (EIP-7916), without a limit: decode generic in the item; encode of `u8`, `u64` and `[u8; M]` items; `hash_tree_root` of `u64` items, and generic in composite items | `ProgressiveList.from_ssz_bytes.spec`, `ProgressiveListU64.hash_tree_root.spec`, `ProgressiveList.composite_root`, … | `Libssz/SszTypes/Proofs/Progressive.lean` |
 
-`Axioms.lean` lists the main theorems (339) and prints their axioms: only Lean's standard ones
+`Axioms.lean` lists the main theorems (365) and prints their axioms: only Lean's standard ones
 (`propext`, `Classical.choice`, `Quot.sound`), no `sorry`. `make proofs` runs it and fails if
 any theorem is missing or uses another axiom (`scripts/check_axioms.py`).
 
@@ -46,15 +49,11 @@ generates for them.
 
 * **Decode of inputs of 4 GiB or more.** EthLib rejects every SSZ input of 2³² bytes or more
   (`offsetOverflow`), even a list of fixed-size items, which has no offsets. libssz accepts
-  it. `U64.decode_list_diverges`.
+  it, in a list, a progressive list or a vector. `U64.decode_list_diverges`,
+  `ProgressiveListU64.decode_diverges`.
 * **Encode of values of 4 GiB or more.** Offsets are written with `as u32` and silently
   truncated, so `decode(encode(x)) ≠ x`; EthLib rejects the value. Proven for both places in
   the code: lists (`encode_var_list.diverges`) and containers (`Example.encode.diverges`).
-* **`[u8; N]` as a basic type.** For SSZ a `ByteVector[N]` is composite, but libssz treats
-  `[u8; N]` with `N ≤ 32` as basic. In a list or vector of `[u8; N]` with `N < 32` it packs
-  the items together, where the specification gives each item its own node, so the root
-  differs. `VecU8x4.diverges` proves it for a list of two `[u8; 4]`. Consensus types are not
-  affected (their byte lists are 32, 48 or 96 bytes).
 
 ## Layout
 
@@ -188,8 +187,14 @@ other `axiom` is left.
 
 ## Out of scope
 
-* Encode and decode of `SszList`, `SszVector` and of containers with lists (`BeaconBlock`,
-  `BeaconState`): only their roots are proven.
+* Encode and decode of containers with lists (`BeaconBlock`, `BeaconState`): only their roots
+  are proven.
+* Encode of `SszList`, `SszVector` and `ProgressiveList` of items other than `u8`, `u64` and
+  `[u8; M]`, such as `bool`, `u16`…`u128` and `transactions`.
+* Vectors of length 0, which SSZ does not have: libssz accepts only the empty input, and EthLib
+  any input when the items have a variable size.
+* `ProgressiveBitlist`, and the `hash_tree_root` of a `ProgressiveList` of basic items other
+  than `u64`.
 * Unions and progressive containers, `mix_in_active_fields`, `ethereum_types.rs`.
 * The two overlapping cases of `copy_within` (`ContainerEncoder::append_fixed` only uses the
   non-overlapping one, which is proven).
