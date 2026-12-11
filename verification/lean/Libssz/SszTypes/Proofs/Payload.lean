@@ -77,7 +77,7 @@ theorem SszListU8.hash_tree_root.spec {N : Std.Usize} (l : libssz_types.list.Ssz
   have h1 : (1#usize : Std.Usize).val = 1 := rfl
   have hlv : alloc.vec.Vec.length l = (l.val).length := rfl
   apply WP.spec_mono (SszList.basic_rust inst h hl _ _ rfl 1#usize rfl l (bytes l.val) ?_
-    (by rw [h1, Nat.mul_one]; scalar_tac) (by simp [h1]; omega))
+    (by rw [h1]; decide) (by simp [h1]; omega))
   · intro r hr
     rw [hashTreeRoot_byteList N.val _ (by simp; omega), Libssz.Proofs.bytes_size]
     rw [h1, Nat.mul_one] at hr
@@ -100,7 +100,7 @@ theorem SszVectorU8.hash_tree_root.spec {N : Std.Usize}
   have hlv : alloc.vec.Vec.length v = (v.val).length := rfl
   have hs : (bytes v.val).size = N.val := by simp; omega
   apply WP.spec_mono (SszVector.basic_rust inst h hl _ _ rfl 1#usize rfl v (bytes v.val) ?_
-    (by rw [h1, Nat.mul_one]; scalar_tac) (by simp [h1]; omega))
+    (by rw [h1]; decide) (by simp [h1]; omega))
   · intro r hr
     rw [← hs, hashTreeRoot_byteVector]
     rw [h1, Nat.mul_one, show chunksForBytes N.val = (packBytes (bytes v.val)).size by

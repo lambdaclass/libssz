@@ -422,12 +422,12 @@ theorem BeaconBlock.hash_tree_root.spec (x : libssz_types.verif_example.BeaconBl
   rw [show (blockFields).length = (#[bytes a0.val, bytes a1.val, bytes a2.val, bytes a3.val, bytes a4.val]).size from rfl, merkleizeBounded_some_self, ← hr]
 
 include hl in
-/-- **`BeaconState`** (phase0, with `VALIDATOR_REGISTRY_LIMIT` as a parameter (`VRL`). Requires the invariants of its lists, vectors and bitfields, and that `8 · VRL` fit in a `usize` (on mainnet, 2^43)): the `hash_tree_root` the macro generates is EthLib's. -/
+/-- **`BeaconState`** (phase0, with `VALIDATOR_REGISTRY_LIMIT` as a parameter (`VRL`). Requires the invariants of its lists, vectors and bitfields, and that the `8 · length` bytes of `balances` fit in a `usize`, as they do in memory): the `hash_tree_root` the macro generates is EthLib's. -/
 theorem BeaconState.hash_tree_root.spec {VRL : Std.Usize} (x : (libssz_types.verif_example.BeaconState VRL))
-    (hvrl : 8 * VRL.val ≤ Usize.max)
     (hbr : x.block_roots.length = 8192) (hsr : x.state_roots.length = 8192)
     (hhr : x.historical_roots.length ≤ 16777216) (hev : x.eth1_data_votes.length ≤ 2048)
     (hval : x.validators.length ≤ VRL.val) (hbal : x.balances.length ≤ VRL.val)
+    (hbal8 : 8 * x.balances.length ≤ Usize.max)
     (hrm : x.randao_mixes.length = 65536) (hsl : x.slashings.length = 8192)
     (hpa : x.previous_epoch_attestations.length ≤ 4096)
     (hpa' : ∀ a ∈ x.previous_epoch_attestations.val, BlInv a.aggregation_bits)
@@ -448,9 +448,9 @@ theorem BeaconState.hash_tree_root.spec {VRL : Std.Usize} (x : (libssz_types.ver
   step with U64.hash_tree_root.spec inst h x.slot as ⟨ a2, h2 ⟩
   step with Fork.hash_tree_root.spec inst h hl x.fork as ⟨ a3, h3 ⟩
   step with BeaconBlockHeader.hash_tree_root.spec inst h hl x.latest_block_header as ⟨ a4, h4 ⟩
-  step with SszVectorBytes32.hash_tree_root.spec inst h hl x.block_roots hbr (by scalar_tac) as ⟨ a5, h5 ⟩
-  step with SszVectorBytes32.hash_tree_root.spec inst h hl x.state_roots hsr (by scalar_tac) as ⟨ a6, h6 ⟩
-  step with SszListBytes32.hash_tree_root.spec inst h hl x.historical_roots hhr (by scalar_tac) as ⟨ a7, h7 ⟩
+  step with SszVectorU8N.hash_tree_root.spec inst h hl x.block_roots hbr as ⟨ a5, h5 ⟩
+  step with SszVectorU8N.hash_tree_root.spec inst h hl x.state_roots hsr as ⟨ a6, h6 ⟩
+  step with SszListU8N.hash_tree_root.spec inst h hl x.historical_roots hhr as ⟨ a7, h7 ⟩
   step with Eth1Data.hash_tree_root.spec inst h hl x.eth1_data as ⟨ a8, h8 ⟩
   step with SszList.composite_root inst h hl
       libssz_types.verif_example.Eth1Data.Insts.Libssz_merkleHashTreeRoot
@@ -459,8 +459,8 @@ theorem BeaconState.hash_tree_root.spec {VRL : Std.Usize} (x : (libssz_types.ver
       x.eth1_data_votes hev (fun y hy => trivial) as ⟨ a9, h9 ⟩
   step with U64.hash_tree_root.spec inst h x.eth1_deposit_index as ⟨ a10, h10 ⟩
   step with SszListValidator.hash_tree_root.spec inst h hl _ x.validators hval as ⟨ a11, h11 ⟩
-  step with SszListU64.hash_tree_root.spec inst h hl x.balances hbal hvrl as ⟨ a12, h12 ⟩
-  step with SszVectorBytes32.hash_tree_root.spec inst h hl x.randao_mixes hrm (by scalar_tac) as ⟨ a13, h13 ⟩
+  step with SszListU64.hash_tree_root.spec inst h hl x.balances hbal hbal8 as ⟨ a12, h12 ⟩
+  step with SszVectorU8N.hash_tree_root.spec inst h hl x.randao_mixes hrm as ⟨ a13, h13 ⟩
   step with SszVectorU64.hash_tree_root.spec inst h hl x.slashings hsl (by scalar_tac) as ⟨ a14, h14 ⟩
   step with SszList.composite_root inst h hl
       libssz_types.verif_example.PendingAttestation.Insts.Libssz_merkleHashTreeRoot

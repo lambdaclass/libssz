@@ -310,8 +310,7 @@ open Libssz.Merkle in
 #print axioms Uints.hash_tree_root.spec
 
 /-! `Vec<T>`: `Vec<u64>` is EthLib's `List[uint64, len]`, through the link with the codec
-(`<u64 as SszEncode>::ssz_fixed_slice_to_vec`). And the difference from the specification for
-`Vec<[u8; 4]>` (`VecU8x4.diverges`; see the divergences in `README.md`). -/
+(`<u64 as SszEncode>::ssz_fixed_slice_to_vec`). -/
 
 open Libssz.Merkle in
 #print axioms hashTreeRoot_list_basic
@@ -322,11 +321,7 @@ open Libssz.Merkle in
 open Libssz.Merkle in
 #print axioms VecU64.hash_tree_root.spec
 open Libssz.Merkle in
-#print axioms basic_items_bytes_u8n.spec
-open Libssz.Merkle in
 #print axioms vec_basic_root
-open Libssz.Merkle in
-#print axioms VecU8x4.diverges
 
 /-! Lists of composite items: the item roots in batches (`merkleize_groups`,
 `hash_tree_roots` and the rows, `Rows`), and `Vec<T>` with composite items (for example
@@ -389,11 +384,7 @@ open Libssz.SszTypes in
 open Libssz.SszTypes in
 #print axioms concatParts_size32
 open Libssz.SszTypes in
-#print axioms packBytes_concat32
-open Libssz.SszTypes in
 #print axioms hashTreeRoot_bytes32
-open Libssz.SszTypes in
-#print axioms mapM_bytes32
 open Libssz.SszTypes in
 #print axioms basic_items_bytes_eq
 open Libssz.SszTypes in
@@ -404,6 +395,10 @@ open Libssz.SszTypes in
 #print axioms SszVector.composite_root
 open Libssz.SszTypes in
 #print axioms pack_le_cap
+open Libssz.SszTypes in
+#print axioms chunksForBytes_mul
+open Libssz.SszTypes in
+#print axioms basic_chunk_limit.spec
 open Libssz.SszTypes in
 #print axioms SszList.basic_rust
 open Libssz.SszTypes in
@@ -417,12 +412,6 @@ open Libssz.SszTypes in
 open Libssz.SszTypes in
 #print axioms SszVectorU64.hash_tree_root.spec
 open Libssz.SszTypes in
-#print axioms bytes_map_size32
-open Libssz.SszTypes in
-#print axioms SszListBytes32.hash_tree_root.spec
-open Libssz.SszTypes in
-#print axioms SszVectorBytes32.hash_tree_root.spec
-open Libssz.SszTypes in
 #print axioms u8n_not_basic
 open Libssz.SszTypes in
 #print axioms SszListU8N.hash_tree_root.spec
@@ -430,8 +419,6 @@ open Libssz.SszTypes in
 #print axioms SszVectorU8N.hash_tree_root.spec
 open Libssz.SszTypes in
 #print axioms SszListValidator.hash_tree_root.spec
-open Libssz.SszTypes in
-#print axioms SszVectorU8x4.diverges
 open Libssz.SszTypes in
 #print axioms IndexedAttestation.hash_tree_root.spec
 open Libssz.SszTypes in

@@ -27,7 +27,7 @@ set_option maxRecDepth 2048
 /- Link: this is `_root_.libssz_codec.encode.ContainerEncoder`, from the codec extraction; the code below names it that way. -/
 
 /-- [smallvec::SmallVec]
-    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/smallvec-1.16.5/src/lib.rs', lines 833:0-833:29
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/smallvec-1.16.6/src/lib.rs', lines 889:0-889:29
     Name pattern: [smallvec::SmallVec]
     Visibility: public -/
 /- Hand-written model: see `Libssz/SszTypes/SmallVecModel.lean`. -/
