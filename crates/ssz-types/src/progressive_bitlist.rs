@@ -2,6 +2,7 @@ use alloc::vec::Vec;
 use libssz::{DecodeError, SszDecode, SszEncode};
 use smallvec::SmallVec;
 
+use crate::bitlist::decoded_bit_len;
 use crate::error::IndexError;
 use libssz_merkle::{
     merkleize_progressive, mix_in_length, pack_bits, HashTreeRoot, Node, Sha256Hasher,
@@ -152,7 +153,16 @@ impl SszDecode for ProgressiveBitlist {
         }
 
         let highest_bit = 7 - last_byte.leading_zeros() as usize;
-        let bit_len = (bytes.len() - 1) * 8 + highest_bit;
+        // The bit count must fit in a `usize`.
+        let bit_len = match decoded_bit_len(bytes.len(), highest_bit, usize::MAX) {
+            Ok(bit_len) => bit_len,
+            Err(got) => {
+                return Err(DecodeError::InvalidByteLength {
+                    expected: usize::MAX,
+                    got,
+                })
+            }
+        };
 
         // Copy bytes, clear the delimiter bit
         let mut data = SmallVec::from_slice(bytes);
