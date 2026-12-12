@@ -1310,4 +1310,282 @@ theorem Example.from_ssz_bytes.spec (names : List String) (s : Slice Std.U8)
     rw [hF, hl] at this
     exact ErrMatchC.base this
 
+/-! ## The example container: the 4 GiB divergence -/
+
+/-- `Vec<u8>` decodes any input within the limit, whatever its size. -/
+private theorem U8.decode_list_ok (s : Slice Std.U8) (max : Std.Usize)
+    (hmax : s.length ≤ max.val) :
+    decode.decode_list_with_max U8.Insts.LibsszDecodeSszDecode s max
+      ⦃ r => ∃ v, r = .Ok v ⦄ := by
+  unfold decode.decode_list_with_max
+  simp only [U8.Insts.LibsszDecodeSszDecode, U8.Insts.LibsszDecodeSszDecode.is_fixed_size,
+    U8.Insts.LibsszDecodeSszDecode.fixed_size, step_simps]
+  have hlen := Slice.len_val s
+  step as ⟨ b, hb ⟩
+  by_cases h0 : s.length = 0
+  · have hb' : b = true := by simpa [h0] using hb
+    simp only [hb', ↓reduceIte, WP.spec_ok]
+    exact ⟨_, rfl⟩
+  have hb' : b = false := by simpa [h0] using hb
+  have h8 : ¬ (1#usize = 0#usize) := by decide
+  have hm' : (s.len.val % (1#usize).val == 0) = true := by simp; omega
+  simp only [hb', Bool.false_eq_true, ↓reduceIte, h8, core.num.Usize.is_multiple_of,
+    UScalar.is_multiple_of, bind_ok, hm']
+  step as ⟨ len, hl ⟩
+  have hle : ¬ (len > max) := by
+    have : len.val = s.length / 1 := by rw [hl, hlen]
+    scalar_tac
+  simp only [hle, ↓reduceIte]
+  step with U8.ssz_decode_fixed_vec.spec s (Nat.mod_one _) as ⟨ r, hr ⟩
+  cases r with
+  | Ok v => exact ⟨v, rfl⟩
+  | Err e => exact hr.elim
+
+/-- `Vec<u16>` decodes any input of even size within the limit, whatever its size. -/
+private theorem U16.decode_list_ok (s : Slice Std.U8) (max : Std.Usize)
+    (hm : s.length % 2 = 0) (hmax : s.length / 2 ≤ max.val) :
+    decode.decode_list_with_max U16.Insts.LibsszDecodeSszDecode s max
+      ⦃ r => ∃ v, r = .Ok v ⦄ := by
+  unfold decode.decode_list_with_max
+  simp only [U16.Insts.LibsszDecodeSszDecode, U16.Insts.LibsszDecodeSszDecode.is_fixed_size,
+    U16.Insts.LibsszDecodeSszDecode.fixed_size, step_simps]
+  have hlen := Slice.len_val s
+  step as ⟨ b, hb ⟩
+  by_cases h0 : s.length = 0
+  · have hb' : b = true := by simpa [h0] using hb
+    simp only [hb', ↓reduceIte, WP.spec_ok]
+    exact ⟨_, rfl⟩
+  have hb' : b = false := by simpa [h0] using hb
+  have h8 : ¬ (2#usize = 0#usize) := by decide
+  have hm' : (s.len.val % (2#usize).val == 0) = true := by simp [hlen, hm]
+  simp only [hb', Bool.false_eq_true, ↓reduceIte, h8, core.num.Usize.is_multiple_of,
+    UScalar.is_multiple_of, bind_ok, hm']
+  step as ⟨ len, hl ⟩
+  have hle : ¬ (len > max) := by
+    have : len.val = s.length / 2 := by rw [hl, hlen]
+    scalar_tac
+  simp only [hle, ↓reduceIte]
+  step with U16.ssz_decode_fixed_vec.spec s hm as ⟨ r, hr ⟩
+  cases r with
+  | Ok v => exact ⟨v, rfl⟩
+  | Err e => exact hr.elim
+
+/-- `Vec<u8>::from_ssz_bytes` succeeds on every input. -/
+private theorem U8.vec_from_ssz_bytes_ok (s : Slice Std.U8) :
+    alloc.vec.Vec.Insts.LibsszDecodeSszDecode.from_ssz_bytes U8.Insts.LibsszDecodeSszDecode s
+      ⦃ r => ∃ v, r = .Ok v ⦄ := by
+  unfold alloc.vec.Vec.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  exact U8.decode_list_ok s _ (by have := Slice.len_val s; scalar_tac)
+
+/-- `Vec<u16>::from_ssz_bytes` succeeds on every input of even size. -/
+private theorem U16.vec_from_ssz_bytes_ok (s : Slice Std.U8) (hm : s.length % 2 = 0) :
+    alloc.vec.Vec.Insts.LibsszDecodeSszDecode.from_ssz_bytes U16.Insts.LibsszDecodeSszDecode s
+      ⦃ r => ∃ v, r = .Ok v ⦄ := by
+  unfold alloc.vec.Vec.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  exact U16.decode_list_ok s _ hm (by have := Slice.len_val s; scalar_tac)
+
+/-- `decode_variable` succeeds when the field decodes every slice of the body's size. -/
+private theorem decode_variable.ok_spec {T : Type} (inst : decode.SszDecode T)
+    (dc : decode.ContainerDecoder) (s : Slice Std.U8) (F cur : Nat) (offs : List Nat) (vi : Nat)
+    (hinv : DecInv dc s F cur offs vi) (hvi : vi < offs.length)
+    (stop : Nat) (hstop : stop = if h : vi + 1 < offs.length then offs[vi + 1] else s.length)
+    (hle : offs[vi] ≤ stop) (hstopl : stop ≤ s.length)
+    (hdec : ∀ s' : Slice Std.U8, s'.length = stop - offs[vi] →
+      inst.from_ssz_bytes s' ⦃ r => ∃ v, r = .Ok v ⦄) :
+    decode.ContainerDecoder.decode_variable inst dc ⦃ r dc' =>
+      (∃ v, r = .Ok v) ∧ DecInv dc' s F cur offs (vi + 1) ⦄ := by
+  obtain ⟨hb, hFv, hc, ho, hn, hv⟩ := hinv
+  subst hb
+  unfold decode.ContainerDecoder.decode_variable
+  simp only [show ¬ (dc.variable_index ≥ dc.num_offsets) by scalar_tac, ↓reduceIte]
+  step with offset_at.spec dc offs ho hn dc.variable_index (by rw [hv]; exact hvi)
+    as ⟨ st, hst ⟩
+  have hstv : st.val = offs[vi] := by rw [hst]; simp [hv]
+  step as ⟨ i1, hi1 ⟩
+  have hl := Slice.len_val dc.bytes
+  have hend : (if i1 < dc.num_offsets then decode.ContainerDecoder.offset_at dc i1
+      else ok dc.bytes.len) ⦃ en => en.val = stop ⦄ := by
+    split
+    · rename_i hlt
+      have hlt' : vi + 1 < offs.length := by scalar_tac
+      apply WP.spec_mono (offset_at.spec dc offs ho hn i1 (by scalar_tac))
+      intro en hen
+      rw [hen, hstop]
+      simp [hlt', hi1, hv]
+    · rename_i hge
+      have hge' : ¬ (vi + 1 < offs.length) := by scalar_tac
+      simp only [WP.spec_ok, hstop, hge', hl]
+      simp
+  step with hend as ⟨ en, hen ⟩
+  step as ⟨ s1, hs1 ⟩
+  step with hdec s1 (by simp [Slice.length] at *; scalar_tac) as ⟨ r, v, hv' ⟩
+  exact ⟨⟨v, hv'⟩, rfl, hFv, hc, ho, hn, by rw [hi1, hv]⟩
+
+/-- A variable-size field in the variable-part pass succeeds when its decode does. -/
+private theorem decode_variable_part.ok_spec {T : Type} (inst : decode.SszDecode T)
+    (hvar : inst.is_fixed_size = ok false)
+    (dc : decode.ContainerDecoder) (fixed : Option T) (s : Slice Std.U8) (F cur : Nat)
+    (offs : List Nat) (vi : Nat)
+    (hinv : DecInv dc s F cur offs vi) (hvi : vi < offs.length)
+    (stop : Nat) (hstop : stop = if h : vi + 1 < offs.length then offs[vi + 1] else s.length)
+    (hle : offs[vi] ≤ stop) (hstopl : stop ≤ s.length)
+    (hdec : ∀ s' : Slice Std.U8, s'.length = stop - offs[vi] →
+      inst.from_ssz_bytes s' ⦃ r => ∃ v, r = .Ok v ⦄) :
+    decode.ContainerDecoder.decode_variable_part inst dc fixed ⦃ r dc' =>
+      (∃ v, r = .Ok v) ∧ DecInv dc' s F cur offs (vi + 1) ⦄ := by
+  unfold decode.ContainerDecoder.decode_variable_part
+  simp only [hvar, bind_ok, Bool.false_eq_true, ↓reduceIte]
+  exact decode_variable.ok_spec inst dc s F cur offs vi hinv hvi stop hstop hle hstopl hdec
+
+/-- A `c` byte of 0 or 1 decodes as a `bool`. -/
+private theorem bool_extract_ok (data : Bytes) (hsz : 13 ≤ data.size) (hc : data[12]! ≤ 1) :
+    ∃ v, deserialize .bool (data.extract 12 13) = .ok v := by
+  have h1 : (data.extract 12 13).size = 1 := by simp; omega
+  have h0 : (data.extract 12 13)[0]?.getD 0 = data[12]! := by
+    simp [getElem!_pos, show 12 < data.size by omega]
+  rw [deserialize.eq_def]
+  simp only [h1, bne_self_eq_false, Bool.false_eq_true, ↓reduceIte, h0]
+  have : data[12]! = 0 ∨ data[12]! = 1 := by
+    have h' : data[12]!.toNat ≤ 1 := by simpa [UInt8.le_iff_toNat_le] using hc
+    rcases Nat.le_one_iff_eq_zero_or_eq_one.mp h' with h | h
+    · exact Or.inl (UInt8.toNat_inj.mp (by simpa using h))
+    · exact Or.inr (UInt8.toNat_inj.mp (by simpa using h))
+  rcases this with h | h <;> simp [h] <;> exact ⟨_, rfl⟩
+
+/-- **libssz accepts** an input of 2³² bytes or more with a valid header and an even-size `d`. -/
+private theorem Example.from_ssz_bytes_ok (s : Slice Std.U8)
+    (hs : 2 ^ 32 ≤ s.length) (h1 : readUint (bytes s.val) 8 4 = 17)
+    (hc : (bytes s.val)[12]! ≤ 1) (h2 : 17 ≤ readUint (bytes s.val) 13 4)
+    (hd : (s.length - readUint (bytes s.val) 13 4) % 2 = 0) :
+    verif_example.Example.Insts.LibsszDecodeSszDecode.from_ssz_bytes s
+      ⦃ r => ∃ v, r = .Ok v ⦄ := by
+  have hro : readUint (bytes s.val) 13 4 < 2 ^ 32 := readUint_lt _ _ _
+  unfold verif_example.Example.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+    verif_example.Example.Insts.LibsszDecodeSszDecode.is_fixed_size
+  simp only [U64.Insts.LibsszDecodeSszDecode.is_fixed_size,
+    U64.Insts.LibsszDecodeSszDecode.fixed_size,
+    alloc.vec.Vec.Insts.LibsszDecodeSszDecode.is_fixed_size,
+    Bool.Insts.LibsszDecodeSszDecode.is_fixed_size, Bool.Insts.LibsszDecodeSszDecode.fixed_size,
+    bind_ok, ↓reduceIte, Bool.false_eq_true]
+  step as ⟨ i1, hi1 ⟩
+  step as ⟨ i3, hi3 ⟩
+  step as ⟨ i5, hi5 ⟩
+  step as ⟨ fpl, hfpl ⟩
+  have hF : fpl.val = 17 := by scalar_tac
+  step with new.spec s fpl as ⟨ r0, hr0 ⟩
+  have hl := Slice.len_val s
+  have hsl : s.val.length = s.length := rfl
+  rcases r0 with cd | e0
+  swap
+  · obtain ⟨hlt, -⟩ := hr0; omega
+  obtain ⟨hF17, hinv0⟩ := hr0
+  rw [hF] at hF17 hinv0
+  simp only [core.result.Result.Insts.CoreOpsTry.branch, bind_ok]
+  -- `a`
+  step with decode_fixed_part.fixed_spec U64.Insts.LibsszDecodeSszDecode Desc.uint64
+    (fun x => .uint x.val) 8#usize rfl rfl (fun s' => U64.from_ssz_bytes.spec s') cd s 17 0 [] 0
+    hinv0 (by simp; omega) as ⟨ r1, d1, hr1e, hr1o ⟩
+  rw [show (0:Nat) + 8 = 8 from rfl] at hr1e hr1o
+  have hu : deserialize Desc.uint64 ((bytes s.val).extract 0 8) =
+      .ok (.uint (readUint ((bytes s.val).extract 0 8) 0 8)) := by
+    have : ((bytes s.val).extract 0 8).size = 8 := by simp [bytes_size]; omega
+    rw [deserialize.eq_def]; simp only [Desc.uint64, this, bne_self_eq_false]; rfl
+  rcases r1 with o1 | e1
+  swap
+  · have := hr1e e1 rfl; rw [hu] at this; simp [Agrees] at this
+  obtain ⟨a, rfl, -, hinv1⟩ := hr1o _ rfl
+  simp only [bind_ok]
+  -- `b`: the first offset
+  step with decode_fixed_part.first_spec
+    (alloc.vec.Vec.Insts.LibsszDecodeSszDecode U8.Insts.LibsszDecodeSszDecode) rfl
+    d1 s 17 8 0 hinv1 (by omega) (by omega) as ⟨ r2, d2, hr2 ⟩
+  rcases r2 with o2 | e2
+  swap
+  · exact absurd h1 hr2.1
+  obtain ⟨rfl, -, hinv2⟩ := hr2
+  simp only [bind_ok]
+  rw [show (8:Nat) + 4 = 12 from rfl] at hinv2
+  -- `c`
+  step with decode_fixed_part.fixed_spec Bool.Insts.LibsszDecodeSszDecode .bool Value.bool
+    1#usize rfl rfl (fun s' => Bool.from_ssz_bytes.spec s') d2 s 17 12 [17] 0 hinv2
+    (by simp; omega) as ⟨ r3, d3, hr3e, hr3o ⟩
+  rw [show (12:Nat) + 1 = 13 from rfl] at hr3e hr3o
+  rcases r3 with o3 | e3
+  swap
+  · obtain ⟨e', he', -⟩ := Agrees.err_eq (hr3e e3 rfl)
+    obtain ⟨v, hv⟩ := bool_extract_ok (bytes s.val) (by simp; omega) hc
+    rw [hv] at he'; cases he'
+  obtain ⟨c, rfl, -, hinv3⟩ := hr3o _ rfl
+  simp only [bind_ok]
+  -- `d`: the second offset
+  step with decode_fixed_part.next_spec
+    (alloc.vec.Vec.Insts.LibsszDecodeSszDecode U16.Insts.LibsszDecodeSszDecode) rfl
+    d3 s 17 13 [17] 0 hinv3 (by simp) (by omega) (by simp; scalar_tac) as ⟨ r4, d4, hr4 ⟩
+  rcases r4 with o4 | e4
+  swap
+  · simp only [List.getLast_singleton] at hr4
+    rcases hr4 with ⟨hlt, -⟩ | ⟨-, hgt, -⟩ <;> omega
+  obtain ⟨rfl, -, hle, hinv4⟩ := hr4
+  simp only [bind_ok]
+  simp only [show (13:Nat) + 4 = 17 from rfl, List.singleton_append] at hinv4
+  -- variable-part pass: `a` is already done
+  step with decode_variable_part.fixed_spec U64.Insts.LibsszDecodeSszDecode rfl d4 a
+    as ⟨ r5, d5, hr5, hd5 ⟩
+  subst hr5 hd5
+  simp only [bind_ok]
+  -- `b`
+  step with decode_variable_part.ok_spec
+    (alloc.vec.Vec.Insts.LibsszDecodeSszDecode U8.Insts.LibsszDecodeSszDecode) rfl
+    d5 none s 17 17 [17, readUint (bytes s.val) 13 4] 0 hinv4
+    (by simp) (readUint (bytes s.val) 13 4) (by simp) (by simp; omega) (by omega)
+    (fun s' _ => U8.vec_from_ssz_bytes_ok s')
+    as ⟨ r6, d6, vb, hvb, hinv6 ⟩
+  subst hvb
+  simp only [bind_ok]
+  -- `c` is already done
+  step with decode_variable_part.fixed_spec Bool.Insts.LibsszDecodeSszDecode rfl d6 c
+    as ⟨ r7, d7, hr7, hd7 ⟩
+  subst hr7 hd7
+  simp only [bind_ok]
+  -- `d`
+  step with decode_variable_part.ok_spec
+    (alloc.vec.Vec.Insts.LibsszDecodeSszDecode U16.Insts.LibsszDecodeSszDecode) rfl
+    d7 none s 17 17 [17, readUint (bytes s.val) 13 4] 1 hinv6
+    (by simp) s.length (by simp) (by simp; omega) (le_refl _)
+    (fun s' hs' => U16.vec_from_ssz_bytes_ok s' (by
+      simp only [List.getElem_cons_succ, List.getElem_cons_zero] at hs'
+      rw [hs']; exact hd))
+    as ⟨ r8, d8, vd, hvd, hinv8 ⟩
+  subst hvd
+  simp only [bind_ok, WP.spec_ok]
+  exact ⟨_, rfl⟩
+
+/-- **EthLib rejects** every container input of 2³² bytes or more. -/
+private theorem eth_decode_overflow (names : List String) (data : Bytes)
+    (hsz : 2 ^ 32 ≤ data.size) :
+    deserialize (.container names exFields) data = .error (.offsetOverflow data.size) := by
+  rw [deserialize, deserializeStruct, structSlots]
+  simp only [show data.size ≥ 2 ^ (8 * bytesPerOffset) by simp [bytesPerOffset]; omega,
+    ↓reduceIte]
+  rfl
+
+/-- **The 4 GiB divergence in `ContainerDecoder`**: on an input of 2³² bytes or more whose header
+is valid (first offset 17, a later second offset, a `c` byte of 0 or 1) and whose last field has
+an even size, libssz decodes the example while EthLib rejects it (`offsetOverflow`).
+
+`ContainerDecoder` checks each offset against the input, but not the total size.
+
+With a 32-bit `usize` no such input exists; on 64 bits it is a real difference. -/
+theorem Example.decode_diverges (names : List String) (s : Slice Std.U8)
+    (hs : 2 ^ 32 ≤ s.length) (h1 : readUint (bytes s.val) 8 4 = 17)
+    (hc : (bytes s.val)[12]! ≤ 1) (h2 : 17 ≤ readUint (bytes s.val) 13 4)
+    (hd : (s.length - readUint (bytes s.val) 13 4) % 2 = 0) :
+    verif_example.Example.Insts.LibsszDecodeSszDecode.from_ssz_bytes s ⦃ r =>
+      (∃ v, r = .Ok v) ∧
+      deserialize (.container names exFields) (bytes s.val) =
+        .error (.offsetOverflow s.length) ⦄ := by
+  apply WP.spec_mono (Example.from_ssz_bytes_ok s hs h1 hc h2 hd)
+  intro r hr
+  exact ⟨hr, by rw [eth_decode_overflow names _ (by rw [bytes_size]; exact hs), bytes_size]⟩
+
 end Libssz.Proofs

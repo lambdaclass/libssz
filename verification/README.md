@@ -31,7 +31,7 @@ terminates without panicking and its result `r` satisfies `P`. `P` compares `r` 
 | `ExecutionPayloadBid` (heze) encode and decode: a progressive container encodes as a container (EIP-7495) | `ExecutionPayloadBid.encode.agrees`, `ExecutionPayloadBid.from_ssz_bytes.spec`, … | `Libssz/SszTypes/Proofs/BidCodec.lean` |
 | `ExecutionPayload` (capella) encode and decode, with lists of byte lists and of `Withdrawal`; encode of a `Vec` of any fixed-size item, given the encode of a slice of items | `ExecutionPayload.encode.agrees`, `ExecutionPayload.from_ssz_bytes.spec`, `encode_fixed_list.spec`, … | `Libssz/SszTypes/Proofs/PayloadCodec.lean` |
 
-`Axioms.lean` lists the main theorems (401) and prints their axioms: only Lean's standard ones
+`Axioms.lean` lists the main theorems (402) and prints their axioms: only Lean's standard ones
 (`propext`, `Classical.choice`, `Quot.sound`), no `sorry`. `make proofs` runs it and fails if
 any theorem is missing or uses another axiom (`scripts/check_axioms.py`).
 
@@ -46,9 +46,6 @@ How to read the statements:
   condition and no size bound: for `SszBitlist`, `8 ×` the length must fit in a `usize`; for
   `ProgressiveBitlist`, the bit count must be below `usize::MAX`. Encode statements say that
   EthLib accepts the value and libssz writes exactly its bytes.
-* Above 4 GiB, the container decoder does not check the total size either, so libssz may accept
-  a container input, such as an `ExecutionPayload`, that EthLib rejects (`offsetOverflow`).
-  This is read from the code, not proven.
 
 The containers in `crates/*/src/verif_example.rs` (behind the `verif-example` feature, not part
 of the API) exist for these proofs: Charon translates exactly the code that `#[derive]`
@@ -59,8 +56,9 @@ generates for them.
 * **Decode of inputs of 4 GiB or more.** EthLib rejects every byte list, byte vector, list,
   progressive list, vector, container or progressive container input of 2³² bytes or more
   (`offsetOverflow`), even a list of fixed-size items, which has no offsets. libssz accepts it,
-  in a list, a progressive list or a vector. `U64.decode_list_diverges`,
-  `ProgressiveListU64.decode_diverges`.
+  in a list, a progressive list, a vector or a container with variable-size fields (proven for
+  the example container), whose decoder checks each offset but not the total size.
+  `U64.decode_list_diverges`, `ProgressiveListU64.decode_diverges`, `Example.decode_diverges`.
 * **Decode of a progressive bitlist of `usize::MAX` bits or more.** libssz caps the bit count at
   `usize::MAX - 1`, so that the delimiter still fits, and refuses more; EthLib has no cap. That
   takes an input of at least `(usize::MAX + 1) / 8` bytes (2⁶¹ on 64-bit).
