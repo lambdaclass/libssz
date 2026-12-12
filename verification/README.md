@@ -28,9 +28,9 @@ terminates without panicking and its result `r` satisfies `P`. `P` compares `r` 
 | `ProgressiveList` (EIP-7916), without a limit: decode generic in the item; encode of `u8`, `u64` and `[u8; M]` items; `hash_tree_root` of `u64` items, and generic in composite items | `ProgressiveList.from_ssz_bytes.spec`, `ProgressiveListU64.hash_tree_root.spec`, `ProgressiveList.composite_root`, … | `Libssz/SszTypes/Proofs/Progressive.lean` |
 | `ProgressiveBitlist` (EIP-7916): encode, decode and `hash_tree_root` | `ProgressiveBitlist.from_ssz_bytes.spec`, `ProgressiveBitlist.ssz_append.spec`, `ProgressiveBitlist.hash_tree_root.spec` | `Libssz/SszTypes/Proofs/ProgressiveBits.lean` |
 | progressive containers (EIP-7495), on the code `#[derive]` generates: one field, gaps, and `ExecutionPayloadBid` (heze) | `ExecutionPayloadBid.hash_tree_root.spec`, `ProgressiveSingleList.hash_tree_root.spec`, … | `Libssz/SszTypes/Proofs/ProgressiveContainers.lean` |
-| `ExecutionPayload` (capella) encode, with lists of byte lists and of `Withdrawal`; encode of a `Vec` of any fixed-size item, given the encode of a slice of items | `ExecutionPayload.encode.agrees`, `Withdrawal.encode.agrees`, `encode_fixed_list.spec` | `Libssz/SszTypes/Proofs/PayloadCodec.lean` |
+| `ExecutionPayload` (capella) encode and decode, with lists of byte lists and of `Withdrawal`; encode of a `Vec` of any fixed-size item, given the encode of a slice of items | `ExecutionPayload.encode.agrees`, `ExecutionPayload.from_ssz_bytes.spec`, `encode_fixed_list.spec`, … | `Libssz/SszTypes/Proofs/PayloadCodec.lean` |
 
-`Axioms.lean` lists the main theorems (390) and prints their axioms: only Lean's standard ones
+`Axioms.lean` lists the main theorems (392) and prints their axioms: only Lean's standard ones
 (`propext`, `Classical.choice`, `Quot.sound`), no `sorry`. `make proofs` runs it and fails if
 any theorem is missing or uses another axiom (`scripts/check_axioms.py`).
 
@@ -45,6 +45,9 @@ How to read the statements:
   condition and no size bound: for `SszBitlist`, `8 ×` the length must fit in a `usize`; for
   `ProgressiveBitlist`, the bit count must be below `usize::MAX`. Encode statements say that
   EthLib accepts the value and libssz writes exactly its bytes.
+* Above 4 GiB, the container decoder does not check the total size either, so libssz may accept
+  a container input, such as an `ExecutionPayload`, that EthLib rejects (`offsetOverflow`).
+  This is read from the code, not proven.
 
 The containers in `crates/*/src/verif_example.rs` (behind the `verif-example` feature, not part
 of the API) exist for these proofs: Charon translates exactly the code that `#[derive]`
@@ -184,7 +187,7 @@ other `axiom` is left.
 ## Out of scope
 
 * Encode and decode of other containers with lists (`BeaconBlock`, `BeaconState`): only their
-  roots are proven. `ExecutionPayload` has no decode: it does not derive `SszDecode`.
+  roots are proven.
 * Encode of `SszVector` and `ProgressiveList` of items other than `u8`, `u64` and `[u8; M]`.
   For `SszList`, other fixed-size items need a proof of their `ssz_append_fixed_slice`.
 * Vectors of length 0, which SSZ does not have: libssz accepts only the empty input, and EthLib

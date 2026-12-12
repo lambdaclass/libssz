@@ -20,6 +20,12 @@ set_option maxHeartbeats 1000000
 /- You can set the `maxRecDepth` value with the `-max-recdepth` CLI option -/
 set_option maxRecDepth 2048
 
+/- [libssz::decode::ContainerDecoder]
+    Source: 'crates/ssz/src/decode.rs', lines 588:0-588:31
+    Name pattern: [libssz::decode::ContainerDecoder]
+    Visibility: public -/
+/- Link: this is `_root_.libssz_codec.decode.ContainerDecoder`, from the codec extraction; the code below names it that way. -/
+
 /- [libssz::encode::ContainerEncoder]
     Source: 'crates/ssz/src/encode.rs', lines 632:0-632:31
     Name pattern: [libssz::encode::ContainerEncoder]

@@ -44,6 +44,120 @@ abbrev libssz.decode.SszDecode.ssz_decode_fixed_vec.default
     _root_.libssz_codec.error.DecodeError) :=
   _root_.libssz_codec.decode.SszDecode.ssz_decode_fixed_vec.default (Self := Self) (SszDecodeInst := SszDecodeInst)
 
+/-- [libssz::decode::{impl libssz::decode::SszDecode for u8}::ssz_decode_fixed_vec]:
+    Source: 'crates/ssz/src/decode.rs', lines 115:4-115:75
+    Name pattern: [libssz::decode::{libssz::decode::SszDecode<u8>}::ssz_decode_fixed_vec]
+    Visibility: public -/
+/- Link: the same Rust declaration as `libssz_codec.U8.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec`, from the codec extraction. -/
+abbrev U8.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec
+  :
+  Slice Std.U8 → Result (core.result.Result (alloc.vec.Vec Std.U8)
+    _root_.libssz_codec.error.DecodeError) :=
+  _root_.libssz_codec.U8.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec
+
+/-- [libssz::decode::{impl libssz::decode::SszDecode for u8}::from_ssz_bytes]:
+    Source: 'crates/ssz/src/decode.rs', lines 108:4-108:64
+    Name pattern: [libssz::decode::{libssz::decode::SszDecode<u8>}::from_ssz_bytes]
+    Visibility: public -/
+/- Link: the same Rust declaration as `libssz_codec.U8.Insts.LibsszDecodeSszDecode.from_ssz_bytes`, from the codec extraction. -/
+abbrev U8.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  :
+  Slice Std.U8 → Result (core.result.Result Std.U8 _root_.libssz_codec.error.DecodeError) :=
+  _root_.libssz_codec.U8.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+
+/-- [libssz::decode::{impl libssz::decode::SszDecode for u8}::fixed_size]:
+    Source: 'crates/ssz/src/decode.rs', lines 104:4-104:28
+    Name pattern: [libssz::decode::{libssz::decode::SszDecode<u8>}::fixed_size]
+    Visibility: public -/
+/- Link: the same Rust declaration as `libssz_codec.U8.Insts.LibsszDecodeSszDecode.fixed_size`, from the codec extraction. -/
+abbrev U8.Insts.LibsszDecodeSszDecode.fixed_size : Result Std.Usize :=
+  _root_.libssz_codec.U8.Insts.LibsszDecodeSszDecode.fixed_size
+
+/-- [libssz::decode::{impl libssz::decode::SszDecode for u8}::is_fixed_size]:
+    Source: 'crates/ssz/src/decode.rs', lines 100:4-100:30
+    Name pattern: [libssz::decode::{libssz::decode::SszDecode<u8>}::is_fixed_size]
+    Visibility: public -/
+/- Link: the same Rust declaration as `libssz_codec.U8.Insts.LibsszDecodeSszDecode.is_fixed_size`, from the codec extraction. -/
+abbrev U8.Insts.LibsszDecodeSszDecode.is_fixed_size : Result Bool :=
+  _root_.libssz_codec.U8.Insts.LibsszDecodeSszDecode.is_fixed_size
+
+/-- [libssz::decode::{impl libssz::decode::SszDecode for u64}::ssz_decode_fixed_vec]:
+    Source: 'crates/ssz/src/decode.rs', lines 201:4-201:75
+    Name pattern: [libssz::decode::{libssz::decode::SszDecode<u64>}::ssz_decode_fixed_vec]
+    Visibility: public -/
+/- Link: the same Rust declaration as `libssz_codec.U64.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec`, from the codec extraction. -/
+abbrev U64.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec
+  :
+  Slice Std.U8 → Result (core.result.Result (alloc.vec.Vec Std.U64)
+    _root_.libssz_codec.error.DecodeError) :=
+  _root_.libssz_codec.U64.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec
+
+/-- [libssz::decode::{impl libssz::decode::SszDecode for u64}::from_ssz_bytes]:
+    Source: 'crates/ssz/src/decode.rs', lines 193:4-193:64
+    Name pattern: [libssz::decode::{libssz::decode::SszDecode<u64>}::from_ssz_bytes]
+    Visibility: public -/
+/- Link: the same Rust declaration as `libssz_codec.U64.Insts.LibsszDecodeSszDecode.from_ssz_bytes`, from the codec extraction. -/
+abbrev U64.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  :
+  Slice Std.U8 → Result (core.result.Result Std.U64 _root_.libssz_codec.error.DecodeError) :=
+  _root_.libssz_codec.U64.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+
+/-- [libssz::decode::{impl libssz::decode::SszDecode for u64}::fixed_size]:
+    Source: 'crates/ssz/src/decode.rs', lines 189:4-189:28
+    Name pattern: [libssz::decode::{libssz::decode::SszDecode<u64>}::fixed_size]
+    Visibility: public -/
+/- Link: the same Rust declaration as `libssz_codec.U64.Insts.LibsszDecodeSszDecode.fixed_size`, from the codec extraction. -/
+abbrev U64.Insts.LibsszDecodeSszDecode.fixed_size : Result Std.Usize :=
+  _root_.libssz_codec.U64.Insts.LibsszDecodeSszDecode.fixed_size
+
+/-- [libssz::decode::{impl libssz::decode::SszDecode for u64}::is_fixed_size]:
+    Source: 'crates/ssz/src/decode.rs', lines 185:4-185:30
+    Name pattern: [libssz::decode::{libssz::decode::SszDecode<u64>}::is_fixed_size]
+    Visibility: public -/
+/- Link: the same Rust declaration as `libssz_codec.U64.Insts.LibsszDecodeSszDecode.is_fixed_size`, from the codec extraction. -/
+abbrev U64.Insts.LibsszDecodeSszDecode.is_fixed_size : Result Bool :=
+  _root_.libssz_codec.U64.Insts.LibsszDecodeSszDecode.is_fixed_size
+
+/-- [libssz::decode::{impl libssz::decode::SszDecode for [u8; N]}::ssz_decode_fixed_vec]:
+    Source: 'crates/ssz/src/decode.rs', lines 343:4-343:75
+    Name pattern: [libssz::decode::{libssz::decode::SszDecode<[u8; @N]>}::ssz_decode_fixed_vec]
+    Visibility: public -/
+/- Link: the same Rust declaration as `libssz_codec.ArrayU8N.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec`, from the codec extraction. -/
+abbrev ArrayU8N.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec
+  (N : Std.Usize) :
+  Slice Std.U8 → Result (core.result.Result (alloc.vec.Vec (Array Std.U8 N))
+    _root_.libssz_codec.error.DecodeError) :=
+  _root_.libssz_codec.ArrayU8N.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec (N := N)
+
+/-- [libssz::decode::{impl libssz::decode::SszDecode for [u8; N]}::from_ssz_bytes]:
+    Source: 'crates/ssz/src/decode.rs', lines 338:4-338:64
+    Name pattern: [libssz::decode::{libssz::decode::SszDecode<[u8; @N]>}::from_ssz_bytes]
+    Visibility: public -/
+/- Link: the same Rust declaration as `libssz_codec.ArrayU8N.Insts.LibsszDecodeSszDecode.from_ssz_bytes`, from the codec extraction. -/
+abbrev ArrayU8N.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  (N : Std.Usize) :
+  Slice Std.U8 → Result (core.result.Result (Array Std.U8 N)
+    _root_.libssz_codec.error.DecodeError) :=
+  _root_.libssz_codec.ArrayU8N.Insts.LibsszDecodeSszDecode.from_ssz_bytes (N := N)
+
+/-- [libssz::decode::{impl libssz::decode::SszDecode for [u8; N]}::fixed_size]:
+    Source: 'crates/ssz/src/decode.rs', lines 334:4-334:28
+    Name pattern: [libssz::decode::{libssz::decode::SszDecode<[u8; @N]>}::fixed_size]
+    Visibility: public -/
+/- Link: the same Rust declaration as `libssz_codec.ArrayU8N.Insts.LibsszDecodeSszDecode.fixed_size`, from the codec extraction. -/
+abbrev ArrayU8N.Insts.LibsszDecodeSszDecode.fixed_size
+  (N : Std.Usize) : Result Std.Usize :=
+  _root_.libssz_codec.ArrayU8N.Insts.LibsszDecodeSszDecode.fixed_size (N := N)
+
+/-- [libssz::decode::{impl libssz::decode::SszDecode for [u8; N]}::is_fixed_size]:
+    Source: 'crates/ssz/src/decode.rs', lines 330:4-330:30
+    Name pattern: [libssz::decode::{libssz::decode::SszDecode<[u8; @N]>}::is_fixed_size]
+    Visibility: public -/
+/- Link: the same Rust declaration as `libssz_codec.ArrayU8N.Insts.LibsszDecodeSszDecode.is_fixed_size`, from the codec extraction. -/
+abbrev ArrayU8N.Insts.LibsszDecodeSszDecode.is_fixed_size
+  (N : Std.Usize) : Result Bool :=
+  _root_.libssz_codec.ArrayU8N.Insts.LibsszDecodeSszDecode.is_fixed_size (N := N)
+
 /-- [libssz::decode::{impl libssz::decode::SszDecode for alloc::vec::Vec<T>}::from_ssz_bytes]:
     Source: 'crates/ssz/src/decode.rs', lines 361:4-361:64
     Name pattern: [libssz::decode::{libssz::decode::SszDecode<alloc::vec::Vec<@T>>}::from_ssz_bytes]
@@ -76,6 +190,39 @@ abbrev libssz.decode.decode_vector
   Slice Std.U8 → Std.Usize → Result (core.result.Result (alloc.vec.Vec T)
     _root_.libssz_codec.error.DecodeError) :=
   _root_.libssz_codec.decode.decode_vector (T := T) (SszDecodeInst := SszDecodeInst)
+
+/-- [libssz::decode::{libssz::decode::ContainerDecoder<'a>}::new]:
+    Source: 'crates/ssz/src/decode.rs', lines 608:4-608:83
+    Name pattern: [libssz::decode::{libssz::decode::ContainerDecoder<'a>}::new]
+    Visibility: public -/
+/- Link: the same Rust declaration as `libssz_codec.decode.ContainerDecoder.new`, from the codec extraction. -/
+abbrev libssz.decode.ContainerDecoder.new
+  :
+  Slice Std.U8 → Std.Usize → Result (core.result.Result
+    _root_.libssz_codec.decode.ContainerDecoder _root_.libssz_codec.error.DecodeError) :=
+  _root_.libssz_codec.decode.ContainerDecoder.new
+
+/-- [libssz::decode::{libssz::decode::ContainerDecoder<'a>}::decode_fixed_part]:
+    Source: 'crates/ssz/src/decode.rs', lines 722:4-722:87
+    Name pattern: [libssz::decode::{libssz::decode::ContainerDecoder<'a>}::decode_fixed_part]
+    Visibility: public -/
+/- Link: the same Rust declaration as `libssz_codec.decode.ContainerDecoder.decode_fixed_part`, from the codec extraction. -/
+abbrev libssz.decode.ContainerDecoder.decode_fixed_part
+  {T : Type} (SszDecodeInst : _root_.libssz_codec.decode.SszDecode T) :
+  _root_.libssz_codec.decode.ContainerDecoder → Result ((core.result.Result (Option T)
+    _root_.libssz_codec.error.DecodeError) × _root_.libssz_codec.decode.ContainerDecoder) :=
+  _root_.libssz_codec.decode.ContainerDecoder.decode_fixed_part (T := T) (SszDecodeInst := SszDecodeInst)
+
+/-- [libssz::decode::{libssz::decode::ContainerDecoder<'a>}::decode_variable_part]:
+    Source: 'crates/ssz/src/decode.rs', lines 734:4-737:31
+    Name pattern: [libssz::decode::{libssz::decode::ContainerDecoder<'a>}::decode_variable_part]
+    Visibility: public -/
+/- Link: the same Rust declaration as `libssz_codec.decode.ContainerDecoder.decode_variable_part`, from the codec extraction. -/
+abbrev libssz.decode.ContainerDecoder.decode_variable_part
+  {T : Type} (SszDecodeInst : _root_.libssz_codec.decode.SszDecode T) :
+  _root_.libssz_codec.decode.ContainerDecoder → Option T → Result ((core.result.Result T
+    _root_.libssz_codec.error.DecodeError) × _root_.libssz_codec.decode.ContainerDecoder) :=
+  _root_.libssz_codec.decode.ContainerDecoder.decode_variable_part (T := T) (SszDecodeInst := SszDecodeInst)
 
 /-- [libssz::encode::SszEncode::to_ssz]:
     Source: 'crates/ssz/src/encode.rs', lines 24:4-24:31

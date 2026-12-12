@@ -22,6 +22,28 @@ set_option maxRecDepth 2048
 
 namespace libssz_types
 
+/-- Trait implementation: [libssz::decode::{impl libssz::decode::SszDecode for u8}]
+    Source: 'crates/ssz/src/decode.rs', lines 98:0-98:21
+    Name pattern: [libssz::decode::SszDecode<u8>] -/
+/- Link: the same Rust declaration as `libssz_codec.U8.Insts.LibsszDecodeSszDecode`, from the codec extraction. -/
+abbrev U8.Insts.LibsszDecodeSszDecode : _root_.libssz_codec.decode.SszDecode Std.U8 :=
+  _root_.libssz_codec.U8.Insts.LibsszDecodeSszDecode
+
+/-- Trait implementation: [libssz::decode::{impl libssz::decode::SszDecode for u64}]
+    Source: 'crates/ssz/src/decode.rs', lines 183:0-183:22
+    Name pattern: [libssz::decode::SszDecode<u64>] -/
+/- Link: the same Rust declaration as `libssz_codec.U64.Insts.LibsszDecodeSszDecode`, from the codec extraction. -/
+abbrev U64.Insts.LibsszDecodeSszDecode : _root_.libssz_codec.decode.SszDecode Std.U64 :=
+  _root_.libssz_codec.U64.Insts.LibsszDecodeSszDecode
+
+/-- Trait implementation: [libssz::decode::{impl libssz::decode::SszDecode for [u8; N]}]
+    Source: 'crates/ssz/src/decode.rs', lines 328:0-328:42
+    Name pattern: [libssz::decode::SszDecode<[u8; @N]>] -/
+/- Link: the same Rust declaration as `libssz_codec.ArrayU8N.Insts.LibsszDecodeSszDecode`, from the codec extraction. -/
+abbrev ArrayU8N.Insts.LibsszDecodeSszDecode (N : Std.Usize) :
+  _root_.libssz_codec.decode.SszDecode (Array Std.U8 N) :=
+  _root_.libssz_codec.ArrayU8N.Insts.LibsszDecodeSszDecode (N := N)
+
 /-- Trait implementation: [libssz::encode::{impl libssz::encode::SszEncode for u8}]
     Source: 'crates/ssz/src/encode.rs', lines 254:0-254:21
     Name pattern: [libssz::encode::SszEncode<u8>] -/
@@ -4173,6 +4195,467 @@ impl_def verif_example.Withdrawal.Insts.LibsszEncodeSszEncode :
     verif_example.Withdrawal.Insts.LibsszEncodeSszEncode
 }
 
+/-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::Withdrawal}::is_fixed_size]:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 81:34-81:43
+    Visibility: public -/
+def verif_example.Withdrawal.Insts.LibsszDecodeSszDecode.is_fixed_size
+  : Result Bool := do
+  let b ← U64.Insts.LibsszDecodeSszDecode.is_fixed_size
+  if b
+  then
+    if b
+    then
+      let b1 ← ArrayU8N.Insts.LibsszDecodeSszDecode.is_fixed_size 20#usize
+      if b1
+      then ok b
+      else ok false
+    else ok false
+  else ok false
+
+/-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::Withdrawal}::fixed_size]:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 81:34-81:43
+    Visibility: public -/
+def verif_example.Withdrawal.Insts.LibsszDecodeSszDecode.fixed_size
+  : Result Std.Usize := do
+  let b ← verif_example.Withdrawal.Insts.LibsszDecodeSszDecode.is_fixed_size
+  if b
+  then
+    let i ← U64.Insts.LibsszDecodeSszDecode.fixed_size
+    let i1 ← 0#usize + i
+    let i2 ← i1 + i
+    let i3 ← ArrayU8N.Insts.LibsszDecodeSszDecode.fixed_size 20#usize
+    let i4 ← i2 + i3
+    i4 + i
+  else ok 0#usize
+
+/-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::Withdrawal}::from_ssz_bytes]:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 81:34-81:43
+    Visibility: public -/
+def verif_example.Withdrawal.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  (bytes : Slice Std.U8) :
+  Result (core.result.Result verif_example.Withdrawal _root_.libssz_codec.error.DecodeError)
+  := do
+  let b ← verif_example.Withdrawal.Insts.LibsszDecodeSszDecode.is_fixed_size
+  if b
+  then
+    let expected ←
+      verif_example.Withdrawal.Insts.LibsszDecodeSszDecode.fixed_size
+    let i := Slice.len bytes
+    if i != expected
+    then
+      let i1 := Slice.len bytes
+      ok (core.result.Result.Err (_root_.libssz_codec.error.DecodeError.InvalidFixedLength
+        expected i1))
+    else
+      let i1 ← U64.Insts.LibsszDecodeSszDecode.fixed_size
+      let (slice, rest) ← core.slice.Slice.split_at bytes i1
+      let r ← U64.Insts.LibsszDecodeSszDecode.from_ssz_bytes slice
+      let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+      match cf with
+      | core.ops.control_flow.ControlFlow.Continue val =>
+        let (slice1, rest1) ← core.slice.Slice.split_at rest i1
+        let r1 ← U64.Insts.LibsszDecodeSszDecode.from_ssz_bytes slice1
+        let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r1
+        match cf1 with
+        | core.ops.control_flow.ControlFlow.Continue val1 =>
+          let i2 ← ArrayU8N.Insts.LibsszDecodeSszDecode.fixed_size 20#usize
+          let (slice2, rest2) ← core.slice.Slice.split_at rest1 i2
+          let r2 ←
+            ArrayU8N.Insts.LibsszDecodeSszDecode.from_ssz_bytes 20#usize slice2
+          let cf2 ← core.result.Result.Insts.CoreOpsTry.branch r2
+          match cf2 with
+          | core.ops.control_flow.ControlFlow.Continue val2 =>
+            let (slice3, _) ← core.slice.Slice.split_at rest2 i1
+            let r3 ← U64.Insts.LibsszDecodeSszDecode.from_ssz_bytes slice3
+            let cf3 ← core.result.Result.Insts.CoreOpsTry.branch r3
+            match cf3 with
+            | core.ops.control_flow.ControlFlow.Continue val3 =>
+              ok (core.result.Result.Ok
+                {
+                  index := val,
+                  validator_index := val1,
+                  address := val2,
+                  amount := val3
+                })
+            | core.ops.control_flow.ControlFlow.Break residual =>
+              core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                verif_example.Withdrawal (core.convert.FromSame
+                _root_.libssz_codec.error.DecodeError) residual
+          | core.ops.control_flow.ControlFlow.Break residual =>
+            core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+              verif_example.Withdrawal (core.convert.FromSame
+              _root_.libssz_codec.error.DecodeError) residual
+        | core.ops.control_flow.ControlFlow.Break residual =>
+          core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+            verif_example.Withdrawal (core.convert.FromSame
+            _root_.libssz_codec.error.DecodeError) residual
+      | core.ops.control_flow.ControlFlow.Break residual =>
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+          verif_example.Withdrawal (core.convert.FromSame
+          _root_.libssz_codec.error.DecodeError) residual
+  else
+    let b1 ← U64.Insts.LibsszDecodeSszDecode.is_fixed_size
+    let i ←
+      if b1
+      then U64.Insts.LibsszDecodeSszDecode.fixed_size
+      else ok 4#usize
+    let i1 ← 0#usize + i
+    let i2 ←
+      if b1
+      then U64.Insts.LibsszDecodeSszDecode.fixed_size
+      else ok 4#usize
+    let i3 ← i1 + i2
+    let b2 ← ArrayU8N.Insts.LibsszDecodeSszDecode.is_fixed_size 20#usize
+    let i4 ←
+      if b2
+      then ArrayU8N.Insts.LibsszDecodeSszDecode.fixed_size 20#usize
+      else ok 4#usize
+    let i5 ← i3 + i4
+    let i6 ←
+      if b1
+      then U64.Insts.LibsszDecodeSszDecode.fixed_size
+      else ok 4#usize
+    let fixed_part_len ← i5 + i6
+    let r ← libssz.decode.ContainerDecoder.new bytes fixed_part_len
+    let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+    match cf with
+    | core.ops.control_flow.ControlFlow.Continue val =>
+      let (r1, val1) ←
+        libssz.decode.ContainerDecoder.decode_fixed_part
+          U64.Insts.LibsszDecodeSszDecode val
+      let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r1
+      match cf1 with
+      | core.ops.control_flow.ControlFlow.Continue val2 =>
+        let (r2, val3) ←
+          libssz.decode.ContainerDecoder.decode_fixed_part
+            U64.Insts.LibsszDecodeSszDecode val1
+        let cf2 ← core.result.Result.Insts.CoreOpsTry.branch r2
+        match cf2 with
+        | core.ops.control_flow.ControlFlow.Continue val4 =>
+          let (r3, val5) ←
+            libssz.decode.ContainerDecoder.decode_fixed_part
+              (ArrayU8N.Insts.LibsszDecodeSszDecode 20#usize) val3
+          let cf3 ← core.result.Result.Insts.CoreOpsTry.branch r3
+          match cf3 with
+          | core.ops.control_flow.ControlFlow.Continue val6 =>
+            let (r4, val7) ←
+              libssz.decode.ContainerDecoder.decode_fixed_part
+                U64.Insts.LibsszDecodeSszDecode val5
+            let cf4 ← core.result.Result.Insts.CoreOpsTry.branch r4
+            match cf4 with
+            | core.ops.control_flow.ControlFlow.Continue val8 =>
+              let (r5, val9) ←
+                libssz.decode.ContainerDecoder.decode_variable_part
+                  U64.Insts.LibsszDecodeSszDecode val7 val2
+              let cf5 ← core.result.Result.Insts.CoreOpsTry.branch r5
+              match cf5 with
+              | core.ops.control_flow.ControlFlow.Continue val10 =>
+                let (r6, val11) ←
+                  libssz.decode.ContainerDecoder.decode_variable_part
+                    U64.Insts.LibsszDecodeSszDecode val9 val4
+                let cf6 ← core.result.Result.Insts.CoreOpsTry.branch r6
+                match cf6 with
+                | core.ops.control_flow.ControlFlow.Continue val12 =>
+                  let (r7, val13) ←
+                    libssz.decode.ContainerDecoder.decode_variable_part
+                      (ArrayU8N.Insts.LibsszDecodeSszDecode 20#usize) val11
+                      val6
+                  let cf7 ← core.result.Result.Insts.CoreOpsTry.branch r7
+                  match cf7 with
+                  | core.ops.control_flow.ControlFlow.Continue val14 =>
+                    let (r8, _) ←
+                      libssz.decode.ContainerDecoder.decode_variable_part
+                        U64.Insts.LibsszDecodeSszDecode val13 val8
+                    let cf8 ← core.result.Result.Insts.CoreOpsTry.branch r8
+                    match cf8 with
+                    | core.ops.control_flow.ControlFlow.Continue val15 =>
+                      ok (core.result.Result.Ok
+                        {
+                          index := val10,
+                          validator_index := val12,
+                          address := val14,
+                          amount := val15
+                        })
+                    | core.ops.control_flow.ControlFlow.Break residual =>
+                      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                        verif_example.Withdrawal (core.convert.FromSame
+                        _root_.libssz_codec.error.DecodeError) residual
+                  | core.ops.control_flow.ControlFlow.Break residual =>
+                    core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                      verif_example.Withdrawal (core.convert.FromSame
+                      _root_.libssz_codec.error.DecodeError) residual
+                | core.ops.control_flow.ControlFlow.Break residual =>
+                  core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                    verif_example.Withdrawal (core.convert.FromSame
+                    _root_.libssz_codec.error.DecodeError) residual
+              | core.ops.control_flow.ControlFlow.Break residual =>
+                core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                  verif_example.Withdrawal (core.convert.FromSame
+                  _root_.libssz_codec.error.DecodeError) residual
+            | core.ops.control_flow.ControlFlow.Break residual =>
+              core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                verif_example.Withdrawal (core.convert.FromSame
+                _root_.libssz_codec.error.DecodeError) residual
+          | core.ops.control_flow.ControlFlow.Break residual =>
+            core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+              verif_example.Withdrawal (core.convert.FromSame
+              _root_.libssz_codec.error.DecodeError) residual
+        | core.ops.control_flow.ControlFlow.Break residual =>
+          core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+            verif_example.Withdrawal (core.convert.FromSame
+            _root_.libssz_codec.error.DecodeError) residual
+      | core.ops.control_flow.ControlFlow.Break residual =>
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+          verif_example.Withdrawal (core.convert.FromSame
+          _root_.libssz_codec.error.DecodeError) residual
+    | core.ops.control_flow.ControlFlow.Break residual =>
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+        verif_example.Withdrawal (core.convert.FromSame
+        _root_.libssz_codec.error.DecodeError) residual
+
+/-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::Withdrawal}::ssz_decode_fixed_vec]: loop 0:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 81:34-86:14
+    Visibility: public -/
+@[rust_loop]
+def
+  verif_example.Withdrawal.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop0
+  (bytes : Slice Std.U8) (item_size : Std.Usize) (count : Std.Usize)
+  (result : alloc.vec.Vec verif_example.Withdrawal) (__i : Std.Usize) :
+  Result (core.result.Result (alloc.vec.Vec verif_example.Withdrawal)
+    _root_.libssz_codec.error.DecodeError)
+  := do
+  if __i < count
+  then
+    let i ← __i * item_size
+    let i1 ← __i + 1#usize
+    let i2 ← i1 * item_size
+    let __remaining ←
+      core.slice.index.Slice.index (core.slice.index.SliceIndexRangeUsizeSlice
+        Std.U8) bytes { start := i, «end» := i2 }
+    let i3 ← U64.Insts.LibsszDecodeSszDecode.fixed_size
+    let (slice, rest) ← core.slice.Slice.split_at __remaining i3
+    let r ← U64.Insts.LibsszDecodeSszDecode.from_ssz_bytes slice
+    let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+    match cf with
+    | core.ops.control_flow.ControlFlow.Continue val =>
+      let (slice1, rest1) ← core.slice.Slice.split_at rest i3
+      let r1 ← U64.Insts.LibsszDecodeSszDecode.from_ssz_bytes slice1
+      let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r1
+      match cf1 with
+      | core.ops.control_flow.ControlFlow.Continue val1 =>
+        let i4 ← ArrayU8N.Insts.LibsszDecodeSszDecode.fixed_size 20#usize
+        let (slice2, rest2) ← core.slice.Slice.split_at rest1 i4
+        let r2 ←
+          ArrayU8N.Insts.LibsszDecodeSszDecode.from_ssz_bytes 20#usize slice2
+        let cf2 ← core.result.Result.Insts.CoreOpsTry.branch r2
+        match cf2 with
+        | core.ops.control_flow.ControlFlow.Continue val2 =>
+          let (slice3, _) ← core.slice.Slice.split_at rest2 i3
+          let r3 ← U64.Insts.LibsszDecodeSszDecode.from_ssz_bytes slice3
+          let cf3 ← core.result.Result.Insts.CoreOpsTry.branch r3
+          match cf3 with
+          | core.ops.control_flow.ControlFlow.Continue val3 =>
+            let result1 ←
+              alloc.vec.Vec.push result
+                ({
+                   index := val,
+                   validator_index := val1,
+                   address := val2,
+                   amount := val3
+                 } : verif_example.Withdrawal)
+            verif_example.Withdrawal.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop0
+              bytes item_size count result1 i1
+          | core.ops.control_flow.ControlFlow.Break residual =>
+            core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+              (alloc.vec.Vec verif_example.Withdrawal) (core.convert.FromSame
+              _root_.libssz_codec.error.DecodeError) residual
+        | core.ops.control_flow.ControlFlow.Break residual =>
+          core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+            (alloc.vec.Vec verif_example.Withdrawal) (core.convert.FromSame
+            _root_.libssz_codec.error.DecodeError) residual
+      | core.ops.control_flow.ControlFlow.Break residual =>
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+          (alloc.vec.Vec verif_example.Withdrawal) (core.convert.FromSame
+          _root_.libssz_codec.error.DecodeError) residual
+    | core.ops.control_flow.ControlFlow.Break residual =>
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+        (alloc.vec.Vec verif_example.Withdrawal) (core.convert.FromSame
+        _root_.libssz_codec.error.DecodeError) residual
+  else ok (core.result.Result.Ok result)
+partial_fixpoint
+
+/-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::Withdrawal}::ssz_decode_fixed_vec]: loop 1:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 81:34-86:14
+    Visibility: public -/
+@[rust_loop]
+def
+  verif_example.Withdrawal.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop1
+  (bytes : Slice Std.U8) (item_size : Std.Usize) (count : Std.Usize)
+  (result : alloc.vec.Vec verif_example.Withdrawal) (__i : Std.Usize) :
+  Result (core.result.Result (alloc.vec.Vec verif_example.Withdrawal)
+    _root_.libssz_codec.error.DecodeError)
+  := do
+  if __i < count
+  then
+    let i ← __i * item_size
+    let i1 ← __i + 1#usize
+    let i2 ← i1 * item_size
+    let __remaining ←
+      core.slice.index.Slice.index (core.slice.index.SliceIndexRangeUsizeSlice
+        Std.U8) bytes { start := i, «end» := i2 }
+    let i3 ← U64.Insts.LibsszDecodeSszDecode.fixed_size
+    let (slice, rest) ← core.slice.Slice.split_at __remaining i3
+    let r ← U64.Insts.LibsszDecodeSszDecode.from_ssz_bytes slice
+    let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+    match cf with
+    | core.ops.control_flow.ControlFlow.Continue val =>
+      let (slice1, rest1) ← core.slice.Slice.split_at rest i3
+      let r1 ← U64.Insts.LibsszDecodeSszDecode.from_ssz_bytes slice1
+      let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r1
+      match cf1 with
+      | core.ops.control_flow.ControlFlow.Continue val1 =>
+        let i4 ← ArrayU8N.Insts.LibsszDecodeSszDecode.fixed_size 20#usize
+        let (slice2, rest2) ← core.slice.Slice.split_at rest1 i4
+        let r2 ←
+          ArrayU8N.Insts.LibsszDecodeSszDecode.from_ssz_bytes 20#usize slice2
+        let cf2 ← core.result.Result.Insts.CoreOpsTry.branch r2
+        match cf2 with
+        | core.ops.control_flow.ControlFlow.Continue val2 =>
+          let (slice3, _) ← core.slice.Slice.split_at rest2 i3
+          let r3 ← U64.Insts.LibsszDecodeSszDecode.from_ssz_bytes slice3
+          let cf3 ← core.result.Result.Insts.CoreOpsTry.branch r3
+          match cf3 with
+          | core.ops.control_flow.ControlFlow.Continue val3 =>
+            let result1 ←
+              alloc.vec.Vec.push result
+                ({
+                   index := val,
+                   validator_index := val1,
+                   address := val2,
+                   amount := val3
+                 } : verif_example.Withdrawal)
+            verif_example.Withdrawal.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop1
+              bytes item_size count result1 i1
+          | core.ops.control_flow.ControlFlow.Break residual =>
+            core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+              (alloc.vec.Vec verif_example.Withdrawal) (core.convert.FromSame
+              _root_.libssz_codec.error.DecodeError) residual
+        | core.ops.control_flow.ControlFlow.Break residual =>
+          core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+            (alloc.vec.Vec verif_example.Withdrawal) (core.convert.FromSame
+            _root_.libssz_codec.error.DecodeError) residual
+      | core.ops.control_flow.ControlFlow.Break residual =>
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+          (alloc.vec.Vec verif_example.Withdrawal) (core.convert.FromSame
+          _root_.libssz_codec.error.DecodeError) residual
+    | core.ops.control_flow.ControlFlow.Break residual =>
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+        (alloc.vec.Vec verif_example.Withdrawal) (core.convert.FromSame
+        _root_.libssz_codec.error.DecodeError) residual
+  else ok (core.result.Result.Ok result)
+partial_fixpoint
+
+/-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::Withdrawal}::ssz_decode_fixed_vec]: loop 2:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 81:34-81:43
+    Visibility: public -/
+@[rust_loop]
+def
+  verif_example.Withdrawal.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop2
+  (bytes : Slice Std.U8) (item_size : Std.Usize) (count : Std.Usize)
+  (result : alloc.vec.Vec verif_example.Withdrawal) (__i : Std.Usize) :
+  Result (core.result.Result (alloc.vec.Vec verif_example.Withdrawal)
+    _root_.libssz_codec.error.DecodeError)
+  := do
+  if __i < count
+  then
+    let i ← __i * item_size
+    let i1 ← __i + 1#usize
+    let i2 ← i1 * item_size
+    let s ←
+      core.slice.index.Slice.index (core.slice.index.SliceIndexRangeUsizeSlice
+        Std.U8) bytes { start := i, «end» := i2 }
+    let r ←
+      verif_example.Withdrawal.Insts.LibsszDecodeSszDecode.from_ssz_bytes s
+    let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+    match cf with
+    | core.ops.control_flow.ControlFlow.Continue val =>
+      let result1 ← alloc.vec.Vec.push result val
+      verif_example.Withdrawal.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop2
+        bytes item_size count result1 i1
+    | core.ops.control_flow.ControlFlow.Break residual =>
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+        (alloc.vec.Vec verif_example.Withdrawal) (core.convert.FromSame
+        _root_.libssz_codec.error.DecodeError) residual
+  else ok (core.result.Result.Ok result)
+partial_fixpoint
+
+/-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::Withdrawal}::ssz_decode_fixed_vec]:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 81:34-81:43
+    Visibility: public -/
+def verif_example.Withdrawal.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec
+  (bytes : Slice Std.U8) :
+  Result (core.result.Result (alloc.vec.Vec verif_example.Withdrawal)
+    _root_.libssz_codec.error.DecodeError)
+  := do
+  let b ← verif_example.Withdrawal.Insts.LibsszDecodeSszDecode.is_fixed_size
+  if b
+  then
+    let item_size ←
+      verif_example.Withdrawal.Insts.LibsszDecodeSszDecode.fixed_size
+    if item_size > 0#usize
+    then
+      let i := Slice.len bytes
+      let i1 ← i % item_size
+      if i1 != 0#usize
+      then
+        let i2 := Slice.len bytes
+        ok (core.result.Result.Err (_root_.libssz_codec.error.DecodeError.InvalidByteLength
+          item_size i2))
+      else
+        let count ←
+          if item_size > 0#usize
+          then let i2 := Slice.len bytes
+               i2 / item_size
+          else ok 0#usize
+        let result :=
+          alloc.vec.Vec.with_capacity verif_example.Withdrawal count
+        massert (item_size != 0#usize)
+        verif_example.Withdrawal.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop0
+          bytes item_size count result 0#usize
+    else
+      let count ←
+        if item_size > 0#usize
+        then let i := Slice.len bytes
+             i / item_size
+        else ok 0#usize
+      let result := alloc.vec.Vec.with_capacity verif_example.Withdrawal count
+      massert (item_size != 0#usize)
+      verif_example.Withdrawal.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop1
+        bytes item_size count result 0#usize
+  else
+    let item_size ←
+      verif_example.Withdrawal.Insts.LibsszDecodeSszDecode.fixed_size
+    massert (item_size != 0#usize)
+    let i := Slice.len bytes
+    let count ← i / item_size
+    let result := alloc.vec.Vec.with_capacity verif_example.Withdrawal count
+    verif_example.Withdrawal.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop2
+      bytes item_size count result 0#usize
+
+/-- Trait implementation: [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::Withdrawal}]
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 81:34-81:43 -/
+@[reducible]
+def verif_example.Withdrawal.Insts.LibsszDecodeSszDecode :
+  _root_.libssz_codec.decode.SszDecode verif_example.Withdrawal := {
+  is_fixed_size :=
+    verif_example.Withdrawal.Insts.LibsszDecodeSszDecode.is_fixed_size
+  fixed_size := verif_example.Withdrawal.Insts.LibsszDecodeSszDecode.fixed_size
+  from_ssz_bytes :=
+    verif_example.Withdrawal.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  ssz_decode_fixed_vec :=
+    verif_example.Withdrawal.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec
+}
+
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::ExecutionPayload}::hash_tree_root_row]:
     Source: 'crates/ssz-types/src/verif_example.rs', lines 91:9-91:21
     Visibility: public -/
@@ -5361,6 +5844,1595 @@ impl_def verif_example.ExecutionPayload.Insts.LibsszEncodeSszEncode :
   ssz_fixed_slice_to_vec :=
     libssz.encode.SszEncode.ssz_fixed_slice_to_vec.default
     verif_example.ExecutionPayload.Insts.LibsszEncodeSszEncode
+}
+
+/-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::ExecutionPayload}::is_fixed_size]:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 91:34-91:43
+    Visibility: public -/
+def verif_example.ExecutionPayload.Insts.LibsszDecodeSszDecode.is_fixed_size
+  : Result Bool := do
+  let b ← ArrayU8N.Insts.LibsszDecodeSszDecode.is_fixed_size 32#usize
+  if b
+  then
+    let b1 ← ArrayU8N.Insts.LibsszDecodeSszDecode.is_fixed_size 20#usize
+    if b1
+    then
+      if b
+      then
+        if b
+        then
+          let b2 ←
+            vector.SszVector.Insts.LibsszDecodeSszDecode.is_fixed_size
+              256#usize U8.Insts.LibsszDecodeSszDecode
+          if b2
+          then
+            if b
+            then
+              let b3 ← U64.Insts.LibsszDecodeSszDecode.is_fixed_size
+              if b3
+              then
+                if b3
+                then
+                  if b3
+                  then
+                    if b3
+                    then
+                      let b4 ←
+                        list.SszList.Insts.LibsszDecodeSszDecode.is_fixed_size
+                          32#usize U8.Insts.LibsszDecodeSszDecode
+                      if b4
+                      then
+                        if b
+                        then
+                          if b
+                          then
+                            let b5 ←
+                              list.SszList.Insts.LibsszDecodeSszDecode.is_fixed_size
+                                1048576#usize
+                                (list.SszList.Insts.LibsszDecodeSszDecode
+                                1073741824#usize
+                                U8.Insts.LibsszDecodeSszDecode)
+                            if b5
+                            then
+                              list.SszList.Insts.LibsszDecodeSszDecode.is_fixed_size
+                                16#usize
+                                verif_example.Withdrawal.Insts.LibsszDecodeSszDecode
+                            else ok false
+                          else ok false
+                        else ok false
+                      else ok false
+                    else ok false
+                  else ok false
+                else ok false
+              else ok false
+            else ok false
+          else ok false
+        else ok false
+      else ok false
+    else ok false
+  else ok false
+
+/-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::ExecutionPayload}::fixed_size]:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 91:34-91:43
+    Visibility: public -/
+def verif_example.ExecutionPayload.Insts.LibsszDecodeSszDecode.fixed_size
+  : Result Std.Usize := do
+  let b ←
+    verif_example.ExecutionPayload.Insts.LibsszDecodeSszDecode.is_fixed_size
+  if b
+  then
+    let i ← ArrayU8N.Insts.LibsszDecodeSszDecode.fixed_size 32#usize
+    let i1 ← 0#usize + i
+    let i2 ← ArrayU8N.Insts.LibsszDecodeSszDecode.fixed_size 20#usize
+    let i3 ← i1 + i2
+    let i4 ← i3 + i
+    let i5 ← i4 + i
+    let i6 ←
+      vector.SszVector.Insts.LibsszDecodeSszDecode.fixed_size 256#usize
+        U8.Insts.LibsszDecodeSszDecode
+    let i7 ← i5 + i6
+    let i8 ← i7 + i
+    let i9 ← U64.Insts.LibsszDecodeSszDecode.fixed_size
+    let i10 ← i8 + i9
+    let i11 ← i10 + i9
+    let i12 ← i11 + i9
+    let i13 ← i12 + i9
+    let i14 ←
+      list.SszList.Insts.LibsszDecodeSszDecode.fixed_size 32#usize
+        U8.Insts.LibsszDecodeSszDecode
+    let i15 ← i13 + i14
+    let i16 ← i15 + i
+    let i17 ← i16 + i
+    let i18 ←
+      list.SszList.Insts.LibsszDecodeSszDecode.fixed_size 1048576#usize
+        (list.SszList.Insts.LibsszDecodeSszDecode 1073741824#usize
+        U8.Insts.LibsszDecodeSszDecode)
+    let i19 ← i17 + i18
+    let i20 ←
+      list.SszList.Insts.LibsszDecodeSszDecode.fixed_size 16#usize
+        verif_example.Withdrawal.Insts.LibsszDecodeSszDecode
+    i19 + i20
+  else ok 0#usize
+
+/-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::ExecutionPayload}::from_ssz_bytes]:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 91:34-91:43
+    Visibility: public -/
+def verif_example.ExecutionPayload.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  (bytes : Slice Std.U8) :
+  Result (core.result.Result verif_example.ExecutionPayload
+    _root_.libssz_codec.error.DecodeError)
+  := do
+  let b ←
+    verif_example.ExecutionPayload.Insts.LibsszDecodeSszDecode.is_fixed_size
+  if b
+  then
+    let expected ←
+      verif_example.ExecutionPayload.Insts.LibsszDecodeSszDecode.fixed_size
+    let i := Slice.len bytes
+    if i != expected
+    then
+      let i1 := Slice.len bytes
+      ok (core.result.Result.Err (_root_.libssz_codec.error.DecodeError.InvalidFixedLength
+        expected i1))
+    else
+      let i1 ← ArrayU8N.Insts.LibsszDecodeSszDecode.fixed_size 32#usize
+      let (slice, rest) ← core.slice.Slice.split_at bytes i1
+      let r ←
+        ArrayU8N.Insts.LibsszDecodeSszDecode.from_ssz_bytes 32#usize slice
+      let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+      match cf with
+      | core.ops.control_flow.ControlFlow.Continue val =>
+        let i2 ← ArrayU8N.Insts.LibsszDecodeSszDecode.fixed_size 20#usize
+        let (slice1, rest1) ← core.slice.Slice.split_at rest i2
+        let r1 ←
+          ArrayU8N.Insts.LibsszDecodeSszDecode.from_ssz_bytes 20#usize slice1
+        let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r1
+        match cf1 with
+        | core.ops.control_flow.ControlFlow.Continue val1 =>
+          let (slice2, rest2) ← core.slice.Slice.split_at rest1 i1
+          let r2 ←
+            ArrayU8N.Insts.LibsszDecodeSszDecode.from_ssz_bytes 32#usize slice2
+          let cf2 ← core.result.Result.Insts.CoreOpsTry.branch r2
+          match cf2 with
+          | core.ops.control_flow.ControlFlow.Continue val2 =>
+            let (slice3, rest3) ← core.slice.Slice.split_at rest2 i1
+            let r3 ←
+              ArrayU8N.Insts.LibsszDecodeSszDecode.from_ssz_bytes 32#usize
+                slice3
+            let cf3 ← core.result.Result.Insts.CoreOpsTry.branch r3
+            match cf3 with
+            | core.ops.control_flow.ControlFlow.Continue val3 =>
+              let i3 ←
+                vector.SszVector.Insts.LibsszDecodeSszDecode.fixed_size
+                  256#usize U8.Insts.LibsszDecodeSszDecode
+              let (slice4, rest4) ← core.slice.Slice.split_at rest3 i3
+              let r4 ←
+                vector.SszVector.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+                  256#usize U8.Insts.LibsszDecodeSszDecode slice4
+              let cf4 ← core.result.Result.Insts.CoreOpsTry.branch r4
+              match cf4 with
+              | core.ops.control_flow.ControlFlow.Continue val4 =>
+                let (slice5, rest5) ← core.slice.Slice.split_at rest4 i1
+                let r5 ←
+                  ArrayU8N.Insts.LibsszDecodeSszDecode.from_ssz_bytes 32#usize
+                    slice5
+                let cf5 ← core.result.Result.Insts.CoreOpsTry.branch r5
+                match cf5 with
+                | core.ops.control_flow.ControlFlow.Continue val5 =>
+                  let i4 ← U64.Insts.LibsszDecodeSszDecode.fixed_size
+                  let (slice6, rest6) ← core.slice.Slice.split_at rest5 i4
+                  let r6 ←
+                    U64.Insts.LibsszDecodeSszDecode.from_ssz_bytes slice6
+                  let cf6 ← core.result.Result.Insts.CoreOpsTry.branch r6
+                  match cf6 with
+                  | core.ops.control_flow.ControlFlow.Continue val6 =>
+                    let (slice7, rest7) ← core.slice.Slice.split_at rest6 i4
+                    let r7 ←
+                      U64.Insts.LibsszDecodeSszDecode.from_ssz_bytes slice7
+                    let cf7 ← core.result.Result.Insts.CoreOpsTry.branch r7
+                    match cf7 with
+                    | core.ops.control_flow.ControlFlow.Continue val7 =>
+                      let (slice8, rest8) ←
+                        core.slice.Slice.split_at rest7 i4
+                      let r8 ←
+                        U64.Insts.LibsszDecodeSszDecode.from_ssz_bytes slice8
+                      let cf8 ← core.result.Result.Insts.CoreOpsTry.branch r8
+                      match cf8 with
+                      | core.ops.control_flow.ControlFlow.Continue val8 =>
+                        let (slice9, rest9) ←
+                          core.slice.Slice.split_at rest8 i4
+                        let r9 ←
+                          U64.Insts.LibsszDecodeSszDecode.from_ssz_bytes slice9
+                        let cf9 ←
+                          core.result.Result.Insts.CoreOpsTry.branch r9
+                        match cf9 with
+                        | core.ops.control_flow.ControlFlow.Continue val9 =>
+                          let i5 ←
+                            list.SszList.Insts.LibsszDecodeSszDecode.fixed_size
+                              32#usize U8.Insts.LibsszDecodeSszDecode
+                          let (slice10, rest10) ←
+                            core.slice.Slice.split_at rest9 i5
+                          let r10 ←
+                            list.SszList.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+                              32#usize U8.Insts.LibsszDecodeSszDecode slice10
+                          let cf10 ←
+                            core.result.Result.Insts.CoreOpsTry.branch r10
+                          match cf10 with
+                          | core.ops.control_flow.ControlFlow.Continue val10 =>
+                            let (slice11, rest11) ←
+                              core.slice.Slice.split_at rest10 i1
+                            let r11 ←
+                              ArrayU8N.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+                                32#usize slice11
+                            let cf11 ←
+                              core.result.Result.Insts.CoreOpsTry.branch r11
+                            match cf11 with
+                            | core.ops.control_flow.ControlFlow.Continue val11
+                              =>
+                              let (slice12, rest12) ←
+                                core.slice.Slice.split_at rest11 i1
+                              let r12 ←
+                                ArrayU8N.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+                                  32#usize slice12
+                              let cf12 ←
+                                core.result.Result.Insts.CoreOpsTry.branch r12
+                              match cf12 with
+                              | core.ops.control_flow.ControlFlow.Continue
+                                val12 =>
+                                let i6 ←
+                                  list.SszList.Insts.LibsszDecodeSszDecode.fixed_size
+                                    1048576#usize
+                                    (list.SszList.Insts.LibsszDecodeSszDecode
+                                    1073741824#usize
+                                    U8.Insts.LibsszDecodeSszDecode)
+                                let (slice13, rest13) ←
+                                  core.slice.Slice.split_at rest12 i6
+                                let r13 ←
+                                  list.SszList.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+                                    1048576#usize
+                                    (list.SszList.Insts.LibsszDecodeSszDecode
+                                    1073741824#usize
+                                    U8.Insts.LibsszDecodeSszDecode) slice13
+                                let cf13 ←
+                                  core.result.Result.Insts.CoreOpsTry.branch
+                                    r13
+                                match cf13 with
+                                | core.ops.control_flow.ControlFlow.Continue
+                                  val13 =>
+                                  let i7 ←
+                                    list.SszList.Insts.LibsszDecodeSszDecode.fixed_size
+                                      16#usize
+                                      verif_example.Withdrawal.Insts.LibsszDecodeSszDecode
+                                  let (slice14, _) ←
+                                    core.slice.Slice.split_at rest13 i7
+                                  let r14 ←
+                                    list.SszList.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+                                      16#usize
+                                      verif_example.Withdrawal.Insts.LibsszDecodeSszDecode
+                                      slice14
+                                  let cf14 ←
+                                    core.result.Result.Insts.CoreOpsTry.branch
+                                      r14
+                                  match cf14 with
+                                  | core.ops.control_flow.ControlFlow.Continue
+                                    val14 =>
+                                    ok (core.result.Result.Ok
+                                      {
+                                        parent_hash := val,
+                                        fee_recipient := val1,
+                                        state_root := val2,
+                                        receipts_root := val3,
+                                        logs_bloom := val4,
+                                        prev_randao := val5,
+                                        block_number := val6,
+                                        gas_limit := val7,
+                                        gas_used := val8,
+                                        timestamp := val9,
+                                        extra_data := val10,
+                                        base_fee_per_gas := val11,
+                                        block_hash := val12,
+                                        transactions := val13,
+                                        withdrawals := val14
+                                      })
+                                  | core.ops.control_flow.ControlFlow.Break
+                                    residual =>
+                                    core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                                      verif_example.ExecutionPayload
+                                      (core.convert.FromSame
+                                      _root_.libssz_codec.error.DecodeError) residual
+                                | core.ops.control_flow.ControlFlow.Break
+                                  residual =>
+                                  core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                                    verif_example.ExecutionPayload
+                                    (core.convert.FromSame
+                                    _root_.libssz_codec.error.DecodeError) residual
+                              | core.ops.control_flow.ControlFlow.Break
+                                residual =>
+                                core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                                  verif_example.ExecutionPayload
+                                  (core.convert.FromSame
+                                  _root_.libssz_codec.error.DecodeError) residual
+                            | core.ops.control_flow.ControlFlow.Break residual
+                              =>
+                              core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                                verif_example.ExecutionPayload
+                                (core.convert.FromSame
+                                _root_.libssz_codec.error.DecodeError) residual
+                          | core.ops.control_flow.ControlFlow.Break residual =>
+                            core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                              verif_example.ExecutionPayload
+                              (core.convert.FromSame _root_.libssz_codec.error.DecodeError)
+                              residual
+                        | core.ops.control_flow.ControlFlow.Break residual =>
+                          core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                            verif_example.ExecutionPayload
+                            (core.convert.FromSame _root_.libssz_codec.error.DecodeError)
+                            residual
+                      | core.ops.control_flow.ControlFlow.Break residual =>
+                        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                          verif_example.ExecutionPayload (core.convert.FromSame
+                          _root_.libssz_codec.error.DecodeError) residual
+                    | core.ops.control_flow.ControlFlow.Break residual =>
+                      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                        verif_example.ExecutionPayload (core.convert.FromSame
+                        _root_.libssz_codec.error.DecodeError) residual
+                  | core.ops.control_flow.ControlFlow.Break residual =>
+                    core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                      verif_example.ExecutionPayload (core.convert.FromSame
+                      _root_.libssz_codec.error.DecodeError) residual
+                | core.ops.control_flow.ControlFlow.Break residual =>
+                  core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                    verif_example.ExecutionPayload (core.convert.FromSame
+                    _root_.libssz_codec.error.DecodeError) residual
+              | core.ops.control_flow.ControlFlow.Break residual =>
+                core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                  verif_example.ExecutionPayload (core.convert.FromSame
+                  _root_.libssz_codec.error.DecodeError) residual
+            | core.ops.control_flow.ControlFlow.Break residual =>
+              core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                verif_example.ExecutionPayload (core.convert.FromSame
+                _root_.libssz_codec.error.DecodeError) residual
+          | core.ops.control_flow.ControlFlow.Break residual =>
+            core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+              verif_example.ExecutionPayload (core.convert.FromSame
+              _root_.libssz_codec.error.DecodeError) residual
+        | core.ops.control_flow.ControlFlow.Break residual =>
+          core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+            verif_example.ExecutionPayload (core.convert.FromSame
+            _root_.libssz_codec.error.DecodeError) residual
+      | core.ops.control_flow.ControlFlow.Break residual =>
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+          verif_example.ExecutionPayload (core.convert.FromSame
+          _root_.libssz_codec.error.DecodeError) residual
+  else
+    let b1 ← ArrayU8N.Insts.LibsszDecodeSszDecode.is_fixed_size 32#usize
+    let i ←
+      if b1
+      then ArrayU8N.Insts.LibsszDecodeSszDecode.fixed_size 32#usize
+      else ok 4#usize
+    let i1 ← 0#usize + i
+    let b2 ← ArrayU8N.Insts.LibsszDecodeSszDecode.is_fixed_size 20#usize
+    let i2 ←
+      if b2
+      then ArrayU8N.Insts.LibsszDecodeSszDecode.fixed_size 20#usize
+      else ok 4#usize
+    let i3 ← i1 + i2
+    let i4 ←
+      if b1
+      then ArrayU8N.Insts.LibsszDecodeSszDecode.fixed_size 32#usize
+      else ok 4#usize
+    let i5 ← i3 + i4
+    let i6 ←
+      if b1
+      then ArrayU8N.Insts.LibsszDecodeSszDecode.fixed_size 32#usize
+      else ok 4#usize
+    let i7 ← i5 + i6
+    let b3 ←
+      vector.SszVector.Insts.LibsszDecodeSszDecode.is_fixed_size 256#usize
+        U8.Insts.LibsszDecodeSszDecode
+    let i8 ←
+      if b3
+      then
+        vector.SszVector.Insts.LibsszDecodeSszDecode.fixed_size 256#usize
+          U8.Insts.LibsszDecodeSszDecode
+      else ok 4#usize
+    let i9 ← i7 + i8
+    let i10 ←
+      if b1
+      then ArrayU8N.Insts.LibsszDecodeSszDecode.fixed_size 32#usize
+      else ok 4#usize
+    let i11 ← i9 + i10
+    let b4 ← U64.Insts.LibsszDecodeSszDecode.is_fixed_size
+    let i12 ←
+      if b4
+      then U64.Insts.LibsszDecodeSszDecode.fixed_size
+      else ok 4#usize
+    let i13 ← i11 + i12
+    let i14 ←
+      if b4
+      then U64.Insts.LibsszDecodeSszDecode.fixed_size
+      else ok 4#usize
+    let i15 ← i13 + i14
+    let i16 ←
+      if b4
+      then U64.Insts.LibsszDecodeSszDecode.fixed_size
+      else ok 4#usize
+    let i17 ← i15 + i16
+    let i18 ←
+      if b4
+      then U64.Insts.LibsszDecodeSszDecode.fixed_size
+      else ok 4#usize
+    let i19 ← i17 + i18
+    let b5 ←
+      list.SszList.Insts.LibsszDecodeSszDecode.is_fixed_size 32#usize
+        U8.Insts.LibsszDecodeSszDecode
+    let i20 ←
+      if b5
+      then
+        list.SszList.Insts.LibsszDecodeSszDecode.fixed_size 32#usize
+          U8.Insts.LibsszDecodeSszDecode
+      else ok 4#usize
+    let i21 ← i19 + i20
+    let i22 ←
+      if b1
+      then ArrayU8N.Insts.LibsszDecodeSszDecode.fixed_size 32#usize
+      else ok 4#usize
+    let i23 ← i21 + i22
+    let i24 ←
+      if b1
+      then ArrayU8N.Insts.LibsszDecodeSszDecode.fixed_size 32#usize
+      else ok 4#usize
+    let i25 ← i23 + i24
+    let b6 ←
+      list.SszList.Insts.LibsszDecodeSszDecode.is_fixed_size 1048576#usize
+        (list.SszList.Insts.LibsszDecodeSszDecode 1073741824#usize
+        U8.Insts.LibsszDecodeSszDecode)
+    let i26 ←
+      if b6
+      then
+        list.SszList.Insts.LibsszDecodeSszDecode.fixed_size 1048576#usize
+          (list.SszList.Insts.LibsszDecodeSszDecode 1073741824#usize
+          U8.Insts.LibsszDecodeSszDecode)
+      else ok 4#usize
+    let i27 ← i25 + i26
+    let b7 ←
+      list.SszList.Insts.LibsszDecodeSszDecode.is_fixed_size 16#usize
+        verif_example.Withdrawal.Insts.LibsszDecodeSszDecode
+    let i28 ←
+      if b7
+      then
+        list.SszList.Insts.LibsszDecodeSszDecode.fixed_size 16#usize
+          verif_example.Withdrawal.Insts.LibsszDecodeSszDecode
+      else ok 4#usize
+    let fixed_part_len ← i27 + i28
+    let r ← libssz.decode.ContainerDecoder.new bytes fixed_part_len
+    let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+    match cf with
+    | core.ops.control_flow.ControlFlow.Continue val =>
+      let (r1, val1) ←
+        libssz.decode.ContainerDecoder.decode_fixed_part
+          (ArrayU8N.Insts.LibsszDecodeSszDecode 32#usize) val
+      let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r1
+      match cf1 with
+      | core.ops.control_flow.ControlFlow.Continue val2 =>
+        let (r2, val3) ←
+          libssz.decode.ContainerDecoder.decode_fixed_part
+            (ArrayU8N.Insts.LibsszDecodeSszDecode 20#usize) val1
+        let cf2 ← core.result.Result.Insts.CoreOpsTry.branch r2
+        match cf2 with
+        | core.ops.control_flow.ControlFlow.Continue val4 =>
+          let (r3, val5) ←
+            libssz.decode.ContainerDecoder.decode_fixed_part
+              (ArrayU8N.Insts.LibsszDecodeSszDecode 32#usize) val3
+          let cf3 ← core.result.Result.Insts.CoreOpsTry.branch r3
+          match cf3 with
+          | core.ops.control_flow.ControlFlow.Continue val6 =>
+            let (r4, val7) ←
+              libssz.decode.ContainerDecoder.decode_fixed_part
+                (ArrayU8N.Insts.LibsszDecodeSszDecode 32#usize) val5
+            let cf4 ← core.result.Result.Insts.CoreOpsTry.branch r4
+            match cf4 with
+            | core.ops.control_flow.ControlFlow.Continue val8 =>
+              let (r5, val9) ←
+                libssz.decode.ContainerDecoder.decode_fixed_part
+                  (vector.SszVector.Insts.LibsszDecodeSszDecode 256#usize
+                  U8.Insts.LibsszDecodeSszDecode) val7
+              let cf5 ← core.result.Result.Insts.CoreOpsTry.branch r5
+              match cf5 with
+              | core.ops.control_flow.ControlFlow.Continue val10 =>
+                let (r6, val11) ←
+                  libssz.decode.ContainerDecoder.decode_fixed_part
+                    (ArrayU8N.Insts.LibsszDecodeSszDecode 32#usize) val9
+                let cf6 ← core.result.Result.Insts.CoreOpsTry.branch r6
+                match cf6 with
+                | core.ops.control_flow.ControlFlow.Continue val12 =>
+                  let (r7, val13) ←
+                    libssz.decode.ContainerDecoder.decode_fixed_part
+                      U64.Insts.LibsszDecodeSszDecode val11
+                  let cf7 ← core.result.Result.Insts.CoreOpsTry.branch r7
+                  match cf7 with
+                  | core.ops.control_flow.ControlFlow.Continue val14 =>
+                    let (r8, val15) ←
+                      libssz.decode.ContainerDecoder.decode_fixed_part
+                        U64.Insts.LibsszDecodeSszDecode val13
+                    let cf8 ← core.result.Result.Insts.CoreOpsTry.branch r8
+                    match cf8 with
+                    | core.ops.control_flow.ControlFlow.Continue val16 =>
+                      let (r9, val17) ←
+                        libssz.decode.ContainerDecoder.decode_fixed_part
+                          U64.Insts.LibsszDecodeSszDecode val15
+                      let cf9 ← core.result.Result.Insts.CoreOpsTry.branch r9
+                      match cf9 with
+                      | core.ops.control_flow.ControlFlow.Continue val18 =>
+                        let (r10, val19) ←
+                          libssz.decode.ContainerDecoder.decode_fixed_part
+                            U64.Insts.LibsszDecodeSszDecode val17
+                        let cf10 ←
+                          core.result.Result.Insts.CoreOpsTry.branch r10
+                        match cf10 with
+                        | core.ops.control_flow.ControlFlow.Continue val20 =>
+                          let (r11, val21) ←
+                            libssz.decode.ContainerDecoder.decode_fixed_part
+                              (list.SszList.Insts.LibsszDecodeSszDecode
+                              32#usize U8.Insts.LibsszDecodeSszDecode) val19
+                          let cf11 ←
+                            core.result.Result.Insts.CoreOpsTry.branch r11
+                          match cf11 with
+                          | core.ops.control_flow.ControlFlow.Continue val22 =>
+                            let (r12, val23) ←
+                              libssz.decode.ContainerDecoder.decode_fixed_part
+                                (ArrayU8N.Insts.LibsszDecodeSszDecode 32#usize)
+                                val21
+                            let cf12 ←
+                              core.result.Result.Insts.CoreOpsTry.branch r12
+                            match cf12 with
+                            | core.ops.control_flow.ControlFlow.Continue val24
+                              =>
+                              let (r13, val25) ←
+                                libssz.decode.ContainerDecoder.decode_fixed_part
+                                  (ArrayU8N.Insts.LibsszDecodeSszDecode
+                                  32#usize) val23
+                              let cf13 ←
+                                core.result.Result.Insts.CoreOpsTry.branch r13
+                              match cf13 with
+                              | core.ops.control_flow.ControlFlow.Continue
+                                val26 =>
+                                let (r14, val27) ←
+                                  libssz.decode.ContainerDecoder.decode_fixed_part
+                                    (list.SszList.Insts.LibsszDecodeSszDecode
+                                    1048576#usize
+                                    (list.SszList.Insts.LibsszDecodeSszDecode
+                                    1073741824#usize
+                                    U8.Insts.LibsszDecodeSszDecode)) val25
+                                let cf14 ←
+                                  core.result.Result.Insts.CoreOpsTry.branch
+                                    r14
+                                match cf14 with
+                                | core.ops.control_flow.ControlFlow.Continue
+                                  val28 =>
+                                  let (r15, val29) ←
+                                    libssz.decode.ContainerDecoder.decode_fixed_part
+                                      (list.SszList.Insts.LibsszDecodeSszDecode
+                                      16#usize
+                                      verif_example.Withdrawal.Insts.LibsszDecodeSszDecode)
+                                      val27
+                                  let cf15 ←
+                                    core.result.Result.Insts.CoreOpsTry.branch
+                                      r15
+                                  match cf15 with
+                                  | core.ops.control_flow.ControlFlow.Continue
+                                    val30 =>
+                                    let (r16, val31) ←
+                                      libssz.decode.ContainerDecoder.decode_variable_part
+                                        (ArrayU8N.Insts.LibsszDecodeSszDecode
+                                        32#usize) val29 val2
+                                    let cf16 ←
+                                      core.result.Result.Insts.CoreOpsTry.branch
+                                        r16
+                                    match cf16 with
+                                    |
+                                      core.ops.control_flow.ControlFlow.Continue
+                                      val32 =>
+                                      let (r17, val33) ←
+                                        libssz.decode.ContainerDecoder.decode_variable_part
+                                          (ArrayU8N.Insts.LibsszDecodeSszDecode
+                                          20#usize) val31 val4
+                                      let cf17 ←
+                                        core.result.Result.Insts.CoreOpsTry.branch
+                                          r17
+                                      match cf17 with
+                                      |
+                                        core.ops.control_flow.ControlFlow.Continue
+                                        val34 =>
+                                        let (r18, val35) ←
+                                          libssz.decode.ContainerDecoder.decode_variable_part
+                                            (ArrayU8N.Insts.LibsszDecodeSszDecode
+                                            32#usize) val33 val6
+                                        let cf18 ←
+                                          core.result.Result.Insts.CoreOpsTry.branch
+                                            r18
+                                        match cf18 with
+                                        |
+                                          core.ops.control_flow.ControlFlow.Continue
+                                          val36 =>
+                                          let (r19, val37) ←
+                                            libssz.decode.ContainerDecoder.decode_variable_part
+                                              (ArrayU8N.Insts.LibsszDecodeSszDecode
+                                              32#usize) val35 val8
+                                          let cf19 ←
+                                            core.result.Result.Insts.CoreOpsTry.branch
+                                              r19
+                                          match cf19 with
+                                          |
+                                            core.ops.control_flow.ControlFlow.Continue
+                                            val38 =>
+                                            let (r20, val39) ←
+                                              libssz.decode.ContainerDecoder.decode_variable_part
+                                                (vector.SszVector.Insts.LibsszDecodeSszDecode
+                                                256#usize
+                                                U8.Insts.LibsszDecodeSszDecode)
+                                                val37 val10
+                                            let cf20 ←
+                                              core.result.Result.Insts.CoreOpsTry.branch
+                                                r20
+                                            match cf20 with
+                                            |
+                                              core.ops.control_flow.ControlFlow.Continue
+                                              val40 =>
+                                              let (r21, val41) ←
+                                                libssz.decode.ContainerDecoder.decode_variable_part
+                                                  (ArrayU8N.Insts.LibsszDecodeSszDecode
+                                                  32#usize) val39 val12
+                                              let cf21 ←
+                                                core.result.Result.Insts.CoreOpsTry.branch
+                                                  r21
+                                              match cf21 with
+                                              |
+                                                core.ops.control_flow.ControlFlow.Continue
+                                                val42 =>
+                                                let (r22, val43) ←
+                                                  libssz.decode.ContainerDecoder.decode_variable_part
+                                                    U64.Insts.LibsszDecodeSszDecode
+                                                    val41 val14
+                                                let cf22 ←
+                                                  core.result.Result.Insts.CoreOpsTry.branch
+                                                    r22
+                                                match cf22 with
+                                                |
+                                                  core.ops.control_flow.ControlFlow.Continue
+                                                  val44 =>
+                                                  let (r23, val45) ←
+                                                    libssz.decode.ContainerDecoder.decode_variable_part
+                                                      U64.Insts.LibsszDecodeSszDecode
+                                                      val43 val16
+                                                  let cf23 ←
+                                                    core.result.Result.Insts.CoreOpsTry.branch
+                                                      r23
+                                                  match cf23 with
+                                                  |
+                                                    core.ops.control_flow.ControlFlow.Continue
+                                                    val46 =>
+                                                    let (r24, val47) ←
+                                                      libssz.decode.ContainerDecoder.decode_variable_part
+                                                        U64.Insts.LibsszDecodeSszDecode
+                                                        val45 val18
+                                                    let cf24 ←
+                                                      core.result.Result.Insts.CoreOpsTry.branch
+                                                        r24
+                                                    match cf24 with
+                                                    |
+                                                      core.ops.control_flow.ControlFlow.Continue
+                                                      val48 =>
+                                                      let (r25, val49) ←
+                                                        libssz.decode.ContainerDecoder.decode_variable_part
+                                                          U64.Insts.LibsszDecodeSszDecode
+                                                          val47 val20
+                                                      let cf25 ←
+                                                        core.result.Result.Insts.CoreOpsTry.branch
+                                                          r25
+                                                      match cf25 with
+                                                      |
+                                                        core.ops.control_flow.ControlFlow.Continue
+                                                        val50 =>
+                                                        let (r26, val51) ←
+                                                          libssz.decode.ContainerDecoder.decode_variable_part
+                                                            (list.SszList.Insts.LibsszDecodeSszDecode
+                                                            32#usize
+                                                            U8.Insts.LibsszDecodeSszDecode)
+                                                            val49 val22
+                                                        let cf26 ←
+                                                          core.result.Result.Insts.CoreOpsTry.branch
+                                                            r26
+                                                        match cf26 with
+                                                        |
+                                                          core.ops.control_flow.ControlFlow.Continue
+                                                          val52 =>
+                                                          let (r27, val53) ←
+                                                            libssz.decode.ContainerDecoder.decode_variable_part
+                                                              (ArrayU8N.Insts.LibsszDecodeSszDecode
+                                                              32#usize) val51
+                                                              val24
+                                                          let cf27 ←
+                                                            core.result.Result.Insts.CoreOpsTry.branch
+                                                              r27
+                                                          match cf27 with
+                                                          |
+                                                            core.ops.control_flow.ControlFlow.Continue
+                                                            val54 =>
+                                                            let (r28, val55)
+                                                              ←
+                                                              libssz.decode.ContainerDecoder.decode_variable_part
+                                                                (ArrayU8N.Insts.LibsszDecodeSszDecode
+                                                                32#usize) val53
+                                                                val26
+                                                            let cf28 ←
+                                                              core.result.Result.Insts.CoreOpsTry.branch
+                                                                r28
+                                                            match cf28 with
+                                                            |
+                                                              core.ops.control_flow.ControlFlow.Continue
+                                                              val56 =>
+                                                              let (r29, val57)
+                                                                ←
+                                                                libssz.decode.ContainerDecoder.decode_variable_part
+                                                                  (list.SszList.Insts.LibsszDecodeSszDecode
+                                                                  1048576#usize
+                                                                  (list.SszList.Insts.LibsszDecodeSszDecode
+                                                                  1073741824#usize
+                                                                  U8.Insts.LibsszDecodeSszDecode))
+                                                                  val55 val28
+                                                              let cf29 ←
+                                                                core.result.Result.Insts.CoreOpsTry.branch
+                                                                  r29
+                                                              match cf29 with
+                                                              |
+                                                                core.ops.control_flow.ControlFlow.Continue
+                                                                val58 =>
+                                                                let (r30, _)
+                                                                  ←
+                                                                  libssz.decode.ContainerDecoder.decode_variable_part
+                                                                    (list.SszList.Insts.LibsszDecodeSszDecode
+                                                                    16#usize
+                                                                    verif_example.Withdrawal.Insts.LibsszDecodeSszDecode)
+                                                                    val57 val30
+                                                                let cf30 ←
+                                                                  core.result.Result.Insts.CoreOpsTry.branch
+                                                                    r30
+                                                                match cf30 with
+                                                                |
+                                                                  core.ops.control_flow.ControlFlow.Continue
+                                                                  val59 =>
+                                                                  ok
+                                                                    (core.result.Result.Ok
+                                                                    {
+                                                                    parent_hash :=
+                                                                    val32,
+                                                                    fee_recipient :=
+                                                                    val34,
+                                                                    state_root :=
+                                                                    val36,
+                                                                    receipts_root :=
+                                                                    val38,
+                                                                    logs_bloom :=
+                                                                    val40,
+                                                                    prev_randao :=
+                                                                    val42,
+                                                                    block_number :=
+                                                                    val44,
+                                                                    gas_limit :=
+                                                                    val46,
+                                                                    gas_used :=
+                                                                    val48,
+                                                                    timestamp :=
+                                                                    val50,
+                                                                    extra_data :=
+                                                                    val52,
+                                                                    base_fee_per_gas :=
+                                                                    val54,
+                                                                    block_hash :=
+                                                                    val56,
+                                                                    transactions :=
+                                                                    val58,
+                                                                    withdrawals :=
+                                                                    val59
+                                                                    })
+                                                                |
+                                                                  core.ops.control_flow.ControlFlow.Break
+                                                                  residual =>
+                                                                  core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                                                                    verif_example.ExecutionPayload
+                                                                    (core.convert.FromSame
+                                                                    _root_.libssz_codec.error.DecodeError)
+                                                                    residual
+                                                              |
+                                                                core.ops.control_flow.ControlFlow.Break
+                                                                residual =>
+                                                                core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                                                                  verif_example.ExecutionPayload
+                                                                  (core.convert.FromSame
+                                                                  _root_.libssz_codec.error.DecodeError)
+                                                                  residual
+                                                            |
+                                                              core.ops.control_flow.ControlFlow.Break
+                                                              residual =>
+                                                              core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                                                                verif_example.ExecutionPayload
+                                                                (core.convert.FromSame
+                                                                _root_.libssz_codec.error.DecodeError)
+                                                                residual
+                                                          |
+                                                            core.ops.control_flow.ControlFlow.Break
+                                                            residual =>
+                                                            core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                                                              verif_example.ExecutionPayload
+                                                              (core.convert.FromSame
+                                                              _root_.libssz_codec.error.DecodeError)
+                                                              residual
+                                                        |
+                                                          core.ops.control_flow.ControlFlow.Break
+                                                          residual =>
+                                                          core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                                                            verif_example.ExecutionPayload
+                                                            (core.convert.FromSame
+                                                            _root_.libssz_codec.error.DecodeError)
+                                                            residual
+                                                      |
+                                                        core.ops.control_flow.ControlFlow.Break
+                                                        residual =>
+                                                        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                                                          verif_example.ExecutionPayload
+                                                          (core.convert.FromSame
+                                                          _root_.libssz_codec.error.DecodeError)
+                                                          residual
+                                                    |
+                                                      core.ops.control_flow.ControlFlow.Break
+                                                      residual =>
+                                                      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                                                        verif_example.ExecutionPayload
+                                                        (core.convert.FromSame
+                                                        _root_.libssz_codec.error.DecodeError)
+                                                        residual
+                                                  |
+                                                    core.ops.control_flow.ControlFlow.Break
+                                                    residual =>
+                                                    core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                                                      verif_example.ExecutionPayload
+                                                      (core.convert.FromSame
+                                                      _root_.libssz_codec.error.DecodeError)
+                                                      residual
+                                                |
+                                                  core.ops.control_flow.ControlFlow.Break
+                                                  residual =>
+                                                  core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                                                    verif_example.ExecutionPayload
+                                                    (core.convert.FromSame
+                                                    _root_.libssz_codec.error.DecodeError)
+                                                    residual
+                                              |
+                                                core.ops.control_flow.ControlFlow.Break
+                                                residual =>
+                                                core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                                                  verif_example.ExecutionPayload
+                                                  (core.convert.FromSame
+                                                  _root_.libssz_codec.error.DecodeError)
+                                                  residual
+                                            |
+                                              core.ops.control_flow.ControlFlow.Break
+                                              residual =>
+                                              core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                                                verif_example.ExecutionPayload
+                                                (core.convert.FromSame
+                                                _root_.libssz_codec.error.DecodeError)
+                                                residual
+                                          |
+                                            core.ops.control_flow.ControlFlow.Break
+                                            residual =>
+                                            core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                                              verif_example.ExecutionPayload
+                                              (core.convert.FromSame
+                                              _root_.libssz_codec.error.DecodeError)
+                                              residual
+                                        |
+                                          core.ops.control_flow.ControlFlow.Break
+                                          residual =>
+                                          core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                                            verif_example.ExecutionPayload
+                                            (core.convert.FromSame
+                                            _root_.libssz_codec.error.DecodeError) residual
+                                      | core.ops.control_flow.ControlFlow.Break
+                                        residual =>
+                                        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                                          verif_example.ExecutionPayload
+                                          (core.convert.FromSame
+                                          _root_.libssz_codec.error.DecodeError) residual
+                                    | core.ops.control_flow.ControlFlow.Break
+                                      residual =>
+                                      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                                        verif_example.ExecutionPayload
+                                        (core.convert.FromSame
+                                        _root_.libssz_codec.error.DecodeError) residual
+                                  | core.ops.control_flow.ControlFlow.Break
+                                    residual =>
+                                    core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                                      verif_example.ExecutionPayload
+                                      (core.convert.FromSame
+                                      _root_.libssz_codec.error.DecodeError) residual
+                                | core.ops.control_flow.ControlFlow.Break
+                                  residual =>
+                                  core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                                    verif_example.ExecutionPayload
+                                    (core.convert.FromSame
+                                    _root_.libssz_codec.error.DecodeError) residual
+                              | core.ops.control_flow.ControlFlow.Break
+                                residual =>
+                                core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                                  verif_example.ExecutionPayload
+                                  (core.convert.FromSame
+                                  _root_.libssz_codec.error.DecodeError) residual
+                            | core.ops.control_flow.ControlFlow.Break residual
+                              =>
+                              core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                                verif_example.ExecutionPayload
+                                (core.convert.FromSame
+                                _root_.libssz_codec.error.DecodeError) residual
+                          | core.ops.control_flow.ControlFlow.Break residual =>
+                            core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                              verif_example.ExecutionPayload
+                              (core.convert.FromSame _root_.libssz_codec.error.DecodeError)
+                              residual
+                        | core.ops.control_flow.ControlFlow.Break residual =>
+                          core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                            verif_example.ExecutionPayload
+                            (core.convert.FromSame _root_.libssz_codec.error.DecodeError)
+                            residual
+                      | core.ops.control_flow.ControlFlow.Break residual =>
+                        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                          verif_example.ExecutionPayload (core.convert.FromSame
+                          _root_.libssz_codec.error.DecodeError) residual
+                    | core.ops.control_flow.ControlFlow.Break residual =>
+                      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                        verif_example.ExecutionPayload (core.convert.FromSame
+                        _root_.libssz_codec.error.DecodeError) residual
+                  | core.ops.control_flow.ControlFlow.Break residual =>
+                    core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                      verif_example.ExecutionPayload (core.convert.FromSame
+                      _root_.libssz_codec.error.DecodeError) residual
+                | core.ops.control_flow.ControlFlow.Break residual =>
+                  core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                    verif_example.ExecutionPayload (core.convert.FromSame
+                    _root_.libssz_codec.error.DecodeError) residual
+              | core.ops.control_flow.ControlFlow.Break residual =>
+                core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                  verif_example.ExecutionPayload (core.convert.FromSame
+                  _root_.libssz_codec.error.DecodeError) residual
+            | core.ops.control_flow.ControlFlow.Break residual =>
+              core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                verif_example.ExecutionPayload (core.convert.FromSame
+                _root_.libssz_codec.error.DecodeError) residual
+          | core.ops.control_flow.ControlFlow.Break residual =>
+            core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+              verif_example.ExecutionPayload (core.convert.FromSame
+              _root_.libssz_codec.error.DecodeError) residual
+        | core.ops.control_flow.ControlFlow.Break residual =>
+          core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+            verif_example.ExecutionPayload (core.convert.FromSame
+            _root_.libssz_codec.error.DecodeError) residual
+      | core.ops.control_flow.ControlFlow.Break residual =>
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+          verif_example.ExecutionPayload (core.convert.FromSame
+          _root_.libssz_codec.error.DecodeError) residual
+    | core.ops.control_flow.ControlFlow.Break residual =>
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+        verif_example.ExecutionPayload (core.convert.FromSame
+        _root_.libssz_codec.error.DecodeError) residual
+
+/-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::ExecutionPayload}::ssz_decode_fixed_vec]: loop 0:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 91:34-107:19
+    Visibility: public -/
+@[rust_loop]
+def
+  verif_example.ExecutionPayload.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop0
+  (bytes : Slice Std.U8) (item_size : Std.Usize) (count : Std.Usize)
+  (result : alloc.vec.Vec verif_example.ExecutionPayload) (__i : Std.Usize) :
+  Result (core.result.Result (alloc.vec.Vec verif_example.ExecutionPayload)
+    _root_.libssz_codec.error.DecodeError)
+  := do
+  if __i < count
+  then
+    let i ← __i * item_size
+    let i1 ← __i + 1#usize
+    let i2 ← i1 * item_size
+    let __remaining ←
+      core.slice.index.Slice.index (core.slice.index.SliceIndexRangeUsizeSlice
+        Std.U8) bytes { start := i, «end» := i2 }
+    let i3 ← ArrayU8N.Insts.LibsszDecodeSszDecode.fixed_size 32#usize
+    let (slice, rest) ← core.slice.Slice.split_at __remaining i3
+    let r ←
+      ArrayU8N.Insts.LibsszDecodeSszDecode.from_ssz_bytes 32#usize slice
+    let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+    match cf with
+    | core.ops.control_flow.ControlFlow.Continue val =>
+      let i4 ← ArrayU8N.Insts.LibsszDecodeSszDecode.fixed_size 20#usize
+      let (slice1, rest1) ← core.slice.Slice.split_at rest i4
+      let r1 ←
+        ArrayU8N.Insts.LibsszDecodeSszDecode.from_ssz_bytes 20#usize slice1
+      let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r1
+      match cf1 with
+      | core.ops.control_flow.ControlFlow.Continue val1 =>
+        let (slice2, rest2) ← core.slice.Slice.split_at rest1 i3
+        let r2 ←
+          ArrayU8N.Insts.LibsszDecodeSszDecode.from_ssz_bytes 32#usize slice2
+        let cf2 ← core.result.Result.Insts.CoreOpsTry.branch r2
+        match cf2 with
+        | core.ops.control_flow.ControlFlow.Continue val2 =>
+          let (slice3, rest3) ← core.slice.Slice.split_at rest2 i3
+          let r3 ←
+            ArrayU8N.Insts.LibsszDecodeSszDecode.from_ssz_bytes 32#usize slice3
+          let cf3 ← core.result.Result.Insts.CoreOpsTry.branch r3
+          match cf3 with
+          | core.ops.control_flow.ControlFlow.Continue val3 =>
+            let i5 ←
+              vector.SszVector.Insts.LibsszDecodeSszDecode.fixed_size 256#usize
+                U8.Insts.LibsszDecodeSszDecode
+            let (slice4, rest4) ← core.slice.Slice.split_at rest3 i5
+            let r4 ←
+              vector.SszVector.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+                256#usize U8.Insts.LibsszDecodeSszDecode slice4
+            let cf4 ← core.result.Result.Insts.CoreOpsTry.branch r4
+            match cf4 with
+            | core.ops.control_flow.ControlFlow.Continue val4 =>
+              let (slice5, rest5) ← core.slice.Slice.split_at rest4 i3
+              let r5 ←
+                ArrayU8N.Insts.LibsszDecodeSszDecode.from_ssz_bytes 32#usize
+                  slice5
+              let cf5 ← core.result.Result.Insts.CoreOpsTry.branch r5
+              match cf5 with
+              | core.ops.control_flow.ControlFlow.Continue val5 =>
+                let i6 ← U64.Insts.LibsszDecodeSszDecode.fixed_size
+                let (slice6, rest6) ← core.slice.Slice.split_at rest5 i6
+                let r6 ←
+                  U64.Insts.LibsszDecodeSszDecode.from_ssz_bytes slice6
+                let cf6 ← core.result.Result.Insts.CoreOpsTry.branch r6
+                match cf6 with
+                | core.ops.control_flow.ControlFlow.Continue val6 =>
+                  let (slice7, rest7) ← core.slice.Slice.split_at rest6 i6
+                  let r7 ←
+                    U64.Insts.LibsszDecodeSszDecode.from_ssz_bytes slice7
+                  let cf7 ← core.result.Result.Insts.CoreOpsTry.branch r7
+                  match cf7 with
+                  | core.ops.control_flow.ControlFlow.Continue val7 =>
+                    let (slice8, rest8) ← core.slice.Slice.split_at rest7 i6
+                    let r8 ←
+                      U64.Insts.LibsszDecodeSszDecode.from_ssz_bytes slice8
+                    let cf8 ← core.result.Result.Insts.CoreOpsTry.branch r8
+                    match cf8 with
+                    | core.ops.control_flow.ControlFlow.Continue val8 =>
+                      let (slice9, rest9) ←
+                        core.slice.Slice.split_at rest8 i6
+                      let r9 ←
+                        U64.Insts.LibsszDecodeSszDecode.from_ssz_bytes slice9
+                      let cf9 ← core.result.Result.Insts.CoreOpsTry.branch r9
+                      match cf9 with
+                      | core.ops.control_flow.ControlFlow.Continue val9 =>
+                        let i7 ←
+                          list.SszList.Insts.LibsszDecodeSszDecode.fixed_size
+                            32#usize U8.Insts.LibsszDecodeSszDecode
+                        let (slice10, rest10) ←
+                          core.slice.Slice.split_at rest9 i7
+                        let r10 ←
+                          list.SszList.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+                            32#usize U8.Insts.LibsszDecodeSszDecode slice10
+                        let cf10 ←
+                          core.result.Result.Insts.CoreOpsTry.branch r10
+                        match cf10 with
+                        | core.ops.control_flow.ControlFlow.Continue val10 =>
+                          let (slice11, rest11) ←
+                            core.slice.Slice.split_at rest10 i3
+                          let r11 ←
+                            ArrayU8N.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+                              32#usize slice11
+                          let cf11 ←
+                            core.result.Result.Insts.CoreOpsTry.branch r11
+                          match cf11 with
+                          | core.ops.control_flow.ControlFlow.Continue val11 =>
+                            let (slice12, rest12) ←
+                              core.slice.Slice.split_at rest11 i3
+                            let r12 ←
+                              ArrayU8N.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+                                32#usize slice12
+                            let cf12 ←
+                              core.result.Result.Insts.CoreOpsTry.branch r12
+                            match cf12 with
+                            | core.ops.control_flow.ControlFlow.Continue val12
+                              =>
+                              let i8 ←
+                                list.SszList.Insts.LibsszDecodeSszDecode.fixed_size
+                                  1048576#usize
+                                  (list.SszList.Insts.LibsszDecodeSszDecode
+                                  1073741824#usize
+                                  U8.Insts.LibsszDecodeSszDecode)
+                              let (slice13, rest13) ←
+                                core.slice.Slice.split_at rest12 i8
+                              let r13 ←
+                                list.SszList.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+                                  1048576#usize
+                                  (list.SszList.Insts.LibsszDecodeSszDecode
+                                  1073741824#usize
+                                  U8.Insts.LibsszDecodeSszDecode) slice13
+                              let cf13 ←
+                                core.result.Result.Insts.CoreOpsTry.branch r13
+                              match cf13 with
+                              | core.ops.control_flow.ControlFlow.Continue
+                                val13 =>
+                                let i9 ←
+                                  list.SszList.Insts.LibsszDecodeSszDecode.fixed_size
+                                    16#usize
+                                    verif_example.Withdrawal.Insts.LibsszDecodeSszDecode
+                                let (slice14, _) ←
+                                  core.slice.Slice.split_at rest13 i9
+                                let r14 ←
+                                  list.SszList.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+                                    16#usize
+                                    verif_example.Withdrawal.Insts.LibsszDecodeSszDecode
+                                    slice14
+                                let cf14 ←
+                                  core.result.Result.Insts.CoreOpsTry.branch
+                                    r14
+                                match cf14 with
+                                | core.ops.control_flow.ControlFlow.Continue
+                                  val14 =>
+                                  let result1 ←
+                                    alloc.vec.Vec.push result
+                                      ({
+                                         parent_hash := val,
+                                         fee_recipient := val1,
+                                         state_root := val2,
+                                         receipts_root := val3,
+                                         logs_bloom := val4,
+                                         prev_randao := val5,
+                                         block_number := val6,
+                                         gas_limit := val7,
+                                         gas_used := val8,
+                                         timestamp := val9,
+                                         extra_data := val10,
+                                         base_fee_per_gas := val11,
+                                         block_hash := val12,
+                                         transactions := val13,
+                                         withdrawals := val14
+                                       } : verif_example.ExecutionPayload)
+                                  verif_example.ExecutionPayload.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop0
+                                    bytes item_size count result1 i1
+                                | core.ops.control_flow.ControlFlow.Break
+                                  residual =>
+                                  core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                                    (alloc.vec.Vec
+                                    verif_example.ExecutionPayload)
+                                    (core.convert.FromSame
+                                    _root_.libssz_codec.error.DecodeError) residual
+                              | core.ops.control_flow.ControlFlow.Break
+                                residual =>
+                                core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                                  (alloc.vec.Vec
+                                  verif_example.ExecutionPayload)
+                                  (core.convert.FromSame
+                                  _root_.libssz_codec.error.DecodeError) residual
+                            | core.ops.control_flow.ControlFlow.Break residual
+                              =>
+                              core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                                (alloc.vec.Vec verif_example.ExecutionPayload)
+                                (core.convert.FromSame
+                                _root_.libssz_codec.error.DecodeError) residual
+                          | core.ops.control_flow.ControlFlow.Break residual =>
+                            core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                              (alloc.vec.Vec verif_example.ExecutionPayload)
+                              (core.convert.FromSame _root_.libssz_codec.error.DecodeError)
+                              residual
+                        | core.ops.control_flow.ControlFlow.Break residual =>
+                          core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                            (alloc.vec.Vec verif_example.ExecutionPayload)
+                            (core.convert.FromSame _root_.libssz_codec.error.DecodeError)
+                            residual
+                      | core.ops.control_flow.ControlFlow.Break residual =>
+                        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                          (alloc.vec.Vec verif_example.ExecutionPayload)
+                          (core.convert.FromSame _root_.libssz_codec.error.DecodeError)
+                          residual
+                    | core.ops.control_flow.ControlFlow.Break residual =>
+                      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                        (alloc.vec.Vec verif_example.ExecutionPayload)
+                        (core.convert.FromSame _root_.libssz_codec.error.DecodeError)
+                        residual
+                  | core.ops.control_flow.ControlFlow.Break residual =>
+                    core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                      (alloc.vec.Vec verif_example.ExecutionPayload)
+                      (core.convert.FromSame _root_.libssz_codec.error.DecodeError) residual
+                | core.ops.control_flow.ControlFlow.Break residual =>
+                  core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                    (alloc.vec.Vec verif_example.ExecutionPayload)
+                    (core.convert.FromSame _root_.libssz_codec.error.DecodeError) residual
+              | core.ops.control_flow.ControlFlow.Break residual =>
+                core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                  (alloc.vec.Vec verif_example.ExecutionPayload)
+                  (core.convert.FromSame _root_.libssz_codec.error.DecodeError) residual
+            | core.ops.control_flow.ControlFlow.Break residual =>
+              core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                (alloc.vec.Vec verif_example.ExecutionPayload)
+                (core.convert.FromSame _root_.libssz_codec.error.DecodeError) residual
+          | core.ops.control_flow.ControlFlow.Break residual =>
+            core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+              (alloc.vec.Vec verif_example.ExecutionPayload)
+              (core.convert.FromSame _root_.libssz_codec.error.DecodeError) residual
+        | core.ops.control_flow.ControlFlow.Break residual =>
+          core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+            (alloc.vec.Vec verif_example.ExecutionPayload)
+            (core.convert.FromSame _root_.libssz_codec.error.DecodeError) residual
+      | core.ops.control_flow.ControlFlow.Break residual =>
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+          (alloc.vec.Vec verif_example.ExecutionPayload) (core.convert.FromSame
+          _root_.libssz_codec.error.DecodeError) residual
+    | core.ops.control_flow.ControlFlow.Break residual =>
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+        (alloc.vec.Vec verif_example.ExecutionPayload) (core.convert.FromSame
+        _root_.libssz_codec.error.DecodeError) residual
+  else ok (core.result.Result.Ok result)
+partial_fixpoint
+
+/-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::ExecutionPayload}::ssz_decode_fixed_vec]: loop 1:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 91:34-107:19
+    Visibility: public -/
+@[rust_loop]
+def
+  verif_example.ExecutionPayload.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop1
+  (bytes : Slice Std.U8) (item_size : Std.Usize) (count : Std.Usize)
+  (result : alloc.vec.Vec verif_example.ExecutionPayload) (__i : Std.Usize) :
+  Result (core.result.Result (alloc.vec.Vec verif_example.ExecutionPayload)
+    _root_.libssz_codec.error.DecodeError)
+  := do
+  if __i < count
+  then
+    let i ← __i * item_size
+    let i1 ← __i + 1#usize
+    let i2 ← i1 * item_size
+    let __remaining ←
+      core.slice.index.Slice.index (core.slice.index.SliceIndexRangeUsizeSlice
+        Std.U8) bytes { start := i, «end» := i2 }
+    let i3 ← ArrayU8N.Insts.LibsszDecodeSszDecode.fixed_size 32#usize
+    let (slice, rest) ← core.slice.Slice.split_at __remaining i3
+    let r ←
+      ArrayU8N.Insts.LibsszDecodeSszDecode.from_ssz_bytes 32#usize slice
+    let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+    match cf with
+    | core.ops.control_flow.ControlFlow.Continue val =>
+      let i4 ← ArrayU8N.Insts.LibsszDecodeSszDecode.fixed_size 20#usize
+      let (slice1, rest1) ← core.slice.Slice.split_at rest i4
+      let r1 ←
+        ArrayU8N.Insts.LibsszDecodeSszDecode.from_ssz_bytes 20#usize slice1
+      let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r1
+      match cf1 with
+      | core.ops.control_flow.ControlFlow.Continue val1 =>
+        let (slice2, rest2) ← core.slice.Slice.split_at rest1 i3
+        let r2 ←
+          ArrayU8N.Insts.LibsszDecodeSszDecode.from_ssz_bytes 32#usize slice2
+        let cf2 ← core.result.Result.Insts.CoreOpsTry.branch r2
+        match cf2 with
+        | core.ops.control_flow.ControlFlow.Continue val2 =>
+          let (slice3, rest3) ← core.slice.Slice.split_at rest2 i3
+          let r3 ←
+            ArrayU8N.Insts.LibsszDecodeSszDecode.from_ssz_bytes 32#usize slice3
+          let cf3 ← core.result.Result.Insts.CoreOpsTry.branch r3
+          match cf3 with
+          | core.ops.control_flow.ControlFlow.Continue val3 =>
+            let i5 ←
+              vector.SszVector.Insts.LibsszDecodeSszDecode.fixed_size 256#usize
+                U8.Insts.LibsszDecodeSszDecode
+            let (slice4, rest4) ← core.slice.Slice.split_at rest3 i5
+            let r4 ←
+              vector.SszVector.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+                256#usize U8.Insts.LibsszDecodeSszDecode slice4
+            let cf4 ← core.result.Result.Insts.CoreOpsTry.branch r4
+            match cf4 with
+            | core.ops.control_flow.ControlFlow.Continue val4 =>
+              let (slice5, rest5) ← core.slice.Slice.split_at rest4 i3
+              let r5 ←
+                ArrayU8N.Insts.LibsszDecodeSszDecode.from_ssz_bytes 32#usize
+                  slice5
+              let cf5 ← core.result.Result.Insts.CoreOpsTry.branch r5
+              match cf5 with
+              | core.ops.control_flow.ControlFlow.Continue val5 =>
+                let i6 ← U64.Insts.LibsszDecodeSszDecode.fixed_size
+                let (slice6, rest6) ← core.slice.Slice.split_at rest5 i6
+                let r6 ←
+                  U64.Insts.LibsszDecodeSszDecode.from_ssz_bytes slice6
+                let cf6 ← core.result.Result.Insts.CoreOpsTry.branch r6
+                match cf6 with
+                | core.ops.control_flow.ControlFlow.Continue val6 =>
+                  let (slice7, rest7) ← core.slice.Slice.split_at rest6 i6
+                  let r7 ←
+                    U64.Insts.LibsszDecodeSszDecode.from_ssz_bytes slice7
+                  let cf7 ← core.result.Result.Insts.CoreOpsTry.branch r7
+                  match cf7 with
+                  | core.ops.control_flow.ControlFlow.Continue val7 =>
+                    let (slice8, rest8) ← core.slice.Slice.split_at rest7 i6
+                    let r8 ←
+                      U64.Insts.LibsszDecodeSszDecode.from_ssz_bytes slice8
+                    let cf8 ← core.result.Result.Insts.CoreOpsTry.branch r8
+                    match cf8 with
+                    | core.ops.control_flow.ControlFlow.Continue val8 =>
+                      let (slice9, rest9) ←
+                        core.slice.Slice.split_at rest8 i6
+                      let r9 ←
+                        U64.Insts.LibsszDecodeSszDecode.from_ssz_bytes slice9
+                      let cf9 ← core.result.Result.Insts.CoreOpsTry.branch r9
+                      match cf9 with
+                      | core.ops.control_flow.ControlFlow.Continue val9 =>
+                        let i7 ←
+                          list.SszList.Insts.LibsszDecodeSszDecode.fixed_size
+                            32#usize U8.Insts.LibsszDecodeSszDecode
+                        let (slice10, rest10) ←
+                          core.slice.Slice.split_at rest9 i7
+                        let r10 ←
+                          list.SszList.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+                            32#usize U8.Insts.LibsszDecodeSszDecode slice10
+                        let cf10 ←
+                          core.result.Result.Insts.CoreOpsTry.branch r10
+                        match cf10 with
+                        | core.ops.control_flow.ControlFlow.Continue val10 =>
+                          let (slice11, rest11) ←
+                            core.slice.Slice.split_at rest10 i3
+                          let r11 ←
+                            ArrayU8N.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+                              32#usize slice11
+                          let cf11 ←
+                            core.result.Result.Insts.CoreOpsTry.branch r11
+                          match cf11 with
+                          | core.ops.control_flow.ControlFlow.Continue val11 =>
+                            let (slice12, rest12) ←
+                              core.slice.Slice.split_at rest11 i3
+                            let r12 ←
+                              ArrayU8N.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+                                32#usize slice12
+                            let cf12 ←
+                              core.result.Result.Insts.CoreOpsTry.branch r12
+                            match cf12 with
+                            | core.ops.control_flow.ControlFlow.Continue val12
+                              =>
+                              let i8 ←
+                                list.SszList.Insts.LibsszDecodeSszDecode.fixed_size
+                                  1048576#usize
+                                  (list.SszList.Insts.LibsszDecodeSszDecode
+                                  1073741824#usize
+                                  U8.Insts.LibsszDecodeSszDecode)
+                              let (slice13, rest13) ←
+                                core.slice.Slice.split_at rest12 i8
+                              let r13 ←
+                                list.SszList.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+                                  1048576#usize
+                                  (list.SszList.Insts.LibsszDecodeSszDecode
+                                  1073741824#usize
+                                  U8.Insts.LibsszDecodeSszDecode) slice13
+                              let cf13 ←
+                                core.result.Result.Insts.CoreOpsTry.branch r13
+                              match cf13 with
+                              | core.ops.control_flow.ControlFlow.Continue
+                                val13 =>
+                                let i9 ←
+                                  list.SszList.Insts.LibsszDecodeSszDecode.fixed_size
+                                    16#usize
+                                    verif_example.Withdrawal.Insts.LibsszDecodeSszDecode
+                                let (slice14, _) ←
+                                  core.slice.Slice.split_at rest13 i9
+                                let r14 ←
+                                  list.SszList.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+                                    16#usize
+                                    verif_example.Withdrawal.Insts.LibsszDecodeSszDecode
+                                    slice14
+                                let cf14 ←
+                                  core.result.Result.Insts.CoreOpsTry.branch
+                                    r14
+                                match cf14 with
+                                | core.ops.control_flow.ControlFlow.Continue
+                                  val14 =>
+                                  let result1 ←
+                                    alloc.vec.Vec.push result
+                                      ({
+                                         parent_hash := val,
+                                         fee_recipient := val1,
+                                         state_root := val2,
+                                         receipts_root := val3,
+                                         logs_bloom := val4,
+                                         prev_randao := val5,
+                                         block_number := val6,
+                                         gas_limit := val7,
+                                         gas_used := val8,
+                                         timestamp := val9,
+                                         extra_data := val10,
+                                         base_fee_per_gas := val11,
+                                         block_hash := val12,
+                                         transactions := val13,
+                                         withdrawals := val14
+                                       } : verif_example.ExecutionPayload)
+                                  verif_example.ExecutionPayload.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop1
+                                    bytes item_size count result1 i1
+                                | core.ops.control_flow.ControlFlow.Break
+                                  residual =>
+                                  core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                                    (alloc.vec.Vec
+                                    verif_example.ExecutionPayload)
+                                    (core.convert.FromSame
+                                    _root_.libssz_codec.error.DecodeError) residual
+                              | core.ops.control_flow.ControlFlow.Break
+                                residual =>
+                                core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                                  (alloc.vec.Vec
+                                  verif_example.ExecutionPayload)
+                                  (core.convert.FromSame
+                                  _root_.libssz_codec.error.DecodeError) residual
+                            | core.ops.control_flow.ControlFlow.Break residual
+                              =>
+                              core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                                (alloc.vec.Vec verif_example.ExecutionPayload)
+                                (core.convert.FromSame
+                                _root_.libssz_codec.error.DecodeError) residual
+                          | core.ops.control_flow.ControlFlow.Break residual =>
+                            core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                              (alloc.vec.Vec verif_example.ExecutionPayload)
+                              (core.convert.FromSame _root_.libssz_codec.error.DecodeError)
+                              residual
+                        | core.ops.control_flow.ControlFlow.Break residual =>
+                          core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                            (alloc.vec.Vec verif_example.ExecutionPayload)
+                            (core.convert.FromSame _root_.libssz_codec.error.DecodeError)
+                            residual
+                      | core.ops.control_flow.ControlFlow.Break residual =>
+                        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                          (alloc.vec.Vec verif_example.ExecutionPayload)
+                          (core.convert.FromSame _root_.libssz_codec.error.DecodeError)
+                          residual
+                    | core.ops.control_flow.ControlFlow.Break residual =>
+                      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                        (alloc.vec.Vec verif_example.ExecutionPayload)
+                        (core.convert.FromSame _root_.libssz_codec.error.DecodeError)
+                        residual
+                  | core.ops.control_flow.ControlFlow.Break residual =>
+                    core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                      (alloc.vec.Vec verif_example.ExecutionPayload)
+                      (core.convert.FromSame _root_.libssz_codec.error.DecodeError) residual
+                | core.ops.control_flow.ControlFlow.Break residual =>
+                  core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                    (alloc.vec.Vec verif_example.ExecutionPayload)
+                    (core.convert.FromSame _root_.libssz_codec.error.DecodeError) residual
+              | core.ops.control_flow.ControlFlow.Break residual =>
+                core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                  (alloc.vec.Vec verif_example.ExecutionPayload)
+                  (core.convert.FromSame _root_.libssz_codec.error.DecodeError) residual
+            | core.ops.control_flow.ControlFlow.Break residual =>
+              core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                (alloc.vec.Vec verif_example.ExecutionPayload)
+                (core.convert.FromSame _root_.libssz_codec.error.DecodeError) residual
+          | core.ops.control_flow.ControlFlow.Break residual =>
+            core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+              (alloc.vec.Vec verif_example.ExecutionPayload)
+              (core.convert.FromSame _root_.libssz_codec.error.DecodeError) residual
+        | core.ops.control_flow.ControlFlow.Break residual =>
+          core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+            (alloc.vec.Vec verif_example.ExecutionPayload)
+            (core.convert.FromSame _root_.libssz_codec.error.DecodeError) residual
+      | core.ops.control_flow.ControlFlow.Break residual =>
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+          (alloc.vec.Vec verif_example.ExecutionPayload) (core.convert.FromSame
+          _root_.libssz_codec.error.DecodeError) residual
+    | core.ops.control_flow.ControlFlow.Break residual =>
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+        (alloc.vec.Vec verif_example.ExecutionPayload) (core.convert.FromSame
+        _root_.libssz_codec.error.DecodeError) residual
+  else ok (core.result.Result.Ok result)
+partial_fixpoint
+
+/-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::ExecutionPayload}::ssz_decode_fixed_vec]: loop 2:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 91:34-91:43
+    Visibility: public -/
+@[rust_loop]
+def
+  verif_example.ExecutionPayload.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop2
+  (bytes : Slice Std.U8) (item_size : Std.Usize) (count : Std.Usize)
+  (result : alloc.vec.Vec verif_example.ExecutionPayload) (__i : Std.Usize) :
+  Result (core.result.Result (alloc.vec.Vec verif_example.ExecutionPayload)
+    _root_.libssz_codec.error.DecodeError)
+  := do
+  if __i < count
+  then
+    let i ← __i * item_size
+    let i1 ← __i + 1#usize
+    let i2 ← i1 * item_size
+    let s ←
+      core.slice.index.Slice.index (core.slice.index.SliceIndexRangeUsizeSlice
+        Std.U8) bytes { start := i, «end» := i2 }
+    let r ←
+      verif_example.ExecutionPayload.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+        s
+    let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+    match cf with
+    | core.ops.control_flow.ControlFlow.Continue val =>
+      let result1 ← alloc.vec.Vec.push result val
+      verif_example.ExecutionPayload.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop2
+        bytes item_size count result1 i1
+    | core.ops.control_flow.ControlFlow.Break residual =>
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+        (alloc.vec.Vec verif_example.ExecutionPayload) (core.convert.FromSame
+        _root_.libssz_codec.error.DecodeError) residual
+  else ok (core.result.Result.Ok result)
+partial_fixpoint
+
+/-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::ExecutionPayload}::ssz_decode_fixed_vec]:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 91:34-91:43
+    Visibility: public -/
+def
+  verif_example.ExecutionPayload.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec
+  (bytes : Slice Std.U8) :
+  Result (core.result.Result (alloc.vec.Vec verif_example.ExecutionPayload)
+    _root_.libssz_codec.error.DecodeError)
+  := do
+  let b ←
+    verif_example.ExecutionPayload.Insts.LibsszDecodeSszDecode.is_fixed_size
+  if b
+  then
+    let item_size ←
+      verif_example.ExecutionPayload.Insts.LibsszDecodeSszDecode.fixed_size
+    if item_size > 0#usize
+    then
+      let i := Slice.len bytes
+      let i1 ← i % item_size
+      if i1 != 0#usize
+      then
+        let i2 := Slice.len bytes
+        ok (core.result.Result.Err (_root_.libssz_codec.error.DecodeError.InvalidByteLength
+          item_size i2))
+      else
+        let count ←
+          if item_size > 0#usize
+          then let i2 := Slice.len bytes
+               i2 / item_size
+          else ok 0#usize
+        let result :=
+          alloc.vec.Vec.with_capacity verif_example.ExecutionPayload count
+        massert (item_size != 0#usize)
+        verif_example.ExecutionPayload.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop0
+          bytes item_size count result 0#usize
+    else
+      let count ←
+        if item_size > 0#usize
+        then let i := Slice.len bytes
+             i / item_size
+        else ok 0#usize
+      let result :=
+        alloc.vec.Vec.with_capacity verif_example.ExecutionPayload count
+      massert (item_size != 0#usize)
+      verif_example.ExecutionPayload.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop1
+        bytes item_size count result 0#usize
+  else
+    let item_size ←
+      verif_example.ExecutionPayload.Insts.LibsszDecodeSszDecode.fixed_size
+    massert (item_size != 0#usize)
+    let i := Slice.len bytes
+    let count ← i / item_size
+    let result :=
+      alloc.vec.Vec.with_capacity verif_example.ExecutionPayload count
+    verif_example.ExecutionPayload.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop2
+      bytes item_size count result 0#usize
+
+/-- Trait implementation: [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::ExecutionPayload}]
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 91:34-91:43 -/
+@[reducible]
+def verif_example.ExecutionPayload.Insts.LibsszDecodeSszDecode :
+  _root_.libssz_codec.decode.SszDecode verif_example.ExecutionPayload := {
+  is_fixed_size :=
+    verif_example.ExecutionPayload.Insts.LibsszDecodeSszDecode.is_fixed_size
+  fixed_size :=
+    verif_example.ExecutionPayload.Insts.LibsszDecodeSszDecode.fixed_size
+  from_ssz_bytes :=
+    verif_example.ExecutionPayload.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  ssz_decode_fixed_vec :=
+    verif_example.ExecutionPayload.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec
 }
 
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::Attestation}::hash_tree_root_row]:

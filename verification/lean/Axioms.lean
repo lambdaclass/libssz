@@ -648,6 +648,10 @@ open Libssz.SszTypes in
 open Libssz.SszTypes in
 #print axioms ExecutionPayload.ethlib_encode
 open Libssz.SszTypes in
+#print axioms Withdrawal.from_ssz_bytes.spec
+open Libssz.SszTypes in
+#print axioms ExecutionPayload.from_ssz_bytes.spec
+open Libssz.SszTypes in
 #print axioms epb_desc
 open Libssz.SszTypes in
 #print axioms Attestation.hash_tree_root.spec

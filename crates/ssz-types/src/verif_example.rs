@@ -1,5 +1,5 @@
 //! Example containers for the formal proofs against the EthLib specification: `hash_tree_root`
-//! of types with lists, vectors and progressive types, and the encode of `ExecutionPayload`.
+//! of types with lists, vectors and progressive types, and the codec of `ExecutionPayload`.
 //!
 //! Most are consensus-layer containers (phase0 and altair, with mainnet sizes) that
 //! have `SszList` and `SszVector`, with the `#[derive(HashTreeRoot)]` from `crates/ssz-derive`:
@@ -8,7 +8,7 @@
 //!
 //! `ExecutionPayload` (capella) has a list of containers (`withdrawals`), a list of
 //! lists (`transactions`) and bytes in `SszList<u8>` and `SszVector<u8>`.
-//! It derives `SszEncode` to prove its encode; `Withdrawal` needs it for `SszList<Withdrawal>`.
+//! It derives `SszEncode` and `SszDecode` to prove both; `Withdrawal` needs them in a list.
 //!
 //! The progressive containers (EIP-7495) are two structs of the `ssz_generic` tests and heze's
 //! `ExecutionPayloadBid`, copied from `spec-tests`.
@@ -18,7 +18,7 @@
 use alloc::vec::Vec;
 
 use libssz::{SszDecode, SszEncode};
-use libssz_derive::{HashTreeRoot, SszEncode};
+use libssz_derive::{HashTreeRoot, SszDecode, SszEncode};
 use libssz_merkle::verif_example::{
     AttestationData, BeaconBlockHeader, Checkpoint, Fork, Validator,
 };
@@ -78,7 +78,7 @@ pub struct StateLists {
 }
 
 /// capella.
-#[derive(HashTreeRoot, SszEncode)]
+#[derive(HashTreeRoot, SszEncode, SszDecode)]
 pub struct Withdrawal {
     pub index: u64,
     pub validator_index: u64,
@@ -88,7 +88,7 @@ pub struct Withdrawal {
 
 /// capella, with mainnet sizes. `base_fee_per_gas` is a `uint256` in the
 /// specification, stored as its 32 little-endian bytes (as in `spec-tests`).
-#[derive(HashTreeRoot, SszEncode)]
+#[derive(HashTreeRoot, SszEncode, SszDecode)]
 pub struct ExecutionPayload {
     pub parent_hash: [u8; 32],
     pub fee_recipient: [u8; 20],
