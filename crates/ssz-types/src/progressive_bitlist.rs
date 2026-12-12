@@ -2,10 +2,26 @@ use alloc::vec::Vec;
 use libssz::{DecodeError, SszDecode, SszEncode};
 use smallvec::SmallVec;
 
+use crate::bitlist::decoded_bit_len;
 use crate::error::IndexError;
 use libssz_merkle::{
     merkleize_progressive, mix_in_length, pack_bits, HashTreeRoot, Node, Sha256Hasher,
 };
+
+/// The most bits a decoded bitlist holds.
+///
+/// The encoding adds a delimiter bit, so `len + 1` must still fit in a `usize`.
+const MAX_BITS: usize = usize::MAX - 1;
+
+/// The bit count of an encoding of `len` bytes, with the delimiter at bit `delimiter` of the last.
+///
+/// A count past the cap is refused, so the delimiter still fits.
+fn progressive_bit_len(len: usize, delimiter: usize) -> Result<usize, DecodeError> {
+    decoded_bit_len(len, delimiter, MAX_BITS).map_err(|got| DecodeError::InvalidByteLength {
+        expected: MAX_BITS,
+        got,
+    })
+}
 
 /// A progressive bitlist: ordered variable-length collection of booleans **without limit**.
 ///
@@ -128,6 +144,18 @@ impl SszEncode for ProgressiveBitlist {
         let delim_bit_index = self.len % 8;
         buf[start + delim_byte_index] |= 1 << delim_bit_index;
     }
+
+    // The trait's default method, written out here unchanged.
+    // Aeneas cannot translate an implementation that relies on the default.
+    // The default's loop takes the whole implementation, which `impl_def` cannot unroll.
+    fn ssz_append_fixed_slice(items: &[Self], buf: &mut Vec<u8>) {
+        buf.reserve(<Self as SszEncode>::fixed_size() * items.len());
+        let mut i = 0;
+        while i < items.len() {
+            items[i].ssz_append(buf);
+            i += 1;
+        }
+    }
 }
 
 // ── SszDecode: same as Bitlist but no limit check ──
@@ -152,7 +180,7 @@ impl SszDecode for ProgressiveBitlist {
         }
 
         let highest_bit = 7 - last_byte.leading_zeros() as usize;
-        let bit_len = (bytes.len() - 1) * 8 + highest_bit;
+        let bit_len = progressive_bit_len(bytes.len(), highest_bit)?;
 
         // Copy bytes, clear the delimiter bit
         let mut data = SmallVec::from_slice(bytes);
@@ -166,6 +194,21 @@ impl SszDecode for ProgressiveBitlist {
             bytes: data,
             len: bit_len,
         })
+    }
+
+    // The trait's default method, written out here unchanged (see `ssz_append_fixed_slice`).
+    fn ssz_decode_fixed_vec(bytes: &[u8]) -> Result<Vec<Self>, DecodeError> {
+        let item_size = <Self as SszDecode>::fixed_size();
+        assert!(item_size != 0, "chunk size must be non-zero");
+        let count = bytes.len() / item_size;
+        let mut result = Vec::with_capacity(count);
+        let mut i = 0;
+        while i < count {
+            let start = i * item_size;
+            result.push(Self::from_ssz_bytes(&bytes[start..start + item_size])?);
+            i += 1;
+        }
+        Ok(result)
     }
 }
 
@@ -239,5 +282,20 @@ mod tests {
             pb.set(i, true).unwrap();
         }
         assert_eq!(pb.count_ones(), 5);
+    }
+
+    #[test]
+    fn decode_cap_leaves_room_for_the_delimiter() {
+        // These bytes carry `usize::MAX` bits with the top delimiter, one past the cap.
+        let len = usize::MAX / 8 + 1;
+        assert_eq!(
+            progressive_bit_len(len, 7),
+            Err(DecodeError::InvalidByteLength {
+                expected: MAX_BITS,
+                got: usize::MAX
+            })
+        );
+        assert_eq!(progressive_bit_len(len, 6), Ok(MAX_BITS));
+        assert!(MAX_BITS.checked_add(1).is_some());
     }
 }
