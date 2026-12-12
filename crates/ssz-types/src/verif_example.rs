@@ -11,7 +11,7 @@
 //! It derives `SszEncode` and `SszDecode` to prove both; `Withdrawal` needs them in a list.
 //!
 //! The progressive containers (EIP-7495) are two structs of the `ssz_generic` tests and heze's
-//! `ExecutionPayloadBid`, copied from `spec-tests`.
+//! `ExecutionPayloadBid`, copied from `spec-tests`; the bid also derives the codec traits.
 //!
 //! Only compiled with the `verif-example` feature. Not part of the API.
 
@@ -152,7 +152,7 @@ pub struct ProgressiveSingleList {
 /// `inclusion_list_bits` and the unbounded `ProgressiveList<[u8; 48]>` of KZG commitments, match
 /// EthLib's descriptor of the bid at the commit pinned in `verification/lean/lake-manifest.json`
 /// (`epb_desc` in `ProgressiveContainers.lean`).
-#[derive(HashTreeRoot)]
+#[derive(HashTreeRoot, SszEncode, SszDecode)]
 #[ssz(progressive_container)]
 pub struct ExecutionPayloadBid {
     parent_block_hash: [u8; 32],
