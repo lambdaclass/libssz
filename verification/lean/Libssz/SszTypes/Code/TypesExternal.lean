@@ -20,6 +20,12 @@ set_option maxHeartbeats 1000000
 /- You can set the `maxRecDepth` value with the `-max-recdepth` CLI option -/
 set_option maxRecDepth 2048
 
+/- [libssz::decode::ContainerDecoder]
+    Source: 'crates/ssz/src/decode.rs', lines 588:0-588:31
+    Name pattern: [libssz::decode::ContainerDecoder]
+    Visibility: public -/
+/- Link: this is `_root_.libssz_codec.decode.ContainerDecoder`, from the codec extraction; the code below names it that way. -/
+
 /- [libssz::encode::ContainerEncoder]
     Source: 'crates/ssz/src/encode.rs', lines 632:0-632:31
     Name pattern: [libssz::encode::ContainerEncoder]
@@ -27,7 +33,7 @@ set_option maxRecDepth 2048
 /- Link: this is `_root_.libssz_codec.encode.ContainerEncoder`, from the codec extraction; the code below names it that way. -/
 
 /-- [smallvec::SmallVec]
-    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/smallvec-1.16.5/src/lib.rs', lines 833:0-833:29
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/smallvec-1.16.6/src/lib.rs', lines 889:0-889:29
     Name pattern: [smallvec::SmallVec]
     Visibility: public -/
 /- Hand-written model: see `Libssz/SszTypes/SmallVecModel.lean`. -/
