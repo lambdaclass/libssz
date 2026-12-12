@@ -44,6 +44,39 @@ abbrev libssz.decode.SszDecode.ssz_decode_fixed_vec.default
     _root_.libssz_codec.error.DecodeError) :=
   _root_.libssz_codec.decode.SszDecode.ssz_decode_fixed_vec.default (Self := Self) (SszDecodeInst := SszDecodeInst)
 
+/-- [libssz::decode::{impl libssz::decode::SszDecode for alloc::vec::Vec<T>}::from_ssz_bytes]:
+    Source: 'crates/ssz/src/decode.rs', lines 361:4-361:64
+    Name pattern: [libssz::decode::{libssz::decode::SszDecode<alloc::vec::Vec<@T>>}::from_ssz_bytes]
+    Visibility: public -/
+/- Link: the same Rust declaration as `libssz_codec.alloc.vec.Vec.Insts.LibsszDecodeSszDecode.from_ssz_bytes`, from the codec extraction. -/
+abbrev alloc.vec.Vec.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  {T : Type} (SszDecodeInst : _root_.libssz_codec.decode.SszDecode T) :
+  Slice Std.U8 → Result (core.result.Result (alloc.vec.Vec T)
+    _root_.libssz_codec.error.DecodeError) :=
+  _root_.libssz_codec.alloc.vec.Vec.Insts.LibsszDecodeSszDecode.from_ssz_bytes (T := T) (SszDecodeInst := SszDecodeInst)
+
+/-- [libssz::decode::decode_list_with_max]:
+    Source: 'crates/ssz/src/decode.rs', lines 386:0-389:32
+    Name pattern: [libssz::decode::decode_list_with_max]
+    Visibility: public -/
+/- Link: the same Rust declaration as `libssz_codec.decode.decode_list_with_max`, from the codec extraction. -/
+abbrev libssz.decode.decode_list_with_max
+  {T : Type} (SszDecodeInst : _root_.libssz_codec.decode.SszDecode T) :
+  Slice Std.U8 → Std.Usize → Result (core.result.Result (alloc.vec.Vec T)
+    _root_.libssz_codec.error.DecodeError) :=
+  _root_.libssz_codec.decode.decode_list_with_max (T := T) (SszDecodeInst := SszDecodeInst)
+
+/-- [libssz::decode::decode_vector]:
+    Source: 'crates/ssz/src/decode.rs', lines 428:0-428:91
+    Name pattern: [libssz::decode::decode_vector]
+    Visibility: public -/
+/- Link: the same Rust declaration as `libssz_codec.decode.decode_vector`, from the codec extraction. -/
+abbrev libssz.decode.decode_vector
+  {T : Type} (SszDecodeInst : _root_.libssz_codec.decode.SszDecode T) :
+  Slice Std.U8 → Std.Usize → Result (core.result.Result (alloc.vec.Vec T)
+    _root_.libssz_codec.error.DecodeError) :=
+  _root_.libssz_codec.decode.decode_vector (T := T) (SszDecodeInst := SszDecodeInst)
+
 /-- [libssz::encode::SszEncode::to_ssz]:
     Source: 'crates/ssz/src/encode.rs', lines 24:4-24:31
     Name pattern: [libssz::encode::SszEncode::to_ssz]
@@ -367,6 +400,17 @@ abbrev libssz.encode.ContainerEncoder.finalize
   : _root_.libssz_codec.encode.ContainerEncoder → Result _root_.libssz_codec.encode.ContainerEncoder :=
   _root_.libssz.encode.ContainerEncoder.finalize
 
+/-- [libssz_merkle::hash_nodes]:
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 169:0-169:73
+    Name pattern: [libssz_merkle::hash_nodes]
+    Visibility: public -/
+/- Link: the same Rust declaration as `libssz_merkle.hash_nodes`, from the tree extraction. -/
+abbrev libssz_merkle.hash_nodes
+  {T0 : Type} (Sha256HasherInst : _root_.libssz_merkle.Sha256Hasher T0) :
+  T0 → Array Std.U8 32#usize → Array Std.U8 32#usize → Result (Array
+    Std.U8 32#usize) :=
+  _root_.libssz_merkle.hash_nodes (T0 := T0) (Sha256HasherInst := Sha256HasherInst)
+
 /-- [libssz_merkle::pack]:
     Source: 'crates/ssz-merkle/src/lib.rs', lines 175:0-175:39
     Name pattern: [libssz_merkle::pack]
@@ -397,6 +441,16 @@ abbrev libssz_merkle.merkleize_in_place
     Std.U8 32#usize) × (Slice (Array Std.U8 32#usize))) :=
   _root_.libssz_merkle.merkleize_in_place (T0 := T0) (Sha256HasherInst := Sha256HasherInst)
 
+/-- [libssz_merkle::merkleize_progressive]:
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 370:0-370:81
+    Name pattern: [libssz_merkle::merkleize_progressive]
+    Visibility: public -/
+/- Link: the same Rust declaration as `libssz_merkle.merkleize_progressive`, from the tree extraction. -/
+abbrev libssz_merkle.merkleize_progressive
+  {T0 : Type} (Sha256HasherInst : _root_.libssz_merkle.Sha256Hasher T0) :
+  T0 → Slice (Array Std.U8 32#usize) → Result (Array Std.U8 32#usize) :=
+  _root_.libssz_merkle.merkleize_progressive (T0 := T0) (Sha256HasherInst := Sha256HasherInst)
+
 /-- [libssz_merkle::mix_in_length]:
     Source: 'crates/ssz-merkle/src/lib.rs', lines 414:0-414:84
     Name pattern: [libssz_merkle::mix_in_length]
@@ -408,7 +462,7 @@ abbrev libssz_merkle.mix_in_length
   _root_.libssz_merkle.mix_in_length (T0 := T0) (Sha256HasherInst := Sha256HasherInst)
 
 /-- [libssz_merkle::HashTreeRoot::is_basic_type]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 435:4-437:20
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 436:4-438:20
     Name pattern: [libssz_merkle::HashTreeRoot::is_basic_type]
     Visibility: public -/
 /- Link: the same Rust declaration as `libssz_merkle.HashTreeRoot.is_basic_type.default`, from the tree extraction. -/
@@ -419,7 +473,7 @@ abbrev libssz_merkle.HashTreeRoot.is_basic_type.default
   _root_.libssz_merkle.HashTreeRoot.is_basic_type.default (Self := Self)
 
 /-- [libssz_merkle::HashTreeRoot::hash_tree_root_width]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 445:4-447:20
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 446:4-448:20
     Name pattern: [libssz_merkle::HashTreeRoot::hash_tree_root_width]
     Visibility: public -/
 /- Link: the same Rust declaration as `libssz_merkle.HashTreeRoot.hash_tree_root_width.default`, from the tree extraction. -/
@@ -430,7 +484,7 @@ abbrev libssz_merkle.HashTreeRoot.hash_tree_root_width.default
   _root_.libssz_merkle.HashTreeRoot.hash_tree_root_width.default (Self := Self)
 
 /-- [libssz_merkle::HashTreeRoot::hash_tree_root_row]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 462:4-462:78
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 463:4-463:78
     Name pattern: [libssz_merkle::HashTreeRoot::hash_tree_root_row]
     Visibility: public -/
 /- Link: the same Rust declaration as `libssz_merkle.HashTreeRoot.hash_tree_root_row.default`, from the tree extraction. -/
@@ -443,7 +497,7 @@ abbrev libssz_merkle.HashTreeRoot.hash_tree_root_row.default
   _root_.libssz_merkle.HashTreeRoot.hash_tree_root_row.default (Self := Self) (T1 := T1) (HashTreeRootInst := HashTreeRootInst) (Sha256HasherInst := Sha256HasherInst)
 
 /-- [libssz_merkle::hash_tree_roots]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 479:0-479:98
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 480:0-480:98
     Name pattern: [libssz_merkle::hash_tree_roots]
     Visibility: public -/
 /- Link: the same Rust declaration as `libssz_merkle.hash_tree_roots`, from the tree extraction. -/
@@ -455,7 +509,7 @@ abbrev libssz_merkle.hash_tree_roots
   _root_.libssz_merkle.hash_tree_roots (T := T) (T1 := T1) (HashTreeRootInst := HashTreeRootInst) (Sha256HasherInst := Sha256HasherInst)
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u8}::is_basic_type]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 530:4-530:30
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 531:4-531:30
     Name pattern: [libssz_merkle::{libssz_merkle::HashTreeRoot<u8>}::is_basic_type]
     Visibility: public -/
 /- Link: the same Rust declaration as `libssz_merkle.U8.Insts.Libssz_merkleHashTreeRoot.is_basic_type`, from the tree extraction. -/
@@ -463,7 +517,7 @@ abbrev U8.Insts.Libssz_merkleHashTreeRoot.is_basic_type : Result Bool :=
   _root_.libssz_merkle.U8.Insts.Libssz_merkleHashTreeRoot.is_basic_type
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u8}::hash_tree_root]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 523:4-523:65
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 524:4-524:65
     Name pattern: [libssz_merkle::{libssz_merkle::HashTreeRoot<u8>}::hash_tree_root]
     Visibility: public -/
 /- Link: the same Rust declaration as `libssz_merkle.U8.Insts.Libssz_merkleHashTreeRoot.hash_tree_root`, from the tree extraction. -/
@@ -473,7 +527,7 @@ abbrev U8.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   _root_.libssz_merkle.U8.Insts.Libssz_merkleHashTreeRoot.hash_tree_root (T0 := T0) (Sha256HasherInst := Sha256HasherInst)
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u64}::is_basic_type]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 572:4-572:30
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 573:4-573:30
     Name pattern: [libssz_merkle::{libssz_merkle::HashTreeRoot<u64>}::is_basic_type]
     Visibility: public -/
 /- Link: the same Rust declaration as `libssz_merkle.U64.Insts.Libssz_merkleHashTreeRoot.is_basic_type`, from the tree extraction. -/
@@ -481,7 +535,7 @@ abbrev U64.Insts.Libssz_merkleHashTreeRoot.is_basic_type : Result Bool :=
   _root_.libssz_merkle.U64.Insts.Libssz_merkleHashTreeRoot.is_basic_type
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u64}::hash_tree_root]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 565:4-565:65
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 566:4-566:65
     Name pattern: [libssz_merkle::{libssz_merkle::HashTreeRoot<u64>}::hash_tree_root]
     Visibility: public -/
 /- Link: the same Rust declaration as `libssz_merkle.U64.Insts.Libssz_merkleHashTreeRoot.hash_tree_root`, from the tree extraction. -/
@@ -491,7 +545,7 @@ abbrev U64.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   _root_.libssz_merkle.U64.Insts.Libssz_merkleHashTreeRoot.hash_tree_root (T0 := T0) (Sha256HasherInst := Sha256HasherInst)
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for [u8; N]}::is_basic_type]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 614:4-614:30
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 618:4-618:30
     Name pattern: [libssz_merkle::{libssz_merkle::HashTreeRoot<[u8; @N]>}::is_basic_type]
     Visibility: public -/
 /- Link: the same Rust declaration as `libssz_merkle.ArrayU8N.Insts.Libssz_merkleHashTreeRoot.is_basic_type`, from the tree extraction. -/
@@ -500,7 +554,7 @@ abbrev ArrayU8N.Insts.Libssz_merkleHashTreeRoot.is_basic_type
   _root_.libssz_merkle.ArrayU8N.Insts.Libssz_merkleHashTreeRoot.is_basic_type (N := N)
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for [u8; N]}::hash_tree_root]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 595:4-595:64
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 599:4-599:64
     Name pattern: [libssz_merkle::{libssz_merkle::HashTreeRoot<[u8; @N]>}::hash_tree_root]
     Visibility: public -/
 /- Link: the same Rust declaration as `libssz_merkle.ArrayU8N.Insts.Libssz_merkleHashTreeRoot.hash_tree_root`, from the tree extraction. -/
@@ -793,7 +847,7 @@ abbrev libssz_merkle.verif_example.AttestationData.Insts.LibsszEncodeSszEncode.i
 
 /- Hand-written model: see `Libssz/SszTypes/SmallVecModel.lean`. -/
 /-- [smallvec::{smallvec::SmallVec<A, Clause0_Item>}::truncate]:
-    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/smallvec-1.16.5/src/lib.rs', lines 1422:4-1422:42
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/smallvec-1.16.6/src/lib.rs', lines 1465:4-1465:42
     Name pattern: [smallvec::{smallvec::SmallVec<@A, @Clause0_Item>}::truncate]
     Visibility: public -/
 @[rust_fun "smallvec::{smallvec::SmallVec<@A, @Clause0_Item>}::truncate"]
@@ -806,7 +860,7 @@ def smallvec.SmallVec.truncate
 
 /- Hand-written model: see `Libssz/SszTypes/SmallVecModel.lean`. -/
 /-- [smallvec::{smallvec::SmallVec<A, Clause0_Item>}::from_slice]:
-    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/smallvec-1.16.5/src/lib.rs', lines 1969:4-1969:48
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/smallvec-1.16.6/src/lib.rs', lines 1995:4-1995:48
     Name pattern: [smallvec::{smallvec::SmallVec<@A, @Clause0_Item>}::from_slice]
     Visibility: public -/
 @[rust_fun "smallvec::{smallvec::SmallVec<@A, @Clause0_Item>}::from_slice"]
@@ -818,7 +872,7 @@ def smallvec.SmallVec.from_slice
 
 /- Hand-written model: see `Libssz/SszTypes/SmallVecModel.lean`. -/
 /-- [smallvec::{impl core::ops::deref::Deref<[Clause0_Item]> for smallvec::SmallVec<A, Clause0_Item>}::deref]:
-    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/smallvec-1.16.5/src/lib.rs', lines 2078:4-2078:33
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/smallvec-1.16.6/src/lib.rs', lines 2104:4-2104:33
     Name pattern: [smallvec::{core::ops::deref::Deref<smallvec::SmallVec<@A, @Clause0_Item>, [@Clause0_Item]>}::deref]
     Visibility: public -/
 @[rust_fun
@@ -831,7 +885,7 @@ def smallvec.SmallVec.Insts.CoreOpsDerefDerefSlice.deref
 
 /- Hand-written model: see `Libssz/SszTypes/SmallVecModel.lean`. -/
 /-- [smallvec::{impl core::ops::index::IndexMut<I, Clause1_Output> for smallvec::SmallVec<A, Clause0_Item>}::index_mut]:
-    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/smallvec-1.16.5/src/lib.rs', lines 2294:4-2294:55
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/smallvec-1.16.6/src/lib.rs', lines 2291:4-2291:55
     Name pattern: [smallvec::{core::ops::index::IndexMut<smallvec::SmallVec<@A, @Clause0_Item>, @I, @Clause1_Output>}::index_mut]
     Visibility: public -/
 @[rust_fun
@@ -847,7 +901,7 @@ def smallvec.SmallVec.Insts.CoreOpsIndexIndexMut.index_mut
 
 /- Hand-written model: see `Libssz/SszTypes/SmallVecModel.lean`. -/
 /-- [smallvec::{impl smallvec::Array<T> for [T; 64usize]}::size]:
-    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/smallvec-1.16.5/src/lib.rs', lines 2689:16-2689:34; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/smallvec-1.16.5/src/lib.rs', lines 2696:0-2700:1
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/smallvec-1.16.6/src/lib.rs', lines 2651:16-2651:34; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/smallvec-1.16.6/src/lib.rs', lines 2658:0-2662:1
     Name pattern: [smallvec::{smallvec::Array<[@T; 64], @T>}::size]
     Visibility: public -/
 @[rust_fun "smallvec::{smallvec::Array<[@T; 64], @T>}::size"]

@@ -186,6 +186,23 @@ impl<const N: usize> SszEncode for SszBitlist<N> {
     }
 }
 
+/// The bit count of a bitlist encoding of `len` bytes whose delimiter is bit `delimiter` of the
+/// last byte: `Ok` if it is at most `max`, else `Err` with the count, or with `usize::MAX` if the
+/// count does not fit in a `usize`.
+pub(crate) fn decoded_bit_len(len: usize, delimiter: usize, max: usize) -> Result<usize, usize> {
+    // Each byte before the last holds 8 bits; past `usize::MAX / 8` of them the count overflows.
+    let full_bytes = len - 1;
+    if full_bytes > usize::MAX / 8 {
+        return Err(usize::MAX);
+    }
+    let bit_len = full_bytes * 8 + delimiter;
+    if bit_len > max {
+        Err(bit_len)
+    } else {
+        Ok(bit_len)
+    }
+}
+
 // ── SSZ Decoding ──
 
 impl<const N: usize> SszDecode for SszBitlist<N> {
@@ -210,14 +227,10 @@ impl<const N: usize> SszDecode for SszBitlist<N> {
 
         // Position of highest set bit in the last byte
         let highest_bit = 7 - last_byte.leading_zeros() as usize;
-        let bit_len = (bytes.len() - 1) * 8 + highest_bit;
-
-        if bit_len > N {
-            return Err(DecodeError::InvalidByteLength {
-                expected: N,
-                got: bit_len,
-            });
-        }
+        let bit_len = match decoded_bit_len(bytes.len(), highest_bit, N) {
+            Ok(bit_len) => bit_len,
+            Err(got) => return Err(DecodeError::InvalidByteLength { expected: N, got }),
+        };
 
         // Validate no bits are set above the delimiter.
         // When highest_bit == 7 the delimiter is the MSB — no bits above it to check.
@@ -411,6 +424,55 @@ mod tests {
                 got: 5
             }
         );
+    }
+
+    #[test]
+    fn decode_rejects_bytes_over_n() {
+        // 3 full bytes and the delimiter at bit 0: 24 bits, over the limit of 16.
+        let err = SszBitlist::<16>::from_ssz_bytes(&[0, 0, 0, 1]).unwrap_err();
+        assert_eq!(
+            err,
+            DecodeError::InvalidByteLength {
+                expected: 16,
+                got: 24
+            }
+        );
+    }
+
+    #[test]
+    fn decoded_bit_len_matches_exact_count() {
+        // The bit count computed where it cannot overflow.
+        let exact = |len: usize, delimiter: usize, max: usize| {
+            let bits = (len as u128 - 1) * 8 + delimiter as u128;
+            let saturated = bits.min(usize::MAX as u128) as usize;
+            if bits <= max as u128 {
+                Ok(saturated)
+            } else {
+                Err(saturated)
+            }
+        };
+        for len in 1..40 {
+            for delimiter in 0..8 {
+                for max in 0..300 {
+                    assert_eq!(
+                        decoded_bit_len(len, delimiter, max),
+                        exact(len, delimiter, max),
+                        "len = {len}, delimiter = {delimiter}, max = {max}"
+                    );
+                }
+            }
+        }
+        // Lengths whose bit count does not fit in a `usize`, on any target.
+        let full = usize::MAX / 8;
+        for (len, delimiter) in [(full + 1, 7), (full + 2, 0), (usize::MAX, 7)] {
+            for max in [usize::MAX, usize::MAX - 1, full] {
+                assert_eq!(
+                    decoded_bit_len(len, delimiter, max),
+                    exact(len, delimiter, max),
+                    "len = {len}, delimiter = {delimiter}, max = {max}"
+                );
+            }
+        }
     }
 
     #[test]

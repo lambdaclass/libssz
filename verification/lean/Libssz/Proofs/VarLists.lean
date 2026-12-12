@@ -260,6 +260,89 @@ theorem tbl_last (f : Nat → Nat) (n s : Nat) : ((List.range n).map f ++ [s])[n
   rw [getElem!_pos _ n (by simp), List.getElem_append_right (by simp)]
   simp
 
+/-- Once the count `num` of items is known and its table of offsets fits in `s`, reading the
+table and decoding the items matches slicing at the table and deserializing each slice. -/
+theorem decode_table_items.spec {T : Type} (inst : decode.SszDecode T) (d : Desc)
+    (toV : T → Value)
+    (helem : ∀ s : Slice Std.U8, s.length < 2 ^ 32 →
+      inst.from_ssz_bytes s ⦃ r => Agrees toV r (deserialize d (bytes s.val)) ⦄)
+    (s : Slice Std.U8) (num : Std.Usize) (hs : s.length < 2 ^ 32)
+    (hn4 : num.val * 4 ≤ s.length) (hnpos : 0 < num.val) :
+    (do
+      let r1 ← decode.read_item_offsets s num
+      let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r1
+      match cf1 with
+      | core.ops.control_flow.ControlFlow.Continue val1 => decode.decode_items inst s val1.deref num
+      | core.ops.control_flow.ControlFlow.Break residual =>
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual (alloc.vec.Vec T)
+          (core.convert.FromSame error.DecodeError) residual) ⦃ r =>
+      Agrees (fun v : alloc.vec.Vec T => .seq (v.val.map toV)) r (do
+        let slices ← (offsetSpans ((List.range num.val).map (offAt s)) (↑s : List Std.U8).length
+          >>= fun spans => Except.pure (List.zipWith
+            (fun start span => (bytes s.val).extract start (start + span))
+            ((List.range num.val).map (offAt s)) spans))
+        let xs ← deserializeEach d slices
+        Except.pure (Value.seq xs)) ⦄ := by
+  simp only [core.result.Result.Insts.CoreOpsTry.branch]
+  unfold decode.read_item_offsets
+  simp only [step_simps]
+  step as ⟨ np1, hnp1 ⟩
+  step with read_item_offsets_loop.spec s num (alloc.vec.Vec.with_capacity Std.Usize np1) 0#usize
+    hn4 (by simp) (by simp [alloc.vec.Vec.with_capacity])
+    ⟨fun j hj => by simp at hj, fun j hj => by simp at hj⟩ as ⟨ r1, hr1 ⟩
+  have hne : (List.range num.val).map (offAt s) ≠ [] := by simp; omega
+  cases r1 with
+  | Ok v =>
+    obtain ⟨hv, hmono, hbnd⟩ := hr1
+    simp only [bind_ok]
+    have hchain : ChainOK ((List.range num.val).map (offAt s)) s.length :=
+      (chainOK_iff _ _ _ hnpos).mpr ⟨hmono, hbnd⟩
+    simp only [offsetSpans, offsetSpansFrom_ok _ _ [] hne hchain, List.reverse_nil, List.nil_append]
+    show decode.decode_items inst s v.deref num ⦃ r =>
+      Agrees (fun v : alloc.vec.Vec T => Value.seq (v.val.map toV)) r (do
+        let xs ← deserializeEach d (List.zipWith
+          (fun start span => (bytes s.val).extract start (start + span))
+          ((List.range num.val).map (offAt s)) (diffs ((List.range num.val).map (offAt s)) s.length))
+        Except.pure (Value.seq xs)) ⦄
+    rw [slices_eq _ _ _ hchain]
+    unfold decode.decode_items
+    simp only [step_simps]
+    have hsorted : ∀ k, k < num.val →
+        ((List.range num.val).map (offAt s) ++ [s.length])[k]! ≤
+          ((List.range num.val).map (offAt s) ++ [s.length])[k + 1]! := by
+      intro k hk
+      rw [tbl_get _ _ _ _ hk]
+      rcases Nat.lt_or_ge (k + 1) num.val with h1 | h1
+      · rw [tbl_get _ _ _ _ h1]; exact hmono k h1
+      · rw [show k + 1 = num.val by omega, tbl_last]; exact hbnd k hk
+    have hbnd' : ∀ k, k ≤ num.val →
+        ((List.range num.val).map (offAt s) ++ [s.length])[k]! ≤ s.length := by
+      intro k hk
+      rcases Nat.lt_or_ge k num.val with h1 | h1
+      · rw [tbl_get _ _ _ _ h1]; exact hbnd k h1
+      · rw [show k = num.val by omega, tbl_last]
+    apply WP.spec_mono (decode_items_loop.spec inst d toV helem s hs v.deref num
+      (alloc.vec.Vec.with_capacity T num) 0#usize _ (by simpa [alloc.vec.Vec.deref] using hv)
+      (by simp) hsorted hbnd' (by simp) (by simp [alloc.vec.Vec.with_capacity]))
+    intro r h
+    rw [List.length_map, List.length_range]
+    rw [show (0#usize : Std.Usize).val = 0 from rfl, Nat.sub_zero, ← List.range_eq_range'] at h
+    revert h
+    generalize deserializeEach d ((List.range num.val).map fun k =>
+      (bytes s.val).extract ((List.range num.val).map (offAt s) ++ [s.length])[k]!
+        ((List.range num.val).map (offAt s) ++ [s.length])[k + 1]!) = e
+    intro h
+    cases e <;> (simp [alloc.vec.Vec.with_capacity] at h; exact h)
+  | Err e =>
+    obtain ⟨hnot, he⟩ := hr1
+    have hnc : ¬ ChainOK ((List.range num.val).map (offAt s)) s.length :=
+      fun h => hnot ((chainOK_iff _ _ _ hnpos).mp h)
+    obtain ⟨e', he', he'k⟩ := offsetSpansFrom_err _ _ [] hne hnc
+    simp only [bind_ok, core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
+      core.convert.FromSame.from]
+    simp only [bind_tc_ok, WP.spec_ok, offsetSpans, he']
+    exact ErrMatch.offsetTable e e' he he'k
+
 /-- `decode_variable_length_items_with_max` against `deserialize (.list d max)`, for non-empty
 inputs shorter than 2³² bytes and any variable-size element whose decode matches. -/
 theorem decode_var_items.spec {T : Type} (inst : decode.SszDecode T) (d : Desc) (toV : T → Value)
@@ -340,69 +423,11 @@ theorem decode_var_items.spec {T : Type} (inst : decode.SszDecode T) (d : Desc) 
     exact this
   have hcapr : ¬ num > max := by scalar_tac
   simp only [hcapr, ↓reduceIte, hcap]
-  unfold decode.read_item_offsets
-  simp only [step_simps]
-  step as ⟨ np1, hnp1 ⟩
-  have hn4 : num.val * 4 ≤ s.length := by rw [hnumv]; omega
-  have hnpos : 0 < num.val := by rw [hnumv]; omega
-  step with read_item_offsets_loop.spec s num (alloc.vec.Vec.with_capacity Std.Usize np1) 0#usize
-    hn4 (by simp) (by simp [alloc.vec.Vec.with_capacity])
-    ⟨fun j hj => by simp at hj, fun j hj => by simp at hj⟩ as ⟨ r1, hr1 ⟩
   have hoffs : readOffsets (bytes s.val) (F / 4) = (List.range num.val).map (offAt s) := by
     rw [hnumv]; rfl
   rw [hoffs]
-  have hne : (List.range num.val).map (offAt s) ≠ [] := by simp; omega
-  cases r1 with
-  | Ok v =>
-    obtain ⟨hv, hmono, hbnd⟩ := hr1
-    simp only [bind_ok]
-    have hchain : ChainOK ((List.range num.val).map (offAt s)) s.length :=
-      (chainOK_iff _ _ _ hnpos).mpr ⟨hmono, hbnd⟩
-    simp only [offsetSpans, offsetSpansFrom_ok _ _ [] hne hchain, List.reverse_nil, List.nil_append]
-    show decode.decode_items inst s v.deref num ⦃ r =>
-      Agrees (fun v : alloc.vec.Vec T => Value.seq (v.val.map toV)) r (do
-        let xs ← deserializeEach d (List.zipWith
-          (fun start span => (bytes s.val).extract start (start + span))
-          ((List.range num.val).map (offAt s)) (diffs ((List.range num.val).map (offAt s)) s.length))
-        Except.pure (Value.seq xs)) ⦄
-    rw [slices_eq _ _ _ hchain]
-    unfold decode.decode_items
-    simp only [step_simps]
-    have hsorted : ∀ k, k < num.val →
-        ((List.range num.val).map (offAt s) ++ [s.length])[k]! ≤
-          ((List.range num.val).map (offAt s) ++ [s.length])[k + 1]! := by
-      intro k hk
-      rw [tbl_get _ _ _ _ hk]
-      rcases Nat.lt_or_ge (k + 1) num.val with h1 | h1
-      · rw [tbl_get _ _ _ _ h1]; exact hmono k h1
-      · rw [show k + 1 = num.val by omega, tbl_last]; exact hbnd k hk
-    have hbnd' : ∀ k, k ≤ num.val →
-        ((List.range num.val).map (offAt s) ++ [s.length])[k]! ≤ s.length := by
-      intro k hk
-      rcases Nat.lt_or_ge k num.val with h1 | h1
-      · rw [tbl_get _ _ _ _ h1]; exact hbnd k h1
-      · rw [show k = num.val by omega, tbl_last]
-    apply WP.spec_mono (decode_items_loop.spec inst d toV helem s hs v.deref num
-      (alloc.vec.Vec.with_capacity T num) 0#usize _ (by simpa [alloc.vec.Vec.deref] using hv)
-      (by simp) hsorted hbnd' (by simp) (by simp [alloc.vec.Vec.with_capacity]))
-    intro r h
-    rw [List.length_map, List.length_range]
-    rw [show (0#usize : Std.Usize).val = 0 from rfl, Nat.sub_zero, ← List.range_eq_range'] at h
-    revert h
-    generalize deserializeEach d ((List.range num.val).map fun k =>
-      (bytes s.val).extract ((List.range num.val).map (offAt s) ++ [s.length])[k]!
-        ((List.range num.val).map (offAt s) ++ [s.length])[k + 1]!) = e
-    intro h
-    cases e <;> (simp [alloc.vec.Vec.with_capacity] at h; exact h)
-  | Err e =>
-    obtain ⟨hnot, he⟩ := hr1
-    have hnc : ¬ ChainOK ((List.range num.val).map (offAt s)) s.length :=
-      fun h => hnot ((chainOK_iff _ _ _ hnpos).mp h)
-    obtain ⟨e', he', he'k⟩ := offsetSpansFrom_err _ _ [] hne hnc
-    simp only [bind_ok, core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
-      core.convert.FromSame.from]
-    simp only [bind_tc_ok, WP.spec_ok, offsetSpans, he']
-    exact ErrMatch.offsetTable e e' he he'k
+  exact decode_table_items.spec inst d toV helem s num hs (by rw [hnumv]; omega)
+    (by rw [hnumv]; omega)
 
 /-- **Decode of a list of variable-size items, for any element type.** If the decode of each
 element matches `deserialize d` (`helem`), the decode of the list matches
