@@ -600,6 +600,14 @@ open Libssz.SszTypes in
 open Libssz.SszTypes in
 #print axioms ProgressiveListU64.hash_tree_root.spec
 open Libssz.SszTypes in
+#print axioms ProgressiveListU8.hash_tree_root.spec
+open Libssz.SszTypes in
+#print axioms ProgressiveListU16.hash_tree_root.spec
+open Libssz.SszTypes in
+#print axioms ProgressiveListU32.hash_tree_root.spec
+open Libssz.SszTypes in
+#print axioms ProgressiveListU128.hash_tree_root.spec
+open Libssz.SszTypes in
 #print axioms ProgressiveListU8N.hash_tree_root.spec
 open Libssz.SszTypes in
 #print axioms serialize_progressiveBitList

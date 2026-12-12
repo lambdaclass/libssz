@@ -103,8 +103,9 @@ theorem packElements_concat (parts : List Bytes) :
     packElements parts = packBytes (concatParts parts) := by
   simp [packElements, foldl_append]
 
-theorem concatParts_uint_size (k : Nat) (xs : List Std.U64) :
-    (concatParts (xs.map fun x => uintBytes k x.val)).size = k * xs.length := by
+/-- The bytes of a list of `k`-byte integers: `k` times the length. -/
+theorem concatParts_uint_size {α : Type} (k : Nat) (f : α → Nat) (xs : List α) :
+    (concatParts (xs.map fun x => uintBytes k (f x))).size = k * xs.length := by
   induction xs with
   | nil => simp [concatParts]
   | cons x rest ih =>
