@@ -608,6 +608,8 @@ open Libssz.SszTypes in
 open Libssz.SszTypes in
 #print axioms ProgressiveListU128.hash_tree_root.spec
 open Libssz.SszTypes in
+#print axioms ProgressiveListBool.hash_tree_root.spec
+open Libssz.SszTypes in
 #print axioms ProgressiveListU8N.hash_tree_root.spec
 open Libssz.SszTypes in
 #print axioms serialize_progressiveBitList

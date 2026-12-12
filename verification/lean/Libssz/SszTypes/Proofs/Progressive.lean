@@ -518,6 +518,52 @@ theorem ProgressiveListU128.hash_tree_root.spec
     simp [alloc.vec.Vec.deref]
   · exact hsz
 
+include hl in
+/-- **`ProgressiveList<bool>`**: the `hash_tree_root` is EthLib's for
+`ProgressiveList[boolean]`, one byte per item. -/
+theorem ProgressiveListBool.hash_tree_root.spec
+    (l : libssz_types.progressive_list.ProgressiveList Bool) :
+    libssz_types.progressive_list.ProgressiveList.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
+      libssz_merkle.Bool.Insts.Libssz_merkleHashTreeRoot
+      libssz_codec.Bool.Insts.LibsszEncodeSszEncode inst l h ⦃ r =>
+      hashTreeRoot (.progressiveList .bool none) (.seq (l.val.map .bool)) =
+        .ok (bytes r.val) ⦄ := by
+  set C := concatParts (l.val.map boolByte) with hC
+  have hCs : C.size = l.length := by
+    rw [hC, concatParts_size 1 _ (by
+      intro p hp
+      obtain ⟨ b, _, rfl ⟩ := List.mem_map.mp hp
+      cases b <;> rfl)]
+    simp
+  have hmax : 2 ^ 32 - 1 ≤ Usize.max := usize_max_ge
+  have hlen : l.length ≤ Usize.max := by scalar_tac
+  apply WP.spec_mono (ProgressiveList.basic_rust inst h hl _ _ rfl l C ?_ ?_)
+  · intro r hr
+    rw [hashTreeRoot_progressiveList_basic .bool rfl rfl _ _ (serializeEach_bool l.val),
+      packElements_concat, ← hC, List.length_map, hr]
+  · rw [basic_items_bytes_eq _ rfl]
+    unfold libssz_merkle.basic_items_bytes
+    simp only [libssz_codec.Bool.Insts.LibsszEncodeSszEncode.is_fixed_size, bind_ok,
+      ↓reduceIte]
+    simp only [libssz_codec.Bool.Insts.LibsszEncodeSszEncode.fixed_size, bind_ok]
+    step as ⟨ i2, hi2 ⟩
+    unfold libssz_codec.Bool.Insts.LibsszEncodeSszEncode.ssz_append_fixed_slice
+    simp only [step_simps, alloc.vec.Vec.reserve, bind_ok]
+    apply WP.spec_mono (Bool.encode_loop.spec (alloc.vec.Vec.deref l)
+      (alloc.vec.Vec.with_capacity U8 i2) 0#usize (by simp)
+      (by
+        have hw : (alloc.vec.Vec.with_capacity U8 i2).val = [] := by
+          simp [alloc.vec.Vec.with_capacity]
+        rw [alloc.vec.Vec.length, hw]
+        simp [alloc.vec.Vec.deref]))
+    intro buf' hbuf'
+    rw [hbuf', hC]
+    simp [alloc.vec.Vec.deref, alloc.vec.Vec.with_capacity]
+    rfl
+  · rw [hCs]
+    simp only [chunksForBytes, bytesPerChunk]
+    omega
+
 end Roots
 
 end Libssz.SszTypes
