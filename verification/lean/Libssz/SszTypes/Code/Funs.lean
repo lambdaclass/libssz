@@ -4353,6 +4353,1016 @@ impl_def verif_example.ExecutionPayload.Insts.Libssz_merkleHashTreeRoot :
     libssz_merkleSha256HasherInst
 }
 
+/-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::ExecutionPayload}::ssz_has_write_fixed]:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 91:23-91:32
+    Visibility: public -/
+def
+  verif_example.ExecutionPayload.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed
+  : Result Bool := do
+  let b ← ArrayU8N.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed 32#usize
+  if b
+  then
+    let b1 ←
+      ArrayU8N.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed 20#usize
+    if b1
+    then
+      if b
+      then
+        if b
+        then
+          let b2 ←
+            vector.SszVector.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed
+              256#usize U8.Insts.LibsszEncodeSszEncode
+          if b2
+          then
+            if b
+            then
+              let b3 ← U64.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed
+              if b3
+              then
+                if b3
+                then
+                  if b3
+                  then
+                    if b3
+                    then
+                      let b4 ←
+                        libssz.encode.SszEncode.ssz_has_write_fixed.default
+                          (list.SszList.Insts.LibsszEncodeSszEncode 32#usize
+                          U8.Insts.LibsszEncodeSszEncode)
+                      if b4
+                      then
+                        if b
+                        then
+                          if b
+                          then
+                            let b5 ←
+                              libssz.encode.SszEncode.ssz_has_write_fixed.default
+                                (list.SszList.Insts.LibsszEncodeSszEncode
+                                1048576#usize
+                                (list.SszList.Insts.LibsszEncodeSszEncode
+                                1073741824#usize
+                                U8.Insts.LibsszEncodeSszEncode))
+                            if b5
+                            then
+                              libssz.encode.SszEncode.ssz_has_write_fixed.default
+                                (list.SszList.Insts.LibsszEncodeSszEncode
+                                16#usize
+                                verif_example.Withdrawal.Insts.LibsszEncodeSszEncode)
+                            else ok false
+                          else ok false
+                        else ok false
+                      else ok false
+                    else ok false
+                  else ok false
+                else ok false
+              else ok false
+            else ok false
+          else ok false
+        else ok false
+      else ok false
+    else ok false
+  else ok false
+
+/-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::ExecutionPayload}::encoded_len]:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 91:23-91:32
+    Visibility: public -/
+def verif_example.ExecutionPayload.Insts.LibsszEncodeSszEncode.encoded_len
+  (self : verif_example.ExecutionPayload) : Result Std.Usize := do
+  let b ← ArrayU8N.Insts.LibsszEncodeSszEncode.is_fixed_size 32#usize
+  let (self1, i) ←
+    if b
+    then
+      do
+      let i1 ← ArrayU8N.Insts.LibsszEncodeSszEncode.fixed_size 32#usize
+      ok (self, i1)
+    else
+      do
+      let i1 ←
+        ArrayU8N.Insts.LibsszEncodeSszEncode.encoded_len self.parent_hash
+      let i2 ← 4#usize + i1
+      ok (self, i2)
+  let i1 ← 0#usize + i
+  let b1 ← ArrayU8N.Insts.LibsszEncodeSszEncode.is_fixed_size 20#usize
+  let (self2, i2) ←
+    if b1
+    then
+      do
+      let i3 ← ArrayU8N.Insts.LibsszEncodeSszEncode.fixed_size 20#usize
+      ok (self1, i3)
+    else
+      do
+      let i3 ←
+        ArrayU8N.Insts.LibsszEncodeSszEncode.encoded_len self1.fee_recipient
+      let i4 ← 4#usize + i3
+      ok (self1, i4)
+  let i3 ← i1 + i2
+  let (self3, i4) ←
+    if b
+    then
+      do
+      let i5 ← ArrayU8N.Insts.LibsszEncodeSszEncode.fixed_size 32#usize
+      ok (self2, i5)
+    else
+      do
+      let i5 ←
+        ArrayU8N.Insts.LibsszEncodeSszEncode.encoded_len self2.state_root
+      let i6 ← 4#usize + i5
+      ok (self2, i6)
+  let i5 ← i3 + i4
+  let (self4, i6) ←
+    if b
+    then
+      do
+      let i7 ← ArrayU8N.Insts.LibsszEncodeSszEncode.fixed_size 32#usize
+      ok (self3, i7)
+    else
+      do
+      let i7 ←
+        ArrayU8N.Insts.LibsszEncodeSszEncode.encoded_len self3.receipts_root
+      let i8 ← 4#usize + i7
+      ok (self3, i8)
+  let i7 ← i5 + i6
+  let b2 ←
+    vector.SszVector.Insts.LibsszEncodeSszEncode.is_fixed_size 256#usize
+      U8.Insts.LibsszEncodeSszEncode
+  let (self5, i8) ←
+    if b2
+    then
+      do
+      let i9 ←
+        vector.SszVector.Insts.LibsszEncodeSszEncode.fixed_size 256#usize
+          U8.Insts.LibsszEncodeSszEncode
+      ok (self4, i9)
+    else
+      do
+      let i9 ←
+        vector.SszVector.Insts.LibsszEncodeSszEncode.encoded_len
+          U8.Insts.LibsszEncodeSszEncode self4.logs_bloom
+      let i10 ← 4#usize + i9
+      ok (self4, i10)
+  let i9 ← i7 + i8
+  let (self6, i10) ←
+    if b
+    then
+      do
+      let i11 ← ArrayU8N.Insts.LibsszEncodeSszEncode.fixed_size 32#usize
+      ok (self5, i11)
+    else
+      do
+      let i11 ←
+        ArrayU8N.Insts.LibsszEncodeSszEncode.encoded_len self5.prev_randao
+      let i12 ← 4#usize + i11
+      ok (self5, i12)
+  let i11 ← i9 + i10
+  let b3 ← U64.Insts.LibsszEncodeSszEncode.is_fixed_size
+  let (self7, i12) ←
+    if b3
+    then
+      do
+      let i13 ← U64.Insts.LibsszEncodeSszEncode.fixed_size
+      ok (self6, i13)
+    else
+      do
+      let i13 ←
+        U64.Insts.LibsszEncodeSszEncode.encoded_len self6.block_number
+      let i14 ← 4#usize + i13
+      ok (self6, i14)
+  let i13 ← i11 + i12
+  let (self8, i14) ←
+    if b3
+    then
+      do
+      let i15 ← U64.Insts.LibsszEncodeSszEncode.fixed_size
+      ok (self7, i15)
+    else
+      do
+      let i15 ← U64.Insts.LibsszEncodeSszEncode.encoded_len self7.gas_limit
+      let i16 ← 4#usize + i15
+      ok (self7, i16)
+  let i15 ← i13 + i14
+  let (self9, i16) ←
+    if b3
+    then
+      do
+      let i17 ← U64.Insts.LibsszEncodeSszEncode.fixed_size
+      ok (self8, i17)
+    else
+      do
+      let i17 ← U64.Insts.LibsszEncodeSszEncode.encoded_len self8.gas_used
+      let i18 ← 4#usize + i17
+      ok (self8, i18)
+  let i17 ← i15 + i16
+  let (self10, i18) ←
+    if b3
+    then
+      do
+      let i19 ← U64.Insts.LibsszEncodeSszEncode.fixed_size
+      ok (self9, i19)
+    else
+      do
+      let i19 ← U64.Insts.LibsszEncodeSszEncode.encoded_len self9.timestamp
+      let i20 ← 4#usize + i19
+      ok (self9, i20)
+  let i19 ← i17 + i18
+  let b4 ←
+    list.SszList.Insts.LibsszEncodeSszEncode.is_fixed_size 32#usize
+      U8.Insts.LibsszEncodeSszEncode
+  let (self11, i20) ←
+    if b4
+    then
+      do
+      let i21 ←
+        list.SszList.Insts.LibsszEncodeSszEncode.fixed_size 32#usize
+          U8.Insts.LibsszEncodeSszEncode
+      ok (self10, i21)
+    else
+      do
+      let i21 ←
+        list.SszList.Insts.LibsszEncodeSszEncode.encoded_len
+          U8.Insts.LibsszEncodeSszEncode self10.extra_data
+      let i22 ← 4#usize + i21
+      ok (self10, i22)
+  let i21 ← i19 + i20
+  let (self12, i22) ←
+    if b
+    then
+      do
+      let i23 ← ArrayU8N.Insts.LibsszEncodeSszEncode.fixed_size 32#usize
+      ok (self11, i23)
+    else
+      do
+      let i23 ←
+        ArrayU8N.Insts.LibsszEncodeSszEncode.encoded_len
+          self11.base_fee_per_gas
+      let i24 ← 4#usize + i23
+      ok (self11, i24)
+  let i23 ← i21 + i22
+  let (self13, i24) ←
+    if b
+    then
+      do
+      let i25 ← ArrayU8N.Insts.LibsszEncodeSszEncode.fixed_size 32#usize
+      ok (self12, i25)
+    else
+      do
+      let i25 ←
+        ArrayU8N.Insts.LibsszEncodeSszEncode.encoded_len self12.block_hash
+      let i26 ← 4#usize + i25
+      ok (self12, i26)
+  let i25 ← i23 + i24
+  let b5 ←
+    list.SszList.Insts.LibsszEncodeSszEncode.is_fixed_size 1048576#usize
+      (list.SszList.Insts.LibsszEncodeSszEncode 1073741824#usize
+      U8.Insts.LibsszEncodeSszEncode)
+  let (self14, i26) ←
+    if b5
+    then
+      do
+      let i27 ←
+        list.SszList.Insts.LibsszEncodeSszEncode.fixed_size 1048576#usize
+          (list.SszList.Insts.LibsszEncodeSszEncode 1073741824#usize
+          U8.Insts.LibsszEncodeSszEncode)
+      ok (self13, i27)
+    else
+      do
+      let i27 ←
+        list.SszList.Insts.LibsszEncodeSszEncode.encoded_len
+          (list.SszList.Insts.LibsszEncodeSszEncode 1073741824#usize
+          U8.Insts.LibsszEncodeSszEncode) self13.transactions
+      let i28 ← 4#usize + i27
+      ok (self13, i28)
+  let i27 ← i25 + i26
+  let b6 ←
+    list.SszList.Insts.LibsszEncodeSszEncode.is_fixed_size 16#usize
+      verif_example.Withdrawal.Insts.LibsszEncodeSszEncode
+  let i28 ←
+    if b6
+    then
+      list.SszList.Insts.LibsszEncodeSszEncode.fixed_size 16#usize
+        verif_example.Withdrawal.Insts.LibsszEncodeSszEncode
+    else
+      do
+      let i29 ←
+        list.SszList.Insts.LibsszEncodeSszEncode.encoded_len
+          verif_example.Withdrawal.Insts.LibsszEncodeSszEncode
+          self14.withdrawals
+      4#usize + i29
+  i27 + i28
+
+/-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::ExecutionPayload}::is_fixed_size]:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 91:23-91:32
+    Visibility: public -/
+def verif_example.ExecutionPayload.Insts.LibsszEncodeSszEncode.is_fixed_size
+  : Result Bool := do
+  let b ← ArrayU8N.Insts.LibsszEncodeSszEncode.is_fixed_size 32#usize
+  if b
+  then
+    let b1 ← ArrayU8N.Insts.LibsszEncodeSszEncode.is_fixed_size 20#usize
+    if b1
+    then
+      if b
+      then
+        if b
+        then
+          let b2 ←
+            vector.SszVector.Insts.LibsszEncodeSszEncode.is_fixed_size
+              256#usize U8.Insts.LibsszEncodeSszEncode
+          if b2
+          then
+            if b
+            then
+              let b3 ← U64.Insts.LibsszEncodeSszEncode.is_fixed_size
+              if b3
+              then
+                if b3
+                then
+                  if b3
+                  then
+                    if b3
+                    then
+                      let b4 ←
+                        list.SszList.Insts.LibsszEncodeSszEncode.is_fixed_size
+                          32#usize U8.Insts.LibsszEncodeSszEncode
+                      if b4
+                      then
+                        if b
+                        then
+                          if b
+                          then
+                            let b5 ←
+                              list.SszList.Insts.LibsszEncodeSszEncode.is_fixed_size
+                                1048576#usize
+                                (list.SszList.Insts.LibsszEncodeSszEncode
+                                1073741824#usize
+                                U8.Insts.LibsszEncodeSszEncode)
+                            if b5
+                            then
+                              list.SszList.Insts.LibsszEncodeSszEncode.is_fixed_size
+                                16#usize
+                                verif_example.Withdrawal.Insts.LibsszEncodeSszEncode
+                            else ok false
+                          else ok false
+                        else ok false
+                      else ok false
+                    else ok false
+                  else ok false
+                else ok false
+              else ok false
+            else ok false
+          else ok false
+        else ok false
+      else ok false
+    else ok false
+  else ok false
+
+/-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::ExecutionPayload}::fixed_size]:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 91:23-91:32
+    Visibility: public -/
+def verif_example.ExecutionPayload.Insts.LibsszEncodeSszEncode.fixed_size
+  : Result Std.Usize := do
+  let b ←
+    verif_example.ExecutionPayload.Insts.LibsszEncodeSszEncode.is_fixed_size
+  if b
+  then
+    let i ← ArrayU8N.Insts.LibsszEncodeSszEncode.fixed_size 32#usize
+    let i1 ← 0#usize + i
+    let i2 ← ArrayU8N.Insts.LibsszEncodeSszEncode.fixed_size 20#usize
+    let i3 ← i1 + i2
+    let i4 ← i3 + i
+    let i5 ← i4 + i
+    let i6 ←
+      vector.SszVector.Insts.LibsszEncodeSszEncode.fixed_size 256#usize
+        U8.Insts.LibsszEncodeSszEncode
+    let i7 ← i5 + i6
+    let i8 ← i7 + i
+    let i9 ← U64.Insts.LibsszEncodeSszEncode.fixed_size
+    let i10 ← i8 + i9
+    let i11 ← i10 + i9
+    let i12 ← i11 + i9
+    let i13 ← i12 + i9
+    let i14 ←
+      list.SszList.Insts.LibsszEncodeSszEncode.fixed_size 32#usize
+        U8.Insts.LibsszEncodeSszEncode
+    let i15 ← i13 + i14
+    let i16 ← i15 + i
+    let i17 ← i16 + i
+    let i18 ←
+      list.SszList.Insts.LibsszEncodeSszEncode.fixed_size 1048576#usize
+        (list.SszList.Insts.LibsszEncodeSszEncode 1073741824#usize
+        U8.Insts.LibsszEncodeSszEncode)
+    let i19 ← i17 + i18
+    let i20 ←
+      list.SszList.Insts.LibsszEncodeSszEncode.fixed_size 16#usize
+        verif_example.Withdrawal.Insts.LibsszEncodeSszEncode
+    i19 + i20
+  else ok 0#usize
+
+mutual
+
+/-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::ExecutionPayload}::ssz_append]:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 91:23-91:32
+    Visibility: public -/
+def verif_example.ExecutionPayload.Insts.LibsszEncodeSszEncode.ssz_append
+  (self : verif_example.ExecutionPayload) (buf : alloc.vec.Vec Std.U8) :
+  Result (alloc.vec.Vec Std.U8)
+  := do
+  let b ←
+    verif_example.ExecutionPayload.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed
+  if b
+  then
+    let __start := alloc.vec.Vec.len buf
+    let i ←
+      verif_example.ExecutionPayload.Insts.LibsszEncodeSszEncode.fixed_size
+    let __end ← __start + i
+    let buf1 ← alloc.vec.Vec.resize core.clone.CloneU8 buf __end 255#u8
+    let (s, index_mut_back) ←
+      alloc.vec.Vec.index_mut (core.slice.index.SliceIndexRangeUsizeSlice
+        Std.U8) buf1 { start := __start, «end» := __end }
+    let s1 ←
+      verif_example.ExecutionPayload.Insts.LibsszEncodeSszEncode.ssz_write_fixed
+        self s
+    ok (index_mut_back s1)
+  else
+    let b1 ←
+      verif_example.ExecutionPayload.Insts.LibsszEncodeSszEncode.is_fixed_size
+    if b1
+    then
+      let buf1 ←
+        ArrayU8N.Insts.LibsszEncodeSszEncode.ssz_append self.parent_hash buf
+      let buf2 ←
+        ArrayU8N.Insts.LibsszEncodeSszEncode.ssz_append self.fee_recipient buf1
+      let buf3 ←
+        ArrayU8N.Insts.LibsszEncodeSszEncode.ssz_append self.state_root buf2
+      let buf4 ←
+        ArrayU8N.Insts.LibsszEncodeSszEncode.ssz_append self.receipts_root buf3
+      let buf5 ←
+        vector.SszVector.Insts.LibsszEncodeSszEncode.ssz_append
+          U8.Insts.LibsszEncodeSszEncode self.logs_bloom buf4
+      let buf6 ←
+        ArrayU8N.Insts.LibsszEncodeSszEncode.ssz_append self.prev_randao buf5
+      let buf7 ←
+        U64.Insts.LibsszEncodeSszEncode.ssz_append self.block_number buf6
+      let buf8 ←
+        U64.Insts.LibsszEncodeSszEncode.ssz_append self.gas_limit buf7
+      let buf9 ←
+        U64.Insts.LibsszEncodeSszEncode.ssz_append self.gas_used buf8
+      let buf10 ←
+        U64.Insts.LibsszEncodeSszEncode.ssz_append self.timestamp buf9
+      let buf11 ←
+        list.SszList.Insts.LibsszEncodeSszEncode.ssz_append
+          U8.Insts.LibsszEncodeSszEncode self.extra_data buf10
+      let buf12 ←
+        ArrayU8N.Insts.LibsszEncodeSszEncode.ssz_append self.base_fee_per_gas
+          buf11
+      let buf13 ←
+        ArrayU8N.Insts.LibsszEncodeSszEncode.ssz_append self.block_hash buf12
+      let buf14 ←
+        list.SszList.Insts.LibsszEncodeSszEncode.ssz_append
+          (list.SszList.Insts.LibsszEncodeSszEncode 1073741824#usize
+          U8.Insts.LibsszEncodeSszEncode) self.transactions buf13
+      list.SszList.Insts.LibsszEncodeSszEncode.ssz_append
+        verif_example.Withdrawal.Insts.LibsszEncodeSszEncode self.withdrawals
+        buf14
+    else
+      let b2 ← ArrayU8N.Insts.LibsszEncodeSszEncode.is_fixed_size 32#usize
+      let i ←
+        if b2
+        then ArrayU8N.Insts.LibsszEncodeSszEncode.fixed_size 32#usize
+        else ok 4#usize
+      let i1 ← 0#usize + i
+      let b3 ← ArrayU8N.Insts.LibsszEncodeSszEncode.is_fixed_size 20#usize
+      let i2 ←
+        if b3
+        then ArrayU8N.Insts.LibsszEncodeSszEncode.fixed_size 20#usize
+        else ok 4#usize
+      let i3 ← i1 + i2
+      let i4 ←
+        if b2
+        then ArrayU8N.Insts.LibsszEncodeSszEncode.fixed_size 32#usize
+        else ok 4#usize
+      let i5 ← i3 + i4
+      let i6 ←
+        if b2
+        then ArrayU8N.Insts.LibsszEncodeSszEncode.fixed_size 32#usize
+        else ok 4#usize
+      let i7 ← i5 + i6
+      let b4 ←
+        vector.SszVector.Insts.LibsszEncodeSszEncode.is_fixed_size 256#usize
+          U8.Insts.LibsszEncodeSszEncode
+      let i8 ←
+        if b4
+        then
+          vector.SszVector.Insts.LibsszEncodeSszEncode.fixed_size 256#usize
+            U8.Insts.LibsszEncodeSszEncode
+        else ok 4#usize
+      let i9 ← i7 + i8
+      let i10 ←
+        if b2
+        then ArrayU8N.Insts.LibsszEncodeSszEncode.fixed_size 32#usize
+        else ok 4#usize
+      let i11 ← i9 + i10
+      let b5 ← U64.Insts.LibsszEncodeSszEncode.is_fixed_size
+      let i12 ←
+        if b5
+        then U64.Insts.LibsszEncodeSszEncode.fixed_size
+        else ok 4#usize
+      let i13 ← i11 + i12
+      let i14 ←
+        if b5
+        then U64.Insts.LibsszEncodeSszEncode.fixed_size
+        else ok 4#usize
+      let i15 ← i13 + i14
+      let i16 ←
+        if b5
+        then U64.Insts.LibsszEncodeSszEncode.fixed_size
+        else ok 4#usize
+      let i17 ← i15 + i16
+      let i18 ←
+        if b5
+        then U64.Insts.LibsszEncodeSszEncode.fixed_size
+        else ok 4#usize
+      let i19 ← i17 + i18
+      let b6 ←
+        list.SszList.Insts.LibsszEncodeSszEncode.is_fixed_size 32#usize
+          U8.Insts.LibsszEncodeSszEncode
+      let i20 ←
+        if b6
+        then
+          list.SszList.Insts.LibsszEncodeSszEncode.fixed_size 32#usize
+            U8.Insts.LibsszEncodeSszEncode
+        else ok 4#usize
+      let i21 ← i19 + i20
+      let i22 ←
+        if b2
+        then ArrayU8N.Insts.LibsszEncodeSszEncode.fixed_size 32#usize
+        else ok 4#usize
+      let i23 ← i21 + i22
+      let i24 ←
+        if b2
+        then ArrayU8N.Insts.LibsszEncodeSszEncode.fixed_size 32#usize
+        else ok 4#usize
+      let i25 ← i23 + i24
+      let b7 ←
+        list.SszList.Insts.LibsszEncodeSszEncode.is_fixed_size 1048576#usize
+          (list.SszList.Insts.LibsszEncodeSszEncode 1073741824#usize
+          U8.Insts.LibsszEncodeSszEncode)
+      let i26 ←
+        if b7
+        then
+          list.SszList.Insts.LibsszEncodeSszEncode.fixed_size 1048576#usize
+            (list.SszList.Insts.LibsszEncodeSszEncode 1073741824#usize
+            U8.Insts.LibsszEncodeSszEncode)
+        else ok 4#usize
+      let i27 ← i25 + i26
+      let b8 ←
+        list.SszList.Insts.LibsszEncodeSszEncode.is_fixed_size 16#usize
+          verif_example.Withdrawal.Insts.LibsszEncodeSszEncode
+      let i28 ←
+        if b8
+        then
+          list.SszList.Insts.LibsszEncodeSszEncode.fixed_size 16#usize
+            verif_example.Withdrawal.Insts.LibsszEncodeSszEncode
+        else ok 4#usize
+      let fixed_part_len ← i27 + i28
+      let total_len ←
+        verif_example.ExecutionPayload.Insts.LibsszEncodeSszEncode.encoded_len
+          self
+      let (encoder, with_capacity_back) ←
+        libssz.encode.ContainerEncoder.with_capacity buf fixed_part_len
+          total_len
+      let (encoder1, back) ←
+        if b2
+        then
+          libssz.encode.ContainerEncoder.append_fixed
+            (ArrayU8N.Insts.LibsszEncodeSszEncode 32#usize) encoder
+            self.parent_hash
+        else
+          libssz.encode.ContainerEncoder.append_variable
+            (ArrayU8N.Insts.LibsszEncodeSszEncode 32#usize) encoder
+            self.parent_hash
+      let (encoder2, back1) ←
+        if b3
+        then
+          libssz.encode.ContainerEncoder.append_fixed
+            (ArrayU8N.Insts.LibsszEncodeSszEncode 20#usize) encoder1
+            self.fee_recipient
+        else
+          libssz.encode.ContainerEncoder.append_variable
+            (ArrayU8N.Insts.LibsszEncodeSszEncode 20#usize) encoder1
+            self.fee_recipient
+      let (encoder3, back2) ←
+        if b2
+        then
+          libssz.encode.ContainerEncoder.append_fixed
+            (ArrayU8N.Insts.LibsszEncodeSszEncode 32#usize) encoder2
+            self.state_root
+        else
+          libssz.encode.ContainerEncoder.append_variable
+            (ArrayU8N.Insts.LibsszEncodeSszEncode 32#usize) encoder2
+            self.state_root
+      let (encoder4, back3) ←
+        if b2
+        then
+          libssz.encode.ContainerEncoder.append_fixed
+            (ArrayU8N.Insts.LibsszEncodeSszEncode 32#usize) encoder3
+            self.receipts_root
+        else
+          libssz.encode.ContainerEncoder.append_variable
+            (ArrayU8N.Insts.LibsszEncodeSszEncode 32#usize) encoder3
+            self.receipts_root
+      let (encoder5, back4) ←
+        if b4
+        then
+          libssz.encode.ContainerEncoder.append_fixed
+            (vector.SszVector.Insts.LibsszEncodeSszEncode 256#usize
+            U8.Insts.LibsszEncodeSszEncode) encoder4 self.logs_bloom
+        else
+          libssz.encode.ContainerEncoder.append_variable
+            (vector.SszVector.Insts.LibsszEncodeSszEncode 256#usize
+            U8.Insts.LibsszEncodeSszEncode) encoder4 self.logs_bloom
+      let (encoder6, back5) ←
+        if b2
+        then
+          libssz.encode.ContainerEncoder.append_fixed
+            (ArrayU8N.Insts.LibsszEncodeSszEncode 32#usize) encoder5
+            self.prev_randao
+        else
+          libssz.encode.ContainerEncoder.append_variable
+            (ArrayU8N.Insts.LibsszEncodeSszEncode 32#usize) encoder5
+            self.prev_randao
+      let (encoder7, back6) ←
+        if b5
+        then
+          libssz.encode.ContainerEncoder.append_fixed
+            U64.Insts.LibsszEncodeSszEncode encoder6 self.block_number
+        else
+          libssz.encode.ContainerEncoder.append_variable
+            U64.Insts.LibsszEncodeSszEncode encoder6 self.block_number
+      let (encoder8, back7) ←
+        if b5
+        then
+          libssz.encode.ContainerEncoder.append_fixed
+            U64.Insts.LibsszEncodeSszEncode encoder7 self.gas_limit
+        else
+          libssz.encode.ContainerEncoder.append_variable
+            U64.Insts.LibsszEncodeSszEncode encoder7 self.gas_limit
+      let (encoder9, back8) ←
+        if b5
+        then
+          libssz.encode.ContainerEncoder.append_fixed
+            U64.Insts.LibsszEncodeSszEncode encoder8 self.gas_used
+        else
+          libssz.encode.ContainerEncoder.append_variable
+            U64.Insts.LibsszEncodeSszEncode encoder8 self.gas_used
+      let (encoder10, back9) ←
+        if b5
+        then
+          libssz.encode.ContainerEncoder.append_fixed
+            U64.Insts.LibsszEncodeSszEncode encoder9 self.timestamp
+        else
+          libssz.encode.ContainerEncoder.append_variable
+            U64.Insts.LibsszEncodeSszEncode encoder9 self.timestamp
+      let (encoder11, back10) ←
+        if b6
+        then
+          libssz.encode.ContainerEncoder.append_fixed
+            (list.SszList.Insts.LibsszEncodeSszEncode 32#usize
+            U8.Insts.LibsszEncodeSszEncode) encoder10 self.extra_data
+        else
+          libssz.encode.ContainerEncoder.append_variable
+            (list.SszList.Insts.LibsszEncodeSszEncode 32#usize
+            U8.Insts.LibsszEncodeSszEncode) encoder10 self.extra_data
+      let (encoder12, back11) ←
+        if b2
+        then
+          libssz.encode.ContainerEncoder.append_fixed
+            (ArrayU8N.Insts.LibsszEncodeSszEncode 32#usize) encoder11
+            self.base_fee_per_gas
+        else
+          libssz.encode.ContainerEncoder.append_variable
+            (ArrayU8N.Insts.LibsszEncodeSszEncode 32#usize) encoder11
+            self.base_fee_per_gas
+      let (encoder13, back12) ←
+        if b2
+        then
+          libssz.encode.ContainerEncoder.append_fixed
+            (ArrayU8N.Insts.LibsszEncodeSszEncode 32#usize) encoder12
+            self.block_hash
+        else
+          libssz.encode.ContainerEncoder.append_variable
+            (ArrayU8N.Insts.LibsszEncodeSszEncode 32#usize) encoder12
+            self.block_hash
+      let (encoder14, back13) ←
+        if b7
+        then
+          libssz.encode.ContainerEncoder.append_fixed
+            (list.SszList.Insts.LibsszEncodeSszEncode 1048576#usize
+            (list.SszList.Insts.LibsszEncodeSszEncode 1073741824#usize
+            U8.Insts.LibsszEncodeSszEncode)) encoder13 self.transactions
+        else
+          libssz.encode.ContainerEncoder.append_variable
+            (list.SszList.Insts.LibsszEncodeSszEncode 1048576#usize
+            (list.SszList.Insts.LibsszEncodeSszEncode 1073741824#usize
+            U8.Insts.LibsszEncodeSszEncode)) encoder13 self.transactions
+      let (encoder15, back14) ←
+        if b8
+        then
+          libssz.encode.ContainerEncoder.append_fixed
+            (list.SszList.Insts.LibsszEncodeSszEncode 16#usize
+            verif_example.Withdrawal.Insts.LibsszEncodeSszEncode) encoder14
+            self.withdrawals
+        else
+          libssz.encode.ContainerEncoder.append_variable
+            (list.SszList.Insts.LibsszEncodeSszEncode 16#usize
+            verif_example.Withdrawal.Insts.LibsszEncodeSszEncode) encoder14
+            self.withdrawals
+      let encoder16 ← libssz.encode.ContainerEncoder.finalize encoder15
+      let ce := back14 encoder16
+      let ce1 := back13 ce
+      let ce2 := back12 ce1
+      let ce3 := back11 ce2
+      let ce4 := back10 ce3
+      let ce5 := back9 ce4
+      let ce6 := back8 ce5
+      let ce7 := back7 ce6
+      let ce8 := back6 ce7
+      let ce9 := back5 ce8
+      let ce10 := back4 ce9
+      let ce11 := back3 ce10
+      let ce12 := back2 ce11
+      let ce13 := back1 ce12
+      let ce14 := back ce13
+      ok (with_capacity_back ce14)
+partial_fixpoint
+
+/-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::ExecutionPayload}::ssz_write_fixed]:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 91:23-91:32
+    Visibility: public -/
+def verif_example.ExecutionPayload.Insts.LibsszEncodeSszEncode.ssz_write_fixed
+  (self : verif_example.ExecutionPayload) (out : Slice Std.U8) :
+  Result (Slice Std.U8)
+  := do
+  let b ←
+    verif_example.ExecutionPayload.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed
+  if b
+  then
+    let i ← ArrayU8N.Insts.LibsszEncodeSszEncode.fixed_size 32#usize
+    let ((__head, __rest), split_at_mut_back) ←
+      core.slice.Slice.split_at_mut out i
+    let __head1 ←
+      ArrayU8N.Insts.LibsszEncodeSszEncode.ssz_write_fixed self.parent_hash
+        __head
+    let i1 ← ArrayU8N.Insts.LibsszEncodeSszEncode.fixed_size 20#usize
+    let ((__head2, __rest1), split_at_mut_back1) ←
+      core.slice.Slice.split_at_mut __rest i1
+    let __head3 ←
+      ArrayU8N.Insts.LibsszEncodeSszEncode.ssz_write_fixed self.fee_recipient
+        __head2
+    let ((__head4, __rest2), split_at_mut_back2) ←
+      core.slice.Slice.split_at_mut __rest1 i
+    let __head5 ←
+      ArrayU8N.Insts.LibsszEncodeSszEncode.ssz_write_fixed self.state_root
+        __head4
+    let ((__head6, __rest3), split_at_mut_back3) ←
+      core.slice.Slice.split_at_mut __rest2 i
+    let __head7 ←
+      ArrayU8N.Insts.LibsszEncodeSszEncode.ssz_write_fixed self.receipts_root
+        __head6
+    let i2 ←
+      vector.SszVector.Insts.LibsszEncodeSszEncode.fixed_size 256#usize
+        U8.Insts.LibsszEncodeSszEncode
+    let ((__head8, __rest4), split_at_mut_back4) ←
+      core.slice.Slice.split_at_mut __rest3 i2
+    let __head9 ←
+      vector.SszVector.Insts.LibsszEncodeSszEncode.ssz_write_fixed
+        U8.Insts.LibsszEncodeSszEncode self.logs_bloom __head8
+    let ((__head10, __rest5), split_at_mut_back5) ←
+      core.slice.Slice.split_at_mut __rest4 i
+    let __head11 ←
+      ArrayU8N.Insts.LibsszEncodeSszEncode.ssz_write_fixed self.prev_randao
+        __head10
+    let i3 ← U64.Insts.LibsszEncodeSszEncode.fixed_size
+    let ((__head12, __rest6), split_at_mut_back6) ←
+      core.slice.Slice.split_at_mut __rest5 i3
+    let __head13 ←
+      U64.Insts.LibsszEncodeSszEncode.ssz_write_fixed self.block_number
+        __head12
+    let ((__head14, __rest7), split_at_mut_back7) ←
+      core.slice.Slice.split_at_mut __rest6 i3
+    let __head15 ←
+      U64.Insts.LibsszEncodeSszEncode.ssz_write_fixed self.gas_limit __head14
+    let ((__head16, __rest8), split_at_mut_back8) ←
+      core.slice.Slice.split_at_mut __rest7 i3
+    let __head17 ←
+      U64.Insts.LibsszEncodeSszEncode.ssz_write_fixed self.gas_used __head16
+    let ((__head18, __rest9), split_at_mut_back9) ←
+      core.slice.Slice.split_at_mut __rest8 i3
+    let __head19 ←
+      U64.Insts.LibsszEncodeSszEncode.ssz_write_fixed self.timestamp __head18
+    let i4 ←
+      list.SszList.Insts.LibsszEncodeSszEncode.fixed_size 32#usize
+        U8.Insts.LibsszEncodeSszEncode
+    let ((__head20, __rest10), split_at_mut_back10) ←
+      core.slice.Slice.split_at_mut __rest9 i4
+    let __head21 ←
+      libssz.encode.SszEncode.ssz_write_fixed.default
+        (list.SszList.Insts.LibsszEncodeSszEncode 32#usize
+        U8.Insts.LibsszEncodeSszEncode) self.extra_data __head20
+    let ((__head22, __rest11), split_at_mut_back11) ←
+      core.slice.Slice.split_at_mut __rest10 i
+    let __head23 ←
+      ArrayU8N.Insts.LibsszEncodeSszEncode.ssz_write_fixed
+        self.base_fee_per_gas __head22
+    let ((__head24, __rest12), split_at_mut_back12) ←
+      core.slice.Slice.split_at_mut __rest11 i
+    let __head25 ←
+      ArrayU8N.Insts.LibsszEncodeSszEncode.ssz_write_fixed self.block_hash
+        __head24
+    let i5 ←
+      list.SszList.Insts.LibsszEncodeSszEncode.fixed_size 1048576#usize
+        (list.SszList.Insts.LibsszEncodeSszEncode 1073741824#usize
+        U8.Insts.LibsszEncodeSszEncode)
+    let ((__head26, __rest13), split_at_mut_back13) ←
+      core.slice.Slice.split_at_mut __rest12 i5
+    let __head27 ←
+      libssz.encode.SszEncode.ssz_write_fixed.default
+        (list.SszList.Insts.LibsszEncodeSszEncode 1048576#usize
+        (list.SszList.Insts.LibsszEncodeSszEncode 1073741824#usize
+        U8.Insts.LibsszEncodeSszEncode)) self.transactions __head26
+    let __rest14 ←
+      libssz.encode.SszEncode.ssz_write_fixed.default
+        (list.SszList.Insts.LibsszEncodeSszEncode 16#usize
+        verif_example.Withdrawal.Insts.LibsszEncodeSszEncode) self.withdrawals
+        __rest13
+    let __rest15 := split_at_mut_back13 (__head27, __rest14)
+    let __rest16 := split_at_mut_back12 (__head25, __rest15)
+    let __rest17 := split_at_mut_back11 (__head23, __rest16)
+    let __rest18 := split_at_mut_back10 (__head21, __rest17)
+    let __rest19 := split_at_mut_back9 (__head19, __rest18)
+    let __rest20 := split_at_mut_back8 (__head17, __rest19)
+    let __rest21 := split_at_mut_back7 (__head15, __rest20)
+    let __rest22 := split_at_mut_back6 (__head13, __rest21)
+    let __rest23 := split_at_mut_back5 (__head11, __rest22)
+    let __rest24 := split_at_mut_back4 (__head9, __rest23)
+    let __rest25 := split_at_mut_back3 (__head7, __rest24)
+    let __rest26 := split_at_mut_back2 (__head5, __rest25)
+    let __rest27 := split_at_mut_back1 (__head3, __rest26)
+    ok (split_at_mut_back (__head1, __rest27))
+  else
+    let i := Slice.len out
+    let __tmp := alloc.vec.Vec.with_capacity Std.U8 i
+    let __tmp1 ←
+      verif_example.ExecutionPayload.Insts.LibsszEncodeSszEncode.ssz_append
+        self __tmp
+    let s := alloc.vec.Vec.deref __tmp1
+    core.slice.Slice.copy_from_slice core.marker.CopyU8 out s
+partial_fixpoint
+
+end
+
+/-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::ExecutionPayload}::ssz_append_fixed_slice]: loop 1:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 91:23-91:32
+    Visibility: public -/
+@[rust_loop]
+def
+  verif_example.ExecutionPayload.Insts.LibsszEncodeSszEncode.ssz_append_fixed_slice_loop0_loop0
+  (items : Slice verif_example.ExecutionPayload) (buf : alloc.vec.Vec Std.U8)
+  (__size : Std.Usize) (__i : Std.Usize) (__m : Std.Usize)
+  (__start : Std.Usize) (__j : Std.Usize) :
+  Result (alloc.vec.Vec Std.U8)
+  := do
+  if __j < __m
+  then
+    let i ← __j * __size
+    let __at ← __start + i
+    let i1 ← __i + __j
+    let ep ← Slice.index_usize items i1
+    let i2 ← __at + __size
+    let (s, index_mut_back) ←
+      alloc.vec.Vec.index_mut (core.slice.index.SliceIndexRangeUsizeSlice
+        Std.U8) buf { start := __at, «end» := i2 }
+    let s1 ←
+      verif_example.ExecutionPayload.Insts.LibsszEncodeSszEncode.ssz_write_fixed
+        ep s
+    let __j1 ← __j + 1#usize
+    let buf1 := index_mut_back s1
+    verif_example.ExecutionPayload.Insts.LibsszEncodeSszEncode.ssz_append_fixed_slice_loop0_loop0
+      items buf1 __size __i __m __start __j1
+  else ok buf
+partial_fixpoint
+
+/-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::ExecutionPayload}::ssz_append_fixed_slice]: loop 0:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 91:23-91:32
+    Visibility: public -/
+@[rust_loop]
+def
+  verif_example.ExecutionPayload.Insts.LibsszEncodeSszEncode.ssz_append_fixed_slice_loop0
+  (items : Slice verif_example.ExecutionPayload) (buf : alloc.vec.Vec Std.U8)
+  (__size : Std.Usize) (__per : Std.Usize) (__i : Std.Usize) :
+  Result (alloc.vec.Vec Std.U8)
+  := do
+  let i := Slice.len items
+  if __i < i
+  then
+    let i1 := Slice.len items
+    let i2 ← i1 - __i
+    let __m ←
+      if i2 < __per
+      then let i3 := Slice.len items
+           i3 - __i
+      else ok __per
+    let __start := alloc.vec.Vec.len buf
+    let i3 ← __size * __m
+    let i4 ← __start + i3
+    let buf1 ← alloc.vec.Vec.resize core.clone.CloneU8 buf i4 255#u8
+    let buf2 ←
+      verif_example.ExecutionPayload.Insts.LibsszEncodeSszEncode.ssz_append_fixed_slice_loop0_loop0
+        items buf1 __size __i __m __start 0#usize
+    let __i1 ← __i + __m
+    verif_example.ExecutionPayload.Insts.LibsszEncodeSszEncode.ssz_append_fixed_slice_loop0
+      items buf2 __size __per __i1
+  else ok buf
+partial_fixpoint
+
+/-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::ExecutionPayload}::ssz_append_fixed_slice]: loop 2:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 91:23-91:32
+    Visibility: public -/
+@[rust_loop]
+def
+  verif_example.ExecutionPayload.Insts.LibsszEncodeSszEncode.ssz_append_fixed_slice_loop1
+  (items : Slice verif_example.ExecutionPayload) (buf : alloc.vec.Vec Std.U8)
+  (__i : Std.Usize) :
+  Result (alloc.vec.Vec Std.U8)
+  := do
+  let i := Slice.len items
+  if __i < i
+  then
+    let ep ← Slice.index_usize items __i
+    let buf1 ←
+      verif_example.ExecutionPayload.Insts.LibsszEncodeSszEncode.ssz_append ep
+        buf
+    let __i1 ← __i + 1#usize
+    verif_example.ExecutionPayload.Insts.LibsszEncodeSszEncode.ssz_append_fixed_slice_loop1
+      items buf1 __i1
+  else ok buf
+partial_fixpoint
+
+/-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::ExecutionPayload}::ssz_append_fixed_slice]:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 91:23-91:32
+    Visibility: public -/
+def
+  verif_example.ExecutionPayload.Insts.LibsszEncodeSszEncode.ssz_append_fixed_slice
+  (items : Slice verif_example.ExecutionPayload) (buf : alloc.vec.Vec Std.U8) :
+  Result (alloc.vec.Vec Std.U8)
+  := do
+  let __size ←
+    verif_example.ExecutionPayload.Insts.LibsszEncodeSszEncode.fixed_size
+  let i := Slice.len items
+  let i1 ← __size * i
+  let buf1 ← alloc.vec.Vec.reserve alloc.alloc.Global buf i1
+  let b ←
+    verif_example.ExecutionPayload.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed
+  if b
+  then
+    let __per ←
+      if __size = 0#usize
+      then ok 1#usize
+      else if __size >= 1024#usize
+           then ok 1#usize
+           else 1024#usize / __size
+    verif_example.ExecutionPayload.Insts.LibsszEncodeSszEncode.ssz_append_fixed_slice_loop0
+      items buf1 __size __per 0#usize
+  else
+    verif_example.ExecutionPayload.Insts.LibsszEncodeSszEncode.ssz_append_fixed_slice_loop1
+      items buf1 0#usize
+
+/-- Trait implementation: [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::ExecutionPayload}]
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 91:23-91:32 -/
+@[reducible]
+impl_def verif_example.ExecutionPayload.Insts.LibsszEncodeSszEncode :
+  _root_.libssz_codec.encode.SszEncode verif_example.ExecutionPayload := {
+  is_fixed_size :=
+    verif_example.ExecutionPayload.Insts.LibsszEncodeSszEncode.is_fixed_size
+  fixed_size :=
+    verif_example.ExecutionPayload.Insts.LibsszEncodeSszEncode.fixed_size
+  encoded_len :=
+    verif_example.ExecutionPayload.Insts.LibsszEncodeSszEncode.encoded_len
+  ssz_append :=
+    verif_example.ExecutionPayload.Insts.LibsszEncodeSszEncode.ssz_append
+  to_ssz := libssz.encode.SszEncode.to_ssz.default
+    verif_example.ExecutionPayload.Insts.LibsszEncodeSszEncode
+  ssz_append_fixed_slice :=
+    verif_example.ExecutionPayload.Insts.LibsszEncodeSszEncode.ssz_append_fixed_slice
+  ssz_has_write_fixed :=
+    verif_example.ExecutionPayload.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed
+  ssz_write_fixed :=
+    verif_example.ExecutionPayload.Insts.LibsszEncodeSszEncode.ssz_write_fixed
+  ssz_fixed_slice_to_vec :=
+    libssz.encode.SszEncode.ssz_fixed_slice_to_vec.default
+    verif_example.ExecutionPayload.Insts.LibsszEncodeSszEncode
+}
+
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::Attestation}::hash_tree_root_row]:
     Source: 'crates/ssz-types/src/verif_example.rs', lines 111:9-111:21
     Visibility: public -/
