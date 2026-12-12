@@ -393,6 +393,131 @@ theorem ProgressiveListU8N.hash_tree_root.spec {M : Std.Usize}
   ProgressiveList.composite_root inst h hl _ _ u8n_not_basic (.byteVector M.val) rfl _ _ 0
     (ArrayU8N.rows inst h hl) l (fun _ _ => trivial) hcap
 
+include hl in
+/-- The basic path of `ProgressiveList<T>` for items that are `w`-byte integers `f x`. -/
+private theorem ProgressiveList.basic_uint {T : Type} (HI : libssz_merkle.HashTreeRoot T)
+    (EI : libssz_codec.encode.SszEncode T) (hbasic : HI.is_basic_type = ok true)
+    (w : Nat) (f : T → Nat) (hf : ∀ x, f x < 2 ^ (8 * w))
+    (l : libssz_types.progressive_list.ProgressiveList T)
+    (hbytes : libssz_types.hash_tree_root.basic_items_bytes EI (alloc.vec.Vec.deref l)
+      ⦃ out => bytes out.val = concatParts (l.val.map fun x => uintBytes w (f x)) ⦄)
+    (hsz : w * l.length ≤ Usize.max) :
+    libssz_types.progressive_list.ProgressiveList.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
+      HI EI inst l h ⦃ r =>
+      hashTreeRoot (.progressiveList (.uint w) none) (.seq (l.val.map fun x => .uint (f x))) =
+        .ok (bytes r.val) ⦄ := by
+  set C := concatParts (l.val.map fun x => uintBytes w (f x)) with hC
+  have hCs : C.size = w * l.length := by rw [hC, concatParts_uint_size]
+  have hmax : 2 ^ 32 - 1 ≤ Usize.max := usize_max_ge
+  have hser : serializeEach (.uint w) ((l.val.map f).map .uint) =
+      .ok ((l.val.map f).map (uintBytes w)) :=
+    serializeEach_uint w _ (by
+      intro n hn
+      obtain ⟨ x, _, rfl ⟩ := List.mem_map.mp hn
+      exact hf x)
+  rw [List.map_map, List.map_map] at hser
+  apply WP.spec_mono (ProgressiveList.basic_rust inst h hl _ _ hbasic l C hbytes ?_)
+  · intro r hr
+    rw [hashTreeRoot_progressiveList_basic (.uint w) rfl rfl _ _ (by exact hser),
+      packElements_concat]
+    have e : (uintBytes w ∘ f) = fun x => uintBytes w (f x) := rfl
+    rw [e, ← hC, List.length_map, hr]
+  · rw [hCs]
+    generalize w * l.length = n at hsz ⊢
+    simp only [chunksForBytes, bytesPerChunk]
+    omega
+
+include hl in
+/-- **`ProgressiveList<u8>`**: the `hash_tree_root` is EthLib's for
+`ProgressiveList[uint8]`. -/
+theorem ProgressiveListU8.hash_tree_root.spec
+    (l : libssz_types.progressive_list.ProgressiveList Std.U8) :
+    libssz_types.progressive_list.ProgressiveList.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
+      libssz_types.U8.Insts.Libssz_merkleHashTreeRoot
+      libssz_types.U8.Insts.LibsszEncodeSszEncode inst l h ⦃ r =>
+      hashTreeRoot (.progressiveList Desc.uint8 none) (.seq (l.val.map fun x => .uint x.val)) =
+        .ok (bytes r.val) ⦄ := by
+  have hv : alloc.vec.Vec.length l = l.val.length := rfl
+  apply ProgressiveList.basic_uint inst h hl _ _ rfl 1 (fun x => x.val) (fun x => by scalar_tac) l
+  · rw [basic_items_bytes_eq _ rfl]
+    apply WP.spec_mono (basic_items_bytes_u8.spec (alloc.vec.Vec.deref l))
+    intro out hout
+    rw [hout, concatParts_uintBytes_one]
+    simp [alloc.vec.Vec.deref]
+  · simp
+
+include hl in
+/-- **`ProgressiveList<u16>`**: the `hash_tree_root` is EthLib's for
+`ProgressiveList[uint16]`. It requires that `2` times the length fits in a `usize`: the Rust
+code lays the items out as bytes. -/
+theorem ProgressiveListU16.hash_tree_root.spec
+    (l : libssz_types.progressive_list.ProgressiveList Std.U16)
+    (hsz : 2 * l.length ≤ Usize.max) :
+    libssz_types.progressive_list.ProgressiveList.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
+      libssz_merkle.U16.Insts.Libssz_merkleHashTreeRoot
+      libssz_codec.U16.Insts.LibsszEncodeSszEncode inst l h ⦃ r =>
+      hashTreeRoot (.progressiveList Desc.uint16 none) (.seq (l.val.map fun x => .uint x.val)) =
+        .ok (bytes r.val) ⦄ := by
+  have hv : alloc.vec.Vec.length l = l.val.length := rfl
+  apply ProgressiveList.basic_uint inst h hl _ _ rfl 2 (fun x => x.val) (fun x => by scalar_tac) l
+  · rw [basic_items_bytes_eq _ rfl]
+    unfold libssz_merkle.basic_items_bytes
+    simp only [libssz_codec.U16.Insts.LibsszEncodeSszEncode.is_fixed_size, bind_ok, ↓reduceIte]
+    apply WP.spec_mono (U16.fixed_slice_to_vec.spec (alloc.vec.Vec.deref l)
+      (by simp [alloc.vec.Vec.deref]; omega))
+    intro out hout
+    rw [hout]
+    simp [alloc.vec.Vec.deref]
+  · exact hsz
+
+include hl in
+/-- **`ProgressiveList<u32>`**: the `hash_tree_root` is EthLib's for
+`ProgressiveList[uint32]`. It requires that `4` times the length fits in a `usize`: the Rust
+code lays the items out as bytes. -/
+theorem ProgressiveListU32.hash_tree_root.spec
+    (l : libssz_types.progressive_list.ProgressiveList Std.U32)
+    (hsz : 4 * l.length ≤ Usize.max) :
+    libssz_types.progressive_list.ProgressiveList.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
+      libssz_merkle.U32.Insts.Libssz_merkleHashTreeRoot
+      libssz_codec.U32.Insts.LibsszEncodeSszEncode inst l h ⦃ r =>
+      hashTreeRoot (.progressiveList Desc.uint32 none) (.seq (l.val.map fun x => .uint x.val)) =
+        .ok (bytes r.val) ⦄ := by
+  have hv : alloc.vec.Vec.length l = l.val.length := rfl
+  apply ProgressiveList.basic_uint inst h hl _ _ rfl 4 (fun x => x.val) (fun x => by scalar_tac) l
+  · rw [basic_items_bytes_eq _ rfl]
+    unfold libssz_merkle.basic_items_bytes
+    simp only [libssz_codec.U32.Insts.LibsszEncodeSszEncode.is_fixed_size, bind_ok, ↓reduceIte]
+    apply WP.spec_mono (U32.fixed_slice_to_vec.spec (alloc.vec.Vec.deref l)
+      (by simp [alloc.vec.Vec.deref]; omega))
+    intro out hout
+    rw [hout]
+    simp [alloc.vec.Vec.deref]
+  · exact hsz
+
+include hl in
+/-- **`ProgressiveList<u128>`**: the `hash_tree_root` is EthLib's for
+`ProgressiveList[uint128]`. It requires that `16` times the length fits in a `usize`: the Rust
+code lays the items out as bytes. -/
+theorem ProgressiveListU128.hash_tree_root.spec
+    (l : libssz_types.progressive_list.ProgressiveList Std.U128)
+    (hsz : 16 * l.length ≤ Usize.max) :
+    libssz_types.progressive_list.ProgressiveList.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
+      libssz_merkle.U128.Insts.Libssz_merkleHashTreeRoot
+      libssz_codec.U128.Insts.LibsszEncodeSszEncode inst l h ⦃ r =>
+      hashTreeRoot (.progressiveList Desc.uint128 none) (.seq (l.val.map fun x => .uint x.val)) =
+        .ok (bytes r.val) ⦄ := by
+  have hv : alloc.vec.Vec.length l = l.val.length := rfl
+  apply ProgressiveList.basic_uint inst h hl _ _ rfl 16 (fun x => x.val) (fun x => by scalar_tac) l
+  · rw [basic_items_bytes_eq _ rfl]
+    unfold libssz_merkle.basic_items_bytes
+    simp only [libssz_codec.U128.Insts.LibsszEncodeSszEncode.is_fixed_size, bind_ok, ↓reduceIte]
+    apply WP.spec_mono (U128.fixed_slice_to_vec.spec (alloc.vec.Vec.deref l)
+      (by simp [alloc.vec.Vec.deref]; omega))
+    intro out hout
+    rw [hout]
+    simp [alloc.vec.Vec.deref]
+  · exact hsz
+
 end Roots
 
 end Libssz.SszTypes
