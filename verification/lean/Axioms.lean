@@ -652,6 +652,14 @@ open Libssz.SszTypes in
 open Libssz.SszTypes in
 #print axioms ExecutionPayload.from_ssz_bytes.spec
 open Libssz.SszTypes in
+#print axioms ExecutionPayloadBid.ssz_append.bytes_spec
+open Libssz.SszTypes in
+#print axioms ExecutionPayloadBid.ethlib_encode
+open Libssz.SszTypes in
+#print axioms ExecutionPayloadBid.encode.agrees
+open Libssz.SszTypes in
+#print axioms ExecutionPayloadBid.from_ssz_bytes.spec
+open Libssz.SszTypes in
 #print axioms epb_desc
 open Libssz.SszTypes in
 #print axioms Attestation.hash_tree_root.spec

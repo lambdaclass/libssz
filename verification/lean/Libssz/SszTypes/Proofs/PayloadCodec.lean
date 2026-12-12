@@ -580,7 +580,7 @@ private theorem ExecutionPayload.encoded_len.spec (p : libssz_types.verif_exampl
   step as ⟨ e11, he11 ⟩
 
 /-- A field `[u8; N]` of the fixed part, written in place. -/
-private theorem ArrayU8N.append_fixed (N : Std.Usize) (hN : N.val < 2 ^ 32)
+theorem ArrayU8N.append_fixed (N : Std.Usize) (hN : N.val < 2 ^ 32)
     (ce : libssz_codec.encode.ContainerEncoder) (a : Std.Array Std.U8 N) (L0 : List UInt8) (F : Nat)
     (head body : List UInt8) (hinv : EncInv ce L0 F head body)
     (hfit : head.length + (bytes a.val).size ≤ F) :
@@ -591,7 +591,7 @@ private theorem ArrayU8N.append_fixed (N : Std.Usize) (hN : N.val < 2 ^ 32)
     body (by simp) (fun out ho => ArrayU8N.wr N hN a out ho) hinv hfit
 
 /-- A field `u64` of the fixed part, written in place. -/
-private theorem U64.append_fixed (ce : libssz_codec.encode.ContainerEncoder) (a : Std.U64)
+theorem U64.append_fixed (ce : libssz_codec.encode.ContainerEncoder) (a : Std.U64)
     (L0 : List UInt8) (F : Nat) (head body : List UInt8) (hinv : EncInv ce L0 F head body)
     (hfit : head.length + (uintBytes 8 a.val).size ≤ F) :
     libssz_codec.encode.ContainerEncoder.append_fixed libssz_types.U64.Insts.LibsszEncodeSszEncode
@@ -851,7 +851,7 @@ theorem Withdrawal.from_ssz_bytes.spec (s : Slice Std.U8) (hs : s.length < 2 ^ 3
 /-! ### Bridges for the fields of `ExecutionPayload` -/
 
 /-- A decode that agrees with EthLib, on an input that EthLib accepts, succeeds. -/
-private theorem Agrees.ok_of {α : Type} {toV : α → Value}
+theorem _root_.Libssz.Proofs.Agrees.ok_of {α : Type} {toV : α → Value}
     {r : core.result.Result α libssz_codec.error.DecodeError} {D : Except Err Value}
     (h : Agrees toV r D) (hD : ∃ x, D = .ok x) : ∃ v, r = .Ok v ∧ D = .ok (toV v) := by
   obtain ⟨x, rfl⟩ := hD
@@ -956,7 +956,7 @@ private theorem SszVectorU8.bytes_ok (s : Slice Std.U8) (hl : s.length = 256) :
   rfl
 
 /-- `u64` on 8 bytes: it succeeds, with EthLib's value. -/
-private theorem U64.dec_ok (s : Slice Std.U8) (h : s.length = 8) :
+theorem U64.dec_ok (s : Slice Std.U8) (h : s.length = 8) :
     libssz_codec.U64.Insts.LibsszDecodeSszDecode.from_ssz_bytes s ⦃ r => ∃ v, r = .Ok v ∧
       deserialize Desc.uint64 (bytes s.val) = .ok ((fun x : Std.U64 => .uint x.val) v) ⦄ := by
   apply WP.spec_mono (U64.from_ssz_bytes.spec s)
@@ -966,7 +966,7 @@ private theorem U64.dec_ok (s : Slice Std.U8) (h : s.length = 8) :
   rw [deserialize.eq_def]; simp only [Desc.uint64, this, bne_self_eq_false]; rfl
 
 /-- `[u8; N]` on `N` bytes: it succeeds, with EthLib's value. -/
-private theorem ArrayU8N.dec_ok (N : Std.Usize) (hN : N.val < 2 ^ 32) (s : Slice Std.U8)
+theorem ArrayU8N.dec_ok (N : Std.Usize) (hN : N.val < 2 ^ 32) (s : Slice Std.U8)
     (h : s.length = N.val) :
     libssz_codec.ArrayU8N.Insts.LibsszDecodeSszDecode.from_ssz_bytes N s ⦃ r =>
       ∃ v, r = .Ok v ∧
@@ -1197,12 +1197,13 @@ private theorem Withdrawal.decode_list.spec (s : Slice Std.U8) (max : Std.Usize)
     rw [hlen] at this
     exact this
 
-/-- Two small steps that evaluate a bind without `simp`. -/
-private theorem spec_of_eq {α : Type} {m : Result α} {v : α} (h : m = ok v) :
+/-- A computation equal to `ok v` returns `v`: a step that evaluates a bind without `simp`. -/
+theorem _root_.Libssz.Proofs.spec_of_eq {α : Type} {m : Result α} {v : α} (h : m = ok v) :
     m ⦃ r => r = v ⦄ := by
   rw [h, WP.spec_ok]
 
-private theorem add_eq_ok (x y z : Std.Usize) (h : x.val + y.val = z.val) : x + y = ok z := by
+/-- `x + y` succeeds with `z` when the sum is `z`. -/
+theorem _root_.Libssz.Proofs.add_eq_ok (x y z : Std.Usize) (h : x.val + y.val = z.val) : x + y = ok z := by
   apply ok_of_spec
   apply WP.spec_mono (UScalar.add_spec (x := x) (y := y) (by have := z.hBounds; scalar_tac))
   intro r hr
@@ -1241,7 +1242,7 @@ private theorem decode_fixed_ok {T : Type} (inst : libssz_codec.decode.SszDecode
   exact ⟨v, rfl, hv', rfl, hF, by rw [he, hc], ho, hn, hv⟩
 
 /-- `decode_fixed_part` on a fixed-size field whose decode of `w` bytes always succeeds. -/
-private theorem fixed_part_ok {T : Type} (inst : libssz_codec.decode.SszDecode T) (dsc : Desc)
+theorem fixed_part_ok {T : Type} (inst : libssz_codec.decode.SszDecode T) (dsc : Desc)
     (toV : T → Value) (w : Std.Usize) (hfix : inst.is_fixed_size = ok true)
     (hw : inst.fixed_size = ok w)
     (hdec : ∀ s' : Slice Std.U8, s'.length = w.val → inst.from_ssz_bytes s' ⦃ r =>
@@ -1262,13 +1263,15 @@ private theorem fixed_part_ok {T : Type} (inst : libssz_codec.decode.SszDecode T
 
 /-! ### EthLib on `ExecutionPayload` -/
 
-private theorem deserialize_byteVector_ok (k : Nat) (c : Bytes) (hc : c.size = k)
+/-- EthLib reads `k` bytes as a `ByteVector[k]`. -/
+theorem _root_.Libssz.Proofs.deserialize_byteVector_ok (k : Nat) (c : Bytes) (hc : c.size = k)
     (hk : k < 2 ^ 32) : deserialize (.byteVector k) c = .ok (.bytes c) := by
   have hlt : ¬ (k ≥ 2 ^ (8 * bytesPerOffset)) := by rw [bytesPerOffset]; omega
   simp only [deserialize, hc, hlt, bne_self_eq_false, Bool.false_eq_true, ↓reduceIte]
   rfl
 
-private theorem deserialize_uint_ok (k : Nat) (c : Bytes) (hc : c.size = k) :
+/-- EthLib reads `k` bytes as a `uint` of `k` bytes. -/
+theorem _root_.Libssz.Proofs.deserialize_uint_ok (k : Nat) (c : Bytes) (hc : c.size = k) :
     deserialize (.uint k) c = .ok (.uint (readUint c 0 k)) := by
   rw [deserialize.eq_def]; simp only [hc, bne_self_eq_false]; rfl
 
