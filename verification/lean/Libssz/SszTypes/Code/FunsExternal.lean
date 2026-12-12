@@ -400,6 +400,17 @@ abbrev libssz.encode.ContainerEncoder.finalize
   : _root_.libssz_codec.encode.ContainerEncoder → Result _root_.libssz_codec.encode.ContainerEncoder :=
   _root_.libssz.encode.ContainerEncoder.finalize
 
+/-- [libssz_merkle::hash_nodes]:
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 169:0-169:73
+    Name pattern: [libssz_merkle::hash_nodes]
+    Visibility: public -/
+/- Link: the same Rust declaration as `libssz_merkle.hash_nodes`, from the tree extraction. -/
+abbrev libssz_merkle.hash_nodes
+  {T0 : Type} (Sha256HasherInst : _root_.libssz_merkle.Sha256Hasher T0) :
+  T0 → Array Std.U8 32#usize → Array Std.U8 32#usize → Result (Array
+    Std.U8 32#usize) :=
+  _root_.libssz_merkle.hash_nodes (T0 := T0) (Sha256HasherInst := Sha256HasherInst)
+
 /-- [libssz_merkle::pack]:
     Source: 'crates/ssz-merkle/src/lib.rs', lines 175:0-175:39
     Name pattern: [libssz_merkle::pack]

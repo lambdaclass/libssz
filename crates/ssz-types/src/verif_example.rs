@@ -1,7 +1,7 @@
 //! Example containers for the formal proofs of `hash_tree_root` against the EthLib
-//! specification, for types with lists, progressive lists, progressive bitlists and vectors.
+//! specification, for types with lists, vectors and progressive types.
 //!
-//! These are consensus-layer containers (phase0 and altair, with mainnet sizes) that
+//! Most are consensus-layer containers (phase0 and altair, with mainnet sizes) that
 //! have `SszList` and `SszVector`, with the `#[derive(HashTreeRoot)]` from `crates/ssz-derive`:
 //! Charon translates exactly the `hash_tree_root` the macro generates. `AttestationData` is
 //! the one from `libssz_merkle::verif_example`, whose root is already proven.
@@ -9,6 +9,9 @@
 //! `ExecutionPayload` (capella) has a list of containers (`withdrawals`), a list of
 //! lists (`transactions`) and bytes in `SszList<u8>` and `SszVector<u8>`. List items
 //! must implement `SszEncode`, so `Withdrawal` derives it.
+//!
+//! The progressive containers (EIP-7495) are two structs of the `ssz_generic` tests and heze's
+//! `ExecutionPayloadBid`, copied from `spec-tests`.
 //!
 //! Only compiled with the `verif-example` feature. Not part of the API.
 
@@ -127,6 +130,41 @@ pub struct PendingAttestation {
 pub struct SyncAggregate {
     pub sync_committee_bits: SszBitvector<512>,
     pub sync_committee_signature: [u8; 96],
+}
+
+/// EIP-7495: one field (`ProgressiveSingleFieldContainerTestStruct` of the `ssz_generic` tests).
+#[derive(HashTreeRoot)]
+#[ssz(progressive_container)]
+pub struct ProgressiveSingleField {
+    a: u8,
+}
+
+/// EIP-7495: one field after four gaps (`ProgressiveSingleListContainerTestStruct`, `ssz_generic`).
+#[derive(HashTreeRoot)]
+#[ssz(progressive_container, active_fields = [0, 0, 0, 0, 1])]
+pub struct ProgressiveSingleList {
+    c: ProgressiveBitlist,
+}
+
+/// heze: the builder's bid, a progressive container.
+///
+/// The bitvector holds `INCLUSION_LIST_COMMITTEE_SIZE` (16) bits.
+#[derive(HashTreeRoot)]
+#[ssz(progressive_container)]
+pub struct ExecutionPayloadBid {
+    parent_block_hash: [u8; 32],
+    parent_block_root: [u8; 32],
+    block_hash: [u8; 32],
+    prev_randao: [u8; 32],
+    fee_recipient: [u8; 20],
+    gas_limit: u64,
+    builder_index: u64,
+    slot: u64,
+    value: u64,
+    execution_payment: u64,
+    blob_kzg_commitments: ProgressiveList<[u8; 48]>,
+    execution_requests_root: [u8; 32],
+    inclusion_list_bits: SszBitvector<16>,
 }
 
 /// The `SszEncode` and `SszDecode` methods of the two bitfields, so that the extraction

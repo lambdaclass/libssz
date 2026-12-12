@@ -618,6 +618,16 @@ open Libssz.SszTypes in
 open Libssz.SszTypes in
 #print axioms ProgressiveBitlist.decode_diverges
 open Libssz.SszTypes in
+#print axioms hashTreeRoot_progressiveContainer
+open Libssz.SszTypes in
+#print axioms ProgressiveSingleField.hash_tree_root.spec
+open Libssz.SszTypes in
+#print axioms ProgressiveSingleList.hash_tree_root.spec
+open Libssz.SszTypes in
+#print axioms ExecutionPayloadBid.hash_tree_root.spec
+open Libssz.SszTypes in
+#print axioms epb_desc
+open Libssz.SszTypes in
 #print axioms Attestation.hash_tree_root.spec
 open Libssz.SszTypes in
 #print axioms Attestation.rows
