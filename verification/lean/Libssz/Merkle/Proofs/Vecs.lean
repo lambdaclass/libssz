@@ -279,52 +279,6 @@ theorem vec_basic_root {T : Type} (HI : HashTreeRoot T) (EI : libssz_codec.encod
       rw [hr, hroot]
       simp
 
-/-- A `[u8; 4]` as EthLib bytes, padded with zeros to one node. -/
-def pad4 (l : Bytes) : Bytes := l ++ Array.replicate 28 0
-
-include hl in
-/-- **Here libssz does not match the specification.** For the list of two `[u8; 4]`
-`[1, 2, 3, 4]` and `[5, 6, 7, 8]`, the `hash_tree_root` of `Vec<[u8; 4]>` is not EthLib's
-`hashTreeRoot` for `List[Bytes4, 2]`, for any hasher that satisfies the specification.
-libssz treats `[u8; N]` with `N ≤ 32` as a basic type and packs the eight bytes into a single
-node; the specification uses one node per item. See the divergences in `README.md`. -/
-theorem VecU8x4.diverges (v : alloc.vec.Vec (Std.Array Std.U8 4#usize))
-    (hv : v.val.map (fun a => bytes a.val) = [#[1, 2, 3, 4], #[5, 6, 7, 8]]) :
-    alloc.vec.Vec.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
-      (ArrayU8N.Insts.Libssz_merkleHashTreeRoot 4#usize)
-      (ArrayU8N.Insts.LibsszEncodeSszEncode 4#usize) inst v h ⦃ r =>
-      hashTreeRoot (.list (.byteVector 4) v.length) (.seq (v.val.map fun a => .bytes (bytes a.val)))
-        ≠ .ok (bytes r.val) ⦄ := by
-  have hlen : v.length = 2 := by
-    have := congrArg List.length hv; simpa using this
-  have hd : (alloc.vec.Vec.deref v).val = v.val := by simp [alloc.vec.Vec.deref]
-  have hC : concatParts (v.deref.val.map fun a => bytes a.val) = #[1, 2, 3, 4, 5, 6, 7, 8] := by
-    rw [hd, hv]; rfl
-  apply WP.spec_mono (vec_basic_root inst h hl (ArrayU8N.Insts.Libssz_merkleHashTreeRoot 4#usize)
-    (ArrayU8N.Insts.LibsszEncodeSszEncode 4#usize) (by rfl) v _
-    (WP.spec_mono (basic_items_bytes_u8n.spec 4#usize v.deref (by
-      simp [alloc.vec.Vec.deref]; scalar_tac)) (fun out hout => hout.trans hC)))
-  intro r hr
-  rw [hr, hlen]
-  have hvals : v.val.map (fun a => Value.bytes (bytes a.val)) =
-      [.bytes #[1, 2, 3, 4], .bytes #[5, 6, 7, 8]] := by
-    have := congrArg (List.map Value.bytes) hv
-    simpa [List.map_map, Function.comp_def] using this
-  rw [hvals, hashTreeRoot_list_composite (.byteVector 4) rfl 2 _ [pad4 #[1, 2, 3, 4],
-    pad4 #[5, 6, 7, 8]] (by simp) (by
-      simp only [List.mapM_cons, List.mapM_nil]
-      rw [show (4 : Nat) = (#[(1 : UInt8), 2, 3, 4] : Bytes).size from rfl, hashTreeRoot_byteVector,
-        show (#[(1 : UInt8), 2, 3, 4] : Bytes).size = (#[(5 : UInt8), 6, 7, 8] : Bytes).size from rfl,
-        hashTreeRoot_byteVector]
-      simp only [packBytes_one #[(1 : UInt8), 2, 3, 4] (by decide) (by decide),
-        packBytes_one #[(5 : UInt8), 6, 7, 8] (by decide) (by decide)]
-      simp [depthFor_one, subtreeAt_leaf, pad4, Bind.bind, Except.bind, Pure.pure,
-        Except.pure])]
-  rw [show (2 : Nat) = (#[pad4 #[1, 2, 3, 4], pad4 #[5, 6, 7, 8]] : Array Bytes).size from rfl,
-    merkleizeBounded_some_self, merkleizeBounded_none]
-  simp only [Except.map, ne_eq, Except.ok.injEq]
-  decide +kernel
-
 end Vec
 
 end Libssz.Merkle

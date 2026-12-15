@@ -419,113 +419,64 @@ theorem bytes_map_size32 (xs : List (Std.Array Std.U8 32#usize)) :
   obtain ⟨ a, _, rfl ⟩ := List.mem_map.mp hx
   exact bytes_size32 a
 
-include hl in
-/-- **`SszList<[u8; 32], N>`** (for example `historical_roots`): EthLib's for
-`List[Bytes32, N]`. libssz treats `[u8; 32]` as basic and packs the items; EthLib treats it as
-composite, with one node per item. With 32 bytes per item, both trees are the same. -/
-theorem SszListBytes32.hash_tree_root.spec {N : Std.Usize}
-    (l : libssz_types.list.SszList (Std.Array Std.U8 32#usize) N)
-    (hlen : l.length ≤ N.val) (hcap : 32 * N.val ≤ Usize.max) :
-    libssz_types.list.SszList.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
-      (libssz_types.ArrayU8N.Insts.Libssz_merkleHashTreeRoot 32#usize)
-      (libssz_types.ArrayU8N.Insts.LibsszEncodeSszEncode 32#usize) inst l h ⦃ r =>
-      hashTreeRoot (.list (.byteVector 32) N.val) (.seq (l.val.map fun a => .bytes (bytes a.val))) =
-        .ok (bytes r.val) ⦄ := by
-  set xs := l.val.map fun a => bytes a.val with hxs
-  have hx := bytes_map_size32 l.val
-  have hCs : (concatParts xs).size = 32 * l.length := by
-    rw [concatParts_size32 xs hx, hxs, List.length_map]
-  have h32 : (32#usize : Std.Usize).val = 32 := rfl
-  have hlv : alloc.vec.Vec.length l = (l.val).length := rfl
-  apply WP.spec_mono (SszList.basic_rust inst h hl _ _ rfl 32#usize rfl l (concatParts xs) ?_
-    (by rw [h32]; omega) (by rw [hCs, h32]; omega))
-  · intro r hr
-    have hvals : (l.val.map fun a => Value.bytes (bytes a.val)) = xs.map Value.bytes := by
-      rw [hxs, List.map_map]; rfl
-    rw [hvals, hashTreeRoot_list_composite (.byteVector 32) rfl N.val _ xs
-      (by rw [List.length_map, hxs, List.length_map]; omega) (mapM_bytes32 xs hx)]
-    rw [packBytes_concat32 xs hx, h32,
-      show chunksForBytes (N.val * 32) = N.val by simp [chunksForBytes, bytesPerChunk]; omega] at hr
-    rw [List.length_map, hxs, List.length_map]
-    exact hr
-  · rw [basic_items_bytes_eq _ rfl]
-    apply WP.spec_mono (basic_items_bytes_u8n.spec 32#usize (alloc.vec.Vec.deref l)
-      (by simp [alloc.vec.Vec.deref]; omega))
-    intro out hout
-    rw [hout, hxs]
-    simp [alloc.vec.Vec.deref]
+theorem u8n_not_basic (M : Std.Usize) :
+    (libssz_types.ArrayU8N.Insts.Libssz_merkleHashTreeRoot M).is_basic_type = ok false :=
+  rfl
 
 include hl in
-/-- **`SszVector<[u8; 32], N>`** (for example `block_roots`): EthLib's for
-`Vector[Bytes32, N]`. -/
-theorem SszVectorBytes32.hash_tree_root.spec {N : Std.Usize}
-    (v : libssz_types.vector.SszVector (Std.Array Std.U8 32#usize) N)
-    (hlen : v.length = N.val) (hcap : 32 * N.val ≤ Usize.max) :
-    libssz_types.vector.SszVector.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
-      (libssz_types.ArrayU8N.Insts.Libssz_merkleHashTreeRoot 32#usize)
-      (libssz_types.ArrayU8N.Insts.LibsszEncodeSszEncode 32#usize) inst v h ⦃ r =>
-      hashTreeRoot (.vector (.byteVector 32) N.val) (.seq (v.val.map fun a => .bytes (bytes a.val))) =
-        .ok (bytes r.val) ⦄ := by
-  set xs := v.val.map fun a => bytes a.val with hxs
-  have hx := bytes_map_size32 v.val
-  have hCs : (concatParts xs).size = 32 * v.length := by
-    rw [concatParts_size32 xs hx, hxs, List.length_map]
-  have h32 : (32#usize : Std.Usize).val = 32 := rfl
-  have hlv : alloc.vec.Vec.length v = (v.val).length := rfl
-  apply WP.spec_mono (SszVector.basic_rust inst h hl _ _ rfl 32#usize rfl v (concatParts xs) ?_
-    (by rw [h32]; omega) (by rw [hCs, h32]; omega))
-  · intro r hr
-    have hvals : (v.val.map fun a => Value.bytes (bytes a.val)) = xs.map Value.bytes := by
-      rw [hxs, List.map_map]; rfl
-    rw [hvals, hashTreeRoot_vector_composite (.byteVector 32) rfl N.val _ xs
-      (by rw [List.length_map, hxs, List.length_map]; omega) (mapM_bytes32 xs hx)]
-    rw [packBytes_concat32 xs hx, h32,
-      show chunksForBytes (N.val * 32) = N.val by simp [chunksForBytes, bytesPerChunk]; omega] at hr
-    exact hr
-  · rw [basic_items_bytes_eq _ rfl]
-    apply WP.spec_mono (basic_items_bytes_u8n.spec 32#usize (alloc.vec.Vec.deref v)
-      (by simp [alloc.vec.Vec.deref]; omega))
-    intro out hout
-    rw [hout, hxs]
-    simp [alloc.vec.Vec.deref]
-
-theorem u8n_not_basic {M : Std.Usize} (hM : 32 < M.val) :
-    (libssz_types.ArrayU8N.Insts.Libssz_merkleHashTreeRoot M).is_basic_type = ok false := by
-  simp only [libssz_merkle.ArrayU8N.Insts.Libssz_merkleHashTreeRoot.is_basic_type]
-  have : ¬ (M ≤ 32#usize) := by scalar_tac
-  simp [this]
-
-include hl in
-/-- **`SszList<[u8; M], N>` with `M > 32`** (public keys, signatures): EthLib's for
-`List[ByteVector[M], N]`. -/
-theorem SszListU8N.hash_tree_root.spec {M N : Std.Usize} (hM : 32 < M.val)
+/-- **`SszList<[u8; M], N>`** for any `M` (`Bytes4`, `Bytes32`, `Bytes48`, `Bytes96`, ...):
+EthLib's `hashTreeRoot` for `List[ByteVector[M], N]`. -/
+theorem SszListU8N.hash_tree_root.spec {M N : Std.Usize}
     (l : libssz_types.list.SszList (Std.Array Std.U8 M) N) (hlen : l.length ≤ N.val) :
     libssz_types.list.SszList.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
       (libssz_types.ArrayU8N.Insts.Libssz_merkleHashTreeRoot M)
       (libssz_types.ArrayU8N.Insts.LibsszEncodeSszEncode M) inst l h ⦃ r =>
       hashTreeRoot (.list (.byteVector M.val) N.val) (.seq (l.val.map fun a => .bytes (bytes a.val))) =
         .ok (bytes r.val) ⦄ :=
-  SszList.composite_root inst h hl _ _ (u8n_not_basic hM) (.byteVector M.val) rfl _ _ 0
+  SszList.composite_root inst h hl _ _ (u8n_not_basic M) (.byteVector M.val) rfl _ _ 0
     (ArrayU8N.rows inst h hl) l hlen (fun _ _ => trivial)
 
 include hl in
-/-- **`SszVector<[u8; M], N>` with `M > 32`** (for example `pubkeys` of `SyncCommittee`):
-EthLib's for `Vector[ByteVector[M], N]`. -/
-theorem SszVectorU8N.hash_tree_root.spec {M N : Std.Usize} (hM : 32 < M.val)
+/-- **`SszVector<[u8; M], N>`** for any `M`: EthLib's `hashTreeRoot` for
+`Vector[ByteVector[M], N]`. -/
+theorem SszVectorU8N.hash_tree_root.spec {M N : Std.Usize}
     (v : libssz_types.vector.SszVector (Std.Array Std.U8 M) N) (hlen : v.length = N.val) :
     libssz_types.vector.SszVector.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
       (libssz_types.ArrayU8N.Insts.Libssz_merkleHashTreeRoot M)
       (libssz_types.ArrayU8N.Insts.LibsszEncodeSszEncode M) inst v h ⦃ r =>
       hashTreeRoot (.vector (.byteVector M.val) N.val) (.seq (v.val.map fun a => .bytes (bytes a.val))) =
         .ok (bytes r.val) ⦄ :=
-  SszVector.composite_root inst h hl _ _ (u8n_not_basic hM) (.byteVector M.val) rfl _ _ 0
+  SszVector.composite_root inst h hl _ _ (u8n_not_basic M) (.byteVector M.val) rfl _ _ 0
     (ArrayU8N.rows inst h hl) v hlen (fun _ _ => trivial)
 
 include hl in
+/-- **`SszList<[u8; 32], N>`**: EthLib's for `List[Bytes32, N]`. -/
+theorem SszListBytes32.hash_tree_root.spec {N : Std.Usize}
+    (l : libssz_types.list.SszList (Std.Array Std.U8 32#usize) N)
+    (hlen : l.length ≤ N.val) (_hcap : 32 * N.val ≤ Usize.max) :
+    libssz_types.list.SszList.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
+      (libssz_types.ArrayU8N.Insts.Libssz_merkleHashTreeRoot 32#usize)
+      (libssz_types.ArrayU8N.Insts.LibsszEncodeSszEncode 32#usize) inst l h ⦃ r =>
+      hashTreeRoot (.list (.byteVector 32) N.val) (.seq (l.val.map fun a => .bytes (bytes a.val))) =
+        .ok (bytes r.val) ⦄ :=
+  SszListU8N.hash_tree_root.spec inst h hl l hlen
+
+include hl in
+/-- **`SszVector<[u8; 32], N>`** (for example `block_roots`): EthLib's for
+`Vector[Bytes32, N]`. -/
+theorem SszVectorBytes32.hash_tree_root.spec {N : Std.Usize}
+    (v : libssz_types.vector.SszVector (Std.Array Std.U8 32#usize) N)
+    (hlen : v.length = N.val) (_hcap : 32 * N.val ≤ Usize.max) :
+    libssz_types.vector.SszVector.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
+      (libssz_types.ArrayU8N.Insts.Libssz_merkleHashTreeRoot 32#usize)
+      (libssz_types.ArrayU8N.Insts.LibsszEncodeSszEncode 32#usize) inst v h ⦃ r =>
+      hashTreeRoot (.vector (.byteVector 32) N.val) (.seq (v.val.map fun a => .bytes (bytes a.val))) =
+        .ok (bytes r.val) ⦄ :=
+  SszVectorU8N.hash_tree_root.spec inst h hl v hlen
+
+include hl in
 /-- **`SszList<Validator, N>`** (the `validators` field of `BeaconState`): EthLib's for
-`List[Validator, N]`, for any `SszEncode` implementation (the composite-item path does not use
-it; see `VecValidator.hash_tree_root.spec`). It holds for every `N`; the mainnet one, 2^40, is a
-`usize` only if `usize` has 64 bits, and the Aeneas model does not fix that. -/
+`List[Validator, N]`, for any `SszEncode` implementation. -/
 theorem SszListValidator.hash_tree_root.spec {N : Std.Usize}
     (EI : libssz_codec.encode.SszEncode libssz_merkle.verif_example.Validator)
     (l : libssz_types.list.SszList libssz_merkle.verif_example.Validator N)
@@ -538,54 +489,16 @@ theorem SszListValidator.hash_tree_root.spec {N : Std.Usize}
     l hlen (fun _ _ => trivial)
 
 include hl in
-/-- **Here libssz does not match the specification** (see `README.md`): for the vector of the two
-`[u8; 4]` `[1, 2, 3, 4]` and `[5, 6, 7, 8]`, the `hash_tree_root` of `SszVector<[u8; 4], 2>` is not
-EthLib's `hashTreeRoot` for `Vector[Bytes4, 2]`, with any hasher that meets the specification.
-libssz packs the eight bytes into one node, which is the root; the specification uses one node per
-item and hashes the two. -/
-theorem SszVectorU8x4.diverges
+/-- **`SszVector<[u8; 4], 2>`** matches EthLib's `Vector[Bytes4, 2]`. -/
+theorem SszVectorU8x4.spec
     (v : libssz_types.vector.SszVector (Std.Array Std.U8 4#usize) 2#usize)
-    (hv : v.val.map (fun a => bytes a.val) = [#[1, 2, 3, 4], #[5, 6, 7, 8]]) :
+    (hlen : v.length = 2) :
     libssz_types.vector.SszVector.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
       (libssz_types.ArrayU8N.Insts.Libssz_merkleHashTreeRoot 4#usize)
       (libssz_types.ArrayU8N.Insts.LibsszEncodeSszEncode 4#usize) inst v h ⦃ r =>
-      hashTreeRoot (.vector (.byteVector 4) 2) (.seq (v.val.map fun a => .bytes (bytes a.val)))
-        ≠ .ok (bytes r.val) ⦄ := by
-  have hd : (alloc.vec.Vec.deref v).val = v.val := by simp [alloc.vec.Vec.deref]
-  have hlen : v.val.length = 2 := by
-    have := congrArg List.length hv; simpa using this
-  apply WP.spec_mono (SszVector.basic_rust inst h hl _ _ rfl 4#usize rfl v
-    #[1, 2, 3, 4, 5, 6, 7, 8] ?_ (by scalar_tac) (by decide))
-  · intro r hr
-    have hvals : v.val.map (fun a => Value.bytes (bytes a.val)) =
-        [.bytes #[1, 2, 3, 4], .bytes #[5, 6, 7, 8]] := by
-      have := congrArg (List.map Value.bytes) hv
-      simpa [List.map_map, Function.comp_def] using this
-    rw [hvals, hashTreeRoot_vector_composite (.byteVector 4) rfl 2 _ [pad4 #[1, 2, 3, 4],
-      pad4 #[5, 6, 7, 8]] rfl (by
-        simp only [List.mapM_cons, List.mapM_nil]
-        rw [show (4 : Nat) = (#[(1 : UInt8), 2, 3, 4] : Bytes).size from rfl,
-          hashTreeRoot_byteVector,
-          show (#[(1 : UInt8), 2, 3, 4] : Bytes).size = (#[(5 : UInt8), 6, 7, 8] : Bytes).size
-            from rfl, hashTreeRoot_byteVector]
-        simp only [packBytes_one #[(1 : UInt8), 2, 3, 4] (by decide) (by decide),
-          packBytes_one #[(5 : UInt8), 6, 7, 8] (by decide) (by decide)]
-        simp [depthFor_one, subtreeAt_leaf, pad4, Bind.bind, Except.bind, Pure.pure,
-          Except.pure])]
-    rw [show (2#usize : Std.Usize).val = 2 from rfl, show (4#usize : Std.Usize).val = 4 from rfl]
-      at hr
-    rw [show chunksForBytes (2 * 4) = (packBytes (#[1, 2, 3, 4, 5, 6, 7, 8] : Bytes)).size
-        from by decide, merkleizeBounded_some_self, merkleizeBounded_none] at hr
-    rw [← hr, show (2 : Nat) = (#[pad4 #[1, 2, 3, 4], pad4 #[5, 6, 7, 8]] : Array Bytes).size
-      from rfl, merkleizeBounded_some_self, merkleizeBounded_none]
-    simp only [ne_eq, Except.ok.injEq]
-    decide +kernel
-  · rw [basic_items_bytes_eq _ rfl]
-    apply WP.spec_mono (basic_items_bytes_u8n.spec 4#usize (alloc.vec.Vec.deref v)
-      (by simp [alloc.vec.Vec.deref]; scalar_tac))
-    intro out hout
-    rw [hout, hd, hv]
-    rfl
+      hashTreeRoot (.vector (.byteVector 4) 2) (.seq (v.val.map fun a => .bytes (bytes a.val))) =
+        .ok (bytes r.val) ⦄ :=
+  SszVectorU8N.hash_tree_root.spec inst h hl v hlen
 
 end Roots
 
@@ -775,7 +688,7 @@ theorem SyncCommittee.hash_tree_root.spec (x : libssz_types.verif_example.SyncCo
   unfold libssz_types.verif_example.SyncCommittee.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   simp only [libssz_types.ArrayU8N.Insts.Libssz_merkleHashTreeRoot.hash_tree_root]
   simp only [libssz_types.libssz_merkle.merkleize_in_place]
-  step with SszVectorU8N.hash_tree_root.spec inst h hl (M := 48#usize) (by decide) x.pubkeys hp
+  step with SszVectorU8N.hash_tree_root.spec inst h hl (M := 48#usize) x.pubkeys hp
     as ⟨ a0, h0 ⟩
   step with ArrayU8N.hash_tree_root.spec inst h hl x.aggregate_pubkey as ⟨ a1, h1 ⟩
   simp only [lift, bind_ok, Array.to_slice_mut]

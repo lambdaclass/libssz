@@ -56,7 +56,7 @@ $(LLBC_CODEC): $(wildcard $(CRATE_CODEC)/src/*.rs) $(CRATE_CODEC)/Cargo.toml $(D
 
 # The SHA-NI kernel's entry points are listed explicitly: `available` (CPU feature detection)
 # stays opaque, and the rest of the crate is reached from the tree functions.
-$(LLBC_MERKLE): $(wildcard $(CRATE_MERKLE)/src/*.rs) $(CRATE_MERKLE)/Cargo.toml $(DERIVE) Makefile
+$(LLBC_MERKLE): $(wildcard $(CRATE_MERKLE)/src/*.rs) $(CRATE_MERKLE)/build.rs $(CRATE_MERKLE)/Cargo.toml $(DERIVE) Makefile
 	cd $(CRATE_MERKLE) && $(CHARON) cargo --preset=aeneas \
 	  --start-from crate::shani::hash_pair --start-from crate::shani::hash_pairs_x2 \
 	  --start-from crate::shani::hash_pairs_x4 \
@@ -66,6 +66,7 @@ $(LLBC_MERKLE): $(wildcard $(CRATE_MERKLE)/src/*.rs) $(CRATE_MERKLE)/Cargo.toml 
 	  --start-from crate::pack --start-from crate::pack_bits \
 	  --start-from crate::mix_in_length --start-from crate::mix_in_selector \
 	  --start-from crate::merkleize_progressive \
+	  --start-from crate::keccak40::shake256_pair_40 --start-from crate::keccak40::keccak_pair_40 \
 	  --start-from crate::verif_example \
 	  --dest-file=$(LLBC_MERKLE) -- --features verif-example --target $(X86)
 

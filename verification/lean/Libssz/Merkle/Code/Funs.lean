@@ -80,8 +80,537 @@ abbrev ArrayU8N.Insts.LibsszEncodeSszEncode (N : Std.Usize) :
   _root_.libssz_codec.encode.SszEncode (Array Std.U8 N) :=
   _root_.libssz_codec.ArrayU8N.Insts.LibsszEncodeSszEncode (N := N)
 
+/-- [libssz_merkle::keccak40::SHAKE256_SUFFIX]
+    Source: 'crates/ssz-merkle/src/keccak40.rs', lines 10:0-10:37
+    Visibility: public -/
+@[global_simps, irreducible] def keccak40.SHAKE256_SUFFIX : Std.U8 := 31#u8
+
+/-- [libssz_merkle::keccak40::KECCAK_LEGACY_SUFFIX]
+    Source: 'crates/ssz-merkle/src/keccak40.rs', lines 13:0-13:42
+    Visibility: public -/
+@[global_simps, irreducible] def keccak40.KECCAK_LEGACY_SUFFIX : Std.U8 := 1#u8
+
+/-- [libssz_merkle::keccak40::RC]
+    Source: 'crates/ssz-merkle/src/keccak40.rs', lines 16:0-41:2
+    Visibility: public -/
+@[global_simps, irreducible]
+def keccak40.RC : Array Std.U64 24#usize :=
+  Array.make 24#usize [
+    1#u64, 32898#u64, 9223372036854808714#u64, 9223372039002292224#u64,
+    32907#u64, 2147483649#u64, 9223372039002292353#u64,
+    9223372036854808585#u64, 138#u64, 136#u64, 2147516425#u64, 2147483658#u64,
+    2147516555#u64, 9223372036854775947#u64, 9223372036854808713#u64,
+    9223372036854808579#u64, 9223372036854808578#u64, 9223372036854775936#u64,
+    32778#u64, 9223372039002259466#u64, 9223372039002292353#u64,
+    9223372036854808704#u64, 2147483649#u64, 9223372039002292232#u64
+    ]
+
+/-- [libssz_merkle::keccak40::rotl]:
+    Source: 'crates/ssz-merkle/src/keccak40.rs', lines 75:0-77:1 -/
+def keccak40.rotl (v : Std.U64) (n : Std.U32) : Result Std.U64 := do
+  let i ← v <<< n
+  let i1 ← 64#u32 - n
+  let i2 ← v >>> i1
+  ok (i ||| i2)
+
+/-- [libssz_merkle::keccak40::theta]:
+    Source: 'crates/ssz-merkle/src/keccak40.rs', lines 81:0-121:1
+    Visibility: public -/
+def keccak40.theta (a : keccak40.State) : Result keccak40.State := do
+  let i ← lift (a.a0 ^^^ a.a5)
+  let i1 ← lift (i ^^^ a.a10)
+  let i2 ← lift (i1 ^^^ a.a15)
+  let c0 ← lift (i2 ^^^ a.a20)
+  let i3 ← lift (a.a1 ^^^ a.a6)
+  let i4 ← lift (i3 ^^^ a.a11)
+  let i5 ← lift (i4 ^^^ a.a16)
+  let c1 ← lift (i5 ^^^ a.a21)
+  let i6 ← lift (a.a2 ^^^ a.a7)
+  let i7 ← lift (i6 ^^^ a.a12)
+  let i8 ← lift (i7 ^^^ a.a17)
+  let c2 ← lift (i8 ^^^ a.a22)
+  let i9 ← lift (a.a3 ^^^ a.a8)
+  let i10 ← lift (i9 ^^^ a.a13)
+  let i11 ← lift (i10 ^^^ a.a18)
+  let c3 ← lift (i11 ^^^ a.a23)
+  let i12 ← lift (a.a4 ^^^ a.a9)
+  let i13 ← lift (i12 ^^^ a.a14)
+  let i14 ← lift (i13 ^^^ a.a19)
+  let c4 ← lift (i14 ^^^ a.a24)
+  let i15 ← keccak40.rotl c1 1#u32
+  let d0 ← lift (c4 ^^^ i15)
+  let i16 ← keccak40.rotl c2 1#u32
+  let d1 ← lift (c0 ^^^ i16)
+  let i17 ← keccak40.rotl c3 1#u32
+  let d2 ← lift (c1 ^^^ i17)
+  let i18 ← keccak40.rotl c4 1#u32
+  let d3 ← lift (c2 ^^^ i18)
+  let i19 ← keccak40.rotl c0 1#u32
+  let d4 ← lift (c3 ^^^ i19)
+  let i20 ← lift (a.a0 ^^^ d0)
+  let i21 ← lift (a.a1 ^^^ d1)
+  let i22 ← lift (a.a2 ^^^ d2)
+  let i23 ← lift (a.a3 ^^^ d3)
+  let i24 ← lift (a.a4 ^^^ d4)
+  let i25 ← lift (a.a5 ^^^ d0)
+  let i26 ← lift (a.a6 ^^^ d1)
+  let i27 ← lift (a.a7 ^^^ d2)
+  let i28 ← lift (a.a8 ^^^ d3)
+  let i29 ← lift (a.a9 ^^^ d4)
+  let i30 ← lift (a.a10 ^^^ d0)
+  let i31 ← lift (a.a11 ^^^ d1)
+  let i32 ← lift (a.a12 ^^^ d2)
+  let i33 ← lift (a.a13 ^^^ d3)
+  let i34 ← lift (a.a14 ^^^ d4)
+  let i35 ← lift (a.a15 ^^^ d0)
+  let i36 ← lift (a.a16 ^^^ d1)
+  let i37 ← lift (a.a17 ^^^ d2)
+  let i38 ← lift (a.a18 ^^^ d3)
+  let i39 ← lift (a.a19 ^^^ d4)
+  let i40 ← lift (a.a20 ^^^ d0)
+  let i41 ← lift (a.a21 ^^^ d1)
+  let i42 ← lift (a.a22 ^^^ d2)
+  let i43 ← lift (a.a23 ^^^ d3)
+  let i44 ← lift (a.a24 ^^^ d4)
+  ok
+    {
+      a0 := i20,
+      a1 := i21,
+      a2 := i22,
+      a3 := i23,
+      a4 := i24,
+      a5 := i25,
+      a6 := i26,
+      a7 := i27,
+      a8 := i28,
+      a9 := i29,
+      a10 := i30,
+      a11 := i31,
+      a12 := i32,
+      a13 := i33,
+      a14 := i34,
+      a15 := i35,
+      a16 := i36,
+      a17 := i37,
+      a18 := i38,
+      a19 := i39,
+      a20 := i40,
+      a21 := i41,
+      a22 := i42,
+      a23 := i43,
+      a24 := i44
+    }
+
+/-- [libssz_merkle::keccak40::rho]:
+    Source: 'crates/ssz-merkle/src/keccak40.rs', lines 125:0-153:1
+    Visibility: public -/
+def keccak40.rho (a : keccak40.State) : Result keccak40.State := do
+  let i ← keccak40.rotl a.a1 1#u32
+  let i1 ← keccak40.rotl a.a2 62#u32
+  let i2 ← keccak40.rotl a.a3 28#u32
+  let i3 ← keccak40.rotl a.a4 27#u32
+  let i4 ← keccak40.rotl a.a5 36#u32
+  let i5 ← keccak40.rotl a.a6 44#u32
+  let i6 ← keccak40.rotl a.a7 6#u32
+  let i7 ← keccak40.rotl a.a8 55#u32
+  let i8 ← keccak40.rotl a.a9 20#u32
+  let i9 ← keccak40.rotl a.a10 3#u32
+  let i10 ← keccak40.rotl a.a11 10#u32
+  let i11 ← keccak40.rotl a.a12 43#u32
+  let i12 ← keccak40.rotl a.a13 25#u32
+  let i13 ← keccak40.rotl a.a14 39#u32
+  let i14 ← keccak40.rotl a.a15 41#u32
+  let i15 ← keccak40.rotl a.a16 45#u32
+  let i16 ← keccak40.rotl a.a17 15#u32
+  let i17 ← keccak40.rotl a.a18 21#u32
+  let i18 ← keccak40.rotl a.a19 8#u32
+  let i19 ← keccak40.rotl a.a20 18#u32
+  let i20 ← keccak40.rotl a.a21 2#u32
+  let i21 ← keccak40.rotl a.a22 61#u32
+  let i22 ← keccak40.rotl a.a23 56#u32
+  let i23 ← keccak40.rotl a.a24 14#u32
+  ok
+    {
+      a
+        with
+        a1 := i,
+        a2 := i1,
+        a3 := i2,
+        a4 := i3,
+        a5 := i4,
+        a6 := i5,
+        a7 := i6,
+        a8 := i7,
+        a9 := i8,
+        a10 := i9,
+        a11 := i10,
+        a12 := i11,
+        a13 := i12,
+        a14 := i13,
+        a15 := i14,
+        a16 := i15,
+        a17 := i16,
+        a18 := i17,
+        a19 := i18,
+        a20 := i19,
+        a21 := i20,
+        a22 := i21,
+        a23 := i22,
+        a24 := i23
+    }
+
+/-- [libssz_merkle::keccak40::pi]:
+    Source: 'crates/ssz-merkle/src/keccak40.rs', lines 157:0-185:1
+    Visibility: public -/
+def keccak40.pi (a : keccak40.State) : Result keccak40.State := do
+  ok
+    {
+      a
+        with
+        a1 := a.a6,
+        a2 := a.a12,
+        a3 := a.a18,
+        a4 := a.a24,
+        a5 := a.a3,
+        a6 := a.a9,
+        a7 := a.a10,
+        a8 := a.a16,
+        a9 := a.a22,
+        a10 := a.a1,
+        a11 := a.a7,
+        a12 := a.a13,
+        a13 := a.a19,
+        a14 := a.a20,
+        a15 := a.a4,
+        a16 := a.a5,
+        a17 := a.a11,
+        a18 := a.a17,
+        a19 := a.a23,
+        a20 := a.a2,
+        a21 := a.a8,
+        a22 := a.a14,
+        a23 := a.a15,
+        a24 := a.a21
+    }
+
+/-- [libssz_merkle::keccak40::chi]:
+    Source: 'crates/ssz-merkle/src/keccak40.rs', lines 189:0-217:1
+    Visibility: public -/
+def keccak40.chi (a : keccak40.State) : Result keccak40.State := do
+  let i ← lift (~~~ a.a1)
+  let i1 ← lift (i &&& a.a2)
+  let i2 ← lift (a.a0 ^^^ i1)
+  let i3 ← lift (~~~ a.a2)
+  let i4 ← lift (i3 &&& a.a3)
+  let i5 ← lift (a.a1 ^^^ i4)
+  let i6 ← lift (~~~ a.a3)
+  let i7 ← lift (i6 &&& a.a4)
+  let i8 ← lift (a.a2 ^^^ i7)
+  let i9 ← lift (~~~ a.a4)
+  let i10 ← lift (i9 &&& a.a0)
+  let i11 ← lift (a.a3 ^^^ i10)
+  let i12 ← lift (~~~ a.a0)
+  let i13 ← lift (i12 &&& a.a1)
+  let i14 ← lift (a.a4 ^^^ i13)
+  let i15 ← lift (~~~ a.a6)
+  let i16 ← lift (i15 &&& a.a7)
+  let i17 ← lift (a.a5 ^^^ i16)
+  let i18 ← lift (~~~ a.a7)
+  let i19 ← lift (i18 &&& a.a8)
+  let i20 ← lift (a.a6 ^^^ i19)
+  let i21 ← lift (~~~ a.a8)
+  let i22 ← lift (i21 &&& a.a9)
+  let i23 ← lift (a.a7 ^^^ i22)
+  let i24 ← lift (~~~ a.a9)
+  let i25 ← lift (i24 &&& a.a5)
+  let i26 ← lift (a.a8 ^^^ i25)
+  let i27 ← lift (~~~ a.a5)
+  let i28 ← lift (i27 &&& a.a6)
+  let i29 ← lift (a.a9 ^^^ i28)
+  let i30 ← lift (~~~ a.a11)
+  let i31 ← lift (i30 &&& a.a12)
+  let i32 ← lift (a.a10 ^^^ i31)
+  let i33 ← lift (~~~ a.a12)
+  let i34 ← lift (i33 &&& a.a13)
+  let i35 ← lift (a.a11 ^^^ i34)
+  let i36 ← lift (~~~ a.a13)
+  let i37 ← lift (i36 &&& a.a14)
+  let i38 ← lift (a.a12 ^^^ i37)
+  let i39 ← lift (~~~ a.a14)
+  let i40 ← lift (i39 &&& a.a10)
+  let i41 ← lift (a.a13 ^^^ i40)
+  let i42 ← lift (~~~ a.a10)
+  let i43 ← lift (i42 &&& a.a11)
+  let i44 ← lift (a.a14 ^^^ i43)
+  let i45 ← lift (~~~ a.a16)
+  let i46 ← lift (i45 &&& a.a17)
+  let i47 ← lift (a.a15 ^^^ i46)
+  let i48 ← lift (~~~ a.a17)
+  let i49 ← lift (i48 &&& a.a18)
+  let i50 ← lift (a.a16 ^^^ i49)
+  let i51 ← lift (~~~ a.a18)
+  let i52 ← lift (i51 &&& a.a19)
+  let i53 ← lift (a.a17 ^^^ i52)
+  let i54 ← lift (~~~ a.a19)
+  let i55 ← lift (i54 &&& a.a15)
+  let i56 ← lift (a.a18 ^^^ i55)
+  let i57 ← lift (~~~ a.a15)
+  let i58 ← lift (i57 &&& a.a16)
+  let i59 ← lift (a.a19 ^^^ i58)
+  let i60 ← lift (~~~ a.a21)
+  let i61 ← lift (i60 &&& a.a22)
+  let i62 ← lift (a.a20 ^^^ i61)
+  let i63 ← lift (~~~ a.a22)
+  let i64 ← lift (i63 &&& a.a23)
+  let i65 ← lift (a.a21 ^^^ i64)
+  let i66 ← lift (~~~ a.a23)
+  let i67 ← lift (i66 &&& a.a24)
+  let i68 ← lift (a.a22 ^^^ i67)
+  let i69 ← lift (~~~ a.a24)
+  let i70 ← lift (i69 &&& a.a20)
+  let i71 ← lift (a.a23 ^^^ i70)
+  let i72 ← lift (~~~ a.a20)
+  let i73 ← lift (i72 &&& a.a21)
+  let i74 ← lift (a.a24 ^^^ i73)
+  ok
+    {
+      a0 := i2,
+      a1 := i5,
+      a2 := i8,
+      a3 := i11,
+      a4 := i14,
+      a5 := i17,
+      a6 := i20,
+      a7 := i23,
+      a8 := i26,
+      a9 := i29,
+      a10 := i32,
+      a11 := i35,
+      a12 := i38,
+      a13 := i41,
+      a14 := i44,
+      a15 := i47,
+      a16 := i50,
+      a17 := i53,
+      a18 := i56,
+      a19 := i59,
+      a20 := i62,
+      a21 := i65,
+      a22 := i68,
+      a23 := i71,
+      a24 := i74
+    }
+
+/-- [libssz_merkle::keccak40::iota]:
+    Source: 'crates/ssz-merkle/src/keccak40.rs', lines 221:0-226:1
+    Visibility: public -/
+def keccak40.iota
+  (rc : Std.U64) (a : keccak40.State) : Result keccak40.State := do
+  let i ← lift (a.a0 ^^^ rc)
+  ok { a with a0 := i }
+
+/-- [libssz_merkle::keccak40::round]:
+    Source: 'crates/ssz-merkle/src/keccak40.rs', lines 230:0-232:1
+    Visibility: public -/
+def keccak40.round
+  (rc : Std.U64) (a : keccak40.State) : Result keccak40.State := do
+  let s ← keccak40.theta a
+  let s1 ← keccak40.rho s
+  let s2 ← keccak40.pi s1
+  let s3 ← keccak40.chi s2
+  keccak40.iota rc s3
+
+/-- [libssz_merkle::keccak40::keccak_f1600]: loop 0:
+    Source: 'crates/ssz-merkle/src/keccak40.rs', lines 237:4-240:5
+    Visibility: public -/
+@[rust_loop]
+def keccak40.keccak_f1600_loop
+  (a : keccak40.State) (i : Std.Usize) : Result keccak40.State := do
+  if i < 24#usize
+  then
+    let i1 ← Array.index_usize keccak40.RC i
+    let a1 ← keccak40.round i1 a
+    let i2 ← i + 1#usize
+    keccak40.keccak_f1600_loop a1 i2
+  else ok a
+partial_fixpoint
+
+/-- [libssz_merkle::keccak40::keccak_f1600]:
+    Source: 'crates/ssz-merkle/src/keccak40.rs', lines 235:0-242:1
+    Visibility: public -/
+@[reducible]
+def keccak40.keccak_f1600 (a : keccak40.State) : Result keccak40.State := do
+  keccak40.keccak_f1600_loop a 0#usize
+
+/-- [libssz_merkle::keccak40::load_lane_40]:
+    Source: 'crates/ssz-merkle/src/keccak40.rs', lines 245:0-254:1 -/
+def keccak40.load_lane_40
+  (src : Array Std.U8 40#usize) (offset : Std.Usize) : Result Std.U64 := do
+  let i ← Array.index_usize src offset
+  let i1 ← lift (UScalar.cast .U64 i)
+  let i2 ← offset + 1#usize
+  let i3 ← Array.index_usize src i2
+  let i4 ← lift (UScalar.cast .U64 i3)
+  let i5 ← i4 <<< 8#i32
+  let i6 ← lift (i1 ||| i5)
+  let i7 ← offset + 2#usize
+  let i8 ← Array.index_usize src i7
+  let i9 ← lift (UScalar.cast .U64 i8)
+  let i10 ← i9 <<< 16#i32
+  let i11 ← lift (i6 ||| i10)
+  let i12 ← offset + 3#usize
+  let i13 ← Array.index_usize src i12
+  let i14 ← lift (UScalar.cast .U64 i13)
+  let i15 ← i14 <<< 24#i32
+  let i16 ← lift (i11 ||| i15)
+  let i17 ← offset + 4#usize
+  let i18 ← Array.index_usize src i17
+  let i19 ← lift (UScalar.cast .U64 i18)
+  let i20 ← i19 <<< 32#i32
+  let i21 ← lift (i16 ||| i20)
+  let i22 ← offset + 5#usize
+  let i23 ← Array.index_usize src i22
+  let i24 ← lift (UScalar.cast .U64 i23)
+  let i25 ← i24 <<< 40#i32
+  let i26 ← lift (i21 ||| i25)
+  let i27 ← offset + 6#usize
+  let i28 ← Array.index_usize src i27
+  let i29 ← lift (UScalar.cast .U64 i28)
+  let i30 ← i29 <<< 48#i32
+  let i31 ← lift (i26 ||| i30)
+  let i32 ← offset + 7#usize
+  let i33 ← Array.index_usize src i32
+  let i34 ← lift (UScalar.cast .U64 i33)
+  let i35 ← i34 <<< 56#i32
+  ok (i31 ||| i35)
+
+/-- [libssz_merkle::keccak40::lane_byte]:
+    Source: 'crates/ssz-merkle/src/keccak40.rs', lines 257:0-259:1 -/
+def keccak40.lane_byte (v : Std.U64) (shift : Std.U32) : Result Std.U8 := do
+  let i ← v >>> shift
+  ok (UScalar.cast .U8 i)
+
+/-- [libssz_merkle::keccak40::squeeze_40]:
+    Source: 'crates/ssz-merkle/src/keccak40.rs', lines 262:0-305:1 -/
+def keccak40.squeeze_40
+  (s : keccak40.State) : Result (Array Std.U8 40#usize) := do
+  let i ← keccak40.lane_byte s.a0 0#u32
+  let i1 ← keccak40.lane_byte s.a0 8#u32
+  let i2 ← keccak40.lane_byte s.a0 16#u32
+  let i3 ← keccak40.lane_byte s.a0 24#u32
+  let i4 ← keccak40.lane_byte s.a0 32#u32
+  let i5 ← keccak40.lane_byte s.a0 40#u32
+  let i6 ← keccak40.lane_byte s.a0 48#u32
+  let i7 ← keccak40.lane_byte s.a0 56#u32
+  let i8 ← keccak40.lane_byte s.a1 0#u32
+  let i9 ← keccak40.lane_byte s.a1 8#u32
+  let i10 ← keccak40.lane_byte s.a1 16#u32
+  let i11 ← keccak40.lane_byte s.a1 24#u32
+  let i12 ← keccak40.lane_byte s.a1 32#u32
+  let i13 ← keccak40.lane_byte s.a1 40#u32
+  let i14 ← keccak40.lane_byte s.a1 48#u32
+  let i15 ← keccak40.lane_byte s.a1 56#u32
+  let i16 ← keccak40.lane_byte s.a2 0#u32
+  let i17 ← keccak40.lane_byte s.a2 8#u32
+  let i18 ← keccak40.lane_byte s.a2 16#u32
+  let i19 ← keccak40.lane_byte s.a2 24#u32
+  let i20 ← keccak40.lane_byte s.a2 32#u32
+  let i21 ← keccak40.lane_byte s.a2 40#u32
+  let i22 ← keccak40.lane_byte s.a2 48#u32
+  let i23 ← keccak40.lane_byte s.a2 56#u32
+  let i24 ← keccak40.lane_byte s.a3 0#u32
+  let i25 ← keccak40.lane_byte s.a3 8#u32
+  let i26 ← keccak40.lane_byte s.a3 16#u32
+  let i27 ← keccak40.lane_byte s.a3 24#u32
+  let i28 ← keccak40.lane_byte s.a3 32#u32
+  let i29 ← keccak40.lane_byte s.a3 40#u32
+  let i30 ← keccak40.lane_byte s.a3 48#u32
+  let i31 ← keccak40.lane_byte s.a3 56#u32
+  let i32 ← keccak40.lane_byte s.a4 0#u32
+  let i33 ← keccak40.lane_byte s.a4 8#u32
+  let i34 ← keccak40.lane_byte s.a4 16#u32
+  let i35 ← keccak40.lane_byte s.a4 24#u32
+  let i36 ← keccak40.lane_byte s.a4 32#u32
+  let i37 ← keccak40.lane_byte s.a4 40#u32
+  let i38 ← keccak40.lane_byte s.a4 48#u32
+  let i39 ← keccak40.lane_byte s.a4 56#u32
+  ok
+    (Array.make 40#usize [
+      i, i1, i2, i3, i4, i5, i6, i7, i8, i9, i10, i11, i12, i13, i14, i15, i16,
+      i17, i18, i19, i20, i21, i22, i23, i24, i25, i26, i27, i28, i29, i30,
+      i31, i32, i33, i34, i35, i36, i37, i38, i39
+      ])
+
+/-- [libssz_merkle::keccak40::compress_80_to_40]:
+    Source: 'crates/ssz-merkle/src/keccak40.rs', lines 309:0-338:1
+    Visibility: public -/
+def keccak40.compress_80_to_40
+  (left : Array Std.U8 40#usize) (right : Array Std.U8 40#usize)
+  (suffix : Std.U8) :
+  Result (Array Std.U8 40#usize)
+  := do
+  let i ← keccak40.load_lane_40 left 0#usize
+  let i1 ← keccak40.load_lane_40 left 8#usize
+  let i2 ← keccak40.load_lane_40 left 16#usize
+  let i3 ← keccak40.load_lane_40 left 24#usize
+  let i4 ← keccak40.load_lane_40 left 32#usize
+  let i5 ← keccak40.load_lane_40 right 0#usize
+  let i6 ← keccak40.load_lane_40 right 8#usize
+  let i7 ← keccak40.load_lane_40 right 16#usize
+  let i8 ← keccak40.load_lane_40 right 24#usize
+  let i9 ← keccak40.load_lane_40 right 32#usize
+  let i10 ← lift (UScalar.cast .U64 suffix)
+  let s ←
+    keccak40.keccak_f1600
+      {
+        a0 := i,
+        a1 := i1,
+        a2 := i2,
+        a3 := i3,
+        a4 := i4,
+        a5 := i5,
+        a6 := i6,
+        a7 := i7,
+        a8 := i8,
+        a9 := i9,
+        a10 := i10,
+        a11 := 0#u64,
+        a12 := 0#u64,
+        a13 := 0#u64,
+        a14 := 0#u64,
+        a15 := 0#u64,
+        a16 := 9223372036854775808#u64,
+        a17 := 0#u64,
+        a18 := 0#u64,
+        a19 := 0#u64,
+        a20 := 0#u64,
+        a21 := 0#u64,
+        a22 := 0#u64,
+        a23 := 0#u64,
+        a24 := 0#u64
+      }
+  keccak40.squeeze_40 s
+
+/-- [libssz_merkle::keccak40::shake256_pair_40]:
+    Source: 'crates/ssz-merkle/src/keccak40.rs', lines 341:0-343:1
+    Visibility: public -/
+def keccak40.shake256_pair_40
+  (left : Array Std.U8 40#usize) (right : Array Std.U8 40#usize) :
+  Result (Array Std.U8 40#usize)
+  := do
+  keccak40.compress_80_to_40 left right keccak40.SHAKE256_SUFFIX
+
+/-- [libssz_merkle::keccak40::keccak_pair_40]:
+    Source: 'crates/ssz-merkle/src/keccak40.rs', lines 346:0-348:1
+    Visibility: public -/
+def keccak40.keccak_pair_40
+  (left : Array Std.U8 40#usize) (right : Array Std.U8 40#usize) :
+  Result (Array Std.U8 40#usize)
+  := do
+  keccak40.compress_80_to_40 left right keccak40.KECCAK_LEGACY_SUFFIX
+
 /-- [libssz_merkle::Sha256Hasher::hash_pair]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 46:4-51:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 48:4-53:5
     Visibility: public -/
 @[trait_default]
 def Sha256Hasher.hash_pair.default
@@ -108,7 +637,7 @@ def Sha256Hasher.hash_pair.default
   Sha256HasherInst.hash self s6
 
 /-- [libssz_merkle::layer]: loop 0:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 78:4-81:5 -/
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 80:4-83:5 -/
 @[rust_loop]
 def layer_loop
   {H : Type _} (Sha256HasherInst : Sha256Hasher H) (hasher : H)
@@ -130,7 +659,7 @@ def layer_loop
 partial_fixpoint
 
 /-- [libssz_merkle::layer]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 75:0-85:1 -/
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 77:0-87:1 -/
 def layer
   {H : Type _} (Sha256HasherInst : Sha256Hasher H) (hasher : H)
   (nodes : Slice (Array Std.U8 32#usize)) (out : Slice (Array Std.U8 32#usize))
@@ -151,7 +680,7 @@ def layer
   else ok out1
 
 /-- [libssz_merkle::Sha256Hasher::hash_layer]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 61:4-63:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 63:4-65:5
     Visibility: public -/
 @[trait_default]
 def Sha256Hasher.hash_layer.default
@@ -163,7 +692,7 @@ def Sha256Hasher.hash_layer.default
   layer Sha256HasherInst self nodes out zero_hash
 
 /-- [libssz_merkle::layer_in_place]: loop 0:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 92:4-96:5 -/
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 94:4-98:5 -/
 @[rust_loop]
 def layer_in_place_loop
   {H : Type _} (Sha256HasherInst : Sha256Hasher H) (hasher : H)
@@ -184,7 +713,7 @@ def layer_in_place_loop
 partial_fixpoint
 
 /-- [libssz_merkle::layer_in_place]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 89:0-101:1 -/
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 91:0-103:1 -/
 def layer_in_place
   {H : Type _} (Sha256HasherInst : Sha256Hasher H) (hasher : H)
   (nodes : Slice (Array Std.U8 32#usize)) (zero_hash : Array Std.U8 32#usize) :
@@ -205,7 +734,7 @@ def layer_in_place
   else ok nodes1
 
 /-- [libssz_merkle::Sha256Hasher::hash_layer_in_place]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 69:4-71:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 71:4-73:5
     Visibility: public -/
 @[trait_default]
 def Sha256Hasher.hash_layer_in_place.default
@@ -216,7 +745,7 @@ def Sha256Hasher.hash_layer_in_place.default
   layer_in_place Sha256HasherInst self nodes zero_hash
 
 /-- [libssz_merkle::hash_nodes]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 169:0-171:1
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 171:0-173:1
     Visibility: public -/
 def hash_nodes
   {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0) (hasher : T0)
@@ -226,7 +755,7 @@ def hash_nodes
   Sha256HasherInst.hash_pair hasher a b
 
 /-- [libssz_merkle::pack]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 175:0-186:1
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 177:0-188:1
     Visibility: public -/
 def pack
   (values : Slice Std.U8) :
@@ -254,7 +783,7 @@ def pack
     alloc.vec.Vec.push chunks1 last1
 
 /-- [libssz_merkle::basic_items_bytes]: loop 0:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 196:8-198:9 -/
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 198:8-200:9 -/
 @[rust_loop]
 def basic_items_bytes_loop
   {T : Type _} (libsszencodeSszEncodeInst : _root_.libssz_codec.encode.SszEncode T)
@@ -270,7 +799,7 @@ def basic_items_bytes_loop
 partial_fixpoint
 
 /-- [libssz_merkle::basic_items_bytes]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 190:0-201:1 -/
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 192:0-203:1 -/
 def basic_items_bytes
   {T : Type _} (libsszencodeSszEncodeInst : _root_.libssz_codec.encode.SszEncode T)
   (items : Slice T) :
@@ -287,7 +816,7 @@ def basic_items_bytes
       Std.U8)
 
 /-- [libssz_merkle::pack_bits]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 206:0-210:1
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 208:0-212:1
     Visibility: public -/
 def pack_bits
   (bits : Slice Std.U8) (num_bits : Std.Usize) :
@@ -883,7 +1412,7 @@ def ZERO_HASHES.row64 : Array Std.U8 32#usize :=
   ]
 
 /-- [libssz_merkle::ZERO_HASHES]
-    Source: 'target/x86_64-unknown-linux-gnu/debug/build/libssz-merkle/8abd5fc3daa35ae4/out/zero_hashes.rs', lines 3:0-69:2
+    Source: 'target/x86_64-unknown-linux-gnu/debug/build/libssz-merkle/6d4589deb9d1ca89/out/zero_hashes.rs', lines 3:0-69:2
     Visibility: public -/
 @[global_simps, irreducible]
 def ZERO_HASHES : Array (Array Std.U8 32#usize) 65#usize :=
@@ -956,7 +1485,7 @@ def ZERO_HASHES : Array (Array Std.U8 32#usize) 65#usize :=
   ]
 
 /-- [libssz_merkle::real_root]: loop 0:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 333:4-337:5 -/
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 335:4-339:5 -/
 @[rust_loop]
 def real_root_loop
   {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0) (hasher : T0)
@@ -980,7 +1509,7 @@ def real_root_loop
 partial_fixpoint
 
 /-- [libssz_merkle::real_root]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 331:0-339:1 -/
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 333:0-341:1 -/
 def real_root
   {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0) (hasher : T0)
   (nodes : Slice (Array Std.U8 32#usize)) (level : Std.Usize) :
@@ -992,7 +1521,7 @@ def real_root
   ok (a, nodes1)
 
 /-- [libssz_merkle::real_root_on_stack]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 318:0-322:1 -/
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 320:0-324:1 -/
 def real_root_on_stack
   {T1 : Type _} (M : Std.Usize) (Sha256HasherInst : Sha256Hasher T1)
   (hasher : T1) (chunks : Slice (Array Std.U8 32#usize)) :
@@ -1014,7 +1543,7 @@ def real_root_on_stack
   ok a2
 
 /-- [libssz_merkle::ceil_log2]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 292:0-298:1 -/
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 294:0-300:1 -/
 def ceil_log2 (count : Std.Usize) : Result Std.Usize := do
   if count <= 1#usize
   then ok 0#usize
@@ -1026,7 +1555,7 @@ def ceil_log2 (count : Std.Usize) : Result Std.Usize := do
     ok (UScalar.cast .Usize i3)
 
 /-- [libssz_merkle::virtual_root]: loop 0:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 307:4-310:5 -/
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 309:4-312:5 -/
 @[rust_loop]
 def virtual_root_loop
   {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0) (hasher : T0)
@@ -1043,7 +1572,7 @@ def virtual_root_loop
 partial_fixpoint
 
 /-- [libssz_merkle::virtual_root]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 303:0-312:1 -/
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 305:0-314:1 -/
 def virtual_root
   {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0) (hasher : T0)
   (root : Array Std.U8 32#usize) (len : Std.Usize) (depth : Std.Usize) :
@@ -1053,7 +1582,7 @@ def virtual_root
   virtual_root_loop Sha256HasherInst hasher root depth level
 
 /-- [libssz_merkle::tree_depth]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 267:0-282:1 -/
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 269:0-284:1 -/
 def tree_depth
   (len : Std.Usize) (limit : Option Std.Usize) : Result Std.Usize := do
   let count ←
@@ -1086,7 +1615,7 @@ def tree_depth
   ceil_log2 count
 
 /-- [libssz_merkle::merkleize]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 222:0-241:1
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 224:0-243:1
     Visibility: public -/
 def merkleize
   {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0) (hasher : T0)
@@ -1123,7 +1652,7 @@ def merkleize
     virtual_root Sha256HasherInst hasher root i2 depth
 
 /-- [libssz_merkle::merkleize_in_place]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 245:0-260:1
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 247:0-262:1
     Visibility: public -/
 def merkleize_in_place
   {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0) (hasher : T0)
@@ -1143,7 +1672,7 @@ def merkleize_in_place
     ok (a, chunks1)
 
 /-- [libssz_merkle::merkleize_groups]: loop 0:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 354:4-358:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 356:4-360:5
     Visibility: public -/
 @[rust_loop]
 def merkleize_groups_loop
@@ -1167,7 +1696,7 @@ def merkleize_groups_loop
 partial_fixpoint
 
 /-- [libssz_merkle::merkleize_groups]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 351:0-359:1
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 353:0-361:1
     Visibility: public -/
 def merkleize_groups
   {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0) (hasher : T0)
@@ -1178,7 +1707,7 @@ def merkleize_groups
   merkleize_groups_loop Sha256HasherInst hasher nodes len width
 
 /-- [libssz_merkle::merkleize_progressive_inner]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 375:0-391:1 -/
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 377:0-393:1 -/
 def merkleize_progressive_inner
   {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0) (hasher : T0)
   (chunks : Slice (Array Std.U8 32#usize)) (num_leaves : Std.Usize) :
@@ -1205,7 +1734,7 @@ def merkleize_progressive_inner
 partial_fixpoint
 
 /-- [libssz_merkle::merkleize_progressive]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 370:0-372:1
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 372:0-374:1
     Visibility: public -/
 def merkleize_progressive
   {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0) (hasher : T0)
@@ -1215,7 +1744,7 @@ def merkleize_progressive
   merkleize_progressive_inner Sha256HasherInst hasher chunks 1#usize
 
 /-- [libssz_merkle::mix_in_length]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 414:0-418:1
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 416:0-420:1
     Visibility: public -/
 def mix_in_length
   {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0) (hasher : T0)
@@ -1235,7 +1764,7 @@ def mix_in_length
   hash_nodes Sha256HasherInst hasher root length_node1
 
 /-- [libssz_merkle::mix_in_selector]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 422:0-426:1
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 424:0-428:1
     Visibility: public -/
 def mix_in_selector
   {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0) (hasher : T0)
@@ -1247,14 +1776,14 @@ def mix_in_selector
   hash_nodes Sha256HasherInst hasher root selector_node1
 
 /-- [libssz_merkle::HashTreeRoot::is_basic_type]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 435:4-440:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 438:4-443:5
     Visibility: public -/
 @[trait_default]
 def HashTreeRoot.is_basic_type.default (Self : Type _) : Result Bool := do
   ok false
 
 /-- [libssz_merkle::HashTreeRoot::hash_tree_root_width]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 445:4-450:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 448:4-453:5
     Visibility: public -/
 @[trait_default]
 def HashTreeRoot.hash_tree_root_width.default
@@ -1262,7 +1791,7 @@ def HashTreeRoot.hash_tree_root_width.default
   ok 1#usize
 
 /-- [libssz_merkle::HashTreeRoot::hash_tree_root_row]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 462:4-464:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 465:4-467:5
     Visibility: public -/
 @[trait_default]
 def HashTreeRoot.hash_tree_root_row.default
@@ -1275,7 +1804,7 @@ def HashTreeRoot.hash_tree_root_row.default
   Slice.update row 0#usize a
 
 /-- [libssz_merkle::hash_tree_roots]: loop 1:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 494:8-497:9
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 497:8-500:9
     Visibility: public -/
 @[rust_loop]
 def hash_tree_roots_loop0_loop0
@@ -1304,7 +1833,7 @@ def hash_tree_roots_loop0_loop0
 partial_fixpoint
 
 /-- [libssz_merkle::hash_tree_roots]: loop 0:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 487:4-501:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 490:4-504:5
     Visibility: public -/
 @[rust_loop]
 def hash_tree_roots_loop0
@@ -1354,7 +1883,7 @@ def hash_tree_roots_loop0
 partial_fixpoint
 
 /-- [libssz_merkle::hash_tree_roots]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 479:0-502:1
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 482:0-505:1
     Visibility: public -/
 def hash_tree_roots
   {T : Type _} {T1 : Type _} (HashTreeRootInst : HashTreeRoot T)
@@ -1372,13 +1901,13 @@ def hash_tree_roots
     width per_block leaves 0#usize
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for bool}::is_basic_type]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 514:4-516:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 517:4-519:5
     Visibility: public -/
 def Bool.Insts.Libssz_merkleHashTreeRoot.is_basic_type : Result Bool := do
   ok true
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for bool}::hash_tree_root]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 508:4-512:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 511:4-515:5
     Visibility: public -/
 def Bool.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0) (self : Bool)
@@ -1390,7 +1919,7 @@ def Bool.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   Array.update node 0#usize i
 
 /-- Trait implementation: [libssz_merkle::{impl libssz_merkle::HashTreeRoot for bool}]
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 506:0-517:1 -/
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 509:0-520:1 -/
 @[reducible]
 impl_def Bool.Insts.Libssz_merkleHashTreeRoot : HashTreeRoot Bool := {
   hash_tree_root := fun {T0 : Type} (Sha256HasherInst : Sha256Hasher T0) =>
@@ -1403,13 +1932,13 @@ impl_def Bool.Insts.Libssz_merkleHashTreeRoot : HashTreeRoot Bool := {
 }
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u8}::is_basic_type]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 530:4-532:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 533:4-535:5
     Visibility: public -/
 def U8.Insts.Libssz_merkleHashTreeRoot.is_basic_type : Result Bool := do
   ok true
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u8}::hash_tree_root]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 523:4-528:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 526:4-531:5
     Visibility: public -/
 def U8.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0) (self : Std.U8)
@@ -1429,7 +1958,7 @@ def U8.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   ok (index_mut_back s3)
 
 /-- Trait implementation: [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u8}]
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 521:0-533:1 -/
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 524:0-536:1 -/
 @[reducible]
 impl_def U8.Insts.Libssz_merkleHashTreeRoot : HashTreeRoot Std.U8 := {
   hash_tree_root := fun {T0 : Type} (Sha256HasherInst : Sha256Hasher T0) =>
@@ -1442,13 +1971,13 @@ impl_def U8.Insts.Libssz_merkleHashTreeRoot : HashTreeRoot Std.U8 := {
 }
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u16}::is_basic_type]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 544:4-546:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 547:4-549:5
     Visibility: public -/
 def U16.Insts.Libssz_merkleHashTreeRoot.is_basic_type : Result Bool := do
   ok true
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u16}::hash_tree_root]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 537:4-542:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 540:4-545:5
     Visibility: public -/
 def U16.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0) (self : Std.U16)
@@ -1468,7 +1997,7 @@ def U16.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   ok (index_mut_back s3)
 
 /-- Trait implementation: [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u16}]
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 535:0-547:1 -/
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 538:0-550:1 -/
 @[reducible]
 impl_def U16.Insts.Libssz_merkleHashTreeRoot : HashTreeRoot Std.U16 := {
   hash_tree_root := fun {T0 : Type} (Sha256HasherInst : Sha256Hasher T0) =>
@@ -1481,13 +2010,13 @@ impl_def U16.Insts.Libssz_merkleHashTreeRoot : HashTreeRoot Std.U16 := {
 }
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u32}::is_basic_type]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 558:4-560:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 561:4-563:5
     Visibility: public -/
 def U32.Insts.Libssz_merkleHashTreeRoot.is_basic_type : Result Bool := do
   ok true
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u32}::hash_tree_root]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 551:4-556:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 554:4-559:5
     Visibility: public -/
 def U32.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0) (self : Std.U32)
@@ -1507,7 +2036,7 @@ def U32.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   ok (index_mut_back s3)
 
 /-- Trait implementation: [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u32}]
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 549:0-561:1 -/
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 552:0-564:1 -/
 @[reducible]
 impl_def U32.Insts.Libssz_merkleHashTreeRoot : HashTreeRoot Std.U32 := {
   hash_tree_root := fun {T0 : Type} (Sha256HasherInst : Sha256Hasher T0) =>
@@ -1520,13 +2049,13 @@ impl_def U32.Insts.Libssz_merkleHashTreeRoot : HashTreeRoot Std.U32 := {
 }
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u64}::is_basic_type]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 572:4-574:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 575:4-577:5
     Visibility: public -/
 def U64.Insts.Libssz_merkleHashTreeRoot.is_basic_type : Result Bool := do
   ok true
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u64}::hash_tree_root]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 565:4-570:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 568:4-573:5
     Visibility: public -/
 def U64.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0) (self : Std.U64)
@@ -1546,7 +2075,7 @@ def U64.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   ok (index_mut_back s3)
 
 /-- Trait implementation: [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u64}]
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 563:0-575:1 -/
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 566:0-578:1 -/
 @[reducible]
 impl_def U64.Insts.Libssz_merkleHashTreeRoot : HashTreeRoot Std.U64 := {
   hash_tree_root := fun {T0 : Type} (Sha256HasherInst : Sha256Hasher T0) =>
@@ -1559,13 +2088,13 @@ impl_def U64.Insts.Libssz_merkleHashTreeRoot : HashTreeRoot Std.U64 := {
 }
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u128}::is_basic_type]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 586:4-588:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 589:4-591:5
     Visibility: public -/
 def U128.Insts.Libssz_merkleHashTreeRoot.is_basic_type : Result Bool := do
   ok true
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u128}::hash_tree_root]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 579:4-584:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 582:4-587:5
     Visibility: public -/
 def U128.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0) (self : Std.U128)
@@ -1585,7 +2114,7 @@ def U128.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   ok (index_mut_back s3)
 
 /-- Trait implementation: [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u128}]
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 577:0-589:1 -/
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 580:0-592:1 -/
 @[reducible]
 impl_def U128.Insts.Libssz_merkleHashTreeRoot : HashTreeRoot Std.U128 := {
   hash_tree_root := fun {T0 : Type} (Sha256HasherInst : Sha256Hasher T0) =>
@@ -1598,14 +2127,14 @@ impl_def U128.Insts.Libssz_merkleHashTreeRoot : HashTreeRoot Std.U128 := {
 }
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for [u8; N]}::is_basic_type]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 614:4-616:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 620:4-622:5
     Visibility: public -/
 def ArrayU8N.Insts.Libssz_merkleHashTreeRoot.is_basic_type
   (N : Std.Usize) : Result Bool := do
-  ok (N <= 32#usize)
+  ok false
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for [u8; N]}::hash_tree_root]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 595:4-612:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 601:4-618:5
     Visibility: public -/
 def ArrayU8N.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   {T1 : Type _} {N : Std.Usize} (Sha256HasherInst : Sha256Hasher T1)
@@ -1670,7 +2199,7 @@ def ArrayU8N.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
       ok node
 
 /-- Trait implementation: [libssz_merkle::{impl libssz_merkle::HashTreeRoot for [u8; N]}]
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 594:0-617:1 -/
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 600:0-623:1 -/
 @[reducible]
 impl_def ArrayU8N.Insts.Libssz_merkleHashTreeRoot (N : Std.Usize) :
   HashTreeRoot (Array Std.U8 N) := {
@@ -1685,7 +2214,7 @@ impl_def ArrayU8N.Insts.Libssz_merkleHashTreeRoot (N : Std.Usize) :
 }
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for alloc::vec::Vec<T>}::hash_tree_root]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 623:4-637:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 629:4-643:5
     Visibility: public -/
 def alloc.vec.Vec.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   {T : Type _} {T1 : Type _} (HashTreeRootInst : HashTreeRoot T)

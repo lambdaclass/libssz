@@ -652,17 +652,15 @@ include hl in
 /-- **`Vec<[u8; N]>` with `N > 32`** (for example `Vec<[u8; 48]>`, public keys): the
 `hash_tree_root` is the EthLib one for `List[ByteVector[N], len]`. With `N > 32`, libssz
 treats the array as composite, like the specification. -/
-theorem VecU8N.hash_tree_root.spec {N : Std.Usize} (hN : 32 < N.val)
+theorem VecU8N.hash_tree_root.spec {N : Std.Usize}
     (v : alloc.vec.Vec (Std.Array Std.U8 N)) :
     alloc.vec.Vec.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
       (ArrayU8N.Insts.Libssz_merkleHashTreeRoot N) (ArrayU8N.Insts.LibsszEncodeSszEncode N)
       inst v h ⦃ r =>
       hashTreeRoot (.list (.byteVector N.val) v.length)
         (.seq (v.val.map fun a => .bytes (bytes a.val))) = .ok (bytes r.val) ⦄ :=
-  vec_composite_root inst h hl _ _ (by
-      simp only [ArrayU8N.Insts.Libssz_merkleHashTreeRoot.is_basic_type]
-      have : ¬ (N ≤ 32#usize) := by scalar_tac
-      simp [this]) (.byteVector N.val) rfl _ _ 0 (ArrayU8N.rows inst h hl) v (fun _ _ => trivial)
+  vec_composite_root inst h hl _ _ rfl (.byteVector N.val) rfl _ _ 0
+    (ArrayU8N.rows inst h hl) v (fun _ _ => trivial)
 
 include hl in
 /-- **The rows of `Validator`**: the roots of its eight fields, the bottom level of its

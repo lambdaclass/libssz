@@ -28,8 +28,38 @@ namespace libssz_merkle
     Visibility: public -/
 /- Link: this is `_root_.libssz_codec.encode.SszEncode`, from the codec extraction; the code below names it that way. -/
 
+/-- [libssz_merkle::keccak40::State]
+    Source: 'crates/ssz-merkle/src/keccak40.rs', lines 45:0-71:1
+    Visibility: public -/
+structure keccak40.State where
+  a0 : Std.U64
+  a1 : Std.U64
+  a2 : Std.U64
+  a3 : Std.U64
+  a4 : Std.U64
+  a5 : Std.U64
+  a6 : Std.U64
+  a7 : Std.U64
+  a8 : Std.U64
+  a9 : Std.U64
+  a10 : Std.U64
+  a11 : Std.U64
+  a12 : Std.U64
+  a13 : Std.U64
+  a14 : Std.U64
+  a15 : Std.U64
+  a16 : Std.U64
+  a17 : Std.U64
+  a18 : Std.U64
+  a19 : Std.U64
+  a20 : Std.U64
+  a21 : Std.U64
+  a22 : Std.U64
+  a23 : Std.U64
+  a24 : Std.U64
+
 /-- Trait declaration: [libssz_merkle::Sha256Hasher]
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 41:0-72:1
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 43:0-74:1
     Visibility: public -/
 structure Sha256Hasher (Self : Type _) where
   hash : Self → Slice Std.U8 → Result (Array Std.U8 32#usize)
@@ -42,7 +72,7 @@ structure Sha256Hasher (Self : Type _) where
     32#usize → Result (Slice (Array Std.U8 32#usize))
 
 /-- Trait declaration: [libssz_merkle::HashTreeRoot]
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 429:0-465:1
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 431:0-468:1
     Visibility: public -/
 structure HashTreeRoot (Self : Type _) where
   hash_tree_root : forall {T1 : Type} (Sha256HasherInst : Sha256Hasher T1),

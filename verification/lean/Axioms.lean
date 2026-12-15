@@ -325,8 +325,6 @@ open Libssz.Merkle in
 #print axioms basic_items_bytes_u8n.spec
 open Libssz.Merkle in
 #print axioms vec_basic_root
-open Libssz.Merkle in
-#print axioms VecU8x4.diverges
 
 /-! Lists of composite items: the item roots in batches (`merkleize_groups`,
 `hash_tree_roots` and the rows, `Rows`), and `Vec<T>` with composite items (for example
@@ -431,7 +429,7 @@ open Libssz.SszTypes in
 open Libssz.SszTypes in
 #print axioms SszListValidator.hash_tree_root.spec
 open Libssz.SszTypes in
-#print axioms SszVectorU8x4.diverges
+#print axioms SszVectorU8x4.spec
 open Libssz.SszTypes in
 #print axioms IndexedAttestation.hash_tree_root.spec
 open Libssz.SszTypes in
@@ -632,3 +630,14 @@ open Libssz.MerkleNeon in
 #print axioms merkleize_neon
 open Libssz.MerkleNeon in
 #print axioms beacon_state_neon
+
+/-! Stage 2 scalar `Keccak-f[1600]` 80B → 40B compressor (`SHAKE256-320` and `Keccak-320`). -/
+
+open Libssz.Merkle.Keccak40 in
+#print axioms keccak_f1600.spec
+open Libssz.Merkle.Keccak40 in
+#print axioms compress_80_to_40.spec
+open Libssz.Merkle.Keccak40 in
+#print axioms shake256_pair_40.spec
+open Libssz.Merkle.Keccak40 in
+#print axioms keccak_pair_40.spec
