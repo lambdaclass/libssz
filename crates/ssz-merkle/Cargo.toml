@@ -10,14 +10,16 @@ keywords = ["ssz", "ethereum", "serialization", "merkle", "no-std"]
 categories = ["encoding", "cryptography::cryptocurrencies"]
 
 [features]
-default = ["std"]
+default = ["std", "shake256-40", "keccak-40"]
 std = ["alloc", "libssz/std", "sha2-backend"]
 alloc = ["libssz/alloc"]
 sha2-backend = ["dep:sha2"]
+shake256-40 = []
+keccak-40 = []
 ethereum_types = ["dep:ethereum-types", "libssz/ethereum_types"]
 # Example containers for the formal proofs (Lean, via Charon + Aeneas), using the
 # `ssz-derive` derives. Not part of the API.
-verif-example = ["alloc", "dep:libssz-derive"]
+verif-example = ["alloc", "dep:libssz-derive", "shake256-40", "keccak-40"]
 
 [dependencies]
 libssz = { version = "0.3.0", path = "../ssz", default-features = false }
