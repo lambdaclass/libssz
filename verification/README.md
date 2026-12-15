@@ -40,7 +40,17 @@ How to read the statements:
 * `Agrees toV r spec` (`Libssz/Proofs/Bridge.lean`) holds when Rust and EthLib both accept
   with the same value, or both reject with corresponding errors (`ErrMatch`, for example
   `InvalidFixedLength { expected, got }` ↔ `.scope expected got`). Any other combination is
-  `False`, so "both fail" is not enough: they must fail for the same reason, with the same data.
+  `False`, so "both fail" is not enough: they must fail for the same reason, and most cases
+  also require the same data. Three cases pair errors by the faulty part of the input instead:
+  * `ErrMatch.offsetTable` pairs any offset-table failure of libssz (`OffsetOutOfBounds`,
+    `OffsetsAreNotMonotonicallyIncreasing`) with any of EthLib (`.offsetPastScope`,
+    `.offsetUnordered`), not the identical reason or data. A table with competing faults can
+    get different reasons: for an out-of-bounds offset followed by a smaller one, libssz
+    reports `OffsetOutOfBounds` at the first, and EthLib reports `.offsetUnordered`;
+  * `ErrMatch.firstOffset` pairs an invalid first offset with `.offsetBelowTable` or
+    `.offsetUnaligned`, which the two sides check in a different order;
+  * `ErrMatch.noDelimiter` pairs `MissingDelimiterBit` with EthLib's three bitlist errors
+    (`.emptyEncoding`, `.noDelimiter`, `.trailingZeros`).
 * Decode statements hold for every input under 4 GiB, except the bitlists, which have their own
   condition and no size bound: for `SszBitlist`, `8 ×` the length must fit in a `usize`; for
   `ProgressiveBitlist`, the bit count must fit in a `usize`. Encode statements say that EthLib
@@ -164,7 +174,10 @@ The first run downloads that toolchain and Kraken. It needs neither Mathlib nor 
 * **Hand-written models** (definitions, not axioms, so `#print axioms` does not show them):
   * `Libssz/StdModel.lean`: `as_chunks`, `as_flattened`, `Vec::into_flattened`,
     `Vec::into_boxed_slice`, `Iterator::map` and `Map::next`, from their documentation;
-  * `Vec::reserve` as the identity (Aeneas' model has no capacity);
+  * `Vec::reserve` as a no-op, `fun v _ => ok v` (Aeneas' model has no capacity). The real call
+    panics past `isize::MAX` bytes of capacity and aborts when memory runs out, so the theorems
+    that a function terminates without panicking assume that every reservation fits within
+    Rust's `isize::MAX`-byte limit and in the available memory;
   * `Libssz/SszTypes/SmallVecModel.lean`: `SmallVec` as a `Vec` of its items;
   * `Libssz/Merkle/Intrinsics.lean`: `__m128i` as four 32-bit lanes and eight x86 instructions
     (`_mm_set_epi32`, `_mm_extract_epi32`, `_mm_add_epi32`, `_mm_shuffle_epi32`,
