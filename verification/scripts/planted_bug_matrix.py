@@ -34,11 +34,16 @@ def apply_replace(path: pathlib.Path, old: str, new: str, count: int = 1):
 
 
 # Each bug: (id, rel_file, old, new, mode, target)
-# mode:
-#   "extract+lean": run `make extract-merkle` then `lake build <target>` -> MUST FAIL
-#   "cargo":        run `cargo test -p <target> --all-features --lib` -> MUST FAIL
-#   "freshness":    run `make extract-merkle` then `git diff --exit-code` -> MUST FAIL
-#   "manifest":     run `python3 scripts/check_manifest.py` -> MUST FAIL
+# `mode` names the gate that has to catch the bug. A gate is a list of steps: the last one is
+# the check, and the ones before it only prepare it.
+#   "extract+lean": `make extract-merkle`, then `lake build <target>`
+#   "cargo":        `cargo test --no-run`, then `cargo test -p <target> --all-features --lib`
+#   "freshness":    `make extract-merkle`, then `git diff --exit-code` on the extracted code
+#   "manifest":     `python3 scripts/check_manifest.py`
+# A bug counts as killed only if every preparation step passes and the check fails. Any other
+# failure (no `charon`, a dependency that does not resolve, code that no longer compiles) says
+# nothing about the bug. For the same reason every gate must first pass with no bug planted:
+# a gate that fails on the unmodified tree would "kill" all of its bugs.
 BUGS = [
     (
         "01_domain_suffix_confusion",
@@ -171,6 +176,38 @@ BUGS = [
 ]
 
 
+def gate_steps(mode: str, target: str, wt: pathlib.Path):
+    """The steps of a gate, as (label, command, cwd). The last one is the check."""
+    verification = wt / "verification"
+    extract = ("make extract-merkle", ["make", "extract-merkle"], verification)
+    if mode == "extract+lean":
+        return [extract, (f"lake build {target}", ["lake", "build", target], verification / "lean")]
+    if mode == "cargo":
+        test = ["cargo", "test", "-p", target, "--all-features", "--lib"]
+        return [("cargo test --no-run", test + ["--no-run"], wt), ("cargo test", test, wt)]
+    if mode == "freshness":
+        diff = ["git", "diff", "--exit-code", "--", "verification/lean/Libssz/Merkle/Code"]
+        return [extract, ("git diff --exit-code", diff, wt)]
+    if mode == "manifest":
+        return [("check_manifest.py", ["python3", "scripts/check_manifest.py"], verification)]
+    raise ValueError(mode)
+
+
+def run_gate(mode: str, target: str, wt: pathlib.Path, env):
+    """Runs a gate up to its first failing step. Returns that step's label and result, or
+    (None, None) if every step passed."""
+    for label, cmd, cwd in gate_steps(mode, target, wt):
+        r = run(cmd, cwd=cwd, env=env)
+        if r.returncode != 0:
+            return label, r
+    return None, None
+
+
+def tail(r, lines: int = 15) -> str:
+    out = (r.stdout + r.stderr).strip().splitlines()
+    return "\n".join("    " + line for line in out[-lines:])
+
+
 def main() -> int:
     wt = pathlib.Path(tempfile.mkdtemp(prefix="ssz40-planted-wt-"))
     env = os.environ.copy()
@@ -185,46 +222,48 @@ def main() -> int:
         os.symlink(MAIN_LAKE / "packages", wt_lake / "packages")
         shutil.copytree(MAIN_LAKE / "build", wt_lake / "build")
 
-        killed = 0
-        t0_all = time.time()
-        for bug_id, rel, old, new, mode, target in BUGS:
-            t0 = time.time()
+        def reset():
             run(["git", "checkout", "--", "."], cwd=wt)
             shutil.rmtree(wt_lake / "build" / "lib" / "lean" / "Libssz", ignore_errors=True)
             shutil.copytree(MAIN_LAKE / "build" / "lib" / "lean" / "Libssz", wt_lake / "build" / "lib" / "lean" / "Libssz")
 
+        # Positive control: with no bug planted, every gate passes.
+        gates = list(dict.fromkeys((mode, target) for _, _, _, _, mode, target in BUGS))
+        for mode, target in gates:
+            reset()
+            failed, r = run_gate(mode, target, wt, env)
+            if failed is not None:
+                print(
+                    f"ERROR: positive control failed: with no bug planted, gate `{mode}` ({target}) "
+                    f"fails at `{failed}` (rc={r.returncode}), so it cannot show that a bug is caught.\n{tail(r)}",
+                    file=sys.stderr,
+                )
+                return 1
+        print(f"Positive control passed: all {len(gates)} gates pass with no bug planted.", flush=True)
+
+        killed = 0
+        t0_all = time.time()
+        for bug_id, rel, old, new, mode, target in BUGS:
+            t0 = time.time()
+            reset()
             apply_replace(wt / rel, old, new)
 
-            if mode == "extract+lean":
-                ext = run(["make", "extract-merkle"], cwd=wt / "verification", env=env)
-                if ext.returncode != 0:
-                    verdict = f"KILLED at extraction (rc={ext.returncode})"
-                    ok = True
-                else:
-                    bld = run(["lake", "build", target], cwd=wt / "verification" / "lean", env=env)
-                    ok = bld.returncode != 0
-                    verdict = f"KILLED by Lean `{target}` (rc={bld.returncode})" if ok else "SURVIVED!"
-            elif mode == "cargo":
-                tst = run(["cargo", "test", "-p", target, "--all-features", "--lib"], cwd=wt, env=env)
-                ok = tst.returncode != 0
-                verdict = f"KILLED by cargo test (rc={tst.returncode})" if ok else "SURVIVED!"
-            elif mode == "freshness":
-                ext = run(["make", "extract-merkle"], cwd=wt / "verification", env=env)
-                diff = run(["git", "diff", "--exit-code", "--", "verification/lean/Libssz/Merkle/Code"], cwd=wt, env=env)
-                ok = (ext.returncode != 0) or (diff.returncode != 0)
-                verdict = "KILLED by freshness diff gate" if ok else "SURVIVED!"
-            elif mode == "manifest":
-                chk = run(["python3", "scripts/check_manifest.py"], cwd=wt / "verification", env=env)
-                ok = chk.returncode != 0
-                verdict = f"KILLED by check_manifest.py (rc={chk.returncode})" if ok else "SURVIVED!"
-            else:
-                raise ValueError(mode)
-
+            check = gate_steps(mode, target, wt)[-1][0]
+            failed, r = run_gate(mode, target, wt, env)
             dt = time.time() - t0
-            print(f"[{bug_id}] {verdict} ({dt:.1f}s)", flush=True)
-            if not ok:
+            if failed is None:
+                print(f"[{bug_id}] SURVIVED! ({dt:.1f}s)", flush=True)
                 print(f"ERROR: Planted bug {bug_id} SURVIVED!", file=sys.stderr)
                 return 1
+            if failed != check:
+                print(f"[{bug_id}] INCONCLUSIVE ({dt:.1f}s)", flush=True)
+                print(
+                    f"ERROR: planted bug {bug_id}: `{failed}` failed (rc={r.returncode}) before `{check}` "
+                    f"could run, so nothing shows that the bug was caught.\n{tail(r)}",
+                    file=sys.stderr,
+                )
+                return 1
+            print(f"[{bug_id}] KILLED by `{check}` (rc={r.returncode}) ({dt:.1f}s)", flush=True)
             killed += 1
 
         print(f"\nGATE 4 PLANTED-BUG KILL MATRIX PASSED: {killed}/{len(BUGS)} (100%) killed in {time.time() - t0_all:.1f}s.")
