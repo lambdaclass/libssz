@@ -431,7 +431,7 @@ abbrev libssz_merkle.merkleize_in_place
   _root_.libssz_merkle.merkleize_in_place (T0 := T0) (Sha256HasherInst := Sha256HasherInst)
 
 /-- [libssz_merkle::merkleize_progressive]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 370:0-370:81
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 375:0-375:81
     Name pattern: [libssz_merkle::merkleize_progressive]
     Visibility: public -/
 /- Link: the same Rust declaration as `libssz_merkle.merkleize_progressive`, from the tree extraction. -/
