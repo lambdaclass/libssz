@@ -7,7 +7,8 @@ require aeneas from git "https://github.com/AeneasVerif/aeneas.git" @
   "5a392f4b80a4d0d05abc240eb2a7fa70622a9a35" / "backends/lean"
 
 -- The specification: EthLib's SSZ serialization and Merkleization.
-require EthLib from "../../../EthLib"
+require EthLib from git "https://github.com/lambdaclass/EthLib.git" @
+  "fb245632feadbdabf8ec21d41ab6d52ef0a8309c"
 
 package «libssz-verification» where
   leanOptions := #[⟨`maxHeartbeats, (1000000 : Nat)⟩]
