@@ -224,6 +224,45 @@ def split_table(src):
     return src[:doc] + notice + "\n".join(defs) + "\n" + src[doc:i] + table + src[j:]
 
 
+
+def split_table_40(src, rust_path, lean_name):
+    pat = re.compile(
+        r"@\[global_simps, irreducible\]\n"
+        r"def " + re.escape(lean_name) + r"\s*: Array \(Array Std\.U8 40#usize\) 65#usize :=\n"
+        r"  let a := Array\.repeat 40#usize 0#u8\n"
+        r"  Array\.make 65#usize \[\n"
+        r"    a,\n"
+    )
+    matches = list(pat.finditer(src))
+    assert len(matches) == 1, f"the shape of {lean_name} changed in Funs.lean (found {len(matches)})"
+    m = matches[0]
+    i = m.start()
+    end = "\n      ]\n    ]\n"
+    j = src.index(end, m.end()) + len(end)
+    body = src[m.end():j - len("    ]\n")]
+    rows = re.findall(r"Array\.make 40#usize \[([^\]]*)\]", body)
+    assert len(rows) == 64, f"{lean_name}: {len(rows)} literal rows, expected 64"
+    rest = re.sub(r"Array\.make 40#usize \[[^\]]*\]", "", body)
+    assert set(rest) <= set(" ,\n"), f"{lean_name} has something besides the rows"
+    bytes_ = [[int(b) for b in re.findall(r"(\d+)#u8", f)] for f in rows]
+    assert all(len(f) == 40 and all(0 <= b < 256 for b in f) for f in bytes_)
+    assert all(re.sub(r"\d+#u8|[\s,]", "", f) == "" for f in rows)
+    defs = [f"/-- Row 0 of `{lean_name}`: the 40-byte zero node. -/\n"
+            f"def {lean_name}.row0 : Array Std.U8 40#usize := Array.repeat 40#usize 0#u8\n"]
+    for k, f in enumerate(bytes_, start=1):
+        lines = [", ".join(f"{b}#u8" for b in f[mm:mm + 8]) for mm in range(0, 40, 8)]
+        defs.append(f"/-- Row {k} of `{lean_name}`. -/\n"
+                    f"def {lean_name}.row{k} : Array Std.U8 40#usize :=\n"
+                    "  Array.make 40#usize [\n    " + ",\n    ".join(lines) + "\n  ]\n")
+    table = ("@[global_simps, irreducible]\n"
+             f"def {lean_name} : Array (Array Std.U8 40#usize) 65#usize :=\n"
+             "  Array.make 65#usize [\n    "
+             + ",\n    ".join(f"{lean_name}.row{k}" for k in range(65)) + "\n  ]\n")
+    doc = src.rindex(f"/-- [{rust_path}]", 0, i)
+    notice = (f"-- The 65 rows of `{lean_name}`, split by scripts/complete_externals_merkle.py\n"
+              "-- so that Lean can elaborate the table. The bytes are the ones Aeneas generated.\n")
+    return src[:doc] + notice + "\n".join(defs) + "\n" + src[doc:i] + table + src[j:]
+
 def main():
     global CODEC, AT_ROOT
     folder = sys.argv[1]
@@ -251,6 +290,8 @@ def main():
     funs = os.path.join(folder, "Funs.lean")
     with open(funs) as f:
         src = split_table(link_codec(link.rename(f.read(), RENAMES)))
+    src = split_table_40(src, "libssz_merkle::merkle40::ZERO_HASHES_SHAKE256_40", "merkle40.ZERO_HASHES_SHAKE256_40")
+    src = split_table_40(src, "libssz_merkle::merkle40::ZERO_HASHES_KECCAK_40", "merkle40.ZERO_HASHES_KECCAK_40")
     with open(funs, "w") as f:
         f.write(src)
     template = os.path.join(folder, "FunsExternal_Template.lean")

@@ -34,3 +34,10 @@ public import Libssz.SszTypes.Proofs.Bits
 public import Libssz.SszTypes.Proofs.Blocks
 public import Libssz.MerkleNeon.Proofs.Hasher
 public import Libssz.Merkle.Proofs.Keccak40
+public import Libssz.Merkle.Proofs.Zero40
+public import Libssz.Merkle.Proofs.Hasher40
+public import Libssz.Merkle.Proofs.Tree40
+public import Libssz.Merkle.Proofs.Pack40
+public import Libssz.Merkle.Proofs.Eip8141Root
+public import Libssz.Merkle.Proofs.Eip8141Decode
+public import Libssz.Merkle.Proofs.Eip8141

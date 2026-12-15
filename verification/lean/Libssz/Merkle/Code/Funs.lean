@@ -80,218 +80,3177 @@ abbrev ArrayU8N.Insts.LibsszEncodeSszEncode (N : Std.Usize) :
   _root_.libssz_codec.encode.SszEncode (Array Std.U8 N) :=
   _root_.libssz_codec.ArrayU8N.Insts.LibsszEncodeSszEncode (N := N)
 
-/-- [libssz_merkle::keccak40::SHAKE256_SUFFIX]
-    Source: 'crates/ssz-merkle/src/keccak40.rs', lines 10:0-10:37
-    Visibility: public -/
-@[global_simps, irreducible] def keccak40.SHAKE256_SUFFIX : Std.U8 := 31#u8
+/-- [libssz_merkle::eip8141::MAX_SSZ_BYTES]
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 24:0-24:41 -/
+@[global_simps, irreducible]
+def eip8141.MAX_SSZ_BYTES : Std.U64 := 4294967296#u64
 
-/-- [libssz_merkle::keccak40::KECCAK_LEGACY_SUFFIX]
-    Source: 'crates/ssz-merkle/src/keccak40.rs', lines 13:0-13:42
-    Visibility: public -/
-@[global_simps, irreducible] def keccak40.KECCAK_LEGACY_SUFFIX : Std.U8 := 1#u8
-
-/-- [libssz_merkle::keccak40::RC]
-    Source: 'crates/ssz-merkle/src/keccak40.rs', lines 16:0-41:2
+/-- [libssz_merkle::eip8141::MAX_TOPICS_PER_LOG]
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 27:0-27:40
     Visibility: public -/
 @[global_simps, irreducible]
-def keccak40.RC : Array Std.U64 24#usize :=
-  Array.make 24#usize [
-    1#u64, 32898#u64, 9223372036854808714#u64, 9223372039002292224#u64,
-    32907#u64, 2147483649#u64, 9223372039002292353#u64,
-    9223372036854808585#u64, 138#u64, 136#u64, 2147516425#u64, 2147483658#u64,
-    2147516555#u64, 9223372036854775947#u64, 9223372036854808713#u64,
-    9223372036854808579#u64, 9223372036854808578#u64, 9223372036854775936#u64,
-    32778#u64, 9223372039002259466#u64, 9223372039002292353#u64,
-    9223372036854808704#u64, 2147483649#u64, 9223372039002292232#u64
-    ]
+def eip8141.MAX_TOPICS_PER_LOG : Std.Usize := 4#usize
 
-/-- [libssz_merkle::keccak40::rotl]:
-    Source: 'crates/ssz-merkle/src/keccak40.rs', lines 75:0-77:1 -/
-def keccak40.rotl (v : Std.U64) (n : Std.U32) : Result Std.U64 := do
-  let i ← v <<< n
-  let i1 ← 64#u32 - n
-  let i2 ← v >>> i1
-  ok (i ||| i2)
-
-/-- [libssz_merkle::keccak40::theta]:
-    Source: 'crates/ssz-merkle/src/keccak40.rs', lines 81:0-121:1
+/-- [libssz_merkle::eip8141::UNION_SELECTOR_BASIC]
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 30:0-30:42
     Visibility: public -/
-def keccak40.theta (a : keccak40.State) : Result keccak40.State := do
-  let i ← lift (a.a0 ^^^ a.a5)
-  let i1 ← lift (i ^^^ a.a10)
-  let i2 ← lift (i1 ^^^ a.a15)
-  let c0 ← lift (i2 ^^^ a.a20)
-  let i3 ← lift (a.a1 ^^^ a.a6)
-  let i4 ← lift (i3 ^^^ a.a11)
-  let i5 ← lift (i4 ^^^ a.a16)
-  let c1 ← lift (i5 ^^^ a.a21)
-  let i6 ← lift (a.a2 ^^^ a.a7)
-  let i7 ← lift (i6 ^^^ a.a12)
-  let i8 ← lift (i7 ^^^ a.a17)
-  let c2 ← lift (i8 ^^^ a.a22)
-  let i9 ← lift (a.a3 ^^^ a.a8)
-  let i10 ← lift (i9 ^^^ a.a13)
-  let i11 ← lift (i10 ^^^ a.a18)
-  let c3 ← lift (i11 ^^^ a.a23)
-  let i12 ← lift (a.a4 ^^^ a.a9)
-  let i13 ← lift (i12 ^^^ a.a14)
-  let i14 ← lift (i13 ^^^ a.a19)
-  let c4 ← lift (i14 ^^^ a.a24)
-  let i15 ← keccak40.rotl c1 1#u32
-  let d0 ← lift (c4 ^^^ i15)
-  let i16 ← keccak40.rotl c2 1#u32
-  let d1 ← lift (c0 ^^^ i16)
-  let i17 ← keccak40.rotl c3 1#u32
-  let d2 ← lift (c1 ^^^ i17)
-  let i18 ← keccak40.rotl c4 1#u32
-  let d3 ← lift (c2 ^^^ i18)
-  let i19 ← keccak40.rotl c0 1#u32
-  let d4 ← lift (c3 ^^^ i19)
-  let i20 ← lift (a.a0 ^^^ d0)
-  let i21 ← lift (a.a1 ^^^ d1)
-  let i22 ← lift (a.a2 ^^^ d2)
-  let i23 ← lift (a.a3 ^^^ d3)
-  let i24 ← lift (a.a4 ^^^ d4)
-  let i25 ← lift (a.a5 ^^^ d0)
-  let i26 ← lift (a.a6 ^^^ d1)
-  let i27 ← lift (a.a7 ^^^ d2)
-  let i28 ← lift (a.a8 ^^^ d3)
-  let i29 ← lift (a.a9 ^^^ d4)
-  let i30 ← lift (a.a10 ^^^ d0)
-  let i31 ← lift (a.a11 ^^^ d1)
-  let i32 ← lift (a.a12 ^^^ d2)
-  let i33 ← lift (a.a13 ^^^ d3)
-  let i34 ← lift (a.a14 ^^^ d4)
-  let i35 ← lift (a.a15 ^^^ d0)
-  let i36 ← lift (a.a16 ^^^ d1)
-  let i37 ← lift (a.a17 ^^^ d2)
-  let i38 ← lift (a.a18 ^^^ d3)
-  let i39 ← lift (a.a19 ^^^ d4)
-  let i40 ← lift (a.a20 ^^^ d0)
-  let i41 ← lift (a.a21 ^^^ d1)
-  let i42 ← lift (a.a22 ^^^ d2)
-  let i43 ← lift (a.a23 ^^^ d3)
-  let i44 ← lift (a.a24 ^^^ d4)
-  ok
-    {
-      a0 := i20,
-      a1 := i21,
-      a2 := i22,
-      a3 := i23,
-      a4 := i24,
-      a5 := i25,
-      a6 := i26,
-      a7 := i27,
-      a8 := i28,
-      a9 := i29,
-      a10 := i30,
-      a11 := i31,
-      a12 := i32,
-      a13 := i33,
-      a14 := i34,
-      a15 := i35,
-      a16 := i36,
-      a17 := i37,
-      a18 := i38,
-      a19 := i39,
-      a20 := i40,
-      a21 := i41,
-      a22 := i42,
-      a23 := i43,
-      a24 := i44
-    }
+@[global_simps, irreducible] def eip8141.UNION_SELECTOR_BASIC : Std.U8 := 1#u8
 
-/-- [libssz_merkle::keccak40::rho]:
-    Source: 'crates/ssz-merkle/src/keccak40.rs', lines 125:0-153:1
-    Visibility: public -/
-def keccak40.rho (a : keccak40.State) : Result keccak40.State := do
-  let i ← keccak40.rotl a.a1 1#u32
-  let i1 ← keccak40.rotl a.a2 62#u32
-  let i2 ← keccak40.rotl a.a3 28#u32
-  let i3 ← keccak40.rotl a.a4 27#u32
-  let i4 ← keccak40.rotl a.a5 36#u32
-  let i5 ← keccak40.rotl a.a6 44#u32
-  let i6 ← keccak40.rotl a.a7 6#u32
-  let i7 ← keccak40.rotl a.a8 55#u32
-  let i8 ← keccak40.rotl a.a9 20#u32
-  let i9 ← keccak40.rotl a.a10 3#u32
-  let i10 ← keccak40.rotl a.a11 10#u32
-  let i11 ← keccak40.rotl a.a12 43#u32
-  let i12 ← keccak40.rotl a.a13 25#u32
-  let i13 ← keccak40.rotl a.a14 39#u32
-  let i14 ← keccak40.rotl a.a15 41#u32
-  let i15 ← keccak40.rotl a.a16 45#u32
-  let i16 ← keccak40.rotl a.a17 15#u32
-  let i17 ← keccak40.rotl a.a18 21#u32
-  let i18 ← keccak40.rotl a.a19 8#u32
-  let i19 ← keccak40.rotl a.a20 18#u32
-  let i20 ← keccak40.rotl a.a21 2#u32
-  let i21 ← keccak40.rotl a.a22 61#u32
-  let i22 ← keccak40.rotl a.a23 56#u32
-  let i23 ← keccak40.rotl a.a24 14#u32
-  ok
-    {
-      a
-        with
-        a1 := i,
-        a2 := i1,
-        a3 := i2,
-        a4 := i3,
-        a5 := i4,
-        a6 := i5,
-        a7 := i6,
-        a8 := i7,
-        a9 := i8,
-        a10 := i9,
-        a11 := i10,
-        a12 := i11,
-        a13 := i12,
-        a14 := i13,
-        a15 := i14,
-        a16 := i15,
-        a17 := i16,
-        a18 := i17,
-        a19 := i18,
-        a20 := i19,
-        a21 := i20,
-        a22 := i21,
-        a23 := i22,
-        a24 := i23
-    }
+/-- [libssz_merkle::eip8141::check_ssz_len]:
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 135:0-140:1 -/
+def eip8141.check_ssz_len
+  (data : Slice Std.U8) :
+  Result (core.result.Result Unit merkle40.Merkle40Error)
+  := do
+  let i := Slice.len data
+  let i1 ← lift (UScalar.cast .U64 i)
+  if i1 >= eip8141.MAX_SSZ_BYTES
+  then ok (core.result.Result.Err merkle40.Merkle40Error.InvalidEncoding)
+  else ok (core.result.Result.Ok ())
 
-/-- [libssz_merkle::keccak40::pi]:
-    Source: 'crates/ssz-merkle/src/keccak40.rs', lines 157:0-185:1
+/-- [libssz_merkle::eip8141::read_u32_le]:
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 143:0-149:1 -/
+def eip8141.read_u32_le
+  (data : Slice Std.U8) (offset : Std.Usize) : Result Std.Usize := do
+  let i ← Slice.index_usize data offset
+  let b0 ← lift (UScalar.cast .U32 i)
+  let i1 ← offset + 1#usize
+  let i2 ← Slice.index_usize data i1
+  let i3 ← lift (UScalar.cast .U32 i2)
+  let b1 ← i3 <<< 8#i32
+  let i4 ← offset + 2#usize
+  let i5 ← Slice.index_usize data i4
+  let i6 ← lift (UScalar.cast .U32 i5)
+  let b2 ← i6 <<< 16#i32
+  let i7 ← offset + 3#usize
+  let i8 ← Slice.index_usize data i7
+  let i9 ← lift (UScalar.cast .U32 i8)
+  let b3 ← i9 <<< 24#i32
+  let i10 ← lift (b0 ||| b1)
+  let i11 ← lift (i10 ||| b2)
+  let i12 ← lift (i11 ||| b3)
+  ok (UScalar.cast .Usize i12)
+
+/-- [libssz_merkle::eip8141::read_u64_le]: loop 0:
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 155:4-158:5 -/
+@[rust_loop]
+def eip8141.read_u64_le_loop
+  (data : Slice Std.U8) (offset : Std.Usize) (bytes : Array Std.U8 8#usize)
+  (i : Std.Usize) :
+  Result (Array Std.U8 8#usize)
+  := do
+  if i < 8#usize
+  then
+    let i1 ← offset + i
+    let i2 ← Slice.index_usize data i1
+    let a ← Array.update bytes i i2
+    let i3 ← i + 1#usize
+    eip8141.read_u64_le_loop data offset a i3
+  else ok bytes
+partial_fixpoint
+
+/-- [libssz_merkle::eip8141::read_u64_le]:
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 152:0-160:1 -/
+def eip8141.read_u64_le
+  (data : Slice Std.U8) (offset : Std.Usize) : Result Std.U64 := do
+  let bytes := Array.repeat 8#usize 0#u8
+  let bytes1 ← eip8141.read_u64_le_loop data offset bytes 0#usize
+  ok (core.num.U64.from_le_bytes bytes1)
+
+/-- [libssz_merkle::eip8141::read_bytes20]: loop 0:
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 166:4-169:5 -/
+@[rust_loop]
+def eip8141.read_bytes20_loop
+  (data : Slice Std.U8) (offset : Std.Usize) (out : Array Std.U8 20#usize)
+  (i : Std.Usize) :
+  Result (Array Std.U8 20#usize)
+  := do
+  if i < 20#usize
+  then
+    let i1 ← offset + i
+    let i2 ← Slice.index_usize data i1
+    let a ← Array.update out i i2
+    let i3 ← i + 1#usize
+    eip8141.read_bytes20_loop data offset a i3
+  else ok out
+partial_fixpoint
+
+/-- [libssz_merkle::eip8141::read_bytes20]:
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 163:0-171:1 -/
+def eip8141.read_bytes20
+  (data : Slice Std.U8) (offset : Std.Usize) :
+  Result (Array Std.U8 20#usize)
+  := do
+  let out := Array.repeat 20#usize 0#u8
+  eip8141.read_bytes20_loop data offset out 0#usize
+
+/-- [libssz_merkle::eip8141::read_bytes32]: loop 0:
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 177:4-180:5 -/
+@[rust_loop]
+def eip8141.read_bytes32_loop
+  (data : Slice Std.U8) (offset : Std.Usize) (out : Array Std.U8 32#usize)
+  (i : Std.Usize) :
+  Result (Array Std.U8 32#usize)
+  := do
+  if i < 32#usize
+  then
+    let i1 ← offset + i
+    let i2 ← Slice.index_usize data i1
+    let a ← Array.update out i i2
+    let i3 ← i + 1#usize
+    eip8141.read_bytes32_loop data offset a i3
+  else ok out
+partial_fixpoint
+
+/-- [libssz_merkle::eip8141::read_bytes32]:
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 174:0-182:1 -/
+def eip8141.read_bytes32
+  (data : Slice Std.U8) (offset : Std.Usize) :
+  Result (Array Std.U8 32#usize)
+  := do
+  let out := Array.repeat 32#usize 0#u8
+  eip8141.read_bytes32_loop data offset out 0#usize
+
+/-- [libssz_merkle::eip8141::copy_bytes]: loop 0:
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 187:4-190:5 -/
+@[rust_loop]
+def eip8141.copy_bytes_loop
+  (data : Slice Std.U8) (out : alloc.vec.Vec Std.U8) (i : Std.Usize) :
+  Result (alloc.vec.Vec Std.U8)
+  := do
+  let i1 := Slice.len data
+  if i < i1
+  then
+    let i2 ← Slice.index_usize data i
+    let out1 ← alloc.vec.Vec.push out i2
+    let i3 ← i + 1#usize
+    eip8141.copy_bytes_loop data out1 i3
+  else ok out
+partial_fixpoint
+
+/-- [libssz_merkle::eip8141::copy_bytes]:
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 184:0-192:1 -/
+def eip8141.copy_bytes
+  (data : Slice Std.U8) : Result (alloc.vec.Vec Std.U8) := do
+  let i := Slice.len data
+  let out := alloc.vec.Vec.with_capacity Std.U8 i
+  eip8141.copy_bytes_loop data out 0#usize
+
+/-- [libssz_merkle::eip8141::decode_uint256_list]: loop 0:
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 202:4-205:5 -/
+@[rust_loop]
+def eip8141.decode_uint256_list_loop
+  (data : Slice Std.U8) (count : Std.Usize)
+  (out : alloc.vec.Vec merkle40.Uint256) (i : Std.Usize) :
+  Result (alloc.vec.Vec merkle40.Uint256)
+  := do
+  if i < count
+  then
+    let i1 ← i * 32#usize
+    let a ← eip8141.read_bytes32 data i1
+    let out1 ← alloc.vec.Vec.push out a
+    let i2 ← i + 1#usize
+    eip8141.decode_uint256_list_loop data count out1 i2
+  else ok out
+partial_fixpoint
+
+/-- [libssz_merkle::eip8141::decode_uint256_list]:
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 194:0-207:1 -/
+def eip8141.decode_uint256_list
+  (data : Slice Std.U8) :
+  Result (core.result.Result (alloc.vec.Vec merkle40.Uint256)
+    merkle40.Merkle40Error)
+  := do
+  let r ← eip8141.check_ssz_len data
+  let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+  match cf with
+  | core.ops.control_flow.ControlFlow.Continue _ =>
+    let i := Slice.len data
+    let i1 ← i % 32#usize
+    if i1 != 0#usize
+    then ok (core.result.Result.Err merkle40.Merkle40Error.InvalidEncoding)
+    else
+      let i2 := Slice.len data
+      let count ← i2 / 32#usize
+      let out := alloc.vec.Vec.with_capacity merkle40.Uint256 count
+      let out1 ← eip8141.decode_uint256_list_loop data count out 0#usize
+      ok (core.result.Result.Ok out1)
+  | core.ops.control_flow.ControlFlow.Break residual =>
+    core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+      (alloc.vec.Vec merkle40.Uint256) (core.convert.FromSame
+      merkle40.Merkle40Error) residual
+
+/-- [libssz_merkle::eip8141::decode_bytes32_list]: loop 0:
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 222:4-225:5 -/
+@[rust_loop]
+def eip8141.decode_bytes32_list_loop0
+  (data : Slice Std.U8) (count : Std.Usize)
+  (out : alloc.vec.Vec (Array Std.U8 32#usize)) (i : Std.Usize) :
+  Result (alloc.vec.Vec (Array Std.U8 32#usize))
+  := do
+  if i < count
+  then
+    let i1 ← i * 32#usize
+    let a ← eip8141.read_bytes32 data i1
+    let out1 ← alloc.vec.Vec.push out a
+    let i2 ← i + 1#usize
+    eip8141.decode_bytes32_list_loop0 data count out1 i2
+  else ok out
+partial_fixpoint
+
+/-- [libssz_merkle::eip8141::decode_bytes32_list]: loop 1:
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 222:4-225:5 -/
+@[rust_loop]
+def eip8141.decode_bytes32_list_loop1
+  (data : Slice Std.U8) (count : Std.Usize)
+  (out : alloc.vec.Vec (Array Std.U8 32#usize)) (i : Std.Usize) :
+  Result (alloc.vec.Vec (Array Std.U8 32#usize))
+  := do
+  if i < count
+  then
+    let i1 ← i * 32#usize
+    let a ← eip8141.read_bytes32 data i1
+    let out1 ← alloc.vec.Vec.push out a
+    let i2 ← i + 1#usize
+    eip8141.decode_bytes32_list_loop1 data count out1 i2
+  else ok out
+partial_fixpoint
+
+/-- [libssz_merkle::eip8141::decode_bytes32_list]:
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 209:0-227:1 -/
+def eip8141.decode_bytes32_list
+  (data : Slice Std.U8) (limit : Option Std.Usize) :
+  Result (core.result.Result (alloc.vec.Vec (Array Std.U8 32#usize))
+    merkle40.Merkle40Error)
+  := do
+  let r ← eip8141.check_ssz_len data
+  let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+  match cf with
+  | core.ops.control_flow.ControlFlow.Continue _ =>
+    let i := Slice.len data
+    let i1 ← i % 32#usize
+    if i1 != 0#usize
+    then ok (core.result.Result.Err merkle40.Merkle40Error.InvalidEncoding)
+    else
+      let i2 := Slice.len data
+      let count ← i2 / 32#usize
+      match limit with
+      | none =>
+        let out := alloc.vec.Vec.with_capacity (Array Std.U8 32#usize) count
+        let out1 ← eip8141.decode_bytes32_list_loop0 data count out 0#usize
+        ok (core.result.Result.Ok out1)
+      | some lim =>
+        if count > lim
+        then ok (core.result.Result.Err merkle40.Merkle40Error.InvalidEncoding)
+        else
+          let out := alloc.vec.Vec.with_capacity (Array Std.U8 32#usize) count
+          let out1 ← eip8141.decode_bytes32_list_loop1 data count out 0#usize
+          ok (core.result.Result.Ok out1)
+  | core.ops.control_flow.ControlFlow.Break residual =>
+    core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+      (alloc.vec.Vec (Array Std.U8 32#usize)) (core.convert.FromSame
+      merkle40.Merkle40Error) residual
+
+/-- [libssz_merkle::eip8141::decode_var_list_offsets]: loop 0:
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 247:4-256:5 -/
+@[rust_loop]
+def eip8141.decode_var_list_offsets_loop
+  (data : Slice Std.U8) (count : Std.Usize) (offsets : alloc.vec.Vec Std.Usize)
+  (prev : Std.Usize) (i : Std.Usize) (valid : Bool) :
+  Result ((alloc.vec.Vec Std.Usize) × Bool)
+  := do
+  if i < count
+  then
+    if valid
+    then
+      let i1 ← i * 4#usize
+      let off ← eip8141.read_u32_le data i1
+      if off < prev
+      then eip8141.decode_var_list_offsets_loop data count offsets prev i false
+      else
+        let i2 := Slice.len data
+        if off > i2
+        then
+          eip8141.decode_var_list_offsets_loop data count offsets prev i false
+        else
+          let offsets1 ← alloc.vec.Vec.push offsets off
+          let i3 ← i + 1#usize
+          eip8141.decode_var_list_offsets_loop data count offsets1 off i3 valid
+    else ok (offsets, valid)
+  else ok (offsets, valid)
+partial_fixpoint
+
+/-- [libssz_merkle::eip8141::decode_var_list_offsets]:
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 229:0-261:1 -/
+def eip8141.decode_var_list_offsets
+  (data : Slice Std.U8) :
+  Result (core.result.Result (alloc.vec.Vec Std.Usize) merkle40.Merkle40Error)
+  := do
+  let r ← eip8141.check_ssz_len data
+  let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+  match cf with
+  | core.ops.control_flow.ControlFlow.Continue _ =>
+    let b ← core.slice.Slice.is_empty data
+    if b
+    then ok (core.result.Result.Ok (alloc.vec.Vec.new Std.Usize))
+    else
+      let i := Slice.len data
+      if i < 4#usize
+      then ok (core.result.Result.Err merkle40.Merkle40Error.InvalidEncoding)
+      else
+        let first ← eip8141.read_u32_le data 0#usize
+        if first < 4#usize
+        then ok (core.result.Result.Err merkle40.Merkle40Error.InvalidEncoding)
+        else
+          let i1 ← first % 4#usize
+          if i1 != 0#usize
+          then
+            ok (core.result.Result.Err merkle40.Merkle40Error.InvalidEncoding)
+          else
+            let i2 := Slice.len data
+            if first > i2
+            then
+              ok (core.result.Result.Err
+                merkle40.Merkle40Error.InvalidEncoding)
+            else
+              let count ← first / 4#usize
+              let offsets := alloc.vec.Vec.with_capacity Std.Usize count
+              let offsets1 ← alloc.vec.Vec.push offsets first
+              let (offsets2, valid) ←
+                eip8141.decode_var_list_offsets_loop data count offsets1 first
+                  1#usize true
+              if valid
+              then ok (core.result.Result.Ok offsets2)
+              else
+                ok (core.result.Result.Err
+                  merkle40.Merkle40Error.InvalidEncoding)
+  | core.ops.control_flow.ControlFlow.Break residual =>
+    core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+      (alloc.vec.Vec Std.Usize) (core.convert.FromSame merkle40.Merkle40Error)
+      residual
+
+/-- [libssz_merkle::eip8141::decode_basic_frame]:
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 280:0-306:1
     Visibility: public -/
-def keccak40.pi (a : keccak40.State) : Result keccak40.State := do
+def eip8141.decode_basic_frame
+  (data : Slice Std.U8) :
+  Result (core.result.Result eip8141.BasicFrame merkle40.Merkle40Error)
+  := do
+  let r ← eip8141.check_ssz_len data
+  let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+  match cf with
+  | core.ops.control_flow.ControlFlow.Continue _ =>
+    let i := Slice.len data
+    if i < 74#usize
+    then ok (core.result.Result.Err merkle40.Merkle40Error.InvalidEncoding)
+    else
+      let data_offset ← eip8141.read_u32_le data 70#usize
+      if data_offset != 74#usize
+      then ok (core.result.Result.Err merkle40.Merkle40Error.InvalidEncoding)
+      else
+        let i1 := Slice.len data
+        if data_offset > i1
+        then ok (core.result.Result.Err merkle40.Merkle40Error.InvalidEncoding)
+        else
+          let mode ← Slice.index_usize data 0#usize
+          let flags ← Slice.index_usize data 1#usize
+          let target ← eip8141.read_bytes20 data 2#usize
+          let i2 ← eip8141.read_u64_le data 22#usize
+          let i3 ← eip8141.read_u64_le data 30#usize
+          let a ← eip8141.read_bytes32 data 38#usize
+          let s ←
+            core.slice.index.Slice.index
+              (core.slice.index.SliceIndexRangeFromUsizeSlice Std.U8) data
+              { start := data_offset }
+          let payload_data ← eip8141.copy_bytes s
+          ok (core.result.Result.Ok
+            {
+              mode,
+              flags,
+              target,
+              limits := { execution := i2, state := i3 },
+              value := a,
+              data := payload_data
+            })
+  | core.ops.control_flow.ControlFlow.Break residual =>
+    core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+      eip8141.BasicFrame (core.convert.FromSame merkle40.Merkle40Error)
+      residual
+
+/-- [libssz_merkle::eip8141::decode_frame]:
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 309:0-318:1
+    Visibility: public -/
+def eip8141.decode_frame
+  (data : Slice Std.U8) :
+  Result (core.result.Result eip8141.Frame merkle40.Merkle40Error)
+  := do
+  let b ← core.slice.Slice.is_empty data
+  if b
+  then ok (core.result.Result.Err merkle40.Merkle40Error.InvalidEncoding)
+  else
+    let i ← Slice.index_usize data 0#usize
+    if i != eip8141.UNION_SELECTOR_BASIC
+    then ok (core.result.Result.Err merkle40.Merkle40Error.InvalidSelector)
+    else
+      let s ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice Std.U8) data
+          { start := 1#usize }
+      let r ← eip8141.decode_basic_frame s
+      let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+      match cf with
+      | core.ops.control_flow.ControlFlow.Continue val =>
+        ok (core.result.Result.Ok (eip8141.Frame.Basic val))
+      | core.ops.control_flow.ControlFlow.Break residual =>
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+          eip8141.Frame (core.convert.FromSame merkle40.Merkle40Error) residual
+
+/-- [libssz_merkle::eip8141::decode_basic_tx_payload]: loop 0:
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 364:4-376:5
+    Visibility: public -/
+@[rust_loop]
+def eip8141.decode_basic_tx_payload_loop
+  (frames_slice : Slice Std.U8) (frame_offsets : alloc.vec.Vec Std.Usize)
+  (frames : alloc.vec.Vec eip8141.Frame) (i : Std.Usize)
+  (err : Option merkle40.Merkle40Error) :
+  Result ((alloc.vec.Vec eip8141.Frame) × (Option merkle40.Merkle40Error))
+  := do
+  let i1 := alloc.vec.Vec.len frame_offsets
+  if i < i1
+  then
+    let b := core.option.Option.is_none err
+    if b
+    then
+      let start ←
+        alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize)
+          frame_offsets i
+      let i2 ← i + 1#usize
+      let i3 := alloc.vec.Vec.len frame_offsets
+      let «end» ←
+        if i2 < i3
+        then
+          alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize)
+            frame_offsets i2
+        else ok (Slice.len frames_slice)
+      let s ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) frames_slice
+          { start, «end» }
+      let r ← eip8141.decode_frame s
+      let (frames1, err1) ←
+        match r with
+        | core.result.Result.Ok f =>
+          do
+          let frames2 ← alloc.vec.Vec.push frames f
+          ok (frames2, err)
+        | core.result.Result.Err e => ok (frames, some e)
+      eip8141.decode_basic_tx_payload_loop frames_slice frame_offsets frames1
+        i2 err1
+    else ok (frames, err)
+  else ok (frames, err)
+partial_fixpoint
+
+/-- [libssz_merkle::eip8141::decode_basic_tx_payload]:
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 333:0-392:1
+    Visibility: public -/
+def eip8141.decode_basic_tx_payload
+  (data : Slice Std.U8) :
+  Result (core.result.Result eip8141.BasicFrameTransactionPayload
+    merkle40.Merkle40Error)
+  := do
+  let r ← eip8141.check_ssz_len data
+  let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+  match cf with
+  | core.ops.control_flow.ControlFlow.Continue _ =>
+    let i := Slice.len data
+    if i < 136#usize
+    then ok (core.result.Result.Err merkle40.Merkle40Error.InvalidEncoding)
+    else
+      let off_nonce_keys ← eip8141.read_u32_le data 32#usize
+      let off_frames ← eip8141.read_u32_le data 64#usize
+      let off_blobs ← eip8141.read_u32_le data 132#usize
+      if off_nonce_keys != 136#usize
+      then ok (core.result.Result.Err merkle40.Merkle40Error.InvalidEncoding)
+      else
+        if off_frames < off_nonce_keys
+        then ok (core.result.Result.Err merkle40.Merkle40Error.InvalidEncoding)
+        else
+          if off_blobs < off_frames
+          then
+            ok (core.result.Result.Err merkle40.Merkle40Error.InvalidEncoding)
+          else
+            let i1 := Slice.len data
+            if off_blobs > i1
+            then
+              ok (core.result.Result.Err
+                merkle40.Merkle40Error.InvalidEncoding)
+            else
+              let a ← eip8141.read_bytes32 data 0#usize
+              let nonce ← eip8141.read_u64_le data 36#usize
+              let sender ← eip8141.read_bytes20 data 44#usize
+              let a1 ← eip8141.read_bytes32 data 68#usize
+              let a2 ← eip8141.read_bytes32 data 100#usize
+              let s ←
+                core.slice.index.Slice.index
+                  (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) data
+                  { start := off_nonce_keys, «end» := off_frames }
+              let r1 ← eip8141.decode_uint256_list s
+              let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r1
+              match cf1 with
+              | core.ops.control_flow.ControlFlow.Continue val =>
+                let frames_slice ←
+                  core.slice.index.Slice.index
+                    (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) data
+                    { start := off_frames, «end» := off_blobs }
+                let r2 ← eip8141.decode_var_list_offsets frames_slice
+                let cf2 ← core.result.Result.Insts.CoreOpsTry.branch r2
+                match cf2 with
+                | core.ops.control_flow.ControlFlow.Continue val1 =>
+                  let i2 := alloc.vec.Vec.len val1
+                  let frames := alloc.vec.Vec.with_capacity eip8141.Frame i2
+                  let (frames1, err) ←
+                    eip8141.decode_basic_tx_payload_loop frames_slice val1
+                      frames 0#usize none
+                  match err with
+                  | none =>
+                    let s1 ←
+                      core.slice.index.Slice.index
+                        (core.slice.index.SliceIndexRangeFromUsizeSlice Std.U8)
+                        data { start := off_blobs }
+                    let r3 ← eip8141.decode_bytes32_list s1 none
+                    let cf3 ← core.result.Result.Insts.CoreOpsTry.branch r3
+                    match cf3 with
+                    | core.ops.control_flow.ControlFlow.Continue val2 =>
+                      ok (core.result.Result.Ok
+                        {
+                          chain_id := a,
+                          nonce_keys := val,
+                          nonce,
+                          sender,
+                          frames := frames1,
+                          fees :=
+                            { max_fee := a1, max_priority_fee_per_gas := a2 },
+                          blob_versioned_hashes := val2
+                        })
+                    | core.ops.control_flow.ControlFlow.Break residual =>
+                      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                        eip8141.BasicFrameTransactionPayload
+                        (core.convert.FromSame merkle40.Merkle40Error) residual
+                  | some e => ok (core.result.Result.Err e)
+                | core.ops.control_flow.ControlFlow.Break residual =>
+                  core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                    eip8141.BasicFrameTransactionPayload (core.convert.FromSame
+                    merkle40.Merkle40Error) residual
+              | core.ops.control_flow.ControlFlow.Break residual =>
+                core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                  eip8141.BasicFrameTransactionPayload (core.convert.FromSame
+                  merkle40.Merkle40Error) residual
+  | core.ops.control_flow.ControlFlow.Break residual =>
+    core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+      eip8141.BasicFrameTransactionPayload (core.convert.FromSame
+      merkle40.Merkle40Error) residual
+
+/-- [libssz_merkle::eip8141::decode_transaction_payload]:
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 395:0-404:1
+    Visibility: public -/
+def eip8141.decode_transaction_payload
+  (data : Slice Std.U8) :
+  Result (core.result.Result eip8141.TransactionPayload merkle40.Merkle40Error)
+  := do
+  let b ← core.slice.Slice.is_empty data
+  if b
+  then ok (core.result.Result.Err merkle40.Merkle40Error.InvalidEncoding)
+  else
+    let i ← Slice.index_usize data 0#usize
+    if i != eip8141.UNION_SELECTOR_BASIC
+    then ok (core.result.Result.Err merkle40.Merkle40Error.InvalidSelector)
+    else
+      let s ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice Std.U8) data
+          { start := 1#usize }
+      let r ← eip8141.decode_basic_tx_payload s
+      let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+      match cf with
+      | core.ops.control_flow.ControlFlow.Continue val =>
+        ok (core.result.Result.Ok (eip8141.TransactionPayload.Basic val))
+      | core.ops.control_flow.ControlFlow.Break residual =>
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+          eip8141.TransactionPayload (core.convert.FromSame
+          merkle40.Merkle40Error) residual
+
+/-- [libssz_merkle::eip8141::decode_transaction]: loop 0:
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 424:4-434:5
+    Visibility: public -/
+@[rust_loop]
+def eip8141.decode_transaction_loop
+  (proofs_slice : Slice Std.U8) (proof_offsets : alloc.vec.Vec Std.Usize)
+  (proofs : alloc.vec.Vec (alloc.vec.Vec Std.U8)) (i : Std.Usize) :
+  Result (alloc.vec.Vec (alloc.vec.Vec Std.U8))
+  := do
+  let i1 := alloc.vec.Vec.len proof_offsets
+  if i < i1
+  then
+    let start ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize)
+        proof_offsets i
+    let i2 ← i + 1#usize
+    let i3 := alloc.vec.Vec.len proof_offsets
+    let «end» ←
+      if i2 < i3
+      then
+        alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize)
+          proof_offsets i2
+      else ok (Slice.len proofs_slice)
+    let item ←
+      core.slice.index.Slice.index (core.slice.index.SliceIndexRangeUsizeSlice
+        Std.U8) proofs_slice { start, «end» }
+    let v ← eip8141.copy_bytes item
+    let proofs1 ← alloc.vec.Vec.push proofs v
+    eip8141.decode_transaction_loop proofs_slice proof_offsets proofs1 i2
+  else ok proofs
+partial_fixpoint
+
+/-- [libssz_merkle::eip8141::decode_transaction]:
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 407:0-437:1
+    Visibility: public -/
+def eip8141.decode_transaction
+  (data : Slice Std.U8) :
+  Result (core.result.Result eip8141.Transaction merkle40.Merkle40Error)
+  := do
+  let r ← eip8141.check_ssz_len data
+  let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+  match cf with
+  | core.ops.control_flow.ControlFlow.Continue _ =>
+    let i := Slice.len data
+    if i < 8#usize
+    then ok (core.result.Result.Err merkle40.Merkle40Error.InvalidEncoding)
+    else
+      let off_payload ← eip8141.read_u32_le data 0#usize
+      let off_proofs ← eip8141.read_u32_le data 4#usize
+      if off_payload != 8#usize
+      then ok (core.result.Result.Err merkle40.Merkle40Error.InvalidEncoding)
+      else
+        if off_proofs < off_payload
+        then ok (core.result.Result.Err merkle40.Merkle40Error.InvalidEncoding)
+        else
+          let i1 := Slice.len data
+          if off_proofs > i1
+          then
+            ok (core.result.Result.Err merkle40.Merkle40Error.InvalidEncoding)
+          else
+            let s ←
+              core.slice.index.Slice.index
+                (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) data
+                { start := off_payload, «end» := off_proofs }
+            let r1 ← eip8141.decode_transaction_payload s
+            let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r1
+            match cf1 with
+            | core.ops.control_flow.ControlFlow.Continue val =>
+              let proofs_slice ←
+                core.slice.index.Slice.index
+                  (core.slice.index.SliceIndexRangeFromUsizeSlice Std.U8) data
+                  { start := off_proofs }
+              let r2 ← eip8141.decode_var_list_offsets proofs_slice
+              let cf2 ← core.result.Result.Insts.CoreOpsTry.branch r2
+              match cf2 with
+              | core.ops.control_flow.ControlFlow.Continue val1 =>
+                let i2 := alloc.vec.Vec.len val1
+                let proofs :=
+                  alloc.vec.Vec.with_capacity (alloc.vec.Vec Std.U8) i2
+                let proofs1 ←
+                  eip8141.decode_transaction_loop proofs_slice val1 proofs
+                    0#usize
+                ok (core.result.Result.Ok
+                  { payload := val, proofs := proofs1 })
+              | core.ops.control_flow.ControlFlow.Break residual =>
+                core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                  eip8141.Transaction (core.convert.FromSame
+                  merkle40.Merkle40Error) residual
+            | core.ops.control_flow.ControlFlow.Break residual =>
+              core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                eip8141.Transaction (core.convert.FromSame
+                merkle40.Merkle40Error) residual
+  | core.ops.control_flow.ControlFlow.Break residual =>
+    core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+      eip8141.Transaction (core.convert.FromSame merkle40.Merkle40Error)
+      residual
+
+/-- [libssz_merkle::eip8141::decode_log]:
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 440:0-458:1
+    Visibility: public -/
+def eip8141.decode_log
+  (data : Slice Std.U8) :
+  Result (core.result.Result eip8141.Log merkle40.Merkle40Error)
+  := do
+  let r ← eip8141.check_ssz_len data
+  let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+  match cf with
+  | core.ops.control_flow.ControlFlow.Continue _ =>
+    let i := Slice.len data
+    if i < 28#usize
+    then ok (core.result.Result.Err merkle40.Merkle40Error.InvalidEncoding)
+    else
+      let off_topics ← eip8141.read_u32_le data 20#usize
+      let off_data ← eip8141.read_u32_le data 24#usize
+      if off_topics != 28#usize
+      then ok (core.result.Result.Err merkle40.Merkle40Error.InvalidEncoding)
+      else
+        if off_data < off_topics
+        then ok (core.result.Result.Err merkle40.Merkle40Error.InvalidEncoding)
+        else
+          let i1 := Slice.len data
+          if off_data > i1
+          then
+            ok (core.result.Result.Err merkle40.Merkle40Error.InvalidEncoding)
+          else
+            let address ← eip8141.read_bytes20 data 0#usize
+            let s ←
+              core.slice.index.Slice.index
+                (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) data
+                { start := off_topics, «end» := off_data }
+            let r1 ←
+              eip8141.decode_bytes32_list s (some eip8141.MAX_TOPICS_PER_LOG)
+            let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r1
+            match cf1 with
+            | core.ops.control_flow.ControlFlow.Continue val =>
+              let s1 ←
+                core.slice.index.Slice.index
+                  (core.slice.index.SliceIndexRangeFromUsizeSlice Std.U8) data
+                  { start := off_data }
+              let log_data ← eip8141.copy_bytes s1
+              ok (core.result.Result.Ok
+                { address, topics := val, data := log_data })
+            | core.ops.control_flow.ControlFlow.Break residual =>
+              core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                eip8141.Log (core.convert.FromSame merkle40.Merkle40Error)
+                residual
+  | core.ops.control_flow.ControlFlow.Break residual =>
+    core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+      eip8141.Log (core.convert.FromSame merkle40.Merkle40Error) residual
+
+/-- [libssz_merkle::eip8141::decode_basic_frame_receipt]: loop 0:
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 480:4-492:5
+    Visibility: public -/
+@[rust_loop]
+def eip8141.decode_basic_frame_receipt_loop
+  (logs_slice : Slice Std.U8) (log_offsets : alloc.vec.Vec Std.Usize)
+  (logs : alloc.vec.Vec eip8141.Log) (i : Std.Usize)
+  (err : Option merkle40.Merkle40Error) :
+  Result ((alloc.vec.Vec eip8141.Log) × (Option merkle40.Merkle40Error))
+  := do
+  let i1 := alloc.vec.Vec.len log_offsets
+  if i < i1
+  then
+    let b := core.option.Option.is_none err
+    if b
+    then
+      let start ←
+        alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize)
+          log_offsets i
+      let i2 ← i + 1#usize
+      let i3 := alloc.vec.Vec.len log_offsets
+      let «end» ←
+        if i2 < i3
+        then
+          alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize)
+            log_offsets i2
+        else ok (Slice.len logs_slice)
+      let s ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) logs_slice
+          { start, «end» }
+      let r ← eip8141.decode_log s
+      let (logs1, err1) ←
+        match r with
+        | core.result.Result.Ok l =>
+          do
+          let logs2 ← alloc.vec.Vec.push logs l
+          ok (logs2, err)
+        | core.result.Result.Err e => ok (logs, some e)
+      eip8141.decode_basic_frame_receipt_loop logs_slice log_offsets logs1 i2
+        err1
+    else ok (logs, err)
+  else ok (logs, err)
+partial_fixpoint
+
+/-- [libssz_merkle::eip8141::decode_basic_frame_receipt]:
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 461:0-501:1
+    Visibility: public -/
+def eip8141.decode_basic_frame_receipt
+  (data : Slice Std.U8) :
+  Result (core.result.Result eip8141.BasicFrameReceipt merkle40.Merkle40Error)
+  := do
+  let r ← eip8141.check_ssz_len data
+  let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+  match cf with
+  | core.ops.control_flow.ControlFlow.Continue _ =>
+    let i := Slice.len data
+    if i < 21#usize
+    then ok (core.result.Result.Err merkle40.Merkle40Error.InvalidEncoding)
+    else
+      let off_logs ← eip8141.read_u32_le data 17#usize
+      if off_logs != 21#usize
+      then ok (core.result.Result.Err merkle40.Merkle40Error.InvalidEncoding)
+      else
+        let i1 := Slice.len data
+        if off_logs > i1
+        then ok (core.result.Result.Err merkle40.Merkle40Error.InvalidEncoding)
+        else
+          let status ← Slice.index_usize data 0#usize
+          let i2 ← eip8141.read_u64_le data 1#usize
+          let i3 ← eip8141.read_u64_le data 9#usize
+          let logs_slice ←
+            core.slice.index.Slice.index
+              (core.slice.index.SliceIndexRangeFromUsizeSlice Std.U8) data
+              { start := off_logs }
+          let r1 ← eip8141.decode_var_list_offsets logs_slice
+          let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r1
+          match cf1 with
+          | core.ops.control_flow.ControlFlow.Continue val =>
+            let i4 := alloc.vec.Vec.len val
+            let logs := alloc.vec.Vec.with_capacity eip8141.Log i4
+            let (logs1, err) ←
+              eip8141.decode_basic_frame_receipt_loop logs_slice val logs
+                0#usize none
+            match err with
+            | none =>
+              ok (core.result.Result.Ok
+                {
+                  status,
+                  gas_used := { execution := i2, state := i3 },
+                  logs := logs1
+                })
+            | some e => ok (core.result.Result.Err e)
+          | core.ops.control_flow.ControlFlow.Break residual =>
+            core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+              eip8141.BasicFrameReceipt (core.convert.FromSame
+              merkle40.Merkle40Error) residual
+  | core.ops.control_flow.ControlFlow.Break residual =>
+    core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+      eip8141.BasicFrameReceipt (core.convert.FromSame merkle40.Merkle40Error)
+      residual
+
+/-- [libssz_merkle::eip8141::decode_frame_receipt]:
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 504:0-513:1
+    Visibility: public -/
+def eip8141.decode_frame_receipt
+  (data : Slice Std.U8) :
+  Result (core.result.Result eip8141.FrameReceipt merkle40.Merkle40Error)
+  := do
+  let b ← core.slice.Slice.is_empty data
+  if b
+  then ok (core.result.Result.Err merkle40.Merkle40Error.InvalidEncoding)
+  else
+    let i ← Slice.index_usize data 0#usize
+    if i != eip8141.UNION_SELECTOR_BASIC
+    then ok (core.result.Result.Err merkle40.Merkle40Error.InvalidSelector)
+    else
+      let s ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice Std.U8) data
+          { start := 1#usize }
+      let r ← eip8141.decode_basic_frame_receipt s
+      let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+      match cf with
+      | core.ops.control_flow.ControlFlow.Continue val =>
+        ok (core.result.Result.Ok (eip8141.FrameReceipt.Basic val))
+      | core.ops.control_flow.ControlFlow.Break residual =>
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+          eip8141.FrameReceipt (core.convert.FromSame merkle40.Merkle40Error)
+          residual
+
+/-- [libssz_merkle::eip8141::decode_frame_tx_receipt]: loop 0:
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 532:4-544:5
+    Visibility: public -/
+@[rust_loop]
+def eip8141.decode_frame_tx_receipt_loop
+  (rec_slice : Slice Std.U8) (rec_offsets : alloc.vec.Vec Std.Usize)
+  (frame_receipts : alloc.vec.Vec eip8141.FrameReceipt) (i : Std.Usize)
+  (err : Option merkle40.Merkle40Error) :
+  Result ((alloc.vec.Vec eip8141.FrameReceipt) × (Option
+    merkle40.Merkle40Error))
+  := do
+  let i1 := alloc.vec.Vec.len rec_offsets
+  if i < i1
+  then
+    let b := core.option.Option.is_none err
+    if b
+    then
+      let start ←
+        alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize)
+          rec_offsets i
+      let i2 ← i + 1#usize
+      let i3 := alloc.vec.Vec.len rec_offsets
+      let «end» ←
+        if i2 < i3
+        then
+          alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize)
+            rec_offsets i2
+        else ok (Slice.len rec_slice)
+      let s ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) rec_slice
+          { start, «end» }
+      let r ← eip8141.decode_frame_receipt s
+      let (frame_receipts1, err1) ←
+        match r with
+        | core.result.Result.Ok r1 =>
+          do
+          let frame_receipts2 ← alloc.vec.Vec.push frame_receipts r1
+          ok (frame_receipts2, err)
+        | core.result.Result.Err e => ok (frame_receipts, some e)
+      eip8141.decode_frame_tx_receipt_loop rec_slice rec_offsets
+        frame_receipts1 i2 err1
+    else ok (frame_receipts, err)
+  else ok (frame_receipts, err)
+partial_fixpoint
+
+/-- [libssz_merkle::eip8141::decode_frame_tx_receipt]:
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 516:0-553:1
+    Visibility: public -/
+def eip8141.decode_frame_tx_receipt
+  (data : Slice Std.U8) :
+  Result (core.result.Result eip8141.FrameTransactionReceipt
+    merkle40.Merkle40Error)
+  := do
+  let r ← eip8141.check_ssz_len data
+  let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+  match cf with
+  | core.ops.control_flow.ControlFlow.Continue _ =>
+    let i := Slice.len data
+    if i < 32#usize
+    then ok (core.result.Result.Err merkle40.Merkle40Error.InvalidEncoding)
+    else
+      let off_receipts ← eip8141.read_u32_le data 28#usize
+      if off_receipts != 32#usize
+      then ok (core.result.Result.Err merkle40.Merkle40Error.InvalidEncoding)
+      else
+        let i1 := Slice.len data
+        if off_receipts > i1
+        then ok (core.result.Result.Err merkle40.Merkle40Error.InvalidEncoding)
+        else
+          let cumulative_gas_used ← eip8141.read_u64_le data 0#usize
+          let payer ← eip8141.read_bytes20 data 8#usize
+          let rec_slice ←
+            core.slice.index.Slice.index
+              (core.slice.index.SliceIndexRangeFromUsizeSlice Std.U8) data
+              { start := off_receipts }
+          let r1 ← eip8141.decode_var_list_offsets rec_slice
+          let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r1
+          match cf1 with
+          | core.ops.control_flow.ControlFlow.Continue val =>
+            let i2 := alloc.vec.Vec.len val
+            let frame_receipts :=
+              alloc.vec.Vec.with_capacity eip8141.FrameReceipt i2
+            let (frame_receipts1, err) ←
+              eip8141.decode_frame_tx_receipt_loop rec_slice val frame_receipts
+                0#usize none
+            match err with
+            | none =>
+              ok (core.result.Result.Ok
+                { cumulative_gas_used, payer, frame_receipts := frame_receipts1
+                })
+            | some e => ok (core.result.Result.Err e)
+          | core.ops.control_flow.ControlFlow.Break residual =>
+            core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+              eip8141.FrameTransactionReceipt (core.convert.FromSame
+              merkle40.Merkle40Error) residual
+  | core.ops.control_flow.ControlFlow.Break residual =>
+    core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+      eip8141.FrameTransactionReceipt (core.convert.FromSame
+      merkle40.Merkle40Error) residual
+
+/-- [libssz_merkle::eip8141::decode_receipt]:
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 556:0-565:1
+    Visibility: public -/
+def eip8141.decode_receipt
+  (data : Slice Std.U8) :
+  Result (core.result.Result eip8141.Receipt merkle40.Merkle40Error)
+  := do
+  let b ← core.slice.Slice.is_empty data
+  if b
+  then ok (core.result.Result.Err merkle40.Merkle40Error.InvalidEncoding)
+  else
+    let i ← Slice.index_usize data 0#usize
+    if i != eip8141.UNION_SELECTOR_BASIC
+    then ok (core.result.Result.Err merkle40.Merkle40Error.InvalidSelector)
+    else
+      let s ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice Std.U8) data
+          { start := 1#usize }
+      let r ← eip8141.decode_frame_tx_receipt s
+      let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+      match cf with
+      | core.ops.control_flow.ControlFlow.Continue val =>
+        ok (core.result.Result.Ok (eip8141.Receipt.FrameTx val))
+      | core.ops.control_flow.ControlFlow.Break residual =>
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+          eip8141.Receipt (core.convert.FromSame merkle40.Merkle40Error)
+          residual
+
+/-- [libssz_merkle::merkle40::{impl libssz_merkle::merkle40::HashTreeRoot40 for u64}::hash_tree_root_40]: loop 0:
+    Source: 'crates/ssz-merkle/src/merkle40.rs', lines 501:8-504:9
+    Visibility: public -/
+@[rust_loop]
+def U64.Insts.Libssz_merkleMerkle40HashTreeRoot40.hash_tree_root_40_loop
+  (node : Array Std.U8 40#usize) (le : Array Std.U8 8#usize) (i : Std.Usize) :
+  Result (Array Std.U8 40#usize)
+  := do
+  if i < 8#usize
+  then
+    let i1 ← Array.index_usize le i
+    let a ← Array.update node i i1
+    let i2 ← i + 1#usize
+    U64.Insts.Libssz_merkleMerkle40HashTreeRoot40.hash_tree_root_40_loop a le
+      i2
+  else ok node
+partial_fixpoint
+
+/-- [libssz_merkle::merkle40::{impl libssz_merkle::merkle40::HashTreeRoot40 for u64}::hash_tree_root_40]:
+    Source: 'crates/ssz-merkle/src/merkle40.rs', lines 497:4-506:5
+    Visibility: public -/
+def U64.Insts.Libssz_merkleMerkle40HashTreeRoot40.hash_tree_root_40
+  {H : Type _} (MerkleHasher40Inst : merkle40.MerkleHasher40 H)
+  (self : Std.U64) (_hasher : H) (_mode : merkle40.PackingMode40) :
+  Result (Array Std.U8 40#usize)
+  := do
+  let node := Array.repeat 40#usize 0#u8
+  let le ← lift (core.num.U64.to_le_bytes self)
+  U64.Insts.Libssz_merkleMerkle40HashTreeRoot40.hash_tree_root_40_loop node le
+    0#usize
+
+/-- [libssz_merkle::merkle40::active_fields_word_40]: loop 0:
+    Source: 'crates/ssz-merkle/src/merkle40.rs', lines 399:4-404:5
+    Visibility: public -/
+@[rust_loop]
+def merkle40.active_fields_word_40_loop
+  (active_fields : Slice Bool) (node : Array Std.U8 40#usize) (i : Std.Usize) :
+  Result (Array Std.U8 40#usize)
+  := do
+  let i1 := Slice.len active_fields
+  if i < i1
+  then
+    let b ← Slice.index_usize active_fields i
+    let node1 ←
+      if b
+      then
+        do
+        let i2 ← i % 8#usize
+        let i3 ← 1#u8 <<< i2
+        let i4 ← i / 8#usize
+        let i5 ← Array.index_usize node i4
+        let i6 ← lift (i5 ||| i3)
+        Array.update node i4 i6
+      else ok node
+    let i2 ← i + 1#usize
+    merkle40.active_fields_word_40_loop active_fields node1 i2
+  else ok node
+partial_fixpoint
+
+/-- [libssz_merkle::merkle40::active_fields_word_40]:
+    Source: 'crates/ssz-merkle/src/merkle40.rs', lines 390:0-406:1
+    Visibility: public -/
+def merkle40.active_fields_word_40
+  (active_fields : Slice Bool) :
+  Result (core.result.Result (Array Std.U8 40#usize) merkle40.Merkle40Error)
+  := do
+  let b ← core.slice.Slice.is_empty active_fields
+  if b
+  then ok (core.result.Result.Err merkle40.Merkle40Error.InvalidActiveFields)
+  else
+    let i := Slice.len active_fields
+    if i > 256#usize
+    then ok (core.result.Result.Err merkle40.Merkle40Error.InvalidActiveFields)
+    else
+      let i1 := Slice.len active_fields
+      let i2 ← i1 - 1#usize
+      let b1 ← Slice.index_usize active_fields i2
+      if b1
+      then
+        let node := Array.repeat 40#usize 0#u8
+        let node1 ←
+          merkle40.active_fields_word_40_loop active_fields node 0#usize
+        ok (core.result.Result.Ok node1)
+      else
+        ok (core.result.Result.Err merkle40.Merkle40Error.InvalidActiveFields)
+
+/-- [libssz_merkle::merkle40::mix_in_active_fields_40]:
+    Source: 'crates/ssz-merkle/src/merkle40.rs', lines 409:0-416:1
+    Visibility: public -/
+def merkle40.mix_in_active_fields_40
+  {H : Type _} (MerkleHasher40Inst : merkle40.MerkleHasher40 H) (hasher : H)
+  (root : Array Std.U8 40#usize) (active_fields : Slice Bool) :
+  Result (core.result.Result (Array Std.U8 40#usize) merkle40.Merkle40Error)
+  := do
+  let r ← merkle40.active_fields_word_40 active_fields
+  let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+  match cf with
+  | core.ops.control_flow.ControlFlow.Continue val =>
+    let a ← MerkleHasher40Inst.hash_pair_40 hasher root val
+    ok (core.result.Result.Ok a)
+  | core.ops.control_flow.ControlFlow.Break residual =>
+    core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+      (Array Std.U8 40#usize) (core.convert.FromSame merkle40.Merkle40Error)
+      residual
+
+/-- [libssz_merkle::merkle40::ceil_log2_40]:
+    Source: 'crates/ssz-merkle/src/merkle40.rs', lines 221:0-227:1
+    Visibility: public -/
+def merkle40.ceil_log2_40 (count : Std.Usize) : Result Std.Usize := do
+  if count <= 1#usize
+  then ok 0#usize
+  else
+    let i ← count - 1#usize
+    let i1 ← lift (UScalar.cast .U64 i)
+    let i2 ← lift (core.num.U64.leading_zeros i1)
+    let i3 ← 64#u32 - i2
+    ok (UScalar.cast .Usize i3)
+
+/-- [libssz_merkle::merkle40::virtual_root_40]: loop 0:
+    Source: 'crates/ssz-merkle/src/merkle40.rs', lines 250:4-254:5 -/
+@[rust_loop]
+def merkle40.virtual_root_40_loop
+  {H : Type _} (MerkleHasher40Inst : merkle40.MerkleHasher40 H) (hasher : H)
+  (root : Array Std.U8 40#usize) (depth : Std.Usize) (level : Std.Usize) :
+  Result (Array Std.U8 40#usize)
+  := do
+  if level < depth
+  then
+    let z ← MerkleHasher40Inst.zero_hash_40 hasher level
+    let root1 ← MerkleHasher40Inst.hash_pair_40 hasher root z
+    let level1 ← level + 1#usize
+    merkle40.virtual_root_40_loop MerkleHasher40Inst hasher root1 depth level1
+  else ok root
+partial_fixpoint
+
+/-- [libssz_merkle::merkle40::virtual_root_40]:
+    Source: 'crates/ssz-merkle/src/merkle40.rs', lines 243:0-256:1 -/
+def merkle40.virtual_root_40
+  {H : Type _} (MerkleHasher40Inst : merkle40.MerkleHasher40 H) (hasher : H)
+  (root : Array Std.U8 40#usize) (len : Std.Usize) (depth : Std.Usize) :
+  Result (Array Std.U8 40#usize)
+  := do
+  let level ← merkle40.ceil_log2_40 len
+  merkle40.virtual_root_40_loop MerkleHasher40Inst hasher root depth level
+
+/-- [libssz_merkle::merkle40::layer_in_place_40]: loop 0:
+    Source: 'crates/ssz-merkle/src/merkle40.rs', lines 77:4-81:5
+    Visibility: public -/
+@[rust_loop]
+def merkle40.layer_in_place_40_loop
+  {H : Type _} (MerkleHasher40Inst : merkle40.MerkleHasher40 H) (hasher : H)
+  (nodes : Slice (Array Std.U8 40#usize)) (pairs : Std.Usize) (k : Std.Usize) :
+  Result (Slice (Array Std.U8 40#usize))
+  := do
+  if k < pairs
+  then
+    let i ← 2#usize * k
+    let a ← Slice.index_usize nodes i
+    let i1 ← i + 1#usize
+    let a1 ← Slice.index_usize nodes i1
+    let parent ← MerkleHasher40Inst.hash_pair_40 hasher a a1
+    let s ← Slice.update nodes k parent
+    let k1 ← k + 1#usize
+    merkle40.layer_in_place_40_loop MerkleHasher40Inst hasher s pairs k1
+  else ok nodes
+partial_fixpoint
+
+/-- [libssz_merkle::merkle40::layer_in_place_40]:
+    Source: 'crates/ssz-merkle/src/merkle40.rs', lines 70:0-86:1
+    Visibility: public -/
+def merkle40.layer_in_place_40
+  {H : Type _} (MerkleHasher40Inst : merkle40.MerkleHasher40 H) (hasher : H)
+  (nodes : Slice (Array Std.U8 40#usize)) (zero : Array Std.U8 40#usize) :
+  Result (Slice (Array Std.U8 40#usize))
+  := do
+  let i := Slice.len nodes
+  let pairs ← i / 2#usize
+  let nodes1 ←
+    merkle40.layer_in_place_40_loop MerkleHasher40Inst hasher nodes pairs
+      0#usize
+  let i1 := Slice.len nodes1
+  let i2 ← i1 % 2#usize
+  if i2 = 1#usize
+  then
+    let i3 ← 2#usize * pairs
+    let a ← Slice.index_usize nodes1 i3
+    let parent ← MerkleHasher40Inst.hash_pair_40 hasher a zero
+    Slice.update nodes1 pairs parent
+  else ok nodes1
+
+/-- [libssz_merkle::merkle40::real_root_40]: loop 0:
+    Source: 'crates/ssz-merkle/src/merkle40.rs', lines 232:4-237:5 -/
+@[rust_loop]
+def merkle40.real_root_40_loop
+  {H : Type _} (MerkleHasher40Inst : merkle40.MerkleHasher40 H) (hasher : H)
+  (nodes : Slice (Array Std.U8 40#usize)) (level : Std.Usize) (len : Std.Usize)
+  :
+  Result (Slice (Array Std.U8 40#usize))
+  := do
+  if len > 1#usize
+  then
+    let z ← MerkleHasher40Inst.zero_hash_40 hasher level
+    let (s, index_mut_back) ←
+      core.slice.index.Slice.index_mut
+        (core.slice.index.SliceIndexRangeToUsizeSlice (Array Std.U8 40#usize))
+        nodes { «end» := len }
+    let s1 ← merkle40.layer_in_place_40 MerkleHasher40Inst hasher s z
+    let len1 ← core.num.Usize.div_ceil len 2#usize
+    let level1 ← level + 1#usize
+    let nodes1 := index_mut_back s1
+    merkle40.real_root_40_loop MerkleHasher40Inst hasher nodes1 level1 len1
+  else ok nodes
+partial_fixpoint
+
+/-- [libssz_merkle::merkle40::real_root_40]:
+    Source: 'crates/ssz-merkle/src/merkle40.rs', lines 230:0-239:1 -/
+def merkle40.real_root_40
+  {H : Type _} (MerkleHasher40Inst : merkle40.MerkleHasher40 H) (hasher : H)
+  (nodes : Slice (Array Std.U8 40#usize)) (level : Std.Usize) :
+  Result ((Array Std.U8 40#usize) × (Slice (Array Std.U8 40#usize)))
+  := do
+  let len := Slice.len nodes
+  let nodes1 ←
+    merkle40.real_root_40_loop MerkleHasher40Inst hasher nodes level len
+  let a ← Slice.index_usize nodes1 0#usize
+  ok (a, nodes1)
+
+/-- [libssz_merkle::merkle40::merkleize_40]:
+    Source: 'crates/ssz-merkle/src/merkle40.rs', lines 284:0-308:1
+    Visibility: public -/
+def merkle40.merkleize_40
+  {H : Type _} (MerkleHasher40Inst : merkle40.MerkleHasher40 H) (hasher : H)
+  (chunks : Slice (Array Std.U8 40#usize)) (limit : Option Std.Usize) :
+  Result (core.result.Result (Array Std.U8 40#usize) merkle40.Merkle40Error)
+  := do
+  match limit with
+  | none =>
+    let count := Slice.len chunks
+    let depth ← merkle40.ceil_log2_40 count
+    let b ← core.slice.Slice.is_empty chunks
+    if b
+    then
+      let a ← MerkleHasher40Inst.zero_hash_40 hasher depth
+      ok (core.result.Result.Ok a)
+    else
+      let i := Slice.len chunks
+      if i = 1#usize
+      then
+        let a ← Slice.index_usize chunks 0#usize
+        let a1 ←
+          merkle40.virtual_root_40 MerkleHasher40Inst hasher a 1#usize depth
+        ok (core.result.Result.Ok a1)
+      else
+        let buf ←
+          alloc.slice.Slice.to_vec (core.clone.CloneArray 40#usize
+            core.clone.CloneU8) chunks
+        let (s, _) ← lift (alloc.vec.Vec.deref_mut buf)
+        let (root, _) ←
+          merkle40.real_root_40 MerkleHasher40Inst hasher s 0#usize
+        let i1 := Slice.len chunks
+        let a ←
+          merkle40.virtual_root_40 MerkleHasher40Inst hasher root i1 depth
+        ok (core.result.Result.Ok a)
+  | some l =>
+    let i := Slice.len chunks
+    if i > l
+    then
+      ok (core.result.Result.Err merkle40.Merkle40Error.ChunkCountExceedsLimit)
+    else
+      let depth ← merkle40.ceil_log2_40 l
+      let b ← core.slice.Slice.is_empty chunks
+      if b
+      then
+        let a ← MerkleHasher40Inst.zero_hash_40 hasher depth
+        ok (core.result.Result.Ok a)
+      else
+        let i1 := Slice.len chunks
+        if i1 = 1#usize
+        then
+          let a ← Slice.index_usize chunks 0#usize
+          let a1 ←
+            merkle40.virtual_root_40 MerkleHasher40Inst hasher a 1#usize depth
+          ok (core.result.Result.Ok a1)
+        else
+          let buf ←
+            alloc.slice.Slice.to_vec (core.clone.CloneArray 40#usize
+              core.clone.CloneU8) chunks
+          let (s, _) ← lift (alloc.vec.Vec.deref_mut buf)
+          let (root, _) ←
+            merkle40.real_root_40 MerkleHasher40Inst hasher s 0#usize
+          let i2 := Slice.len chunks
+          let a ←
+            merkle40.virtual_root_40 MerkleHasher40Inst hasher root i2 depth
+          ok (core.result.Result.Ok a)
+
+/-- [libssz_merkle::merkle40::ZERO_NODE_40]
+    Source: 'crates/ssz-merkle/src/merkle40.rs', lines 25:0-25:43
+    Visibility: public -/
+@[global_simps, irreducible]
+def merkle40.ZERO_NODE_40 : Array Std.U8 40#usize := Array.repeat 40#usize 0#u8
+
+/-- [libssz_merkle::merkle40::merkleize_progressive_inner_40]:
+    Source: 'crates/ssz-merkle/src/merkle40.rs', lines 320:0-343:1 -/
+def merkle40.merkleize_progressive_inner_40
+  {H : Type _} (MerkleHasher40Inst : merkle40.MerkleHasher40 H) (hasher : H)
+  (chunks : Slice (Array Std.U8 40#usize)) (num_leaves : Std.Usize) :
+  Result (Array Std.U8 40#usize)
+  := do
+  let b ← core.slice.Slice.is_empty chunks
+  if b
+  then ok merkle40.ZERO_NODE_40
+  else
+    let i := Slice.len chunks
+    let take ←
+      if num_leaves < i
+      then ok num_leaves
+      else ok (Slice.len chunks)
+    let s ←
+      core.slice.index.Slice.index
+        (core.slice.index.SliceIndexRangeToUsizeSlice (Array Std.U8 40#usize))
+        chunks { «end» := take }
+    let r ←
+      merkle40.merkleize_40 MerkleHasher40Inst hasher s (some num_leaves)
+    let subtree ←
+      match r with
+      | core.result.Result.Ok r1 => ok r1
+      | core.result.Result.Err _ => ok merkle40.ZERO_NODE_40
+    let i1 := Slice.len chunks
+    let rest ←
+      if take = i1
+      then ok merkle40.ZERO_NODE_40
+      else
+        do
+        let s1 ←
+          core.slice.index.Slice.index
+            (core.slice.index.SliceIndexRangeFromUsizeSlice (Array Std.U8
+            40#usize)) chunks { start := take }
+        let i2 ← num_leaves * 4#usize
+        merkle40.merkleize_progressive_inner_40 MerkleHasher40Inst hasher s1 i2
+    MerkleHasher40Inst.hash_pair_40 hasher subtree rest
+partial_fixpoint
+
+/-- [libssz_merkle::merkle40::merkleize_progressive_40]:
+    Source: 'crates/ssz-merkle/src/merkle40.rs', lines 315:0-317:1
+    Visibility: public -/
+def merkle40.merkleize_progressive_40
+  {H : Type _} (MerkleHasher40Inst : merkle40.MerkleHasher40 H) (hasher : H)
+  (chunks : Slice (Array Std.U8 40#usize)) :
+  Result (Array Std.U8 40#usize)
+  := do
+  merkle40.merkleize_progressive_inner_40 MerkleHasher40Inst hasher chunks
+    1#usize
+
+/-- [libssz_merkle::eip8141::frame_gas_amounts_root_40]:
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 572:0-583:1
+    Visibility: public -/
+def eip8141.frame_gas_amounts_root_40
+  {H : Type _} (merkle40MerkleHasher40Inst : merkle40.MerkleHasher40 H)
+  (hasher : H) (mode : merkle40.PackingMode40) (gas : eip8141.FrameGasAmounts)
+  :
+  Result (core.result.Result (Array Std.U8 40#usize) merkle40.Merkle40Error)
+  := do
+  let a ←
+    U64.Insts.Libssz_merkleMerkle40HashTreeRoot40.hash_tree_root_40
+      merkle40MerkleHasher40Inst gas.execution hasher mode
+  let a1 ←
+    U64.Insts.Libssz_merkleMerkle40HashTreeRoot40.hash_tree_root_40
+      merkle40MerkleHasher40Inst gas.state hasher mode
+  let s ← lift (Array.to_slice (Array.make 2#usize [ a, a1 ]))
+  let root ←
+    merkle40.merkleize_progressive_40 merkle40MerkleHasher40Inst hasher s
+  let a2 := Array.repeat 2#usize true
+  let s1 ← lift (Array.to_slice a2)
+  merkle40.mix_in_active_fields_40 merkle40MerkleHasher40Inst hasher root s1
+
+/-- [libssz_merkle::merkle40::length_word_40]: loop 0:
+    Source: 'crates/ssz-merkle/src/merkle40.rs', lines 351:4-354:5
+    Visibility: public -/
+@[rust_loop]
+def merkle40.length_word_40_loop
+  (node : Array Std.U8 40#usize) (le : Array Std.U8 8#usize) (i : Std.Usize) :
+  Result (Array Std.U8 40#usize)
+  := do
+  if i < 8#usize
+  then
+    let i1 ← Array.index_usize le i
+    let a ← Array.update node i i1
+    let i2 ← i + 1#usize
+    merkle40.length_word_40_loop a le i2
+  else ok node
+partial_fixpoint
+
+/-- [libssz_merkle::merkle40::length_word_40]:
+    Source: 'crates/ssz-merkle/src/merkle40.rs', lines 347:0-356:1
+    Visibility: public -/
+def merkle40.length_word_40
+  (length : Std.Usize) : Result (Array Std.U8 40#usize) := do
+  let node := Array.repeat 40#usize 0#u8
+  let i ← lift (UScalar.cast .U64 length)
+  let le ← lift (core.num.U64.to_le_bytes i)
+  merkle40.length_word_40_loop node le 0#usize
+
+/-- [libssz_merkle::merkle40::mix_in_length_40]:
+    Source: 'crates/ssz-merkle/src/merkle40.rs', lines 360:0-363:1
+    Visibility: public -/
+def merkle40.mix_in_length_40
+  {H : Type _} (MerkleHasher40Inst : merkle40.MerkleHasher40 H) (hasher : H)
+  (root : Array Std.U8 40#usize) (length : Std.Usize) :
+  Result (Array Std.U8 40#usize)
+  := do
+  let word ← merkle40.length_word_40 length
+  MerkleHasher40Inst.hash_pair_40 hasher root word
+
+/-- [libssz_merkle::merkle40::pack_packed40]: loop 1:
+    Source: 'crates/ssz-merkle/src/merkle40.rs', lines 188:8-191:9
+    Visibility: public -/
+@[rust_loop]
+def merkle40.pack_packed40_loop0_loop0
+  (values : Slice Std.U8) (start : Std.Usize) (take : Std.Usize)
+  (node : Array Std.U8 40#usize) (j : Std.Usize) :
+  Result (Array Std.U8 40#usize)
+  := do
+  if j < take
+  then
+    let i ← start + j
+    let i1 ← Slice.index_usize values i
+    let a ← Array.update node j i1
+    let j1 ← j + 1#usize
+    merkle40.pack_packed40_loop0_loop0 values start take a j1
+  else ok node
+partial_fixpoint
+
+/-- [libssz_merkle::merkle40::pack_packed40]: loop 0:
+    Source: 'crates/ssz-merkle/src/merkle40.rs', lines 182:4-194:5
+    Visibility: public -/
+@[rust_loop]
+def merkle40.pack_packed40_loop0
+  (values : Slice Std.U8) (count : Std.Usize)
+  (chunks : alloc.vec.Vec (Array Std.U8 40#usize)) (idx : Std.Usize) :
+  Result (alloc.vec.Vec (Array Std.U8 40#usize))
+  := do
+  if idx < count
+  then
+    let start ← idx * 40#usize
+    let i := Slice.len values
+    let rem ← i - start
+    let take ← if rem < 40#usize
+                 then ok rem
+                 else ok 40#usize
+    let node := Array.repeat 40#usize 0#u8
+    let node1 ←
+      merkle40.pack_packed40_loop0_loop0 values start take node 0#usize
+    let chunks1 ← alloc.vec.Vec.push chunks node1
+    let idx1 ← idx + 1#usize
+    merkle40.pack_packed40_loop0 values count chunks1 idx1
+  else ok chunks
+partial_fixpoint
+
+/-- [libssz_merkle::merkle40::pack_packed40]:
+    Source: 'crates/ssz-merkle/src/merkle40.rs', lines 178:0-196:1
+    Visibility: public -/
+def merkle40.pack_packed40
+  (values : Slice Std.U8) :
+  Result (alloc.vec.Vec (Array Std.U8 40#usize))
+  := do
+  let i := Slice.len values
+  let count ← core.num.Usize.div_ceil i 40#usize
+  let chunks := alloc.vec.Vec.with_capacity (Array Std.U8 40#usize) count
+  merkle40.pack_packed40_loop0 values count chunks 0#usize
+
+/-- [libssz_merkle::merkle40::pack_padded32_40]: loop 1:
+    Source: 'crates/ssz-merkle/src/merkle40.rs', lines 165:8-168:9
+    Visibility: public -/
+@[rust_loop]
+def merkle40.pack_padded32_40_loop0_loop0
+  (values : Slice Std.U8) (start : Std.Usize) (take : Std.Usize)
+  (node : Array Std.U8 40#usize) (j : Std.Usize) :
+  Result (Array Std.U8 40#usize)
+  := do
+  if j < take
+  then
+    let i ← start + j
+    let i1 ← Slice.index_usize values i
+    let a ← Array.update node j i1
+    let j1 ← j + 1#usize
+    merkle40.pack_padded32_40_loop0_loop0 values start take a j1
+  else ok node
+partial_fixpoint
+
+/-- [libssz_merkle::merkle40::pack_padded32_40]: loop 0:
+    Source: 'crates/ssz-merkle/src/merkle40.rs', lines 159:4-171:5
+    Visibility: public -/
+@[rust_loop]
+def merkle40.pack_padded32_40_loop0
+  (values : Slice Std.U8) (count : Std.Usize)
+  (chunks : alloc.vec.Vec (Array Std.U8 40#usize)) (idx : Std.Usize) :
+  Result (alloc.vec.Vec (Array Std.U8 40#usize))
+  := do
+  if idx < count
+  then
+    let start ← idx * 32#usize
+    let i := Slice.len values
+    let rem ← i - start
+    let take ← if rem < 32#usize
+                 then ok rem
+                 else ok 32#usize
+    let node := Array.repeat 40#usize 0#u8
+    let node1 ←
+      merkle40.pack_padded32_40_loop0_loop0 values start take node 0#usize
+    let chunks1 ← alloc.vec.Vec.push chunks node1
+    let idx1 ← idx + 1#usize
+    merkle40.pack_padded32_40_loop0 values count chunks1 idx1
+  else ok chunks
+partial_fixpoint
+
+/-- [libssz_merkle::merkle40::pack_padded32_40]:
+    Source: 'crates/ssz-merkle/src/merkle40.rs', lines 155:0-173:1
+    Visibility: public -/
+def merkle40.pack_padded32_40
+  (values : Slice Std.U8) :
+  Result (alloc.vec.Vec (Array Std.U8 40#usize))
+  := do
+  let i := Slice.len values
+  let count ← core.num.Usize.div_ceil i 32#usize
+  let chunks := alloc.vec.Vec.with_capacity (Array Std.U8 40#usize) count
+  merkle40.pack_padded32_40_loop0 values count chunks 0#usize
+
+/-- [libssz_merkle::merkle40::pack_40]:
+    Source: 'crates/ssz-merkle/src/merkle40.rs', lines 200:0-205:1
+    Visibility: public -/
+def merkle40.pack_40
+  (mode : merkle40.PackingMode40) (values : Slice Std.U8) :
+  Result (alloc.vec.Vec (Array Std.U8 40#usize))
+  := do
+  match mode with
+  | merkle40.PackingMode40.Padded32 => merkle40.pack_padded32_40 values
+  | merkle40.PackingMode40.Packed40 => merkle40.pack_packed40 values
+
+/-- [libssz_merkle::merkle40::progressive_byte_list_root_40]:
+    Source: 'crates/ssz-merkle/src/merkle40.rs', lines 563:0-571:1
+    Visibility: public -/
+def merkle40.progressive_byte_list_root_40
+  {H : Type _} (MerkleHasher40Inst : merkle40.MerkleHasher40 H) (hasher : H)
+  (mode : merkle40.PackingMode40) (data : Slice Std.U8) :
+  Result (Array Std.U8 40#usize)
+  := do
+  let chunks ← merkle40.pack_40 mode data
+  let s := alloc.vec.Vec.deref chunks
+  let root ← merkle40.merkleize_progressive_40 MerkleHasher40Inst hasher s
+  let i := Slice.len data
+  merkle40.mix_in_length_40 MerkleHasher40Inst hasher root i
+
+/-- [libssz_merkle::merkle40::{impl libssz_merkle::merkle40::HashTreeRoot40 for [u8; N]}::hash_tree_root_40]:
+    Source: 'crates/ssz-merkle/src/merkle40.rs', lines 547:4-553:5
+    Visibility: public -/
+def ArrayU8N.Insts.Libssz_merkleMerkle40HashTreeRoot40.hash_tree_root_40
+  {H : Type _} {N : Std.Usize} (MerkleHasher40Inst : merkle40.MerkleHasher40 H)
+  (self : Array Std.U8 N) (hasher : H) (mode : merkle40.PackingMode40) :
+  Result (Array Std.U8 40#usize)
+  := do
+  let s ← lift (Array.to_slice self)
+  let chunks ← merkle40.pack_40 mode s
+  let s1 := alloc.vec.Vec.deref chunks
+  let r ← merkle40.merkleize_40 MerkleHasher40Inst hasher s1 none
+  match r with
+  | core.result.Result.Ok r1 => ok r1
+  | core.result.Result.Err _ => ok merkle40.ZERO_NODE_40
+
+/-- [libssz_merkle::merkle40::lift_chunk_32_to_40]: loop 0:
+    Source: 'crates/ssz-merkle/src/merkle40.rs', lines 129:4-132:5
+    Visibility: public -/
+@[rust_loop]
+def merkle40.lift_chunk_32_to_40_loop
+  (chunk32 : Array Std.U8 32#usize) (out : Array Std.U8 40#usize)
+  (i : Std.Usize) :
+  Result (Array Std.U8 40#usize)
+  := do
+  if i < 32#usize
+  then
+    let i1 ← Array.index_usize chunk32 i
+    let a ← Array.update out i i1
+    let i2 ← i + 1#usize
+    merkle40.lift_chunk_32_to_40_loop chunk32 a i2
+  else ok out
+partial_fixpoint
+
+/-- [libssz_merkle::merkle40::lift_chunk_32_to_40]:
+    Source: 'crates/ssz-merkle/src/merkle40.rs', lines 126:0-134:1
+    Visibility: public -/
+def merkle40.lift_chunk_32_to_40
+  (chunk32 : Array Std.U8 32#usize) : Result (Array Std.U8 40#usize) := do
+  let out := Array.repeat 40#usize 0#u8
+  merkle40.lift_chunk_32_to_40_loop chunk32 out 0#usize
+
+/-- [libssz_merkle::merkle40::{impl libssz_merkle::merkle40::HashTreeRoot40 for libssz_merkle::merkle40::Uint256}::hash_tree_root_40]:
+    Source: 'crates/ssz-merkle/src/merkle40.rs', lines 535:4-537:5
+    Visibility: public -/
+def
+  merkle40.Uint256.Insts.Libssz_merkleMerkle40HashTreeRoot40.hash_tree_root_40
+  {H : Type _} (MerkleHasher40Inst : merkle40.MerkleHasher40 H)
+  (self : merkle40.Uint256) (_hasher : H) (_mode : merkle40.PackingMode40) :
+  Result (Array Std.U8 40#usize)
+  := do
+  merkle40.lift_chunk_32_to_40 self
+
+/-- [libssz_merkle::merkle40::{impl libssz_merkle::merkle40::HashTreeRoot40 for u8}::hash_tree_root_40]:
+    Source: 'crates/ssz-merkle/src/merkle40.rs', lines 448:4-452:5
+    Visibility: public -/
+def U8.Insts.Libssz_merkleMerkle40HashTreeRoot40.hash_tree_root_40
+  {H : Type _} (MerkleHasher40Inst : merkle40.MerkleHasher40 H) (self : Std.U8)
+  (_hasher : H) (_mode : merkle40.PackingMode40) :
+  Result (Array Std.U8 40#usize)
+  := do
+  let node := Array.repeat 40#usize 0#u8
+  Array.update node 0#usize self
+
+/-- [libssz_merkle::eip8141::basic_frame_root_40]:
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 586:0-601:1
+    Visibility: public -/
+def eip8141.basic_frame_root_40
+  {H : Type _} (merkle40MerkleHasher40Inst : merkle40.MerkleHasher40 H)
+  (hasher : H) (mode : merkle40.PackingMode40) (frame : eip8141.BasicFrame) :
+  Result (core.result.Result (Array Std.U8 40#usize) merkle40.Merkle40Error)
+  := do
+  let a ←
+    U8.Insts.Libssz_merkleMerkle40HashTreeRoot40.hash_tree_root_40
+      merkle40MerkleHasher40Inst frame.mode hasher mode
+  let a1 ←
+    U8.Insts.Libssz_merkleMerkle40HashTreeRoot40.hash_tree_root_40
+      merkle40MerkleHasher40Inst frame.flags hasher mode
+  let a2 ←
+    ArrayU8N.Insts.Libssz_merkleMerkle40HashTreeRoot40.hash_tree_root_40
+      merkle40MerkleHasher40Inst frame.target hasher mode
+  let r ←
+    eip8141.frame_gas_amounts_root_40 merkle40MerkleHasher40Inst hasher mode
+      frame.limits
+  let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+  match cf with
+  | core.ops.control_flow.ControlFlow.Continue val =>
+    let a3 ←
+      merkle40.Uint256.Insts.Libssz_merkleMerkle40HashTreeRoot40.hash_tree_root_40
+        merkle40MerkleHasher40Inst frame.value hasher mode
+    let s := alloc.vec.Vec.deref frame.data
+    let a4 ←
+      merkle40.progressive_byte_list_root_40 merkle40MerkleHasher40Inst hasher
+        mode s
+    let s1 ←
+      lift (Array.to_slice (Array.make 6#usize [ a, a1, a2, val, a3, a4 ]))
+    let root ←
+      merkle40.merkleize_progressive_40 merkle40MerkleHasher40Inst hasher s1
+    let a5 := Array.repeat 6#usize true
+    let s2 ← lift (Array.to_slice a5)
+    merkle40.mix_in_active_fields_40 merkle40MerkleHasher40Inst hasher root s2
+  | core.ops.control_flow.ControlFlow.Break residual =>
+    core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+      (Array Std.U8 40#usize) (core.convert.FromSame merkle40.Merkle40Error)
+      residual
+
+/-- [libssz_merkle::merkle40::selector_word_40]:
+    Source: 'crates/ssz-merkle/src/merkle40.rs', lines 367:0-374:1
+    Visibility: public -/
+def merkle40.selector_word_40
+  (selector : Std.U8) :
+  Result (core.result.Result (Array Std.U8 40#usize) merkle40.Merkle40Error)
+  := do
+  if selector = 0#u8
+  then ok (core.result.Result.Err merkle40.Merkle40Error.InvalidSelector)
+  else
+    if selector > 127#u8
+    then ok (core.result.Result.Err merkle40.Merkle40Error.InvalidSelector)
+    else
+      let node := Array.repeat 40#usize 0#u8
+      let node1 ← Array.update node 0#usize selector
+      ok (core.result.Result.Ok node1)
+
+/-- [libssz_merkle::merkle40::mix_in_selector_40]:
+    Source: 'crates/ssz-merkle/src/merkle40.rs', lines 378:0-385:1
+    Visibility: public -/
+def merkle40.mix_in_selector_40
+  {H : Type _} (MerkleHasher40Inst : merkle40.MerkleHasher40 H) (hasher : H)
+  (root : Array Std.U8 40#usize) (selector : Std.U8) :
+  Result (core.result.Result (Array Std.U8 40#usize) merkle40.Merkle40Error)
+  := do
+  let r ← merkle40.selector_word_40 selector
+  let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+  match cf with
+  | core.ops.control_flow.ControlFlow.Continue val =>
+    let a ← MerkleHasher40Inst.hash_pair_40 hasher root val
+    ok (core.result.Result.Ok a)
+  | core.ops.control_flow.ControlFlow.Break residual =>
+    core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+      (Array Std.U8 40#usize) (core.convert.FromSame merkle40.Merkle40Error)
+      residual
+
+/-- [libssz_merkle::eip8141::frame_root_40]:
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 604:0-615:1
+    Visibility: public -/
+def eip8141.frame_root_40
+  {H : Type _} (merkle40MerkleHasher40Inst : merkle40.MerkleHasher40 H)
+  (hasher : H) (mode : merkle40.PackingMode40) (frame : eip8141.Frame) :
+  Result (core.result.Result (Array Std.U8 40#usize) merkle40.Merkle40Error)
+  := do
+  let ⟨ inner ⟩ := frame
+  let r ←
+    eip8141.basic_frame_root_40 merkle40MerkleHasher40Inst hasher mode inner
+  let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+  match cf with
+  | core.ops.control_flow.ControlFlow.Continue val =>
+    merkle40.mix_in_selector_40 merkle40MerkleHasher40Inst hasher val
+      eip8141.UNION_SELECTOR_BASIC
+  | core.ops.control_flow.ControlFlow.Break residual =>
+    core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+      (Array Std.U8 40#usize) (core.convert.FromSame merkle40.Merkle40Error)
+      residual
+
+/-- [libssz_merkle::eip8141::frame_tx_fees_root_40]:
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 618:0-630:1
+    Visibility: public -/
+def eip8141.frame_tx_fees_root_40
+  {H : Type _} (merkle40MerkleHasher40Inst : merkle40.MerkleHasher40 H)
+  (hasher : H) (mode : merkle40.PackingMode40) (fees : eip8141.FrameTxFees) :
+  Result (core.result.Result (Array Std.U8 40#usize) merkle40.Merkle40Error)
+  := do
+  let a ←
+    merkle40.Uint256.Insts.Libssz_merkleMerkle40HashTreeRoot40.hash_tree_root_40
+      merkle40MerkleHasher40Inst fees.max_fee hasher mode
+  let a1 ←
+    merkle40.Uint256.Insts.Libssz_merkleMerkle40HashTreeRoot40.hash_tree_root_40
+      merkle40MerkleHasher40Inst fees.max_priority_fee_per_gas hasher mode
+  let s ← lift (Array.to_slice (Array.make 2#usize [ a, a1 ]))
+  let root ←
+    merkle40.merkleize_progressive_40 merkle40MerkleHasher40Inst hasher s
+  let a2 := Array.repeat 2#usize true
+  let s1 ← lift (Array.to_slice a2)
+  merkle40.mix_in_active_fields_40 merkle40MerkleHasher40Inst hasher root s1
+
+/-- [libssz_merkle::merkle40::progressive_bytes32_list_root_40]: loop 0:
+    Source: 'crates/ssz-merkle/src/merkle40.rs', lines 603:4-606:5
+    Visibility: public -/
+@[rust_loop]
+def merkle40.progressive_bytes32_list_root_40_loop
+  (items : Slice (Array Std.U8 32#usize))
+  (chunks : alloc.vec.Vec (Array Std.U8 40#usize)) (i : Std.Usize) :
+  Result (alloc.vec.Vec (Array Std.U8 40#usize))
+  := do
+  let i1 := Slice.len items
+  if i < i1
+  then
+    let a ← Slice.index_usize items i
+    let a1 ← merkle40.lift_chunk_32_to_40 a
+    let chunks1 ← alloc.vec.Vec.push chunks a1
+    let i2 ← i + 1#usize
+    merkle40.progressive_bytes32_list_root_40_loop items chunks1 i2
+  else ok chunks
+partial_fixpoint
+
+/-- [libssz_merkle::merkle40::progressive_bytes32_list_root_40]:
+    Source: 'crates/ssz-merkle/src/merkle40.rs', lines 597:0-609:1
+    Visibility: public -/
+def merkle40.progressive_bytes32_list_root_40
+  {H : Type _} (MerkleHasher40Inst : merkle40.MerkleHasher40 H) (hasher : H)
+  (items : Slice (Array Std.U8 32#usize)) :
+  Result (Array Std.U8 40#usize)
+  := do
+  let i := Slice.len items
+  let chunks := alloc.vec.Vec.with_capacity (Array Std.U8 40#usize) i
+  let chunks1 ←
+    merkle40.progressive_bytes32_list_root_40_loop items chunks 0#usize
+  let s := alloc.vec.Vec.deref chunks1
+  let root ← merkle40.merkleize_progressive_40 MerkleHasher40Inst hasher s
+  let i1 := Slice.len items
+  merkle40.mix_in_length_40 MerkleHasher40Inst hasher root i1
+
+/-- [libssz_merkle::merkle40::progressive_uint256_list_root_40]: loop 1:
+    Source: 'crates/ssz-merkle/src/merkle40.rs', lines 584:8-587:9
+    Visibility: public -/
+@[rust_loop]
+def merkle40.progressive_uint256_list_root_40_loop0_loop0
+  (items : Slice merkle40.Uint256) (raw : alloc.vec.Vec Std.U8) (i : Std.Usize)
+  (j : Std.Usize) :
+  Result (alloc.vec.Vec Std.U8)
+  := do
+  if j < 32#usize
+  then
+    let u ← Slice.index_usize items i
+    let i1 ← Array.index_usize u j
+    let raw1 ← alloc.vec.Vec.push raw i1
+    let j1 ← j + 1#usize
+    merkle40.progressive_uint256_list_root_40_loop0_loop0 items raw1 i j1
+  else ok raw
+partial_fixpoint
+
+/-- [libssz_merkle::merkle40::progressive_uint256_list_root_40]: loop 0:
+    Source: 'crates/ssz-merkle/src/merkle40.rs', lines 582:4-589:5
+    Visibility: public -/
+@[rust_loop]
+def merkle40.progressive_uint256_list_root_40_loop0
+  (items : Slice merkle40.Uint256) (raw : alloc.vec.Vec Std.U8) (i : Std.Usize)
+  :
+  Result (alloc.vec.Vec Std.U8)
+  := do
+  let i1 := Slice.len items
+  if i < i1
+  then
+    let raw1 ←
+      merkle40.progressive_uint256_list_root_40_loop0_loop0 items raw i 0#usize
+    let i2 ← i + 1#usize
+    merkle40.progressive_uint256_list_root_40_loop0 items raw1 i2
+  else ok raw
+partial_fixpoint
+
+/-- [libssz_merkle::merkle40::progressive_uint256_list_root_40]:
+    Source: 'crates/ssz-merkle/src/merkle40.rs', lines 575:0-593:1
+    Visibility: public -/
+def merkle40.progressive_uint256_list_root_40
+  {H : Type _} (MerkleHasher40Inst : merkle40.MerkleHasher40 H) (hasher : H)
+  (mode : merkle40.PackingMode40) (items : Slice merkle40.Uint256) :
+  Result (Array Std.U8 40#usize)
+  := do
+  let i := Slice.len items
+  let i1 ← i * 32#usize
+  let raw := alloc.vec.Vec.with_capacity Std.U8 i1
+  let raw1 ←
+    merkle40.progressive_uint256_list_root_40_loop0 items raw 0#usize
+  let s := alloc.vec.Vec.deref raw1
+  let chunks ← merkle40.pack_40 mode s
+  let s1 := alloc.vec.Vec.deref chunks
+  let root ← merkle40.merkleize_progressive_40 MerkleHasher40Inst hasher s1
+  let i2 := Slice.len items
+  merkle40.mix_in_length_40 MerkleHasher40Inst hasher root i2
+
+/-- [libssz_merkle::eip8141::basic_tx_payload_root_40]: loop 0:
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 641:4-647:5
+    Visibility: public -/
+@[rust_loop]
+def eip8141.basic_tx_payload_root_40_loop
+  {H : Type _} (merkle40MerkleHasher40Inst : merkle40.MerkleHasher40 H)
+  (hasher : H) (mode : merkle40.PackingMode40)
+  (v : alloc.vec.Vec eip8141.Frame)
+  (frame_roots : alloc.vec.Vec (Array Std.U8 40#usize)) (i : Std.Usize)
+  (err : Option merkle40.Merkle40Error) :
+  Result ((alloc.vec.Vec (Array Std.U8 40#usize)) × (Option
+    merkle40.Merkle40Error))
+  := do
+  let i1 := alloc.vec.Vec.len v
+  if i < i1
+  then
+    let b := core.option.Option.is_none err
+    if b
+    then
+      let f ←
+        alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice
+          eip8141.Frame) v i
+      let r ← eip8141.frame_root_40 merkle40MerkleHasher40Inst hasher mode f
+      let (frame_roots1, err1) ←
+        match r with
+        | core.result.Result.Ok r1 =>
+          do
+          let frame_roots2 ← alloc.vec.Vec.push frame_roots r1
+          ok (frame_roots2, err)
+        | core.result.Result.Err e => ok (frame_roots, some e)
+      let i2 ← i + 1#usize
+      eip8141.basic_tx_payload_root_40_loop merkle40MerkleHasher40Inst hasher
+        mode v frame_roots1 i2 err1
+    else ok (frame_roots, err)
+  else ok (frame_roots, err)
+partial_fixpoint
+
+/-- [libssz_merkle::eip8141::basic_tx_payload_root_40]:
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 633:0-665:1
+    Visibility: public -/
+def eip8141.basic_tx_payload_root_40
+  {H : Type _} (merkle40MerkleHasher40Inst : merkle40.MerkleHasher40 H)
+  (hasher : H) (mode : merkle40.PackingMode40)
+  (payload : eip8141.BasicFrameTransactionPayload) :
+  Result (core.result.Result (Array Std.U8 40#usize) merkle40.Merkle40Error)
+  := do
+  let i := alloc.vec.Vec.len payload.frames
+  let frame_roots := alloc.vec.Vec.with_capacity (Array Std.U8 40#usize) i
+  let (frame_roots1, err) ←
+    eip8141.basic_tx_payload_root_40_loop merkle40MerkleHasher40Inst hasher
+      mode payload.frames frame_roots 0#usize none
+  match err with
+  | none =>
+    let s := alloc.vec.Vec.deref frame_roots1
+    let frames_tree ←
+      merkle40.merkleize_progressive_40 merkle40MerkleHasher40Inst hasher s
+    let i1 := alloc.vec.Vec.len payload.frames
+    let frames_root ←
+      merkle40.mix_in_length_40 merkle40MerkleHasher40Inst hasher frames_tree
+        i1
+    let a ←
+      merkle40.Uint256.Insts.Libssz_merkleMerkle40HashTreeRoot40.hash_tree_root_40
+        merkle40MerkleHasher40Inst payload.chain_id hasher mode
+    let s1 := alloc.vec.Vec.deref payload.nonce_keys
+    let a1 ←
+      merkle40.progressive_uint256_list_root_40 merkle40MerkleHasher40Inst
+        hasher mode s1
+    let a2 ←
+      U64.Insts.Libssz_merkleMerkle40HashTreeRoot40.hash_tree_root_40
+        merkle40MerkleHasher40Inst payload.nonce hasher mode
+    let a3 ←
+      ArrayU8N.Insts.Libssz_merkleMerkle40HashTreeRoot40.hash_tree_root_40
+        merkle40MerkleHasher40Inst payload.sender hasher mode
+    let r ←
+      eip8141.frame_tx_fees_root_40 merkle40MerkleHasher40Inst hasher mode
+        payload.fees
+    let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+    match cf with
+    | core.ops.control_flow.ControlFlow.Continue val =>
+      let s2 := alloc.vec.Vec.deref payload.blob_versioned_hashes
+      let a4 ←
+        merkle40.progressive_bytes32_list_root_40 merkle40MerkleHasher40Inst
+          hasher s2
+      let s3 ←
+        lift (Array.to_slice
+          (Array.make 7#usize [ a, a1, a2, a3, frames_root, val, a4 ]))
+      let root ←
+        merkle40.merkleize_progressive_40 merkle40MerkleHasher40Inst hasher s3
+      let a5 := Array.repeat 7#usize true
+      let s4 ← lift (Array.to_slice a5)
+      merkle40.mix_in_active_fields_40 merkle40MerkleHasher40Inst hasher root
+        s4
+    | core.ops.control_flow.ControlFlow.Break residual =>
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+        (Array Std.U8 40#usize) (core.convert.FromSame merkle40.Merkle40Error)
+        residual
+  | some e => ok (core.result.Result.Err e)
+
+/-- [libssz_merkle::eip8141::transaction_payload_root_40]:
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 668:0-679:1
+    Visibility: public -/
+def eip8141.transaction_payload_root_40
+  {H : Type _} (merkle40MerkleHasher40Inst : merkle40.MerkleHasher40 H)
+  (hasher : H) (mode : merkle40.PackingMode40)
+  (payload : eip8141.TransactionPayload) :
+  Result (core.result.Result (Array Std.U8 40#usize) merkle40.Merkle40Error)
+  := do
+  let ⟨ inner ⟩ := payload
+  let r ←
+    eip8141.basic_tx_payload_root_40 merkle40MerkleHasher40Inst hasher mode
+      inner
+  let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+  match cf with
+  | core.ops.control_flow.ControlFlow.Continue val =>
+    merkle40.mix_in_selector_40 merkle40MerkleHasher40Inst hasher val
+      eip8141.UNION_SELECTOR_BASIC
+  | core.ops.control_flow.ControlFlow.Break residual =>
+    core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+      (Array Std.U8 40#usize) (core.convert.FromSame merkle40.Merkle40Error)
+      residual
+
+/-- [libssz_merkle::eip8141::transaction_root_40]: loop 0:
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 690:4-693:5
+    Visibility: public -/
+@[rust_loop]
+def eip8141.transaction_root_40_loop
+  {H : Type _} (merkle40MerkleHasher40Inst : merkle40.MerkleHasher40 H)
+  (hasher : H) (mode : merkle40.PackingMode40)
+  (v : alloc.vec.Vec (alloc.vec.Vec Std.U8))
+  (proof_roots : alloc.vec.Vec (Array Std.U8 40#usize)) (i : Std.Usize) :
+  Result (alloc.vec.Vec (Array Std.U8 40#usize))
+  := do
+  let i1 := alloc.vec.Vec.len v
+  if i < i1
+  then
+    let v1 ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice (alloc.vec.Vec
+        Std.U8)) v i
+    let s := alloc.vec.Vec.deref v1
+    let a ←
+      merkle40.progressive_byte_list_root_40 merkle40MerkleHasher40Inst hasher
+        mode s
+    let proof_roots1 ← alloc.vec.Vec.push proof_roots a
+    let i2 ← i + 1#usize
+    eip8141.transaction_root_40_loop merkle40MerkleHasher40Inst hasher mode v
+      proof_roots1 i2
+  else ok proof_roots
+partial_fixpoint
+
+/-- [libssz_merkle::eip8141::transaction_root_40]:
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 682:0-698:1
+    Visibility: public -/
+def eip8141.transaction_root_40
+  {H : Type _} (merkle40MerkleHasher40Inst : merkle40.MerkleHasher40 H)
+  (hasher : H) (mode : merkle40.PackingMode40) (tx : eip8141.Transaction) :
+  Result (core.result.Result (Array Std.U8 40#usize) merkle40.Merkle40Error)
+  := do
+  let r ←
+    eip8141.transaction_payload_root_40 merkle40MerkleHasher40Inst hasher mode
+      tx.payload
+  let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+  match cf with
+  | core.ops.control_flow.ControlFlow.Continue val =>
+    let i := alloc.vec.Vec.len tx.proofs
+    let proof_roots := alloc.vec.Vec.with_capacity (Array Std.U8 40#usize) i
+    let proof_roots1 ←
+      eip8141.transaction_root_40_loop merkle40MerkleHasher40Inst hasher mode
+        tx.proofs proof_roots 0#usize
+    let s := alloc.vec.Vec.deref proof_roots1
+    let proofs_tree ←
+      merkle40.merkleize_progressive_40 merkle40MerkleHasher40Inst hasher s
+    let i1 := alloc.vec.Vec.len tx.proofs
+    let proofs_root ←
+      merkle40.mix_in_length_40 merkle40MerkleHasher40Inst hasher proofs_tree
+        i1
+    let s1 ← lift (Array.to_slice (Array.make 2#usize [ val, proofs_root ]))
+    merkle40.merkleize_40 merkle40MerkleHasher40Inst hasher s1 (some 2#usize)
+  | core.ops.control_flow.ControlFlow.Break residual =>
+    core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+      (Array Std.U8 40#usize) (core.convert.FromSame merkle40.Merkle40Error)
+      residual
+
+/-- [libssz_merkle::merkle40::bounded_bytes32_list_root_40]: loop 0:
+    Source: 'crates/ssz-merkle/src/merkle40.rs', lines 623:4-626:5
+    Visibility: public -/
+@[rust_loop]
+def merkle40.bounded_bytes32_list_root_40_loop
+  (items : Slice (Array Std.U8 32#usize))
+  (chunks : alloc.vec.Vec (Array Std.U8 40#usize)) (i : Std.Usize) :
+  Result (alloc.vec.Vec (Array Std.U8 40#usize))
+  := do
+  let i1 := Slice.len items
+  if i < i1
+  then
+    let a ← Slice.index_usize items i
+    let a1 ← merkle40.lift_chunk_32_to_40 a
+    let chunks1 ← alloc.vec.Vec.push chunks a1
+    let i2 ← i + 1#usize
+    merkle40.bounded_bytes32_list_root_40_loop items chunks1 i2
+  else ok chunks
+partial_fixpoint
+
+/-- [libssz_merkle::merkle40::bounded_bytes32_list_root_40]:
+    Source: 'crates/ssz-merkle/src/merkle40.rs', lines 613:0-629:1
+    Visibility: public -/
+def merkle40.bounded_bytes32_list_root_40
+  {H : Type _} (MerkleHasher40Inst : merkle40.MerkleHasher40 H) (hasher : H)
+  (items : Slice (Array Std.U8 32#usize)) (limit : Std.Usize) :
+  Result (core.result.Result (Array Std.U8 40#usize) merkle40.Merkle40Error)
+  := do
+  let i := Slice.len items
+  if i > limit
+  then
+    ok (core.result.Result.Err merkle40.Merkle40Error.ChunkCountExceedsLimit)
+  else
+    let i1 := Slice.len items
+    let chunks := alloc.vec.Vec.with_capacity (Array Std.U8 40#usize) i1
+    let chunks1 ←
+      merkle40.bounded_bytes32_list_root_40_loop items chunks 0#usize
+    let s := alloc.vec.Vec.deref chunks1
+    let r ← merkle40.merkleize_40 MerkleHasher40Inst hasher s (some limit)
+    let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+    match cf with
+    | core.ops.control_flow.ControlFlow.Continue val =>
+      let i2 := Slice.len items
+      let a ← merkle40.mix_in_length_40 MerkleHasher40Inst hasher val i2
+      ok (core.result.Result.Ok a)
+    | core.ops.control_flow.ControlFlow.Break residual =>
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+        (Array Std.U8 40#usize) (core.convert.FromSame merkle40.Merkle40Error)
+        residual
+
+/-- [libssz_merkle::eip8141::log_root_40]:
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 701:0-712:1
+    Visibility: public -/
+def eip8141.log_root_40
+  {H : Type _} (merkle40MerkleHasher40Inst : merkle40.MerkleHasher40 H)
+  (hasher : H) (mode : merkle40.PackingMode40) (log : eip8141.Log) :
+  Result (core.result.Result (Array Std.U8 40#usize) merkle40.Merkle40Error)
+  := do
+  let a ←
+    ArrayU8N.Insts.Libssz_merkleMerkle40HashTreeRoot40.hash_tree_root_40
+      merkle40MerkleHasher40Inst log.address hasher mode
+  let s := alloc.vec.Vec.deref log.topics
+  let r ←
+    merkle40.bounded_bytes32_list_root_40 merkle40MerkleHasher40Inst hasher s
+      eip8141.MAX_TOPICS_PER_LOG
+  let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+  match cf with
+  | core.ops.control_flow.ControlFlow.Continue val =>
+    let s1 := alloc.vec.Vec.deref log.data
+    let a1 ←
+      merkle40.progressive_byte_list_root_40 merkle40MerkleHasher40Inst hasher
+        mode s1
+    let s2 ← lift (Array.to_slice (Array.make 3#usize [ a, val, a1 ]))
+    merkle40.merkleize_40 merkle40MerkleHasher40Inst hasher s2 (some 3#usize)
+  | core.ops.control_flow.ControlFlow.Break residual =>
+    core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+      (Array Std.U8 40#usize) (core.convert.FromSame merkle40.Merkle40Error)
+      residual
+
+/-- [libssz_merkle::eip8141::basic_frame_receipt_root_40]: loop 0:
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 723:4-729:5
+    Visibility: public -/
+@[rust_loop]
+def eip8141.basic_frame_receipt_root_40_loop
+  {H : Type _} (merkle40MerkleHasher40Inst : merkle40.MerkleHasher40 H)
+  (hasher : H) (mode : merkle40.PackingMode40) (v : alloc.vec.Vec eip8141.Log)
+  (log_roots : alloc.vec.Vec (Array Std.U8 40#usize)) (i : Std.Usize)
+  (err : Option merkle40.Merkle40Error) :
+  Result ((alloc.vec.Vec (Array Std.U8 40#usize)) × (Option
+    merkle40.Merkle40Error))
+  := do
+  let i1 := alloc.vec.Vec.len v
+  if i < i1
+  then
+    let b := core.option.Option.is_none err
+    if b
+    then
+      let l ←
+        alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice eip8141.Log)
+          v i
+      let r ← eip8141.log_root_40 merkle40MerkleHasher40Inst hasher mode l
+      let (log_roots1, err1) ←
+        match r with
+        | core.result.Result.Ok r1 =>
+          do
+          let log_roots2 ← alloc.vec.Vec.push log_roots r1
+          ok (log_roots2, err)
+        | core.result.Result.Err e => ok (log_roots, some e)
+      let i2 ← i + 1#usize
+      eip8141.basic_frame_receipt_root_40_loop merkle40MerkleHasher40Inst
+        hasher mode v log_roots1 i2 err1
+    else ok (log_roots, err)
+  else ok (log_roots, err)
+partial_fixpoint
+
+/-- [libssz_merkle::eip8141::basic_frame_receipt_root_40]:
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 715:0-743:1
+    Visibility: public -/
+def eip8141.basic_frame_receipt_root_40
+  {H : Type _} (merkle40MerkleHasher40Inst : merkle40.MerkleHasher40 H)
+  (hasher : H) (mode : merkle40.PackingMode40)
+  (rec : eip8141.BasicFrameReceipt) :
+  Result (core.result.Result (Array Std.U8 40#usize) merkle40.Merkle40Error)
+  := do
+  let i := alloc.vec.Vec.len rec.logs
+  let log_roots := alloc.vec.Vec.with_capacity (Array Std.U8 40#usize) i
+  let (log_roots1, err) ←
+    eip8141.basic_frame_receipt_root_40_loop merkle40MerkleHasher40Inst hasher
+      mode rec.logs log_roots 0#usize none
+  match err with
+  | none =>
+    let s := alloc.vec.Vec.deref log_roots1
+    let logs_tree ←
+      merkle40.merkleize_progressive_40 merkle40MerkleHasher40Inst hasher s
+    let i1 := alloc.vec.Vec.len rec.logs
+    let logs_root ←
+      merkle40.mix_in_length_40 merkle40MerkleHasher40Inst hasher logs_tree i1
+    let a ←
+      U8.Insts.Libssz_merkleMerkle40HashTreeRoot40.hash_tree_root_40
+        merkle40MerkleHasher40Inst rec.status hasher mode
+    let r ←
+      eip8141.frame_gas_amounts_root_40 merkle40MerkleHasher40Inst hasher mode
+        rec.gas_used
+    let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+    match cf with
+    | core.ops.control_flow.ControlFlow.Continue val =>
+      let s1 ←
+        lift (Array.to_slice (Array.make 3#usize [ a, val, logs_root ]))
+      let root ←
+        merkle40.merkleize_progressive_40 merkle40MerkleHasher40Inst hasher s1
+      let a1 := Array.repeat 3#usize true
+      let s2 ← lift (Array.to_slice a1)
+      merkle40.mix_in_active_fields_40 merkle40MerkleHasher40Inst hasher root
+        s2
+    | core.ops.control_flow.ControlFlow.Break residual =>
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+        (Array Std.U8 40#usize) (core.convert.FromSame merkle40.Merkle40Error)
+        residual
+  | some e => ok (core.result.Result.Err e)
+
+/-- [libssz_merkle::eip8141::frame_receipt_root_40]:
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 746:0-757:1
+    Visibility: public -/
+def eip8141.frame_receipt_root_40
+  {H : Type _} (merkle40MerkleHasher40Inst : merkle40.MerkleHasher40 H)
+  (hasher : H) (mode : merkle40.PackingMode40) (rec : eip8141.FrameReceipt) :
+  Result (core.result.Result (Array Std.U8 40#usize) merkle40.Merkle40Error)
+  := do
+  let ⟨ inner ⟩ := rec
+  let r ←
+    eip8141.basic_frame_receipt_root_40 merkle40MerkleHasher40Inst hasher mode
+      inner
+  let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+  match cf with
+  | core.ops.control_flow.ControlFlow.Continue val =>
+    merkle40.mix_in_selector_40 merkle40MerkleHasher40Inst hasher val
+      eip8141.UNION_SELECTOR_BASIC
+  | core.ops.control_flow.ControlFlow.Break residual =>
+    core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+      (Array Std.U8 40#usize) (core.convert.FromSame merkle40.Merkle40Error)
+      residual
+
+/-- [libssz_merkle::eip8141::frame_tx_receipt_root_40]: loop 0:
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 768:4-774:5
+    Visibility: public -/
+@[rust_loop]
+def eip8141.frame_tx_receipt_root_40_loop
+  {H : Type _} (merkle40MerkleHasher40Inst : merkle40.MerkleHasher40 H)
+  (hasher : H) (mode : merkle40.PackingMode40)
+  (v : alloc.vec.Vec eip8141.FrameReceipt)
+  (rec_roots : alloc.vec.Vec (Array Std.U8 40#usize)) (i : Std.Usize)
+  (err : Option merkle40.Merkle40Error) :
+  Result ((alloc.vec.Vec (Array Std.U8 40#usize)) × (Option
+    merkle40.Merkle40Error))
+  := do
+  let i1 := alloc.vec.Vec.len v
+  if i < i1
+  then
+    let b := core.option.Option.is_none err
+    if b
+    then
+      let fr ←
+        alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice
+          eip8141.FrameReceipt) v i
+      let r ←
+        eip8141.frame_receipt_root_40 merkle40MerkleHasher40Inst hasher mode fr
+      let (rec_roots1, err1) ←
+        match r with
+        | core.result.Result.Ok r1 =>
+          do
+          let rec_roots2 ← alloc.vec.Vec.push rec_roots r1
+          ok (rec_roots2, err)
+        | core.result.Result.Err e => ok (rec_roots, some e)
+      let i2 ← i + 1#usize
+      eip8141.frame_tx_receipt_root_40_loop merkle40MerkleHasher40Inst hasher
+        mode v rec_roots1 i2 err1
+    else ok (rec_roots, err)
+  else ok (rec_roots, err)
+partial_fixpoint
+
+/-- [libssz_merkle::eip8141::frame_tx_receipt_root_40]:
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 760:0-788:1
+    Visibility: public -/
+def eip8141.frame_tx_receipt_root_40
+  {H : Type _} (merkle40MerkleHasher40Inst : merkle40.MerkleHasher40 H)
+  (hasher : H) (mode : merkle40.PackingMode40)
+  (rec : eip8141.FrameTransactionReceipt) :
+  Result (core.result.Result (Array Std.U8 40#usize) merkle40.Merkle40Error)
+  := do
+  let i := alloc.vec.Vec.len rec.frame_receipts
+  let rec_roots := alloc.vec.Vec.with_capacity (Array Std.U8 40#usize) i
+  let (rec_roots1, err) ←
+    eip8141.frame_tx_receipt_root_40_loop merkle40MerkleHasher40Inst hasher
+      mode rec.frame_receipts rec_roots 0#usize none
+  match err with
+  | none =>
+    let s := alloc.vec.Vec.deref rec_roots1
+    let recs_tree ←
+      merkle40.merkleize_progressive_40 merkle40MerkleHasher40Inst hasher s
+    let i1 := alloc.vec.Vec.len rec.frame_receipts
+    let recs_root ←
+      merkle40.mix_in_length_40 merkle40MerkleHasher40Inst hasher recs_tree i1
+    let a ←
+      U64.Insts.Libssz_merkleMerkle40HashTreeRoot40.hash_tree_root_40
+        merkle40MerkleHasher40Inst rec.cumulative_gas_used hasher mode
+    let a1 ←
+      ArrayU8N.Insts.Libssz_merkleMerkle40HashTreeRoot40.hash_tree_root_40
+        merkle40MerkleHasher40Inst rec.payer hasher mode
+    let s1 ← lift (Array.to_slice (Array.make 3#usize [ a, a1, recs_root ]))
+    let root ←
+      merkle40.merkleize_progressive_40 merkle40MerkleHasher40Inst hasher s1
+    let a2 := Array.repeat 3#usize true
+    let s2 ← lift (Array.to_slice a2)
+    merkle40.mix_in_active_fields_40 merkle40MerkleHasher40Inst hasher root s2
+  | some e => ok (core.result.Result.Err e)
+
+/-- [libssz_merkle::eip8141::receipt_root_40]:
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 791:0-802:1
+    Visibility: public -/
+def eip8141.receipt_root_40
+  {H : Type _} (merkle40MerkleHasher40Inst : merkle40.MerkleHasher40 H)
+  (hasher : H) (mode : merkle40.PackingMode40) (rec : eip8141.Receipt) :
+  Result (core.result.Result (Array Std.U8 40#usize) merkle40.Merkle40Error)
+  := do
+  let ⟨ inner ⟩ := rec
+  let r ←
+    eip8141.frame_tx_receipt_root_40 merkle40MerkleHasher40Inst hasher mode
+      inner
+  let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+  match cf with
+  | core.ops.control_flow.ControlFlow.Continue val =>
+    merkle40.mix_in_selector_40 merkle40MerkleHasher40Inst hasher val
+      eip8141.UNION_SELECTOR_BASIC
+  | core.ops.control_flow.ControlFlow.Break residual =>
+    core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+      (Array Std.U8 40#usize) (core.convert.FromSame merkle40.Merkle40Error)
+      residual
+
+/-- [libssz_merkle::eip8141::checked_transaction_root_40]:
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 809:0-816:1
+    Visibility: public -/
+def eip8141.checked_transaction_root_40
+  {H : Type _} (merkle40MerkleHasher40Inst : merkle40.MerkleHasher40 H)
+  (hasher : H) (mode : merkle40.PackingMode40) (raw : Slice Std.U8) :
+  Result (core.result.Result (Array Std.U8 40#usize) merkle40.Merkle40Error)
+  := do
+  let r ← eip8141.decode_transaction raw
+  let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+  match cf with
+  | core.ops.control_flow.ControlFlow.Continue val =>
+    eip8141.transaction_root_40 merkle40MerkleHasher40Inst hasher mode val
+  | core.ops.control_flow.ControlFlow.Break residual =>
+    core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+      (Array Std.U8 40#usize) (core.convert.FromSame merkle40.Merkle40Error)
+      residual
+
+/-- [libssz_merkle::eip8141::checked_receipt_root_40]:
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 819:0-826:1
+    Visibility: public -/
+def eip8141.checked_receipt_root_40
+  {H : Type _} (merkle40MerkleHasher40Inst : merkle40.MerkleHasher40 H)
+  (hasher : H) (mode : merkle40.PackingMode40) (raw : Slice Std.U8) :
+  Result (core.result.Result (Array Std.U8 40#usize) merkle40.Merkle40Error)
+  := do
+  let r ← eip8141.decode_receipt raw
+  let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+  match cf with
+  | core.ops.control_flow.ControlFlow.Continue val =>
+    eip8141.receipt_root_40 merkle40MerkleHasher40Inst hasher mode val
+  | core.ops.control_flow.ControlFlow.Break residual =>
+    core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+      (Array Std.U8 40#usize) (core.convert.FromSame merkle40.Merkle40Error)
+      residual
+
+-- The 65 rows of `merkle40.ZERO_HASHES_SHAKE256_40`, split by scripts/complete_externals_merkle.py
+-- so that Lean can elaborate the table. The bytes are the ones Aeneas generated.
+/-- Row 0 of `merkle40.ZERO_HASHES_SHAKE256_40`: the 40-byte zero node. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row0 : Array Std.U8 40#usize := Array.repeat 40#usize 0#u8
+
+/-- Row 1 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row1 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    226#u8, 55#u8, 5#u8, 224#u8, 3#u8, 244#u8, 93#u8, 105#u8,
+    91#u8, 99#u8, 195#u8, 232#u8, 122#u8, 184#u8, 253#u8, 200#u8,
+    34#u8, 107#u8, 73#u8, 62#u8, 97#u8, 196#u8, 45#u8, 249#u8,
+    35#u8, 204#u8, 15#u8, 3#u8, 181#u8, 83#u8, 170#u8, 175#u8,
+    235#u8, 62#u8, 115#u8, 246#u8, 238#u8, 187#u8, 195#u8, 153#u8
+  ]
+
+/-- Row 2 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row2 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    75#u8, 96#u8, 72#u8, 41#u8, 23#u8, 186#u8, 88#u8, 148#u8,
+    84#u8, 9#u8, 4#u8, 136#u8, 224#u8, 183#u8, 36#u8, 111#u8,
+    27#u8, 85#u8, 154#u8, 105#u8, 68#u8, 156#u8, 150#u8, 183#u8,
+    127#u8, 183#u8, 254#u8, 198#u8, 21#u8, 155#u8, 23#u8, 181#u8,
+    196#u8, 167#u8, 133#u8, 210#u8, 56#u8, 197#u8, 214#u8, 154#u8
+  ]
+
+/-- Row 3 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row3 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    246#u8, 51#u8, 49#u8, 96#u8, 226#u8, 110#u8, 154#u8, 216#u8,
+    9#u8, 146#u8, 78#u8, 92#u8, 125#u8, 234#u8, 242#u8, 0#u8,
+    115#u8, 1#u8, 132#u8, 219#u8, 192#u8, 49#u8, 71#u8, 41#u8,
+    97#u8, 194#u8, 67#u8, 46#u8, 107#u8, 104#u8, 179#u8, 164#u8,
+    4#u8, 39#u8, 196#u8, 254#u8, 60#u8, 129#u8, 197#u8, 186#u8
+  ]
+
+/-- Row 4 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row4 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    103#u8, 60#u8, 36#u8, 246#u8, 145#u8, 222#u8, 161#u8, 137#u8,
+    251#u8, 158#u8, 141#u8, 104#u8, 93#u8, 144#u8, 128#u8, 194#u8,
+    122#u8, 225#u8, 75#u8, 214#u8, 51#u8, 44#u8, 186#u8, 150#u8,
+    217#u8, 65#u8, 128#u8, 90#u8, 16#u8, 34#u8, 24#u8, 168#u8,
+    158#u8, 163#u8, 175#u8, 32#u8, 88#u8, 77#u8, 88#u8, 127#u8
+  ]
+
+/-- Row 5 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row5 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    117#u8, 139#u8, 172#u8, 200#u8, 69#u8, 92#u8, 152#u8, 17#u8,
+    209#u8, 142#u8, 218#u8, 211#u8, 221#u8, 73#u8, 62#u8, 209#u8,
+    97#u8, 10#u8, 196#u8, 103#u8, 228#u8, 179#u8, 175#u8, 254#u8,
+    57#u8, 233#u8, 144#u8, 108#u8, 18#u8, 238#u8, 42#u8, 68#u8,
+    238#u8, 61#u8, 172#u8, 120#u8, 39#u8, 196#u8, 36#u8, 82#u8
+  ]
+
+/-- Row 6 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row6 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    131#u8, 115#u8, 105#u8, 105#u8, 194#u8, 96#u8, 47#u8, 254#u8,
+    110#u8, 39#u8, 250#u8, 154#u8, 189#u8, 216#u8, 84#u8, 6#u8,
+    18#u8, 46#u8, 238#u8, 33#u8, 180#u8, 98#u8, 194#u8, 136#u8,
+    138#u8, 195#u8, 81#u8, 124#u8, 232#u8, 99#u8, 149#u8, 230#u8,
+    132#u8, 151#u8, 180#u8, 157#u8, 251#u8, 163#u8, 228#u8, 2#u8
+  ]
+
+/-- Row 7 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row7 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    153#u8, 138#u8, 147#u8, 69#u8, 139#u8, 21#u8, 57#u8, 122#u8,
+    76#u8, 240#u8, 107#u8, 34#u8, 79#u8, 55#u8, 228#u8, 4#u8,
+    0#u8, 88#u8, 46#u8, 52#u8, 15#u8, 117#u8, 248#u8, 111#u8,
+    124#u8, 57#u8, 86#u8, 215#u8, 92#u8, 110#u8, 19#u8, 250#u8,
+    250#u8, 221#u8, 82#u8, 144#u8, 149#u8, 53#u8, 181#u8, 250#u8
+  ]
+
+/-- Row 8 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row8 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    131#u8, 14#u8, 61#u8, 178#u8, 188#u8, 203#u8, 155#u8, 111#u8,
+    62#u8, 49#u8, 137#u8, 84#u8, 60#u8, 136#u8, 216#u8, 6#u8,
+    148#u8, 87#u8, 30#u8, 214#u8, 206#u8, 113#u8, 63#u8, 154#u8,
+    72#u8, 26#u8, 223#u8, 159#u8, 122#u8, 54#u8, 102#u8, 250#u8,
+    146#u8, 155#u8, 37#u8, 111#u8, 50#u8, 130#u8, 184#u8, 179#u8
+  ]
+
+/-- Row 9 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row9 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    207#u8, 26#u8, 188#u8, 206#u8, 65#u8, 30#u8, 122#u8, 171#u8,
+    79#u8, 138#u8, 129#u8, 221#u8, 143#u8, 147#u8, 184#u8, 69#u8,
+    216#u8, 45#u8, 102#u8, 175#u8, 200#u8, 84#u8, 232#u8, 44#u8,
+    121#u8, 23#u8, 231#u8, 9#u8, 149#u8, 195#u8, 99#u8, 57#u8,
+    86#u8, 178#u8, 94#u8, 246#u8, 236#u8, 239#u8, 192#u8, 252#u8
+  ]
+
+/-- Row 10 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row10 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    192#u8, 99#u8, 219#u8, 169#u8, 203#u8, 76#u8, 91#u8, 57#u8,
+    29#u8, 63#u8, 71#u8, 149#u8, 248#u8, 165#u8, 249#u8, 216#u8,
+    217#u8, 121#u8, 20#u8, 128#u8, 93#u8, 252#u8, 69#u8, 244#u8,
+    193#u8, 132#u8, 55#u8, 63#u8, 36#u8, 146#u8, 68#u8, 46#u8,
+    161#u8, 238#u8, 251#u8, 127#u8, 99#u8, 228#u8, 184#u8, 212#u8
+  ]
+
+/-- Row 11 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row11 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    226#u8, 75#u8, 33#u8, 84#u8, 171#u8, 57#u8, 106#u8, 155#u8,
+    108#u8, 237#u8, 153#u8, 43#u8, 103#u8, 227#u8, 216#u8, 101#u8,
+    69#u8, 211#u8, 241#u8, 224#u8, 61#u8, 61#u8, 29#u8, 154#u8,
+    142#u8, 15#u8, 223#u8, 215#u8, 210#u8, 6#u8, 150#u8, 172#u8,
+    13#u8, 88#u8, 138#u8, 3#u8, 62#u8, 222#u8, 76#u8, 124#u8
+  ]
+
+/-- Row 12 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row12 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    86#u8, 120#u8, 122#u8, 244#u8, 233#u8, 203#u8, 155#u8, 201#u8,
+    179#u8, 246#u8, 82#u8, 221#u8, 203#u8, 48#u8, 198#u8, 177#u8,
+    183#u8, 186#u8, 187#u8, 253#u8, 78#u8, 127#u8, 157#u8, 38#u8,
+    123#u8, 39#u8, 180#u8, 224#u8, 118#u8, 45#u8, 208#u8, 186#u8,
+    65#u8, 145#u8, 176#u8, 88#u8, 48#u8, 195#u8, 29#u8, 248#u8
+  ]
+
+/-- Row 13 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row13 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    63#u8, 230#u8, 231#u8, 91#u8, 197#u8, 148#u8, 92#u8, 222#u8,
+    71#u8, 133#u8, 167#u8, 116#u8, 167#u8, 28#u8, 187#u8, 251#u8,
+    122#u8, 5#u8, 235#u8, 37#u8, 128#u8, 117#u8, 112#u8, 116#u8,
+    18#u8, 178#u8, 195#u8, 108#u8, 57#u8, 239#u8, 50#u8, 2#u8,
+    83#u8, 223#u8, 22#u8, 215#u8, 186#u8, 8#u8, 145#u8, 102#u8
+  ]
+
+/-- Row 14 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row14 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    210#u8, 81#u8, 72#u8, 43#u8, 100#u8, 233#u8, 29#u8, 38#u8,
+    35#u8, 35#u8, 193#u8, 40#u8, 204#u8, 73#u8, 67#u8, 33#u8,
+    147#u8, 87#u8, 155#u8, 53#u8, 123#u8, 32#u8, 74#u8, 225#u8,
+    26#u8, 84#u8, 218#u8, 104#u8, 157#u8, 23#u8, 115#u8, 35#u8,
+    4#u8, 36#u8, 217#u8, 106#u8, 215#u8, 211#u8, 58#u8, 165#u8
+  ]
+
+/-- Row 15 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row15 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    254#u8, 177#u8, 234#u8, 47#u8, 111#u8, 101#u8, 201#u8, 57#u8,
+    172#u8, 221#u8, 40#u8, 133#u8, 217#u8, 214#u8, 214#u8, 67#u8,
+    248#u8, 229#u8, 254#u8, 32#u8, 116#u8, 69#u8, 204#u8, 49#u8,
+    203#u8, 121#u8, 252#u8, 193#u8, 17#u8, 92#u8, 88#u8, 103#u8,
+    180#u8, 117#u8, 171#u8, 42#u8, 236#u8, 234#u8, 15#u8, 82#u8
+  ]
+
+/-- Row 16 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row16 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    24#u8, 12#u8, 5#u8, 14#u8, 217#u8, 80#u8, 132#u8, 214#u8,
+    40#u8, 181#u8, 63#u8, 46#u8, 77#u8, 53#u8, 228#u8, 246#u8,
+    215#u8, 188#u8, 208#u8, 141#u8, 249#u8, 90#u8, 217#u8, 104#u8,
+    228#u8, 143#u8, 239#u8, 147#u8, 85#u8, 37#u8, 131#u8, 85#u8,
+    50#u8, 76#u8, 151#u8, 174#u8, 172#u8, 80#u8, 80#u8, 252#u8
+  ]
+
+/-- Row 17 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row17 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    86#u8, 21#u8, 151#u8, 141#u8, 164#u8, 218#u8, 133#u8, 95#u8,
+    214#u8, 150#u8, 44#u8, 239#u8, 215#u8, 29#u8, 212#u8, 67#u8,
+    19#u8, 96#u8, 78#u8, 135#u8, 111#u8, 242#u8, 129#u8, 192#u8,
+    124#u8, 14#u8, 215#u8, 55#u8, 156#u8, 60#u8, 218#u8, 201#u8,
+    208#u8, 0#u8, 92#u8, 108#u8, 113#u8, 204#u8, 113#u8, 183#u8
+  ]
+
+/-- Row 18 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row18 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    4#u8, 163#u8, 112#u8, 149#u8, 191#u8, 127#u8, 174#u8, 55#u8,
+    8#u8, 226#u8, 25#u8, 190#u8, 40#u8, 161#u8, 120#u8, 253#u8,
+    130#u8, 111#u8, 36#u8, 170#u8, 28#u8, 182#u8, 46#u8, 175#u8,
+    79#u8, 141#u8, 157#u8, 28#u8, 184#u8, 144#u8, 226#u8, 231#u8,
+    104#u8, 43#u8, 45#u8, 88#u8, 34#u8, 97#u8, 181#u8, 231#u8
+  ]
+
+/-- Row 19 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row19 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    121#u8, 59#u8, 243#u8, 182#u8, 240#u8, 132#u8, 238#u8, 99#u8,
+    46#u8, 141#u8, 10#u8, 122#u8, 25#u8, 52#u8, 237#u8, 20#u8,
+    111#u8, 241#u8, 206#u8, 172#u8, 235#u8, 254#u8, 108#u8, 145#u8,
+    201#u8, 169#u8, 83#u8, 156#u8, 20#u8, 124#u8, 159#u8, 94#u8,
+    215#u8, 167#u8, 174#u8, 216#u8, 227#u8, 248#u8, 19#u8, 224#u8
+  ]
+
+/-- Row 20 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row20 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    167#u8, 4#u8, 235#u8, 239#u8, 174#u8, 115#u8, 197#u8, 77#u8,
+    205#u8, 45#u8, 175#u8, 42#u8, 117#u8, 6#u8, 88#u8, 34#u8,
+    68#u8, 27#u8, 218#u8, 243#u8, 67#u8, 252#u8, 15#u8, 214#u8,
+    13#u8, 92#u8, 90#u8, 45#u8, 100#u8, 205#u8, 75#u8, 196#u8,
+    77#u8, 184#u8, 116#u8, 115#u8, 25#u8, 12#u8, 72#u8, 209#u8
+  ]
+
+/-- Row 21 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row21 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    57#u8, 236#u8, 204#u8, 137#u8, 95#u8, 25#u8, 33#u8, 22#u8,
+    160#u8, 24#u8, 134#u8, 138#u8, 87#u8, 255#u8, 98#u8, 1#u8,
+    154#u8, 105#u8, 215#u8, 71#u8, 27#u8, 232#u8, 41#u8, 211#u8,
+    53#u8, 94#u8, 94#u8, 196#u8, 227#u8, 91#u8, 189#u8, 157#u8,
+    85#u8, 252#u8, 190#u8, 74#u8, 156#u8, 201#u8, 88#u8, 228#u8
+  ]
+
+/-- Row 22 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row22 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    165#u8, 136#u8, 222#u8, 94#u8, 198#u8, 221#u8, 193#u8, 154#u8,
+    115#u8, 209#u8, 205#u8, 136#u8, 140#u8, 134#u8, 30#u8, 115#u8,
+    177#u8, 116#u8, 13#u8, 50#u8, 248#u8, 206#u8, 178#u8, 44#u8,
+    151#u8, 161#u8, 245#u8, 135#u8, 101#u8, 249#u8, 34#u8, 162#u8,
+    173#u8, 220#u8, 153#u8, 202#u8, 196#u8, 254#u8, 44#u8, 145#u8
+  ]
+
+/-- Row 23 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row23 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    110#u8, 122#u8, 224#u8, 89#u8, 179#u8, 164#u8, 216#u8, 140#u8,
+    157#u8, 210#u8, 186#u8, 146#u8, 251#u8, 114#u8, 12#u8, 252#u8,
+    55#u8, 225#u8, 117#u8, 251#u8, 170#u8, 168#u8, 136#u8, 191#u8,
+    169#u8, 10#u8, 60#u8, 75#u8, 69#u8, 121#u8, 176#u8, 193#u8,
+    85#u8, 195#u8, 42#u8, 59#u8, 82#u8, 87#u8, 60#u8, 223#u8
+  ]
+
+/-- Row 24 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row24 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    0#u8, 208#u8, 100#u8, 218#u8, 1#u8, 98#u8, 60#u8, 78#u8,
+    234#u8, 162#u8, 199#u8, 74#u8, 176#u8, 76#u8, 76#u8, 41#u8,
+    196#u8, 123#u8, 38#u8, 162#u8, 50#u8, 177#u8, 203#u8, 41#u8,
+    149#u8, 49#u8, 62#u8, 9#u8, 122#u8, 25#u8, 146#u8, 92#u8,
+    123#u8, 184#u8, 99#u8, 180#u8, 4#u8, 19#u8, 1#u8, 135#u8
+  ]
+
+/-- Row 25 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row25 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    105#u8, 112#u8, 7#u8, 215#u8, 157#u8, 248#u8, 62#u8, 217#u8,
+    8#u8, 36#u8, 43#u8, 44#u8, 207#u8, 141#u8, 84#u8, 21#u8,
+    139#u8, 33#u8, 188#u8, 43#u8, 5#u8, 141#u8, 66#u8, 29#u8,
+    107#u8, 40#u8, 84#u8, 203#u8, 138#u8, 23#u8, 245#u8, 177#u8,
+    106#u8, 253#u8, 40#u8, 24#u8, 154#u8, 11#u8, 199#u8, 119#u8
+  ]
+
+/-- Row 26 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row26 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    229#u8, 249#u8, 168#u8, 101#u8, 44#u8, 194#u8, 241#u8, 184#u8,
+    218#u8, 178#u8, 31#u8, 104#u8, 145#u8, 23#u8, 2#u8, 230#u8,
+    207#u8, 233#u8, 112#u8, 211#u8, 3#u8, 127#u8, 254#u8, 38#u8,
+    161#u8, 184#u8, 53#u8, 238#u8, 214#u8, 14#u8, 180#u8, 122#u8,
+    37#u8, 104#u8, 93#u8, 88#u8, 231#u8, 156#u8, 39#u8, 213#u8
+  ]
+
+/-- Row 27 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row27 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    64#u8, 164#u8, 6#u8, 211#u8, 161#u8, 177#u8, 60#u8, 200#u8,
+    200#u8, 59#u8, 89#u8, 212#u8, 209#u8, 19#u8, 165#u8, 223#u8,
+    41#u8, 85#u8, 98#u8, 188#u8, 41#u8, 60#u8, 43#u8, 108#u8,
+    213#u8, 47#u8, 66#u8, 158#u8, 97#u8, 120#u8, 21#u8, 192#u8,
+    117#u8, 45#u8, 18#u8, 17#u8, 124#u8, 73#u8, 253#u8, 11#u8
+  ]
+
+/-- Row 28 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row28 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    163#u8, 39#u8, 83#u8, 220#u8, 237#u8, 235#u8, 211#u8, 245#u8,
+    133#u8, 224#u8, 38#u8, 220#u8, 160#u8, 146#u8, 74#u8, 207#u8,
+    191#u8, 244#u8, 2#u8, 246#u8, 40#u8, 247#u8, 255#u8, 226#u8,
+    208#u8, 48#u8, 139#u8, 4#u8, 240#u8, 236#u8, 118#u8, 146#u8,
+    43#u8, 78#u8, 68#u8, 18#u8, 194#u8, 185#u8, 140#u8, 243#u8
+  ]
+
+/-- Row 29 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row29 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    158#u8, 82#u8, 3#u8, 143#u8, 81#u8, 225#u8, 65#u8, 219#u8,
+    29#u8, 189#u8, 112#u8, 212#u8, 105#u8, 191#u8, 44#u8, 73#u8,
+    42#u8, 50#u8, 39#u8, 206#u8, 149#u8, 243#u8, 140#u8, 122#u8,
+    149#u8, 58#u8, 108#u8, 34#u8, 149#u8, 235#u8, 215#u8, 165#u8,
+    50#u8, 235#u8, 31#u8, 91#u8, 246#u8, 204#u8, 156#u8, 156#u8
+  ]
+
+/-- Row 30 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row30 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    204#u8, 219#u8, 7#u8, 167#u8, 11#u8, 19#u8, 167#u8, 54#u8,
+    200#u8, 60#u8, 125#u8, 179#u8, 17#u8, 27#u8, 182#u8, 158#u8,
+    197#u8, 236#u8, 76#u8, 61#u8, 113#u8, 21#u8, 201#u8, 31#u8,
+    6#u8, 79#u8, 164#u8, 95#u8, 180#u8, 67#u8, 214#u8, 103#u8,
+    208#u8, 137#u8, 238#u8, 101#u8, 183#u8, 185#u8, 4#u8, 30#u8
+  ]
+
+/-- Row 31 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row31 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    87#u8, 59#u8, 77#u8, 118#u8, 202#u8, 233#u8, 197#u8, 227#u8,
+    184#u8, 87#u8, 42#u8, 216#u8, 191#u8, 62#u8, 211#u8, 194#u8,
+    214#u8, 203#u8, 128#u8, 116#u8, 234#u8, 8#u8, 165#u8, 34#u8,
+    179#u8, 147#u8, 175#u8, 28#u8, 19#u8, 60#u8, 17#u8, 208#u8,
+    120#u8, 172#u8, 4#u8, 115#u8, 88#u8, 96#u8, 214#u8, 237#u8
+  ]
+
+/-- Row 32 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row32 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    35#u8, 109#u8, 225#u8, 125#u8, 22#u8, 116#u8, 146#u8, 78#u8,
+    80#u8, 133#u8, 77#u8, 68#u8, 229#u8, 110#u8, 168#u8, 1#u8,
+    78#u8, 211#u8, 218#u8, 225#u8, 250#u8, 75#u8, 98#u8, 175#u8,
+    236#u8, 98#u8, 215#u8, 109#u8, 60#u8, 221#u8, 137#u8, 164#u8,
+    210#u8, 230#u8, 48#u8, 5#u8, 138#u8, 10#u8, 5#u8, 169#u8
+  ]
+
+/-- Row 33 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row33 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    45#u8, 209#u8, 40#u8, 20#u8, 121#u8, 143#u8, 172#u8, 254#u8,
+    75#u8, 102#u8, 206#u8, 183#u8, 44#u8, 148#u8, 183#u8, 129#u8,
+    16#u8, 222#u8, 246#u8, 159#u8, 24#u8, 238#u8, 16#u8, 180#u8,
+    173#u8, 183#u8, 135#u8, 58#u8, 231#u8, 95#u8, 175#u8, 174#u8,
+    72#u8, 151#u8, 6#u8, 243#u8, 113#u8, 47#u8, 242#u8, 249#u8
+  ]
+
+/-- Row 34 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row34 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    227#u8, 40#u8, 10#u8, 1#u8, 21#u8, 14#u8, 105#u8, 31#u8,
+    227#u8, 98#u8, 223#u8, 213#u8, 170#u8, 71#u8, 85#u8, 36#u8,
+    188#u8, 238#u8, 172#u8, 21#u8, 80#u8, 58#u8, 125#u8, 79#u8,
+    240#u8, 138#u8, 43#u8, 190#u8, 151#u8, 51#u8, 149#u8, 210#u8,
+    188#u8, 145#u8, 109#u8, 230#u8, 56#u8, 52#u8, 69#u8, 33#u8
+  ]
+
+/-- Row 35 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row35 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    192#u8, 69#u8, 98#u8, 211#u8, 207#u8, 31#u8, 240#u8, 53#u8,
+    218#u8, 63#u8, 62#u8, 47#u8, 38#u8, 253#u8, 217#u8, 141#u8,
+    186#u8, 4#u8, 164#u8, 36#u8, 137#u8, 203#u8, 19#u8, 247#u8,
+    175#u8, 190#u8, 28#u8, 233#u8, 190#u8, 249#u8, 199#u8, 54#u8,
+    121#u8, 218#u8, 120#u8, 206#u8, 139#u8, 176#u8, 238#u8, 107#u8
+  ]
+
+/-- Row 36 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row36 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    189#u8, 143#u8, 27#u8, 23#u8, 149#u8, 177#u8, 226#u8, 20#u8,
+    216#u8, 82#u8, 44#u8, 229#u8, 150#u8, 67#u8, 38#u8, 96#u8,
+    34#u8, 13#u8, 157#u8, 140#u8, 104#u8, 240#u8, 119#u8, 144#u8,
+    7#u8, 251#u8, 193#u8, 80#u8, 215#u8, 96#u8, 83#u8, 213#u8,
+    32#u8, 1#u8, 249#u8, 62#u8, 216#u8, 68#u8, 26#u8, 246#u8
+  ]
+
+/-- Row 37 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row37 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    128#u8, 78#u8, 247#u8, 233#u8, 206#u8, 179#u8, 237#u8, 33#u8,
+    151#u8, 48#u8, 213#u8, 241#u8, 153#u8, 50#u8, 228#u8, 234#u8,
+    80#u8, 242#u8, 171#u8, 88#u8, 159#u8, 75#u8, 26#u8, 234#u8,
+    86#u8, 81#u8, 15#u8, 217#u8, 239#u8, 131#u8, 227#u8, 196#u8,
+    38#u8, 25#u8, 101#u8, 66#u8, 180#u8, 52#u8, 60#u8, 225#u8
+  ]
+
+/-- Row 38 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row38 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    110#u8, 55#u8, 147#u8, 22#u8, 124#u8, 11#u8, 48#u8, 73#u8,
+    39#u8, 83#u8, 223#u8, 250#u8, 246#u8, 154#u8, 103#u8, 254#u8,
+    148#u8, 116#u8, 92#u8, 12#u8, 227#u8, 214#u8, 129#u8, 24#u8,
+    222#u8, 13#u8, 129#u8, 118#u8, 186#u8, 112#u8, 232#u8, 0#u8,
+    217#u8, 109#u8, 30#u8, 63#u8, 158#u8, 114#u8, 53#u8, 24#u8
+  ]
+
+/-- Row 39 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row39 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    75#u8, 79#u8, 145#u8, 52#u8, 13#u8, 36#u8, 241#u8, 240#u8,
+    86#u8, 177#u8, 156#u8, 211#u8, 211#u8, 84#u8, 100#u8, 226#u8,
+    70#u8, 108#u8, 88#u8, 241#u8, 40#u8, 132#u8, 26#u8, 156#u8,
+    129#u8, 179#u8, 106#u8, 189#u8, 97#u8, 240#u8, 96#u8, 13#u8,
+    87#u8, 236#u8, 128#u8, 27#u8, 59#u8, 58#u8, 177#u8, 51#u8
+  ]
+
+/-- Row 40 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row40 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    187#u8, 218#u8, 102#u8, 67#u8, 153#u8, 4#u8, 83#u8, 125#u8,
+    125#u8, 170#u8, 55#u8, 232#u8, 23#u8, 78#u8, 183#u8, 31#u8,
+    164#u8, 124#u8, 96#u8, 197#u8, 226#u8, 24#u8, 60#u8, 155#u8,
+    19#u8, 71#u8, 123#u8, 242#u8, 211#u8, 144#u8, 159#u8, 199#u8,
+    133#u8, 29#u8, 2#u8, 169#u8, 72#u8, 151#u8, 176#u8, 39#u8
+  ]
+
+/-- Row 41 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row41 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    40#u8, 8#u8, 234#u8, 18#u8, 119#u8, 146#u8, 67#u8, 165#u8,
+    9#u8, 114#u8, 224#u8, 138#u8, 19#u8, 52#u8, 211#u8, 205#u8,
+    189#u8, 84#u8, 171#u8, 80#u8, 149#u8, 206#u8, 0#u8, 191#u8,
+    104#u8, 235#u8, 239#u8, 161#u8, 170#u8, 131#u8, 247#u8, 59#u8,
+    87#u8, 136#u8, 32#u8, 64#u8, 79#u8, 148#u8, 211#u8, 130#u8
+  ]
+
+/-- Row 42 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row42 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    84#u8, 57#u8, 85#u8, 167#u8, 19#u8, 104#u8, 214#u8, 3#u8,
+    116#u8, 255#u8, 107#u8, 49#u8, 71#u8, 170#u8, 14#u8, 154#u8,
+    131#u8, 185#u8, 205#u8, 159#u8, 4#u8, 66#u8, 182#u8, 203#u8,
+    143#u8, 136#u8, 99#u8, 84#u8, 104#u8, 144#u8, 189#u8, 148#u8,
+    137#u8, 199#u8, 120#u8, 230#u8, 175#u8, 51#u8, 9#u8, 141#u8
+  ]
+
+/-- Row 43 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row43 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    112#u8, 12#u8, 174#u8, 199#u8, 48#u8, 19#u8, 183#u8, 160#u8,
+    61#u8, 205#u8, 169#u8, 55#u8, 141#u8, 42#u8, 162#u8, 70#u8,
+    66#u8, 135#u8, 4#u8, 99#u8, 49#u8, 40#u8, 234#u8, 142#u8,
+    6#u8, 71#u8, 75#u8, 115#u8, 38#u8, 199#u8, 234#u8, 155#u8,
+    90#u8, 53#u8, 83#u8, 167#u8, 30#u8, 44#u8, 242#u8, 119#u8
+  ]
+
+/-- Row 44 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row44 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    83#u8, 203#u8, 156#u8, 80#u8, 63#u8, 27#u8, 68#u8, 56#u8,
+    73#u8, 17#u8, 39#u8, 52#u8, 36#u8, 45#u8, 139#u8, 94#u8,
+    156#u8, 98#u8, 15#u8, 142#u8, 169#u8, 225#u8, 4#u8, 169#u8,
+    247#u8, 83#u8, 70#u8, 215#u8, 207#u8, 82#u8, 221#u8, 176#u8,
+    43#u8, 222#u8, 43#u8, 150#u8, 188#u8, 131#u8, 171#u8, 240#u8
+  ]
+
+/-- Row 45 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row45 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    118#u8, 99#u8, 177#u8, 107#u8, 158#u8, 217#u8, 184#u8, 133#u8,
+    13#u8, 1#u8, 217#u8, 99#u8, 64#u8, 107#u8, 148#u8, 212#u8,
+    185#u8, 220#u8, 72#u8, 75#u8, 174#u8, 25#u8, 116#u8, 217#u8,
+    105#u8, 197#u8, 155#u8, 136#u8, 10#u8, 135#u8, 97#u8, 186#u8,
+    54#u8, 101#u8, 2#u8, 189#u8, 95#u8, 132#u8, 157#u8, 21#u8
+  ]
+
+/-- Row 46 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row46 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    185#u8, 221#u8, 236#u8, 152#u8, 210#u8, 251#u8, 98#u8, 162#u8,
+    130#u8, 132#u8, 97#u8, 73#u8, 129#u8, 30#u8, 147#u8, 125#u8,
+    25#u8, 62#u8, 64#u8, 73#u8, 24#u8, 153#u8, 81#u8, 189#u8,
+    91#u8, 17#u8, 92#u8, 205#u8, 73#u8, 60#u8, 131#u8, 158#u8,
+    48#u8, 115#u8, 114#u8, 68#u8, 209#u8, 151#u8, 123#u8, 153#u8
+  ]
+
+/-- Row 47 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row47 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    15#u8, 20#u8, 216#u8, 161#u8, 113#u8, 249#u8, 2#u8, 213#u8,
+    106#u8, 178#u8, 99#u8, 138#u8, 231#u8, 59#u8, 143#u8, 198#u8,
+    156#u8, 208#u8, 143#u8, 171#u8, 138#u8, 218#u8, 166#u8, 75#u8,
+    128#u8, 223#u8, 42#u8, 28#u8, 85#u8, 73#u8, 160#u8, 179#u8,
+    2#u8, 226#u8, 244#u8, 244#u8, 99#u8, 10#u8, 194#u8, 72#u8
+  ]
+
+/-- Row 48 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row48 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    52#u8, 233#u8, 43#u8, 10#u8, 39#u8, 202#u8, 220#u8, 123#u8,
+    179#u8, 7#u8, 68#u8, 152#u8, 176#u8, 255#u8, 81#u8, 175#u8,
+    44#u8, 21#u8, 165#u8, 245#u8, 206#u8, 24#u8, 48#u8, 183#u8,
+    230#u8, 68#u8, 118#u8, 77#u8, 1#u8, 124#u8, 119#u8, 176#u8,
+    120#u8, 60#u8, 195#u8, 100#u8, 129#u8, 113#u8, 144#u8, 59#u8
+  ]
+
+/-- Row 49 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row49 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    208#u8, 7#u8, 12#u8, 32#u8, 197#u8, 218#u8, 160#u8, 193#u8,
+    164#u8, 13#u8, 165#u8, 84#u8, 3#u8, 249#u8, 214#u8, 138#u8,
+    159#u8, 22#u8, 181#u8, 216#u8, 103#u8, 41#u8, 60#u8, 192#u8,
+    245#u8, 0#u8, 148#u8, 114#u8, 109#u8, 91#u8, 78#u8, 14#u8,
+    223#u8, 216#u8, 129#u8, 69#u8, 58#u8, 69#u8, 205#u8, 189#u8
+  ]
+
+/-- Row 50 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row50 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    202#u8, 219#u8, 194#u8, 209#u8, 87#u8, 179#u8, 175#u8, 118#u8,
+    148#u8, 137#u8, 116#u8, 221#u8, 148#u8, 115#u8, 23#u8, 39#u8,
+    19#u8, 247#u8, 228#u8, 140#u8, 154#u8, 18#u8, 229#u8, 27#u8,
+    86#u8, 196#u8, 196#u8, 220#u8, 175#u8, 51#u8, 164#u8, 235#u8,
+    184#u8, 89#u8, 106#u8, 132#u8, 33#u8, 61#u8, 252#u8, 70#u8
+  ]
+
+/-- Row 51 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row51 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    201#u8, 217#u8, 197#u8, 231#u8, 29#u8, 176#u8, 114#u8, 9#u8,
+    122#u8, 231#u8, 137#u8, 187#u8, 95#u8, 45#u8, 175#u8, 171#u8,
+    218#u8, 10#u8, 191#u8, 188#u8, 0#u8, 180#u8, 200#u8, 102#u8,
+    4#u8, 119#u8, 160#u8, 193#u8, 36#u8, 140#u8, 83#u8, 252#u8,
+    97#u8, 143#u8, 182#u8, 72#u8, 71#u8, 121#u8, 64#u8, 4#u8
+  ]
+
+/-- Row 52 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row52 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    66#u8, 222#u8, 206#u8, 162#u8, 127#u8, 140#u8, 123#u8, 246#u8,
+    246#u8, 229#u8, 232#u8, 123#u8, 146#u8, 5#u8, 222#u8, 144#u8,
+    128#u8, 98#u8, 217#u8, 148#u8, 112#u8, 81#u8, 102#u8, 48#u8,
+    141#u8, 171#u8, 231#u8, 51#u8, 118#u8, 184#u8, 120#u8, 251#u8,
+    120#u8, 212#u8, 39#u8, 172#u8, 100#u8, 68#u8, 9#u8, 196#u8
+  ]
+
+/-- Row 53 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row53 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    25#u8, 186#u8, 26#u8, 184#u8, 37#u8, 116#u8, 198#u8, 52#u8,
+    42#u8, 176#u8, 44#u8, 17#u8, 67#u8, 186#u8, 172#u8, 235#u8,
+    17#u8, 206#u8, 251#u8, 4#u8, 179#u8, 210#u8, 182#u8, 172#u8,
+    100#u8, 103#u8, 169#u8, 77#u8, 148#u8, 193#u8, 203#u8, 63#u8,
+    185#u8, 101#u8, 216#u8, 241#u8, 151#u8, 76#u8, 90#u8, 125#u8
+  ]
+
+/-- Row 54 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row54 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    154#u8, 181#u8, 235#u8, 92#u8, 43#u8, 214#u8, 111#u8, 159#u8,
+    180#u8, 188#u8, 164#u8, 240#u8, 49#u8, 233#u8, 232#u8, 181#u8,
+    94#u8, 86#u8, 78#u8, 59#u8, 152#u8, 249#u8, 103#u8, 228#u8,
+    224#u8, 49#u8, 107#u8, 13#u8, 232#u8, 70#u8, 200#u8, 193#u8,
+    137#u8, 206#u8, 56#u8, 70#u8, 175#u8, 233#u8, 80#u8, 214#u8
+  ]
+
+/-- Row 55 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row55 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    88#u8, 171#u8, 114#u8, 88#u8, 67#u8, 87#u8, 112#u8, 21#u8,
+    41#u8, 197#u8, 204#u8, 156#u8, 214#u8, 146#u8, 100#u8, 107#u8,
+    24#u8, 207#u8, 73#u8, 250#u8, 103#u8, 196#u8, 141#u8, 100#u8,
+    250#u8, 25#u8, 187#u8, 100#u8, 107#u8, 1#u8, 251#u8, 83#u8,
+    203#u8, 229#u8, 188#u8, 75#u8, 228#u8, 164#u8, 118#u8, 211#u8
+  ]
+
+/-- Row 56 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row56 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    4#u8, 231#u8, 9#u8, 76#u8, 198#u8, 87#u8, 158#u8, 229#u8,
+    199#u8, 128#u8, 13#u8, 58#u8, 188#u8, 178#u8, 143#u8, 44#u8,
+    174#u8, 5#u8, 157#u8, 36#u8, 112#u8, 160#u8, 224#u8, 79#u8,
+    45#u8, 109#u8, 66#u8, 60#u8, 177#u8, 115#u8, 190#u8, 167#u8,
+    101#u8, 135#u8, 142#u8, 193#u8, 70#u8, 11#u8, 8#u8, 139#u8
+  ]
+
+/-- Row 57 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row57 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    204#u8, 171#u8, 15#u8, 104#u8, 117#u8, 225#u8, 176#u8, 139#u8,
+    65#u8, 19#u8, 15#u8, 149#u8, 186#u8, 23#u8, 143#u8, 173#u8,
+    63#u8, 179#u8, 32#u8, 58#u8, 240#u8, 138#u8, 90#u8, 2#u8,
+    19#u8, 98#u8, 63#u8, 21#u8, 14#u8, 248#u8, 66#u8, 0#u8,
+    126#u8, 143#u8, 54#u8, 195#u8, 135#u8, 46#u8, 203#u8, 227#u8
+  ]
+
+/-- Row 58 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row58 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    32#u8, 28#u8, 109#u8, 156#u8, 139#u8, 173#u8, 60#u8, 1#u8,
+    210#u8, 152#u8, 9#u8, 35#u8, 214#u8, 151#u8, 204#u8, 126#u8,
+    173#u8, 163#u8, 211#u8, 248#u8, 35#u8, 255#u8, 130#u8, 224#u8,
+    136#u8, 240#u8, 218#u8, 26#u8, 210#u8, 86#u8, 172#u8, 232#u8,
+    115#u8, 83#u8, 57#u8, 190#u8, 17#u8, 52#u8, 177#u8, 220#u8
+  ]
+
+/-- Row 59 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row59 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    233#u8, 74#u8, 0#u8, 101#u8, 88#u8, 173#u8, 241#u8, 89#u8,
+    171#u8, 200#u8, 245#u8, 218#u8, 112#u8, 126#u8, 7#u8, 186#u8,
+    162#u8, 18#u8, 67#u8, 107#u8, 215#u8, 84#u8, 111#u8, 38#u8,
+    159#u8, 139#u8, 47#u8, 238#u8, 133#u8, 244#u8, 139#u8, 240#u8,
+    216#u8, 141#u8, 55#u8, 107#u8, 242#u8, 40#u8, 85#u8, 168#u8
+  ]
+
+/-- Row 60 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row60 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    109#u8, 113#u8, 59#u8, 111#u8, 110#u8, 77#u8, 221#u8, 144#u8,
+    200#u8, 184#u8, 10#u8, 124#u8, 125#u8, 238#u8, 127#u8, 148#u8,
+    231#u8, 48#u8, 123#u8, 201#u8, 244#u8, 188#u8, 86#u8, 62#u8,
+    214#u8, 60#u8, 12#u8, 129#u8, 125#u8, 159#u8, 86#u8, 137#u8,
+    110#u8, 79#u8, 9#u8, 255#u8, 149#u8, 195#u8, 112#u8, 236#u8
+  ]
+
+/-- Row 61 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row61 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    209#u8, 242#u8, 35#u8, 147#u8, 107#u8, 215#u8, 165#u8, 170#u8,
+    121#u8, 33#u8, 255#u8, 160#u8, 66#u8, 84#u8, 110#u8, 165#u8,
+    55#u8, 253#u8, 106#u8, 148#u8, 47#u8, 15#u8, 29#u8, 128#u8,
+    204#u8, 69#u8, 220#u8, 47#u8, 164#u8, 237#u8, 239#u8, 102#u8,
+    103#u8, 12#u8, 245#u8, 212#u8, 181#u8, 67#u8, 188#u8, 245#u8
+  ]
+
+/-- Row 62 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row62 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    46#u8, 1#u8, 132#u8, 190#u8, 224#u8, 92#u8, 163#u8, 83#u8,
+    120#u8, 84#u8, 207#u8, 85#u8, 48#u8, 131#u8, 59#u8, 24#u8,
+    120#u8, 204#u8, 197#u8, 122#u8, 84#u8, 10#u8, 58#u8, 8#u8,
+    179#u8, 19#u8, 187#u8, 32#u8, 15#u8, 147#u8, 122#u8, 12#u8,
+    125#u8, 44#u8, 96#u8, 13#u8, 226#u8, 50#u8, 171#u8, 135#u8
+  ]
+
+/-- Row 63 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row63 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    55#u8, 234#u8, 233#u8, 199#u8, 168#u8, 172#u8, 12#u8, 6#u8,
+    10#u8, 235#u8, 127#u8, 144#u8, 64#u8, 199#u8, 202#u8, 38#u8,
+    165#u8, 148#u8, 155#u8, 168#u8, 110#u8, 219#u8, 66#u8, 8#u8,
+    204#u8, 143#u8, 26#u8, 86#u8, 6#u8, 90#u8, 217#u8, 2#u8,
+    162#u8, 128#u8, 44#u8, 207#u8, 221#u8, 233#u8, 231#u8, 143#u8
+  ]
+
+/-- Row 64 of `merkle40.ZERO_HASHES_SHAKE256_40`. -/
+def merkle40.ZERO_HASHES_SHAKE256_40.row64 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    168#u8, 246#u8, 104#u8, 32#u8, 133#u8, 55#u8, 115#u8, 12#u8,
+    19#u8, 151#u8, 170#u8, 39#u8, 106#u8, 253#u8, 97#u8, 18#u8,
+    221#u8, 200#u8, 246#u8, 29#u8, 116#u8, 192#u8, 94#u8, 60#u8,
+    93#u8, 187#u8, 80#u8, 195#u8, 254#u8, 208#u8, 131#u8, 253#u8,
+    230#u8, 158#u8, 81#u8, 103#u8, 230#u8, 34#u8, 10#u8, 224#u8
+  ]
+
+/-- [libssz_merkle::merkle40::ZERO_HASHES_SHAKE256_40]
+    Source: 'target/x86_64-unknown-linux-gnu/debug/build/libssz-merkle/a05c3ddfbf57a3ad/out/zero_hashes_40.rs', lines 3:0-69:2
+    Visibility: public -/
+@[global_simps, irreducible]
+def merkle40.ZERO_HASHES_SHAKE256_40 : Array (Array Std.U8 40#usize) 65#usize :=
+  Array.make 65#usize [
+    merkle40.ZERO_HASHES_SHAKE256_40.row0,
+    merkle40.ZERO_HASHES_SHAKE256_40.row1,
+    merkle40.ZERO_HASHES_SHAKE256_40.row2,
+    merkle40.ZERO_HASHES_SHAKE256_40.row3,
+    merkle40.ZERO_HASHES_SHAKE256_40.row4,
+    merkle40.ZERO_HASHES_SHAKE256_40.row5,
+    merkle40.ZERO_HASHES_SHAKE256_40.row6,
+    merkle40.ZERO_HASHES_SHAKE256_40.row7,
+    merkle40.ZERO_HASHES_SHAKE256_40.row8,
+    merkle40.ZERO_HASHES_SHAKE256_40.row9,
+    merkle40.ZERO_HASHES_SHAKE256_40.row10,
+    merkle40.ZERO_HASHES_SHAKE256_40.row11,
+    merkle40.ZERO_HASHES_SHAKE256_40.row12,
+    merkle40.ZERO_HASHES_SHAKE256_40.row13,
+    merkle40.ZERO_HASHES_SHAKE256_40.row14,
+    merkle40.ZERO_HASHES_SHAKE256_40.row15,
+    merkle40.ZERO_HASHES_SHAKE256_40.row16,
+    merkle40.ZERO_HASHES_SHAKE256_40.row17,
+    merkle40.ZERO_HASHES_SHAKE256_40.row18,
+    merkle40.ZERO_HASHES_SHAKE256_40.row19,
+    merkle40.ZERO_HASHES_SHAKE256_40.row20,
+    merkle40.ZERO_HASHES_SHAKE256_40.row21,
+    merkle40.ZERO_HASHES_SHAKE256_40.row22,
+    merkle40.ZERO_HASHES_SHAKE256_40.row23,
+    merkle40.ZERO_HASHES_SHAKE256_40.row24,
+    merkle40.ZERO_HASHES_SHAKE256_40.row25,
+    merkle40.ZERO_HASHES_SHAKE256_40.row26,
+    merkle40.ZERO_HASHES_SHAKE256_40.row27,
+    merkle40.ZERO_HASHES_SHAKE256_40.row28,
+    merkle40.ZERO_HASHES_SHAKE256_40.row29,
+    merkle40.ZERO_HASHES_SHAKE256_40.row30,
+    merkle40.ZERO_HASHES_SHAKE256_40.row31,
+    merkle40.ZERO_HASHES_SHAKE256_40.row32,
+    merkle40.ZERO_HASHES_SHAKE256_40.row33,
+    merkle40.ZERO_HASHES_SHAKE256_40.row34,
+    merkle40.ZERO_HASHES_SHAKE256_40.row35,
+    merkle40.ZERO_HASHES_SHAKE256_40.row36,
+    merkle40.ZERO_HASHES_SHAKE256_40.row37,
+    merkle40.ZERO_HASHES_SHAKE256_40.row38,
+    merkle40.ZERO_HASHES_SHAKE256_40.row39,
+    merkle40.ZERO_HASHES_SHAKE256_40.row40,
+    merkle40.ZERO_HASHES_SHAKE256_40.row41,
+    merkle40.ZERO_HASHES_SHAKE256_40.row42,
+    merkle40.ZERO_HASHES_SHAKE256_40.row43,
+    merkle40.ZERO_HASHES_SHAKE256_40.row44,
+    merkle40.ZERO_HASHES_SHAKE256_40.row45,
+    merkle40.ZERO_HASHES_SHAKE256_40.row46,
+    merkle40.ZERO_HASHES_SHAKE256_40.row47,
+    merkle40.ZERO_HASHES_SHAKE256_40.row48,
+    merkle40.ZERO_HASHES_SHAKE256_40.row49,
+    merkle40.ZERO_HASHES_SHAKE256_40.row50,
+    merkle40.ZERO_HASHES_SHAKE256_40.row51,
+    merkle40.ZERO_HASHES_SHAKE256_40.row52,
+    merkle40.ZERO_HASHES_SHAKE256_40.row53,
+    merkle40.ZERO_HASHES_SHAKE256_40.row54,
+    merkle40.ZERO_HASHES_SHAKE256_40.row55,
+    merkle40.ZERO_HASHES_SHAKE256_40.row56,
+    merkle40.ZERO_HASHES_SHAKE256_40.row57,
+    merkle40.ZERO_HASHES_SHAKE256_40.row58,
+    merkle40.ZERO_HASHES_SHAKE256_40.row59,
+    merkle40.ZERO_HASHES_SHAKE256_40.row60,
+    merkle40.ZERO_HASHES_SHAKE256_40.row61,
+    merkle40.ZERO_HASHES_SHAKE256_40.row62,
+    merkle40.ZERO_HASHES_SHAKE256_40.row63,
+    merkle40.ZERO_HASHES_SHAKE256_40.row64
+  ]
+
+/-- [libssz_merkle::merkle40::{impl libssz_merkle::merkle40::MerkleHasher40 for libssz_merkle::merkle40::Shake256Hasher40}::zero_hash_40]:
+    Source: 'crates/ssz-merkle/src/merkle40.rs', lines 101:4-103:5
+    Visibility: public -/
+def
+  merkle40.Shake256Hasher40.Insts.Libssz_merkleMerkle40MerkleHasher40.zero_hash_40
+  (self : merkle40.Shake256Hasher40) (depth : Std.Usize) :
+  Result (Array Std.U8 40#usize)
+  := do
+  Array.index_usize merkle40.ZERO_HASHES_SHAKE256_40 depth
+
+/-- [libssz_merkle::keccak40::lane_byte]:
+    Source: 'crates/ssz-merkle/src/keccak40.rs', lines 257:0-259:1 -/
+def keccak40.lane_byte (v : Std.U64) (shift : Std.U32) : Result Std.U8 := do
+  let i ← v >>> shift
+  ok (UScalar.cast .U8 i)
+
+/-- [libssz_merkle::keccak40::squeeze_40]:
+    Source: 'crates/ssz-merkle/src/keccak40.rs', lines 262:0-305:1 -/
+def keccak40.squeeze_40
+  (s : keccak40.State) : Result (Array Std.U8 40#usize) := do
+  let i ← keccak40.lane_byte s.a0 0#u32
+  let i1 ← keccak40.lane_byte s.a0 8#u32
+  let i2 ← keccak40.lane_byte s.a0 16#u32
+  let i3 ← keccak40.lane_byte s.a0 24#u32
+  let i4 ← keccak40.lane_byte s.a0 32#u32
+  let i5 ← keccak40.lane_byte s.a0 40#u32
+  let i6 ← keccak40.lane_byte s.a0 48#u32
+  let i7 ← keccak40.lane_byte s.a0 56#u32
+  let i8 ← keccak40.lane_byte s.a1 0#u32
+  let i9 ← keccak40.lane_byte s.a1 8#u32
+  let i10 ← keccak40.lane_byte s.a1 16#u32
+  let i11 ← keccak40.lane_byte s.a1 24#u32
+  let i12 ← keccak40.lane_byte s.a1 32#u32
+  let i13 ← keccak40.lane_byte s.a1 40#u32
+  let i14 ← keccak40.lane_byte s.a1 48#u32
+  let i15 ← keccak40.lane_byte s.a1 56#u32
+  let i16 ← keccak40.lane_byte s.a2 0#u32
+  let i17 ← keccak40.lane_byte s.a2 8#u32
+  let i18 ← keccak40.lane_byte s.a2 16#u32
+  let i19 ← keccak40.lane_byte s.a2 24#u32
+  let i20 ← keccak40.lane_byte s.a2 32#u32
+  let i21 ← keccak40.lane_byte s.a2 40#u32
+  let i22 ← keccak40.lane_byte s.a2 48#u32
+  let i23 ← keccak40.lane_byte s.a2 56#u32
+  let i24 ← keccak40.lane_byte s.a3 0#u32
+  let i25 ← keccak40.lane_byte s.a3 8#u32
+  let i26 ← keccak40.lane_byte s.a3 16#u32
+  let i27 ← keccak40.lane_byte s.a3 24#u32
+  let i28 ← keccak40.lane_byte s.a3 32#u32
+  let i29 ← keccak40.lane_byte s.a3 40#u32
+  let i30 ← keccak40.lane_byte s.a3 48#u32
+  let i31 ← keccak40.lane_byte s.a3 56#u32
+  let i32 ← keccak40.lane_byte s.a4 0#u32
+  let i33 ← keccak40.lane_byte s.a4 8#u32
+  let i34 ← keccak40.lane_byte s.a4 16#u32
+  let i35 ← keccak40.lane_byte s.a4 24#u32
+  let i36 ← keccak40.lane_byte s.a4 32#u32
+  let i37 ← keccak40.lane_byte s.a4 40#u32
+  let i38 ← keccak40.lane_byte s.a4 48#u32
+  let i39 ← keccak40.lane_byte s.a4 56#u32
   ok
-    {
-      a
-        with
-        a1 := a.a6,
-        a2 := a.a12,
-        a3 := a.a18,
-        a4 := a.a24,
-        a5 := a.a3,
-        a6 := a.a9,
-        a7 := a.a10,
-        a8 := a.a16,
-        a9 := a.a22,
-        a10 := a.a1,
-        a11 := a.a7,
-        a12 := a.a13,
-        a13 := a.a19,
-        a14 := a.a20,
-        a15 := a.a4,
-        a16 := a.a5,
-        a17 := a.a11,
-        a18 := a.a17,
-        a19 := a.a23,
-        a20 := a.a2,
-        a21 := a.a8,
-        a22 := a.a14,
-        a23 := a.a15,
-        a24 := a.a21
-    }
+    (Array.make 40#usize [
+      i, i1, i2, i3, i4, i5, i6, i7, i8, i9, i10, i11, i12, i13, i14, i15, i16,
+      i17, i18, i19, i20, i21, i22, i23, i24, i25, i26, i27, i28, i29, i30,
+      i31, i32, i33, i34, i35, i36, i37, i38, i39
+      ])
+
+/-- [libssz_merkle::keccak40::load_lane_40]:
+    Source: 'crates/ssz-merkle/src/keccak40.rs', lines 245:0-254:1 -/
+def keccak40.load_lane_40
+  (src : Array Std.U8 40#usize) (offset : Std.Usize) : Result Std.U64 := do
+  let i ← Array.index_usize src offset
+  let i1 ← lift (UScalar.cast .U64 i)
+  let i2 ← offset + 1#usize
+  let i3 ← Array.index_usize src i2
+  let i4 ← lift (UScalar.cast .U64 i3)
+  let i5 ← i4 <<< 8#i32
+  let i6 ← lift (i1 ||| i5)
+  let i7 ← offset + 2#usize
+  let i8 ← Array.index_usize src i7
+  let i9 ← lift (UScalar.cast .U64 i8)
+  let i10 ← i9 <<< 16#i32
+  let i11 ← lift (i6 ||| i10)
+  let i12 ← offset + 3#usize
+  let i13 ← Array.index_usize src i12
+  let i14 ← lift (UScalar.cast .U64 i13)
+  let i15 ← i14 <<< 24#i32
+  let i16 ← lift (i11 ||| i15)
+  let i17 ← offset + 4#usize
+  let i18 ← Array.index_usize src i17
+  let i19 ← lift (UScalar.cast .U64 i18)
+  let i20 ← i19 <<< 32#i32
+  let i21 ← lift (i16 ||| i20)
+  let i22 ← offset + 5#usize
+  let i23 ← Array.index_usize src i22
+  let i24 ← lift (UScalar.cast .U64 i23)
+  let i25 ← i24 <<< 40#i32
+  let i26 ← lift (i21 ||| i25)
+  let i27 ← offset + 6#usize
+  let i28 ← Array.index_usize src i27
+  let i29 ← lift (UScalar.cast .U64 i28)
+  let i30 ← i29 <<< 48#i32
+  let i31 ← lift (i26 ||| i30)
+  let i32 ← offset + 7#usize
+  let i33 ← Array.index_usize src i32
+  let i34 ← lift (UScalar.cast .U64 i33)
+  let i35 ← i34 <<< 56#i32
+  ok (i31 ||| i35)
+
+/-- [libssz_merkle::keccak40::iota]:
+    Source: 'crates/ssz-merkle/src/keccak40.rs', lines 221:0-226:1
+    Visibility: public -/
+def keccak40.iota
+  (rc : Std.U64) (a : keccak40.State) : Result keccak40.State := do
+  let i ← lift (a.a0 ^^^ rc)
+  ok { a with a0 := i }
 
 /-- [libssz_merkle::keccak40::chi]:
     Source: 'crates/ssz-merkle/src/keccak40.rs', lines 189:0-217:1
@@ -401,13 +3360,193 @@ def keccak40.chi (a : keccak40.State) : Result keccak40.State := do
       a24 := i74
     }
 
-/-- [libssz_merkle::keccak40::iota]:
-    Source: 'crates/ssz-merkle/src/keccak40.rs', lines 221:0-226:1
+/-- [libssz_merkle::keccak40::pi]:
+    Source: 'crates/ssz-merkle/src/keccak40.rs', lines 157:0-185:1
     Visibility: public -/
-def keccak40.iota
-  (rc : Std.U64) (a : keccak40.State) : Result keccak40.State := do
-  let i ← lift (a.a0 ^^^ rc)
-  ok { a with a0 := i }
+def keccak40.pi (a : keccak40.State) : Result keccak40.State := do
+  ok
+    {
+      a
+        with
+        a1 := a.a6,
+        a2 := a.a12,
+        a3 := a.a18,
+        a4 := a.a24,
+        a5 := a.a3,
+        a6 := a.a9,
+        a7 := a.a10,
+        a8 := a.a16,
+        a9 := a.a22,
+        a10 := a.a1,
+        a11 := a.a7,
+        a12 := a.a13,
+        a13 := a.a19,
+        a14 := a.a20,
+        a15 := a.a4,
+        a16 := a.a5,
+        a17 := a.a11,
+        a18 := a.a17,
+        a19 := a.a23,
+        a20 := a.a2,
+        a21 := a.a8,
+        a22 := a.a14,
+        a23 := a.a15,
+        a24 := a.a21
+    }
+
+/-- [libssz_merkle::keccak40::rotl]:
+    Source: 'crates/ssz-merkle/src/keccak40.rs', lines 75:0-77:1 -/
+def keccak40.rotl (v : Std.U64) (n : Std.U32) : Result Std.U64 := do
+  let i ← v <<< n
+  let i1 ← 64#u32 - n
+  let i2 ← v >>> i1
+  ok (i ||| i2)
+
+/-- [libssz_merkle::keccak40::rho]:
+    Source: 'crates/ssz-merkle/src/keccak40.rs', lines 125:0-153:1
+    Visibility: public -/
+def keccak40.rho (a : keccak40.State) : Result keccak40.State := do
+  let i ← keccak40.rotl a.a1 1#u32
+  let i1 ← keccak40.rotl a.a2 62#u32
+  let i2 ← keccak40.rotl a.a3 28#u32
+  let i3 ← keccak40.rotl a.a4 27#u32
+  let i4 ← keccak40.rotl a.a5 36#u32
+  let i5 ← keccak40.rotl a.a6 44#u32
+  let i6 ← keccak40.rotl a.a7 6#u32
+  let i7 ← keccak40.rotl a.a8 55#u32
+  let i8 ← keccak40.rotl a.a9 20#u32
+  let i9 ← keccak40.rotl a.a10 3#u32
+  let i10 ← keccak40.rotl a.a11 10#u32
+  let i11 ← keccak40.rotl a.a12 43#u32
+  let i12 ← keccak40.rotl a.a13 25#u32
+  let i13 ← keccak40.rotl a.a14 39#u32
+  let i14 ← keccak40.rotl a.a15 41#u32
+  let i15 ← keccak40.rotl a.a16 45#u32
+  let i16 ← keccak40.rotl a.a17 15#u32
+  let i17 ← keccak40.rotl a.a18 21#u32
+  let i18 ← keccak40.rotl a.a19 8#u32
+  let i19 ← keccak40.rotl a.a20 18#u32
+  let i20 ← keccak40.rotl a.a21 2#u32
+  let i21 ← keccak40.rotl a.a22 61#u32
+  let i22 ← keccak40.rotl a.a23 56#u32
+  let i23 ← keccak40.rotl a.a24 14#u32
+  ok
+    {
+      a
+        with
+        a1 := i,
+        a2 := i1,
+        a3 := i2,
+        a4 := i3,
+        a5 := i4,
+        a6 := i5,
+        a7 := i6,
+        a8 := i7,
+        a9 := i8,
+        a10 := i9,
+        a11 := i10,
+        a12 := i11,
+        a13 := i12,
+        a14 := i13,
+        a15 := i14,
+        a16 := i15,
+        a17 := i16,
+        a18 := i17,
+        a19 := i18,
+        a20 := i19,
+        a21 := i20,
+        a22 := i21,
+        a23 := i22,
+        a24 := i23
+    }
+
+/-- [libssz_merkle::keccak40::theta]:
+    Source: 'crates/ssz-merkle/src/keccak40.rs', lines 81:0-121:1
+    Visibility: public -/
+def keccak40.theta (a : keccak40.State) : Result keccak40.State := do
+  let i ← lift (a.a0 ^^^ a.a5)
+  let i1 ← lift (i ^^^ a.a10)
+  let i2 ← lift (i1 ^^^ a.a15)
+  let c0 ← lift (i2 ^^^ a.a20)
+  let i3 ← lift (a.a1 ^^^ a.a6)
+  let i4 ← lift (i3 ^^^ a.a11)
+  let i5 ← lift (i4 ^^^ a.a16)
+  let c1 ← lift (i5 ^^^ a.a21)
+  let i6 ← lift (a.a2 ^^^ a.a7)
+  let i7 ← lift (i6 ^^^ a.a12)
+  let i8 ← lift (i7 ^^^ a.a17)
+  let c2 ← lift (i8 ^^^ a.a22)
+  let i9 ← lift (a.a3 ^^^ a.a8)
+  let i10 ← lift (i9 ^^^ a.a13)
+  let i11 ← lift (i10 ^^^ a.a18)
+  let c3 ← lift (i11 ^^^ a.a23)
+  let i12 ← lift (a.a4 ^^^ a.a9)
+  let i13 ← lift (i12 ^^^ a.a14)
+  let i14 ← lift (i13 ^^^ a.a19)
+  let c4 ← lift (i14 ^^^ a.a24)
+  let i15 ← keccak40.rotl c1 1#u32
+  let d0 ← lift (c4 ^^^ i15)
+  let i16 ← keccak40.rotl c2 1#u32
+  let d1 ← lift (c0 ^^^ i16)
+  let i17 ← keccak40.rotl c3 1#u32
+  let d2 ← lift (c1 ^^^ i17)
+  let i18 ← keccak40.rotl c4 1#u32
+  let d3 ← lift (c2 ^^^ i18)
+  let i19 ← keccak40.rotl c0 1#u32
+  let d4 ← lift (c3 ^^^ i19)
+  let i20 ← lift (a.a0 ^^^ d0)
+  let i21 ← lift (a.a1 ^^^ d1)
+  let i22 ← lift (a.a2 ^^^ d2)
+  let i23 ← lift (a.a3 ^^^ d3)
+  let i24 ← lift (a.a4 ^^^ d4)
+  let i25 ← lift (a.a5 ^^^ d0)
+  let i26 ← lift (a.a6 ^^^ d1)
+  let i27 ← lift (a.a7 ^^^ d2)
+  let i28 ← lift (a.a8 ^^^ d3)
+  let i29 ← lift (a.a9 ^^^ d4)
+  let i30 ← lift (a.a10 ^^^ d0)
+  let i31 ← lift (a.a11 ^^^ d1)
+  let i32 ← lift (a.a12 ^^^ d2)
+  let i33 ← lift (a.a13 ^^^ d3)
+  let i34 ← lift (a.a14 ^^^ d4)
+  let i35 ← lift (a.a15 ^^^ d0)
+  let i36 ← lift (a.a16 ^^^ d1)
+  let i37 ← lift (a.a17 ^^^ d2)
+  let i38 ← lift (a.a18 ^^^ d3)
+  let i39 ← lift (a.a19 ^^^ d4)
+  let i40 ← lift (a.a20 ^^^ d0)
+  let i41 ← lift (a.a21 ^^^ d1)
+  let i42 ← lift (a.a22 ^^^ d2)
+  let i43 ← lift (a.a23 ^^^ d3)
+  let i44 ← lift (a.a24 ^^^ d4)
+  ok
+    {
+      a0 := i20,
+      a1 := i21,
+      a2 := i22,
+      a3 := i23,
+      a4 := i24,
+      a5 := i25,
+      a6 := i26,
+      a7 := i27,
+      a8 := i28,
+      a9 := i29,
+      a10 := i30,
+      a11 := i31,
+      a12 := i32,
+      a13 := i33,
+      a14 := i34,
+      a15 := i35,
+      a16 := i36,
+      a17 := i37,
+      a18 := i38,
+      a19 := i39,
+      a20 := i40,
+      a21 := i41,
+      a22 := i42,
+      a23 := i43,
+      a24 := i44
+    }
 
 /-- [libssz_merkle::keccak40::round]:
     Source: 'crates/ssz-merkle/src/keccak40.rs', lines 230:0-232:1
@@ -419,6 +3558,21 @@ def keccak40.round
   let s2 ← keccak40.pi s1
   let s3 ← keccak40.chi s2
   keccak40.iota rc s3
+
+/-- [libssz_merkle::keccak40::RC]
+    Source: 'crates/ssz-merkle/src/keccak40.rs', lines 16:0-41:2
+    Visibility: public -/
+@[global_simps, irreducible]
+def keccak40.RC : Array Std.U64 24#usize :=
+  Array.make 24#usize [
+    1#u64, 32898#u64, 9223372036854808714#u64, 9223372039002292224#u64,
+    32907#u64, 2147483649#u64, 9223372039002292353#u64,
+    9223372036854808585#u64, 138#u64, 136#u64, 2147516425#u64, 2147483658#u64,
+    2147516555#u64, 9223372036854775947#u64, 9223372036854808713#u64,
+    9223372036854808579#u64, 9223372036854808578#u64, 9223372036854775936#u64,
+    32778#u64, 9223372039002259466#u64, 9223372039002292353#u64,
+    9223372036854808704#u64, 2147483649#u64, 9223372039002292232#u64
+    ]
 
 /-- [libssz_merkle::keccak40::keccak_f1600]: loop 0:
     Source: 'crates/ssz-merkle/src/keccak40.rs', lines 237:4-240:5
@@ -441,105 +3595,6 @@ partial_fixpoint
 @[reducible]
 def keccak40.keccak_f1600 (a : keccak40.State) : Result keccak40.State := do
   keccak40.keccak_f1600_loop a 0#usize
-
-/-- [libssz_merkle::keccak40::load_lane_40]:
-    Source: 'crates/ssz-merkle/src/keccak40.rs', lines 245:0-254:1 -/
-def keccak40.load_lane_40
-  (src : Array Std.U8 40#usize) (offset : Std.Usize) : Result Std.U64 := do
-  let i ← Array.index_usize src offset
-  let i1 ← lift (UScalar.cast .U64 i)
-  let i2 ← offset + 1#usize
-  let i3 ← Array.index_usize src i2
-  let i4 ← lift (UScalar.cast .U64 i3)
-  let i5 ← i4 <<< 8#i32
-  let i6 ← lift (i1 ||| i5)
-  let i7 ← offset + 2#usize
-  let i8 ← Array.index_usize src i7
-  let i9 ← lift (UScalar.cast .U64 i8)
-  let i10 ← i9 <<< 16#i32
-  let i11 ← lift (i6 ||| i10)
-  let i12 ← offset + 3#usize
-  let i13 ← Array.index_usize src i12
-  let i14 ← lift (UScalar.cast .U64 i13)
-  let i15 ← i14 <<< 24#i32
-  let i16 ← lift (i11 ||| i15)
-  let i17 ← offset + 4#usize
-  let i18 ← Array.index_usize src i17
-  let i19 ← lift (UScalar.cast .U64 i18)
-  let i20 ← i19 <<< 32#i32
-  let i21 ← lift (i16 ||| i20)
-  let i22 ← offset + 5#usize
-  let i23 ← Array.index_usize src i22
-  let i24 ← lift (UScalar.cast .U64 i23)
-  let i25 ← i24 <<< 40#i32
-  let i26 ← lift (i21 ||| i25)
-  let i27 ← offset + 6#usize
-  let i28 ← Array.index_usize src i27
-  let i29 ← lift (UScalar.cast .U64 i28)
-  let i30 ← i29 <<< 48#i32
-  let i31 ← lift (i26 ||| i30)
-  let i32 ← offset + 7#usize
-  let i33 ← Array.index_usize src i32
-  let i34 ← lift (UScalar.cast .U64 i33)
-  let i35 ← i34 <<< 56#i32
-  ok (i31 ||| i35)
-
-/-- [libssz_merkle::keccak40::lane_byte]:
-    Source: 'crates/ssz-merkle/src/keccak40.rs', lines 257:0-259:1 -/
-def keccak40.lane_byte (v : Std.U64) (shift : Std.U32) : Result Std.U8 := do
-  let i ← v >>> shift
-  ok (UScalar.cast .U8 i)
-
-/-- [libssz_merkle::keccak40::squeeze_40]:
-    Source: 'crates/ssz-merkle/src/keccak40.rs', lines 262:0-305:1 -/
-def keccak40.squeeze_40
-  (s : keccak40.State) : Result (Array Std.U8 40#usize) := do
-  let i ← keccak40.lane_byte s.a0 0#u32
-  let i1 ← keccak40.lane_byte s.a0 8#u32
-  let i2 ← keccak40.lane_byte s.a0 16#u32
-  let i3 ← keccak40.lane_byte s.a0 24#u32
-  let i4 ← keccak40.lane_byte s.a0 32#u32
-  let i5 ← keccak40.lane_byte s.a0 40#u32
-  let i6 ← keccak40.lane_byte s.a0 48#u32
-  let i7 ← keccak40.lane_byte s.a0 56#u32
-  let i8 ← keccak40.lane_byte s.a1 0#u32
-  let i9 ← keccak40.lane_byte s.a1 8#u32
-  let i10 ← keccak40.lane_byte s.a1 16#u32
-  let i11 ← keccak40.lane_byte s.a1 24#u32
-  let i12 ← keccak40.lane_byte s.a1 32#u32
-  let i13 ← keccak40.lane_byte s.a1 40#u32
-  let i14 ← keccak40.lane_byte s.a1 48#u32
-  let i15 ← keccak40.lane_byte s.a1 56#u32
-  let i16 ← keccak40.lane_byte s.a2 0#u32
-  let i17 ← keccak40.lane_byte s.a2 8#u32
-  let i18 ← keccak40.lane_byte s.a2 16#u32
-  let i19 ← keccak40.lane_byte s.a2 24#u32
-  let i20 ← keccak40.lane_byte s.a2 32#u32
-  let i21 ← keccak40.lane_byte s.a2 40#u32
-  let i22 ← keccak40.lane_byte s.a2 48#u32
-  let i23 ← keccak40.lane_byte s.a2 56#u32
-  let i24 ← keccak40.lane_byte s.a3 0#u32
-  let i25 ← keccak40.lane_byte s.a3 8#u32
-  let i26 ← keccak40.lane_byte s.a3 16#u32
-  let i27 ← keccak40.lane_byte s.a3 24#u32
-  let i28 ← keccak40.lane_byte s.a3 32#u32
-  let i29 ← keccak40.lane_byte s.a3 40#u32
-  let i30 ← keccak40.lane_byte s.a3 48#u32
-  let i31 ← keccak40.lane_byte s.a3 56#u32
-  let i32 ← keccak40.lane_byte s.a4 0#u32
-  let i33 ← keccak40.lane_byte s.a4 8#u32
-  let i34 ← keccak40.lane_byte s.a4 16#u32
-  let i35 ← keccak40.lane_byte s.a4 24#u32
-  let i36 ← keccak40.lane_byte s.a4 32#u32
-  let i37 ← keccak40.lane_byte s.a4 40#u32
-  let i38 ← keccak40.lane_byte s.a4 48#u32
-  let i39 ← keccak40.lane_byte s.a4 56#u32
-  ok
-    (Array.make 40#usize [
-      i, i1, i2, i3, i4, i5, i6, i7, i8, i9, i10, i11, i12, i13, i14, i15, i16,
-      i17, i18, i19, i20, i21, i22, i23, i24, i25, i26, i27, i28, i29, i30,
-      i31, i32, i33, i34, i35, i36, i37, i38, i39
-      ])
 
 /-- [libssz_merkle::keccak40::compress_80_to_40]:
     Source: 'crates/ssz-merkle/src/keccak40.rs', lines 309:0-338:1
@@ -591,6 +3646,11 @@ def keccak40.compress_80_to_40
       }
   keccak40.squeeze_40 s
 
+/-- [libssz_merkle::keccak40::SHAKE256_SUFFIX]
+    Source: 'crates/ssz-merkle/src/keccak40.rs', lines 10:0-10:37
+    Visibility: public -/
+@[global_simps, irreducible] def keccak40.SHAKE256_SUFFIX : Std.U8 := 31#u8
+
 /-- [libssz_merkle::keccak40::shake256_pair_40]:
     Source: 'crates/ssz-merkle/src/keccak40.rs', lines 341:0-343:1
     Visibility: public -/
@@ -599,6 +3659,783 @@ def keccak40.shake256_pair_40
   Result (Array Std.U8 40#usize)
   := do
   keccak40.compress_80_to_40 left right keccak40.SHAKE256_SUFFIX
+
+/-- [libssz_merkle::merkle40::{impl libssz_merkle::merkle40::MerkleHasher40 for libssz_merkle::merkle40::Shake256Hasher40}::hash_pair_40]:
+    Source: 'crates/ssz-merkle/src/merkle40.rs', lines 96:4-98:5
+    Visibility: public -/
+def
+  merkle40.Shake256Hasher40.Insts.Libssz_merkleMerkle40MerkleHasher40.hash_pair_40
+  (self : merkle40.Shake256Hasher40) (left : Array Std.U8 40#usize)
+  (right : Array Std.U8 40#usize) :
+  Result (Array Std.U8 40#usize)
+  := do
+  keccak40.shake256_pair_40 left right
+
+/-- Trait implementation: [libssz_merkle::merkle40::{impl libssz_merkle::merkle40::MerkleHasher40 for libssz_merkle::merkle40::Shake256Hasher40}]
+    Source: 'crates/ssz-merkle/src/merkle40.rs', lines 94:0-104:1 -/
+@[reducible]
+def merkle40.Shake256Hasher40.Insts.Libssz_merkleMerkle40MerkleHasher40 :
+  merkle40.MerkleHasher40 merkle40.Shake256Hasher40 := {
+  hash_pair_40 :=
+    merkle40.Shake256Hasher40.Insts.Libssz_merkleMerkle40MerkleHasher40.hash_pair_40
+  zero_hash_40 :=
+    merkle40.Shake256Hasher40.Insts.Libssz_merkleMerkle40MerkleHasher40.zero_hash_40
+}
+
+/-- [libssz_merkle::eip8141::checked_tx_root_shake256_padded32]:
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 830:0-832:1
+    Visibility: public -/
+def eip8141.checked_tx_root_shake256_padded32
+  (raw : Slice Std.U8) :
+  Result (core.result.Result (Array Std.U8 40#usize) merkle40.Merkle40Error)
+  := do
+  eip8141.checked_transaction_root_40
+    merkle40.Shake256Hasher40.Insts.Libssz_merkleMerkle40MerkleHasher40 ()
+    merkle40.PackingMode40.Padded32 raw
+
+/-- [libssz_merkle::eip8141::checked_tx_root_shake256_packed40]:
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 836:0-838:1
+    Visibility: public -/
+def eip8141.checked_tx_root_shake256_packed40
+  (raw : Slice Std.U8) :
+  Result (core.result.Result (Array Std.U8 40#usize) merkle40.Merkle40Error)
+  := do
+  eip8141.checked_transaction_root_40
+    merkle40.Shake256Hasher40.Insts.Libssz_merkleMerkle40MerkleHasher40 ()
+    merkle40.PackingMode40.Packed40 raw
+
+-- The 65 rows of `merkle40.ZERO_HASHES_KECCAK_40`, split by scripts/complete_externals_merkle.py
+-- so that Lean can elaborate the table. The bytes are the ones Aeneas generated.
+/-- Row 0 of `merkle40.ZERO_HASHES_KECCAK_40`: the 40-byte zero node. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row0 : Array Std.U8 40#usize := Array.repeat 40#usize 0#u8
+
+/-- Row 1 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row1 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    58#u8, 112#u8, 147#u8, 1#u8, 247#u8, 234#u8, 254#u8, 145#u8,
+    124#u8, 122#u8, 6#u8, 226#u8, 9#u8, 176#u8, 119#u8, 169#u8,
+    243#u8, 148#u8, 39#u8, 153#u8, 251#u8, 36#u8, 185#u8, 19#u8,
+    64#u8, 118#u8, 116#u8, 164#u8, 193#u8, 72#u8, 88#u8, 147#u8,
+    6#u8, 195#u8, 36#u8, 206#u8, 177#u8, 224#u8, 73#u8, 136#u8
+  ]
+
+/-- Row 2 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row2 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    89#u8, 178#u8, 137#u8, 48#u8, 50#u8, 132#u8, 127#u8, 78#u8,
+    54#u8, 151#u8, 225#u8, 3#u8, 124#u8, 175#u8, 40#u8, 153#u8,
+    187#u8, 48#u8, 125#u8, 55#u8, 125#u8, 149#u8, 115#u8, 9#u8,
+    230#u8, 25#u8, 207#u8, 120#u8, 227#u8, 166#u8, 250#u8, 54#u8,
+    253#u8, 102#u8, 53#u8, 40#u8, 64#u8, 5#u8, 171#u8, 92#u8
+  ]
+
+/-- Row 3 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row3 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    16#u8, 176#u8, 42#u8, 194#u8, 128#u8, 35#u8, 94#u8, 32#u8,
+    245#u8, 234#u8, 183#u8, 40#u8, 212#u8, 161#u8, 68#u8, 176#u8,
+    133#u8, 161#u8, 51#u8, 209#u8, 147#u8, 142#u8, 145#u8, 165#u8,
+    57#u8, 101#u8, 228#u8, 210#u8, 49#u8, 114#u8, 18#u8, 152#u8,
+    6#u8, 9#u8, 65#u8, 99#u8, 149#u8, 104#u8, 96#u8, 209#u8
+  ]
+
+/-- Row 4 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row4 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    251#u8, 77#u8, 255#u8, 156#u8, 119#u8, 65#u8, 55#u8, 151#u8,
+    12#u8, 175#u8, 141#u8, 172#u8, 124#u8, 205#u8, 149#u8, 56#u8,
+    24#u8, 216#u8, 28#u8, 223#u8, 230#u8, 123#u8, 138#u8, 21#u8,
+    246#u8, 99#u8, 246#u8, 197#u8, 27#u8, 173#u8, 220#u8, 214#u8,
+    111#u8, 76#u8, 202#u8, 251#u8, 85#u8, 52#u8, 212#u8, 124#u8
+  ]
+
+/-- Row 5 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row5 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    157#u8, 237#u8, 158#u8, 57#u8, 198#u8, 135#u8, 70#u8, 221#u8,
+    22#u8, 234#u8, 70#u8, 175#u8, 62#u8, 88#u8, 34#u8, 178#u8,
+    48#u8, 85#u8, 37#u8, 177#u8, 176#u8, 43#u8, 128#u8, 155#u8,
+    23#u8, 78#u8, 192#u8, 116#u8, 197#u8, 125#u8, 169#u8, 15#u8,
+    80#u8, 231#u8, 109#u8, 255#u8, 80#u8, 41#u8, 172#u8, 56#u8
+  ]
+
+/-- Row 6 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row6 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    211#u8, 210#u8, 48#u8, 7#u8, 173#u8, 74#u8, 101#u8, 208#u8,
+    12#u8, 193#u8, 35#u8, 13#u8, 106#u8, 105#u8, 237#u8, 82#u8,
+    121#u8, 163#u8, 33#u8, 6#u8, 170#u8, 143#u8, 215#u8, 43#u8,
+    226#u8, 252#u8, 94#u8, 140#u8, 169#u8, 93#u8, 92#u8, 102#u8,
+    69#u8, 134#u8, 98#u8, 4#u8, 197#u8, 104#u8, 185#u8, 227#u8
+  ]
+
+/-- Row 7 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row7 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    247#u8, 201#u8, 13#u8, 190#u8, 137#u8, 204#u8, 234#u8, 109#u8,
+    86#u8, 43#u8, 15#u8, 34#u8, 136#u8, 138#u8, 6#u8, 18#u8,
+    46#u8, 215#u8, 40#u8, 72#u8, 251#u8, 29#u8, 244#u8, 74#u8,
+    149#u8, 158#u8, 102#u8, 186#u8, 69#u8, 192#u8, 244#u8, 9#u8,
+    165#u8, 198#u8, 255#u8, 180#u8, 119#u8, 150#u8, 180#u8, 27#u8
+  ]
+
+/-- Row 8 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row8 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    113#u8, 42#u8, 156#u8, 247#u8, 107#u8, 206#u8, 107#u8, 13#u8,
+    143#u8, 168#u8, 186#u8, 136#u8, 206#u8, 87#u8, 0#u8, 107#u8,
+    3#u8, 55#u8, 153#u8, 56#u8, 73#u8, 203#u8, 66#u8, 1#u8,
+    231#u8, 207#u8, 24#u8, 40#u8, 162#u8, 32#u8, 79#u8, 225#u8,
+    250#u8, 170#u8, 108#u8, 13#u8, 223#u8, 73#u8, 85#u8, 64#u8
+  ]
+
+/-- Row 9 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row9 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    108#u8, 23#u8, 101#u8, 101#u8, 108#u8, 243#u8, 216#u8, 200#u8,
+    109#u8, 37#u8, 240#u8, 113#u8, 234#u8, 15#u8, 5#u8, 163#u8,
+    4#u8, 158#u8, 99#u8, 138#u8, 145#u8, 99#u8, 176#u8, 131#u8,
+    59#u8, 203#u8, 24#u8, 132#u8, 77#u8, 17#u8, 211#u8, 215#u8,
+    203#u8, 102#u8, 65#u8, 98#u8, 214#u8, 226#u8, 110#u8, 155#u8
+  ]
+
+/-- Row 10 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row10 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    105#u8, 182#u8, 114#u8, 31#u8, 233#u8, 175#u8, 6#u8, 6#u8,
+    202#u8, 55#u8, 220#u8, 214#u8, 82#u8, 146#u8, 54#u8, 208#u8,
+    33#u8, 89#u8, 235#u8, 112#u8, 169#u8, 46#u8, 248#u8, 73#u8,
+    108#u8, 246#u8, 53#u8, 43#u8, 143#u8, 193#u8, 22#u8, 0#u8,
+    210#u8, 81#u8, 219#u8, 98#u8, 51#u8, 88#u8, 68#u8, 113#u8
+  ]
+
+/-- Row 11 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row11 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    255#u8, 110#u8, 186#u8, 249#u8, 154#u8, 112#u8, 77#u8, 140#u8,
+    93#u8, 65#u8, 215#u8, 4#u8, 174#u8, 86#u8, 156#u8, 57#u8,
+    182#u8, 189#u8, 28#u8, 30#u8, 21#u8, 185#u8, 69#u8, 44#u8,
+    183#u8, 211#u8, 149#u8, 20#u8, 235#u8, 35#u8, 89#u8, 223#u8,
+    251#u8, 36#u8, 130#u8, 97#u8, 68#u8, 8#u8, 222#u8, 40#u8
+  ]
+
+/-- Row 12 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row12 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    20#u8, 3#u8, 196#u8, 86#u8, 221#u8, 50#u8, 35#u8, 135#u8,
+    245#u8, 126#u8, 131#u8, 204#u8, 110#u8, 55#u8, 184#u8, 87#u8,
+    60#u8, 140#u8, 35#u8, 79#u8, 174#u8, 36#u8, 139#u8, 201#u8,
+    12#u8, 249#u8, 227#u8, 206#u8, 150#u8, 47#u8, 2#u8, 93#u8,
+    29#u8, 14#u8, 32#u8, 221#u8, 132#u8, 233#u8, 19#u8, 170#u8
+  ]
+
+/-- Row 13 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row13 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    51#u8, 240#u8, 5#u8, 235#u8, 49#u8, 21#u8, 175#u8, 250#u8,
+    223#u8, 207#u8, 67#u8, 92#u8, 245#u8, 233#u8, 182#u8, 156#u8,
+    248#u8, 111#u8, 169#u8, 47#u8, 191#u8, 197#u8, 202#u8, 217#u8,
+    203#u8, 155#u8, 190#u8, 202#u8, 205#u8, 93#u8, 212#u8, 213#u8,
+    9#u8, 250#u8, 185#u8, 21#u8, 159#u8, 119#u8, 32#u8, 88#u8
+  ]
+
+/-- Row 14 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row14 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    62#u8, 166#u8, 93#u8, 240#u8, 158#u8, 154#u8, 64#u8, 89#u8,
+    115#u8, 99#u8, 1#u8, 133#u8, 38#u8, 123#u8, 193#u8, 253#u8,
+    145#u8, 84#u8, 192#u8, 235#u8, 201#u8, 8#u8, 99#u8, 9#u8,
+    48#u8, 164#u8, 252#u8, 188#u8, 116#u8, 179#u8, 73#u8, 139#u8,
+    255#u8, 150#u8, 63#u8, 161#u8, 240#u8, 187#u8, 0#u8, 29#u8
+  ]
+
+/-- Row 15 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row15 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    14#u8, 112#u8, 90#u8, 148#u8, 125#u8, 162#u8, 110#u8, 174#u8,
+    251#u8, 6#u8, 243#u8, 88#u8, 115#u8, 19#u8, 102#u8, 92#u8,
+    132#u8, 79#u8, 254#u8, 123#u8, 82#u8, 72#u8, 97#u8, 92#u8,
+    250#u8, 45#u8, 228#u8, 46#u8, 120#u8, 118#u8, 182#u8, 174#u8,
+    22#u8, 127#u8, 104#u8, 56#u8, 17#u8, 254#u8, 90#u8, 59#u8
+  ]
+
+/-- Row 16 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row16 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    91#u8, 137#u8, 155#u8, 251#u8, 169#u8, 38#u8, 201#u8, 31#u8,
+    153#u8, 68#u8, 220#u8, 28#u8, 129#u8, 3#u8, 116#u8, 56#u8,
+    53#u8, 84#u8, 82#u8, 119#u8, 117#u8, 110#u8, 103#u8, 44#u8,
+    48#u8, 170#u8, 213#u8, 203#u8, 8#u8, 193#u8, 133#u8, 171#u8,
+    198#u8, 11#u8, 60#u8, 132#u8, 111#u8, 118#u8, 205#u8, 189#u8
+  ]
+
+/-- Row 17 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row17 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    55#u8, 141#u8, 151#u8, 53#u8, 191#u8, 1#u8, 136#u8, 63#u8,
+    132#u8, 7#u8, 107#u8, 244#u8, 164#u8, 41#u8, 122#u8, 129#u8,
+    224#u8, 92#u8, 96#u8, 110#u8, 51#u8, 7#u8, 182#u8, 86#u8,
+    53#u8, 34#u8, 116#u8, 43#u8, 10#u8, 105#u8, 155#u8, 51#u8,
+    161#u8, 167#u8, 98#u8, 7#u8, 78#u8, 153#u8, 113#u8, 128#u8
+  ]
+
+/-- Row 18 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row18 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    41#u8, 61#u8, 179#u8, 75#u8, 254#u8, 117#u8, 190#u8, 124#u8,
+    100#u8, 112#u8, 103#u8, 122#u8, 220#u8, 90#u8, 166#u8, 207#u8,
+    21#u8, 215#u8, 243#u8, 30#u8, 123#u8, 173#u8, 114#u8, 6#u8,
+    54#u8, 193#u8, 202#u8, 196#u8, 214#u8, 219#u8, 193#u8, 134#u8,
+    133#u8, 214#u8, 155#u8, 213#u8, 209#u8, 90#u8, 218#u8, 198#u8
+  ]
+
+/-- Row 19 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row19 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    151#u8, 230#u8, 251#u8, 245#u8, 23#u8, 227#u8, 67#u8, 66#u8,
+    123#u8, 44#u8, 135#u8, 82#u8, 7#u8, 7#u8, 40#u8, 1#u8,
+    131#u8, 168#u8, 138#u8, 120#u8, 130#u8, 185#u8, 79#u8, 156#u8,
+    36#u8, 67#u8, 151#u8, 154#u8, 178#u8, 133#u8, 189#u8, 103#u8,
+    110#u8, 131#u8, 15#u8, 179#u8, 123#u8, 114#u8, 32#u8, 84#u8
+  ]
+
+/-- Row 20 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row20 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    130#u8, 56#u8, 225#u8, 126#u8, 101#u8, 116#u8, 172#u8, 68#u8,
+    128#u8, 24#u8, 201#u8, 29#u8, 164#u8, 193#u8, 230#u8, 235#u8,
+    235#u8, 197#u8, 170#u8, 234#u8, 82#u8, 163#u8, 117#u8, 89#u8,
+    122#u8, 204#u8, 40#u8, 189#u8, 253#u8, 202#u8, 115#u8, 178#u8,
+    62#u8, 112#u8, 172#u8, 146#u8, 52#u8, 115#u8, 145#u8, 41#u8
+  ]
+
+/-- Row 21 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row21 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    150#u8, 99#u8, 161#u8, 249#u8, 219#u8, 241#u8, 8#u8, 178#u8,
+    165#u8, 114#u8, 71#u8, 235#u8, 235#u8, 215#u8, 151#u8, 192#u8,
+    166#u8, 15#u8, 187#u8, 129#u8, 59#u8, 251#u8, 162#u8, 72#u8,
+    10#u8, 9#u8, 111#u8, 148#u8, 29#u8, 223#u8, 71#u8, 147#u8,
+    197#u8, 248#u8, 213#u8, 38#u8, 88#u8, 213#u8, 95#u8, 246#u8
+  ]
+
+/-- Row 22 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row22 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    106#u8, 152#u8, 208#u8, 242#u8, 182#u8, 222#u8, 171#u8, 231#u8,
+    164#u8, 40#u8, 221#u8, 58#u8, 224#u8, 200#u8, 229#u8, 110#u8,
+    95#u8, 1#u8, 0#u8, 142#u8, 78#u8, 150#u8, 149#u8, 20#u8,
+    252#u8, 106#u8, 114#u8, 4#u8, 168#u8, 85#u8, 33#u8, 68#u8,
+    85#u8, 191#u8, 212#u8, 194#u8, 227#u8, 54#u8, 229#u8, 242#u8
+  ]
+
+/-- Row 23 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row23 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    65#u8, 82#u8, 27#u8, 69#u8, 99#u8, 131#u8, 214#u8, 129#u8,
+    218#u8, 207#u8, 179#u8, 185#u8, 160#u8, 203#u8, 185#u8, 7#u8,
+    227#u8, 50#u8, 169#u8, 120#u8, 24#u8, 43#u8, 214#u8, 245#u8,
+    200#u8, 56#u8, 170#u8, 17#u8, 81#u8, 7#u8, 204#u8, 36#u8,
+    15#u8, 195#u8, 37#u8, 184#u8, 18#u8, 228#u8, 122#u8, 210#u8
+  ]
+
+/-- Row 24 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row24 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    73#u8, 160#u8, 162#u8, 215#u8, 192#u8, 80#u8, 191#u8, 103#u8,
+    94#u8, 74#u8, 202#u8, 110#u8, 70#u8, 223#u8, 132#u8, 56#u8,
+    108#u8, 26#u8, 157#u8, 98#u8, 96#u8, 243#u8, 192#u8, 30#u8,
+    1#u8, 139#u8, 2#u8, 186#u8, 12#u8, 88#u8, 28#u8, 87#u8,
+    45#u8, 98#u8, 183#u8, 251#u8, 10#u8, 216#u8, 254#u8, 174#u8
+  ]
+
+/-- Row 25 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row25 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    228#u8, 116#u8, 177#u8, 95#u8, 184#u8, 234#u8, 196#u8, 188#u8,
+    247#u8, 30#u8, 55#u8, 237#u8, 35#u8, 37#u8, 142#u8, 155#u8,
+    117#u8, 214#u8, 65#u8, 84#u8, 34#u8, 203#u8, 7#u8, 57#u8,
+    97#u8, 204#u8, 86#u8, 43#u8, 99#u8, 165#u8, 105#u8, 90#u8,
+    179#u8, 172#u8, 4#u8, 125#u8, 51#u8, 141#u8, 143#u8, 11#u8
+  ]
+
+/-- Row 26 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row26 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    223#u8, 20#u8, 158#u8, 210#u8, 131#u8, 232#u8, 190#u8, 239#u8,
+    182#u8, 184#u8, 240#u8, 1#u8, 199#u8, 238#u8, 133#u8, 24#u8,
+    75#u8, 205#u8, 10#u8, 49#u8, 141#u8, 84#u8, 51#u8, 173#u8,
+    34#u8, 229#u8, 193#u8, 126#u8, 76#u8, 61#u8, 118#u8, 191#u8,
+    69#u8, 187#u8, 176#u8, 106#u8, 118#u8, 40#u8, 4#u8, 89#u8
+  ]
+
+/-- Row 27 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row27 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    245#u8, 132#u8, 238#u8, 85#u8, 65#u8, 203#u8, 169#u8, 252#u8,
+    55#u8, 210#u8, 213#u8, 26#u8, 118#u8, 12#u8, 117#u8, 52#u8,
+    219#u8, 6#u8, 122#u8, 208#u8, 69#u8, 80#u8, 145#u8, 18#u8,
+    204#u8, 238#u8, 35#u8, 117#u8, 15#u8, 7#u8, 229#u8, 67#u8,
+    248#u8, 120#u8, 38#u8, 30#u8, 197#u8, 146#u8, 221#u8, 151#u8
+  ]
+
+/-- Row 28 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row28 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    56#u8, 213#u8, 166#u8, 1#u8, 216#u8, 58#u8, 126#u8, 142#u8,
+    235#u8, 211#u8, 192#u8, 175#u8, 127#u8, 103#u8, 59#u8, 93#u8,
+    178#u8, 21#u8, 93#u8, 144#u8, 46#u8, 124#u8, 136#u8, 15#u8,
+    235#u8, 48#u8, 19#u8, 79#u8, 99#u8, 148#u8, 200#u8, 113#u8,
+    63#u8, 89#u8, 175#u8, 240#u8, 142#u8, 41#u8, 202#u8, 120#u8
+  ]
+
+/-- Row 29 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row29 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    90#u8, 222#u8, 128#u8, 131#u8, 106#u8, 7#u8, 52#u8, 223#u8,
+    184#u8, 41#u8, 163#u8, 161#u8, 179#u8, 180#u8, 255#u8, 64#u8,
+    219#u8, 73#u8, 79#u8, 123#u8, 178#u8, 195#u8, 186#u8, 186#u8,
+    97#u8, 175#u8, 150#u8, 156#u8, 147#u8, 202#u8, 167#u8, 181#u8,
+    96#u8, 81#u8, 252#u8, 24#u8, 27#u8, 172#u8, 196#u8, 255#u8
+  ]
+
+/-- Row 30 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row30 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    251#u8, 225#u8, 5#u8, 51#u8, 61#u8, 77#u8, 78#u8, 200#u8,
+    38#u8, 179#u8, 189#u8, 198#u8, 159#u8, 149#u8, 89#u8, 213#u8,
+    103#u8, 148#u8, 238#u8, 56#u8, 244#u8, 148#u8, 40#u8, 144#u8,
+    159#u8, 4#u8, 243#u8, 208#u8, 67#u8, 12#u8, 106#u8, 58#u8,
+    40#u8, 70#u8, 34#u8, 124#u8, 40#u8, 145#u8, 151#u8, 245#u8
+  ]
+
+/-- Row 31 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row31 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    183#u8, 247#u8, 71#u8, 237#u8, 23#u8, 104#u8, 131#u8, 53#u8,
+    208#u8, 66#u8, 236#u8, 51#u8, 11#u8, 96#u8, 81#u8, 208#u8,
+    88#u8, 103#u8, 213#u8, 188#u8, 211#u8, 82#u8, 242#u8, 64#u8,
+    198#u8, 184#u8, 255#u8, 38#u8, 216#u8, 221#u8, 101#u8, 126#u8,
+    167#u8, 52#u8, 201#u8, 21#u8, 1#u8, 225#u8, 13#u8, 5#u8
+  ]
+
+/-- Row 32 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row32 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    49#u8, 66#u8, 130#u8, 194#u8, 109#u8, 6#u8, 119#u8, 42#u8,
+    161#u8, 126#u8, 44#u8, 191#u8, 238#u8, 172#u8, 85#u8, 148#u8,
+    21#u8, 94#u8, 214#u8, 28#u8, 226#u8, 59#u8, 44#u8, 102#u8,
+    184#u8, 24#u8, 66#u8, 54#u8, 139#u8, 151#u8, 232#u8, 118#u8,
+    245#u8, 238#u8, 171#u8, 146#u8, 247#u8, 62#u8, 167#u8, 88#u8
+  ]
+
+/-- Row 33 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row33 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    85#u8, 51#u8, 156#u8, 40#u8, 33#u8, 100#u8, 84#u8, 143#u8,
+    234#u8, 55#u8, 172#u8, 158#u8, 170#u8, 193#u8, 145#u8, 190#u8,
+    27#u8, 83#u8, 250#u8, 61#u8, 4#u8, 239#u8, 79#u8, 112#u8,
+    51#u8, 255#u8, 192#u8, 85#u8, 122#u8, 76#u8, 143#u8, 19#u8,
+    120#u8, 103#u8, 195#u8, 189#u8, 181#u8, 152#u8, 154#u8, 111#u8
+  ]
+
+/-- Row 34 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row34 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    26#u8, 197#u8, 51#u8, 137#u8, 245#u8, 203#u8, 55#u8, 17#u8,
+    8#u8, 254#u8, 87#u8, 197#u8, 99#u8, 91#u8, 87#u8, 50#u8,
+    195#u8, 162#u8, 210#u8, 110#u8, 211#u8, 197#u8, 73#u8, 230#u8,
+    28#u8, 54#u8, 53#u8, 90#u8, 204#u8, 8#u8, 66#u8, 77#u8,
+    0#u8, 124#u8, 53#u8, 156#u8, 223#u8, 35#u8, 93#u8, 17#u8
+  ]
+
+/-- Row 35 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row35 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    192#u8, 125#u8, 214#u8, 111#u8, 181#u8, 41#u8, 173#u8, 254#u8,
+    221#u8, 148#u8, 17#u8, 228#u8, 59#u8, 96#u8, 17#u8, 192#u8,
+    46#u8, 167#u8, 129#u8, 150#u8, 4#u8, 40#u8, 48#u8, 125#u8,
+    145#u8, 31#u8, 90#u8, 229#u8, 179#u8, 214#u8, 143#u8, 182#u8,
+    193#u8, 121#u8, 57#u8, 71#u8, 248#u8, 163#u8, 159#u8, 172#u8
+  ]
+
+/-- Row 36 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row36 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    75#u8, 194#u8, 73#u8, 72#u8, 111#u8, 133#u8, 220#u8, 184#u8,
+    224#u8, 54#u8, 244#u8, 200#u8, 53#u8, 9#u8, 92#u8, 32#u8,
+    29#u8, 46#u8, 48#u8, 196#u8, 2#u8, 178#u8, 156#u8, 50#u8,
+    173#u8, 31#u8, 223#u8, 236#u8, 70#u8, 216#u8, 126#u8, 52#u8,
+    112#u8, 36#u8, 141#u8, 185#u8, 36#u8, 95#u8, 119#u8, 197#u8
+  ]
+
+/-- Row 37 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row37 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    75#u8, 133#u8, 54#u8, 244#u8, 212#u8, 63#u8, 140#u8, 103#u8,
+    182#u8, 86#u8, 193#u8, 17#u8, 207#u8, 203#u8, 66#u8, 12#u8,
+    197#u8, 58#u8, 163#u8, 103#u8, 220#u8, 146#u8, 180#u8, 60#u8,
+    38#u8, 109#u8, 48#u8, 98#u8, 162#u8, 199#u8, 34#u8, 95#u8,
+    203#u8, 137#u8, 164#u8, 191#u8, 246#u8, 2#u8, 48#u8, 146#u8
+  ]
+
+/-- Row 38 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row38 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    252#u8, 236#u8, 88#u8, 84#u8, 184#u8, 105#u8, 106#u8, 7#u8,
+    106#u8, 239#u8, 239#u8, 57#u8, 1#u8, 228#u8, 64#u8, 10#u8,
+    200#u8, 219#u8, 115#u8, 137#u8, 51#u8, 86#u8, 219#u8, 252#u8,
+    102#u8, 105#u8, 136#u8, 103#u8, 26#u8, 239#u8, 39#u8, 28#u8,
+    42#u8, 211#u8, 255#u8, 28#u8, 92#u8, 47#u8, 10#u8, 163#u8
+  ]
+
+/-- Row 39 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row39 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    122#u8, 129#u8, 253#u8, 223#u8, 161#u8, 16#u8, 255#u8, 103#u8,
+    219#u8, 195#u8, 144#u8, 157#u8, 139#u8, 28#u8, 117#u8, 190#u8,
+    132#u8, 170#u8, 87#u8, 63#u8, 165#u8, 176#u8, 170#u8, 182#u8,
+    221#u8, 25#u8, 127#u8, 159#u8, 66#u8, 237#u8, 66#u8, 209#u8,
+    200#u8, 0#u8, 143#u8, 88#u8, 193#u8, 100#u8, 90#u8, 220#u8
+  ]
+
+/-- Row 40 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row40 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    40#u8, 92#u8, 122#u8, 5#u8, 148#u8, 180#u8, 153#u8, 163#u8,
+    183#u8, 151#u8, 75#u8, 246#u8, 113#u8, 211#u8, 72#u8, 87#u8,
+    73#u8, 218#u8, 94#u8, 187#u8, 131#u8, 18#u8, 0#u8, 243#u8,
+    46#u8, 146#u8, 103#u8, 221#u8, 55#u8, 66#u8, 84#u8, 54#u8,
+    140#u8, 185#u8, 63#u8, 170#u8, 231#u8, 119#u8, 127#u8, 206#u8
+  ]
+
+/-- Row 41 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row41 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    131#u8, 190#u8, 59#u8, 192#u8, 242#u8, 171#u8, 131#u8, 115#u8,
+    244#u8, 198#u8, 167#u8, 109#u8, 0#u8, 77#u8, 52#u8, 219#u8,
+    43#u8, 14#u8, 16#u8, 162#u8, 214#u8, 119#u8, 154#u8, 2#u8,
+    30#u8, 127#u8, 66#u8, 123#u8, 12#u8, 166#u8, 183#u8, 170#u8,
+    83#u8, 70#u8, 183#u8, 145#u8, 30#u8, 33#u8, 56#u8, 182#u8
+  ]
+
+/-- Row 42 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row42 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    178#u8, 136#u8, 145#u8, 189#u8, 224#u8, 238#u8, 100#u8, 162#u8,
+    61#u8, 168#u8, 222#u8, 143#u8, 181#u8, 250#u8, 199#u8, 101#u8,
+    192#u8, 76#u8, 96#u8, 40#u8, 176#u8, 83#u8, 192#u8, 187#u8,
+    18#u8, 85#u8, 182#u8, 203#u8, 99#u8, 6#u8, 59#u8, 209#u8,
+    174#u8, 231#u8, 247#u8, 121#u8, 141#u8, 168#u8, 21#u8, 253#u8
+  ]
+
+/-- Row 43 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row43 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    157#u8, 66#u8, 101#u8, 166#u8, 166#u8, 199#u8, 81#u8, 150#u8,
+    133#u8, 137#u8, 30#u8, 100#u8, 74#u8, 161#u8, 79#u8, 196#u8,
+    233#u8, 188#u8, 43#u8, 225#u8, 253#u8, 227#u8, 156#u8, 86#u8,
+    241#u8, 130#u8, 113#u8, 65#u8, 201#u8, 115#u8, 245#u8, 145#u8,
+    107#u8, 250#u8, 149#u8, 35#u8, 91#u8, 158#u8, 62#u8, 88#u8
+  ]
+
+/-- Row 44 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row44 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    154#u8, 10#u8, 205#u8, 114#u8, 242#u8, 91#u8, 111#u8, 45#u8,
+    213#u8, 233#u8, 195#u8, 221#u8, 79#u8, 89#u8, 84#u8, 22#u8,
+    249#u8, 243#u8, 240#u8, 98#u8, 82#u8, 239#u8, 186#u8, 39#u8,
+    147#u8, 3#u8, 9#u8, 150#u8, 100#u8, 44#u8, 6#u8, 250#u8,
+    125#u8, 217#u8, 220#u8, 237#u8, 253#u8, 253#u8, 21#u8, 71#u8
+  ]
+
+/-- Row 45 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row45 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    183#u8, 174#u8, 180#u8, 107#u8, 161#u8, 152#u8, 23#u8, 93#u8,
+    71#u8, 229#u8, 196#u8, 171#u8, 238#u8, 46#u8, 37#u8, 227#u8,
+    183#u8, 45#u8, 185#u8, 118#u8, 3#u8, 79#u8, 231#u8, 57#u8,
+    23#u8, 16#u8, 206#u8, 77#u8, 169#u8, 238#u8, 180#u8, 197#u8,
+    28#u8, 137#u8, 34#u8, 72#u8, 42#u8, 85#u8, 148#u8, 193#u8
+  ]
+
+/-- Row 46 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row46 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    141#u8, 229#u8, 157#u8, 100#u8, 78#u8, 224#u8, 117#u8, 70#u8,
+    157#u8, 42#u8, 117#u8, 229#u8, 183#u8, 182#u8, 98#u8, 83#u8,
+    210#u8, 81#u8, 126#u8, 41#u8, 120#u8, 68#u8, 193#u8, 158#u8,
+    178#u8, 113#u8, 240#u8, 237#u8, 132#u8, 217#u8, 181#u8, 32#u8,
+    241#u8, 4#u8, 146#u8, 210#u8, 162#u8, 121#u8, 97#u8, 109#u8
+  ]
+
+/-- Row 47 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row47 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    216#u8, 18#u8, 113#u8, 12#u8, 134#u8, 209#u8, 248#u8, 128#u8,
+    58#u8, 24#u8, 2#u8, 71#u8, 33#u8, 69#u8, 25#u8, 3#u8,
+    21#u8, 76#u8, 164#u8, 173#u8, 47#u8, 143#u8, 219#u8, 8#u8,
+    39#u8, 23#u8, 225#u8, 63#u8, 102#u8, 234#u8, 106#u8, 220#u8,
+    82#u8, 75#u8, 147#u8, 148#u8, 123#u8, 226#u8, 74#u8, 187#u8
+  ]
+
+/-- Row 48 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row48 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    81#u8, 23#u8, 2#u8, 85#u8, 216#u8, 159#u8, 167#u8, 5#u8,
+    114#u8, 194#u8, 96#u8, 38#u8, 38#u8, 67#u8, 44#u8, 64#u8,
+    6#u8, 98#u8, 107#u8, 43#u8, 252#u8, 10#u8, 204#u8, 103#u8,
+    97#u8, 162#u8, 174#u8, 226#u8, 238#u8, 67#u8, 131#u8, 232#u8,
+    27#u8, 169#u8, 141#u8, 177#u8, 142#u8, 111#u8, 117#u8, 204#u8
+  ]
+
+/-- Row 49 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row49 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    63#u8, 195#u8, 179#u8, 8#u8, 204#u8, 96#u8, 231#u8, 152#u8,
+    209#u8, 96#u8, 253#u8, 207#u8, 213#u8, 25#u8, 124#u8, 73#u8,
+    180#u8, 140#u8, 103#u8, 165#u8, 59#u8, 92#u8, 223#u8, 43#u8,
+    234#u8, 114#u8, 126#u8, 111#u8, 194#u8, 135#u8, 182#u8, 167#u8,
+    183#u8, 239#u8, 12#u8, 165#u8, 170#u8, 75#u8, 90#u8, 218#u8
+  ]
+
+/-- Row 50 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row50 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    14#u8, 87#u8, 253#u8, 184#u8, 249#u8, 130#u8, 196#u8, 6#u8,
+    106#u8, 94#u8, 17#u8, 128#u8, 54#u8, 217#u8, 90#u8, 211#u8,
+    252#u8, 16#u8, 123#u8, 253#u8, 245#u8, 216#u8, 9#u8, 67#u8,
+    21#u8, 223#u8, 169#u8, 246#u8, 160#u8, 126#u8, 79#u8, 148#u8,
+    79#u8, 159#u8, 189#u8, 70#u8, 17#u8, 166#u8, 249#u8, 44#u8
+  ]
+
+/-- Row 51 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row51 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    180#u8, 136#u8, 13#u8, 13#u8, 21#u8, 145#u8, 170#u8, 147#u8,
+    57#u8, 204#u8, 138#u8, 60#u8, 247#u8, 179#u8, 102#u8, 208#u8,
+    159#u8, 163#u8, 50#u8, 177#u8, 185#u8, 60#u8, 128#u8, 75#u8,
+    125#u8, 133#u8, 172#u8, 219#u8, 218#u8, 98#u8, 69#u8, 63#u8,
+    103#u8, 204#u8, 100#u8, 37#u8, 6#u8, 28#u8, 31#u8, 48#u8
+  ]
+
+/-- Row 52 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row52 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    245#u8, 33#u8, 126#u8, 230#u8, 107#u8, 178#u8, 17#u8, 238#u8,
+    74#u8, 217#u8, 254#u8, 120#u8, 130#u8, 172#u8, 36#u8, 139#u8,
+    124#u8, 100#u8, 72#u8, 74#u8, 124#u8, 50#u8, 37#u8, 154#u8,
+    160#u8, 143#u8, 183#u8, 34#u8, 1#u8, 79#u8, 17#u8, 169#u8,
+    24#u8, 91#u8, 21#u8, 23#u8, 22#u8, 73#u8, 180#u8, 119#u8
+  ]
+
+/-- Row 53 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row53 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    103#u8, 144#u8, 108#u8, 85#u8, 120#u8, 112#u8, 61#u8, 70#u8,
+    224#u8, 9#u8, 63#u8, 194#u8, 250#u8, 224#u8, 135#u8, 228#u8,
+    27#u8, 136#u8, 154#u8, 131#u8, 64#u8, 4#u8, 74#u8, 50#u8,
+    33#u8, 10#u8, 39#u8, 9#u8, 231#u8, 164#u8, 171#u8, 48#u8,
+    113#u8, 205#u8, 248#u8, 141#u8, 84#u8, 114#u8, 141#u8, 228#u8
+  ]
+
+/-- Row 54 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row54 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    141#u8, 80#u8, 39#u8, 221#u8, 238#u8, 88#u8, 246#u8, 93#u8,
+    9#u8, 235#u8, 183#u8, 201#u8, 202#u8, 148#u8, 180#u8, 189#u8,
+    182#u8, 4#u8, 221#u8, 249#u8, 251#u8, 137#u8, 180#u8, 159#u8,
+    151#u8, 39#u8, 31#u8, 221#u8, 84#u8, 195#u8, 125#u8, 235#u8,
+    243#u8, 188#u8, 87#u8, 243#u8, 141#u8, 207#u8, 9#u8, 1#u8
+  ]
+
+/-- Row 55 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row55 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    111#u8, 11#u8, 10#u8, 173#u8, 252#u8, 3#u8, 103#u8, 187#u8,
+    43#u8, 124#u8, 227#u8, 141#u8, 254#u8, 184#u8, 160#u8, 142#u8,
+    63#u8, 224#u8, 86#u8, 245#u8, 183#u8, 87#u8, 198#u8, 216#u8,
+    93#u8, 162#u8, 20#u8, 58#u8, 112#u8, 171#u8, 4#u8, 197#u8,
+    4#u8, 222#u8, 58#u8, 74#u8, 230#u8, 155#u8, 202#u8, 183#u8
+  ]
+
+/-- Row 56 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row56 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    54#u8, 127#u8, 30#u8, 72#u8, 73#u8, 105#u8, 132#u8, 173#u8,
+    147#u8, 236#u8, 132#u8, 196#u8, 7#u8, 237#u8, 4#u8, 38#u8,
+    53#u8, 136#u8, 109#u8, 84#u8, 16#u8, 180#u8, 0#u8, 225#u8,
+    198#u8, 175#u8, 38#u8, 129#u8, 129#u8, 36#u8, 23#u8, 206#u8,
+    174#u8, 77#u8, 33#u8, 75#u8, 5#u8, 81#u8, 21#u8, 154#u8
+  ]
+
+/-- Row 57 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row57 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    174#u8, 146#u8, 94#u8, 10#u8, 153#u8, 27#u8, 158#u8, 73#u8,
+    112#u8, 240#u8, 52#u8, 57#u8, 148#u8, 68#u8, 185#u8, 54#u8,
+    38#u8, 12#u8, 63#u8, 194#u8, 115#u8, 191#u8, 166#u8, 202#u8,
+    153#u8, 41#u8, 154#u8, 227#u8, 228#u8, 39#u8, 95#u8, 168#u8,
+    70#u8, 219#u8, 75#u8, 148#u8, 162#u8, 165#u8, 149#u8, 148#u8
+  ]
+
+/-- Row 58 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row58 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    197#u8, 191#u8, 210#u8, 164#u8, 47#u8, 65#u8, 9#u8, 24#u8,
+    244#u8, 30#u8, 236#u8, 188#u8, 136#u8, 47#u8, 109#u8, 120#u8,
+    6#u8, 225#u8, 106#u8, 99#u8, 46#u8, 134#u8, 196#u8, 162#u8,
+    175#u8, 117#u8, 223#u8, 128#u8, 214#u8, 177#u8, 140#u8, 225#u8,
+    115#u8, 159#u8, 97#u8, 58#u8, 90#u8, 114#u8, 179#u8, 210#u8
+  ]
+
+/-- Row 59 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row59 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    103#u8, 151#u8, 151#u8, 30#u8, 146#u8, 130#u8, 188#u8, 87#u8,
+    172#u8, 173#u8, 198#u8, 20#u8, 193#u8, 182#u8, 36#u8, 207#u8,
+    248#u8, 25#u8, 13#u8, 11#u8, 155#u8, 174#u8, 64#u8, 243#u8,
+    238#u8, 165#u8, 40#u8, 139#u8, 14#u8, 186#u8, 206#u8, 217#u8,
+    0#u8, 75#u8, 207#u8, 171#u8, 69#u8, 230#u8, 113#u8, 227#u8
+  ]
+
+/-- Row 60 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row60 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    157#u8, 103#u8, 32#u8, 201#u8, 136#u8, 253#u8, 88#u8, 44#u8,
+    226#u8, 49#u8, 74#u8, 138#u8, 180#u8, 152#u8, 192#u8, 253#u8,
+    222#u8, 38#u8, 34#u8, 98#u8, 29#u8, 64#u8, 144#u8, 252#u8,
+    29#u8, 208#u8, 193#u8, 0#u8, 164#u8, 184#u8, 225#u8, 85#u8,
+    2#u8, 42#u8, 43#u8, 64#u8, 157#u8, 153#u8, 51#u8, 137#u8
+  ]
+
+/-- Row 61 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row61 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    5#u8, 96#u8, 222#u8, 188#u8, 173#u8, 73#u8, 121#u8, 75#u8,
+    154#u8, 36#u8, 177#u8, 239#u8, 99#u8, 221#u8, 32#u8, 36#u8,
+    192#u8, 208#u8, 39#u8, 118#u8, 203#u8, 143#u8, 217#u8, 143#u8,
+    177#u8, 13#u8, 17#u8, 74#u8, 170#u8, 7#u8, 191#u8, 129#u8,
+    73#u8, 42#u8, 129#u8, 24#u8, 41#u8, 197#u8, 185#u8, 98#u8
+  ]
+
+/-- Row 62 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row62 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    99#u8, 114#u8, 10#u8, 98#u8, 48#u8, 22#u8, 130#u8, 210#u8,
+    167#u8, 18#u8, 65#u8, 169#u8, 195#u8, 118#u8, 61#u8, 223#u8,
+    140#u8, 172#u8, 150#u8, 50#u8, 203#u8, 185#u8, 132#u8, 161#u8,
+    57#u8, 176#u8, 222#u8, 68#u8, 73#u8, 168#u8, 50#u8, 152#u8,
+    115#u8, 14#u8, 110#u8, 252#u8, 126#u8, 71#u8, 170#u8, 153#u8
+  ]
+
+/-- Row 63 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row63 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    42#u8, 213#u8, 239#u8, 103#u8, 105#u8, 175#u8, 163#u8, 65#u8,
+    230#u8, 190#u8, 93#u8, 248#u8, 20#u8, 123#u8, 93#u8, 107#u8,
+    35#u8, 64#u8, 31#u8, 64#u8, 67#u8, 4#u8, 129#u8, 122#u8,
+    127#u8, 162#u8, 193#u8, 137#u8, 210#u8, 233#u8, 255#u8, 127#u8,
+    186#u8, 160#u8, 66#u8, 109#u8, 93#u8, 179#u8, 135#u8, 223#u8
+  ]
+
+/-- Row 64 of `merkle40.ZERO_HASHES_KECCAK_40`. -/
+def merkle40.ZERO_HASHES_KECCAK_40.row64 : Array Std.U8 40#usize :=
+  Array.make 40#usize [
+    38#u8, 6#u8, 48#u8, 149#u8, 180#u8, 205#u8, 177#u8, 23#u8,
+    196#u8, 45#u8, 72#u8, 104#u8, 141#u8, 132#u8, 74#u8, 23#u8,
+    149#u8, 145#u8, 0#u8, 250#u8, 158#u8, 38#u8, 107#u8, 88#u8,
+    57#u8, 114#u8, 166#u8, 170#u8, 226#u8, 151#u8, 13#u8, 2#u8,
+    169#u8, 47#u8, 230#u8, 210#u8, 170#u8, 128#u8, 180#u8, 56#u8
+  ]
+
+/-- [libssz_merkle::merkle40::ZERO_HASHES_KECCAK_40]
+    Source: 'target/x86_64-unknown-linux-gnu/debug/build/libssz-merkle/a05c3ddfbf57a3ad/out/zero_hashes_40.rs', lines 73:0-139:2
+    Visibility: public -/
+@[global_simps, irreducible]
+def merkle40.ZERO_HASHES_KECCAK_40 : Array (Array Std.U8 40#usize) 65#usize :=
+  Array.make 65#usize [
+    merkle40.ZERO_HASHES_KECCAK_40.row0,
+    merkle40.ZERO_HASHES_KECCAK_40.row1,
+    merkle40.ZERO_HASHES_KECCAK_40.row2,
+    merkle40.ZERO_HASHES_KECCAK_40.row3,
+    merkle40.ZERO_HASHES_KECCAK_40.row4,
+    merkle40.ZERO_HASHES_KECCAK_40.row5,
+    merkle40.ZERO_HASHES_KECCAK_40.row6,
+    merkle40.ZERO_HASHES_KECCAK_40.row7,
+    merkle40.ZERO_HASHES_KECCAK_40.row8,
+    merkle40.ZERO_HASHES_KECCAK_40.row9,
+    merkle40.ZERO_HASHES_KECCAK_40.row10,
+    merkle40.ZERO_HASHES_KECCAK_40.row11,
+    merkle40.ZERO_HASHES_KECCAK_40.row12,
+    merkle40.ZERO_HASHES_KECCAK_40.row13,
+    merkle40.ZERO_HASHES_KECCAK_40.row14,
+    merkle40.ZERO_HASHES_KECCAK_40.row15,
+    merkle40.ZERO_HASHES_KECCAK_40.row16,
+    merkle40.ZERO_HASHES_KECCAK_40.row17,
+    merkle40.ZERO_HASHES_KECCAK_40.row18,
+    merkle40.ZERO_HASHES_KECCAK_40.row19,
+    merkle40.ZERO_HASHES_KECCAK_40.row20,
+    merkle40.ZERO_HASHES_KECCAK_40.row21,
+    merkle40.ZERO_HASHES_KECCAK_40.row22,
+    merkle40.ZERO_HASHES_KECCAK_40.row23,
+    merkle40.ZERO_HASHES_KECCAK_40.row24,
+    merkle40.ZERO_HASHES_KECCAK_40.row25,
+    merkle40.ZERO_HASHES_KECCAK_40.row26,
+    merkle40.ZERO_HASHES_KECCAK_40.row27,
+    merkle40.ZERO_HASHES_KECCAK_40.row28,
+    merkle40.ZERO_HASHES_KECCAK_40.row29,
+    merkle40.ZERO_HASHES_KECCAK_40.row30,
+    merkle40.ZERO_HASHES_KECCAK_40.row31,
+    merkle40.ZERO_HASHES_KECCAK_40.row32,
+    merkle40.ZERO_HASHES_KECCAK_40.row33,
+    merkle40.ZERO_HASHES_KECCAK_40.row34,
+    merkle40.ZERO_HASHES_KECCAK_40.row35,
+    merkle40.ZERO_HASHES_KECCAK_40.row36,
+    merkle40.ZERO_HASHES_KECCAK_40.row37,
+    merkle40.ZERO_HASHES_KECCAK_40.row38,
+    merkle40.ZERO_HASHES_KECCAK_40.row39,
+    merkle40.ZERO_HASHES_KECCAK_40.row40,
+    merkle40.ZERO_HASHES_KECCAK_40.row41,
+    merkle40.ZERO_HASHES_KECCAK_40.row42,
+    merkle40.ZERO_HASHES_KECCAK_40.row43,
+    merkle40.ZERO_HASHES_KECCAK_40.row44,
+    merkle40.ZERO_HASHES_KECCAK_40.row45,
+    merkle40.ZERO_HASHES_KECCAK_40.row46,
+    merkle40.ZERO_HASHES_KECCAK_40.row47,
+    merkle40.ZERO_HASHES_KECCAK_40.row48,
+    merkle40.ZERO_HASHES_KECCAK_40.row49,
+    merkle40.ZERO_HASHES_KECCAK_40.row50,
+    merkle40.ZERO_HASHES_KECCAK_40.row51,
+    merkle40.ZERO_HASHES_KECCAK_40.row52,
+    merkle40.ZERO_HASHES_KECCAK_40.row53,
+    merkle40.ZERO_HASHES_KECCAK_40.row54,
+    merkle40.ZERO_HASHES_KECCAK_40.row55,
+    merkle40.ZERO_HASHES_KECCAK_40.row56,
+    merkle40.ZERO_HASHES_KECCAK_40.row57,
+    merkle40.ZERO_HASHES_KECCAK_40.row58,
+    merkle40.ZERO_HASHES_KECCAK_40.row59,
+    merkle40.ZERO_HASHES_KECCAK_40.row60,
+    merkle40.ZERO_HASHES_KECCAK_40.row61,
+    merkle40.ZERO_HASHES_KECCAK_40.row62,
+    merkle40.ZERO_HASHES_KECCAK_40.row63,
+    merkle40.ZERO_HASHES_KECCAK_40.row64
+  ]
+
+/-- [libssz_merkle::merkle40::{impl libssz_merkle::merkle40::MerkleHasher40 for libssz_merkle::merkle40::Keccak40Hasher}::zero_hash_40]:
+    Source: 'crates/ssz-merkle/src/merkle40.rs', lines 119:4-121:5
+    Visibility: public -/
+def
+  merkle40.Keccak40Hasher.Insts.Libssz_merkleMerkle40MerkleHasher40.zero_hash_40
+  (self : merkle40.Keccak40Hasher) (depth : Std.Usize) :
+  Result (Array Std.U8 40#usize)
+  := do
+  Array.index_usize merkle40.ZERO_HASHES_KECCAK_40 depth
+
+/-- [libssz_merkle::keccak40::KECCAK_LEGACY_SUFFIX]
+    Source: 'crates/ssz-merkle/src/keccak40.rs', lines 13:0-13:42
+    Visibility: public -/
+@[global_simps, irreducible] def keccak40.KECCAK_LEGACY_SUFFIX : Std.U8 := 1#u8
 
 /-- [libssz_merkle::keccak40::keccak_pair_40]:
     Source: 'crates/ssz-merkle/src/keccak40.rs', lines 346:0-348:1
@@ -609,8 +4446,96 @@ def keccak40.keccak_pair_40
   := do
   keccak40.compress_80_to_40 left right keccak40.KECCAK_LEGACY_SUFFIX
 
+/-- [libssz_merkle::merkle40::{impl libssz_merkle::merkle40::MerkleHasher40 for libssz_merkle::merkle40::Keccak40Hasher}::hash_pair_40]:
+    Source: 'crates/ssz-merkle/src/merkle40.rs', lines 114:4-116:5
+    Visibility: public -/
+def
+  merkle40.Keccak40Hasher.Insts.Libssz_merkleMerkle40MerkleHasher40.hash_pair_40
+  (self : merkle40.Keccak40Hasher) (left : Array Std.U8 40#usize)
+  (right : Array Std.U8 40#usize) :
+  Result (Array Std.U8 40#usize)
+  := do
+  keccak40.keccak_pair_40 left right
+
+/-- Trait implementation: [libssz_merkle::merkle40::{impl libssz_merkle::merkle40::MerkleHasher40 for libssz_merkle::merkle40::Keccak40Hasher}]
+    Source: 'crates/ssz-merkle/src/merkle40.rs', lines 112:0-122:1 -/
+@[reducible]
+def merkle40.Keccak40Hasher.Insts.Libssz_merkleMerkle40MerkleHasher40 :
+  merkle40.MerkleHasher40 merkle40.Keccak40Hasher := {
+  hash_pair_40 :=
+    merkle40.Keccak40Hasher.Insts.Libssz_merkleMerkle40MerkleHasher40.hash_pair_40
+  zero_hash_40 :=
+    merkle40.Keccak40Hasher.Insts.Libssz_merkleMerkle40MerkleHasher40.zero_hash_40
+}
+
+/-- [libssz_merkle::eip8141::checked_tx_root_keccak320_padded32]:
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 842:0-844:1
+    Visibility: public -/
+def eip8141.checked_tx_root_keccak320_padded32
+  (raw : Slice Std.U8) :
+  Result (core.result.Result (Array Std.U8 40#usize) merkle40.Merkle40Error)
+  := do
+  eip8141.checked_transaction_root_40
+    merkle40.Keccak40Hasher.Insts.Libssz_merkleMerkle40MerkleHasher40 ()
+    merkle40.PackingMode40.Padded32 raw
+
+/-- [libssz_merkle::eip8141::checked_tx_root_keccak320_packed40]:
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 848:0-850:1
+    Visibility: public -/
+def eip8141.checked_tx_root_keccak320_packed40
+  (raw : Slice Std.U8) :
+  Result (core.result.Result (Array Std.U8 40#usize) merkle40.Merkle40Error)
+  := do
+  eip8141.checked_transaction_root_40
+    merkle40.Keccak40Hasher.Insts.Libssz_merkleMerkle40MerkleHasher40 ()
+    merkle40.PackingMode40.Packed40 raw
+
+/-- [libssz_merkle::eip8141::checked_receipt_root_shake256_padded32]:
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 854:0-856:1
+    Visibility: public -/
+def eip8141.checked_receipt_root_shake256_padded32
+  (raw : Slice Std.U8) :
+  Result (core.result.Result (Array Std.U8 40#usize) merkle40.Merkle40Error)
+  := do
+  eip8141.checked_receipt_root_40
+    merkle40.Shake256Hasher40.Insts.Libssz_merkleMerkle40MerkleHasher40 ()
+    merkle40.PackingMode40.Padded32 raw
+
+/-- [libssz_merkle::eip8141::checked_receipt_root_shake256_packed40]:
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 860:0-862:1
+    Visibility: public -/
+def eip8141.checked_receipt_root_shake256_packed40
+  (raw : Slice Std.U8) :
+  Result (core.result.Result (Array Std.U8 40#usize) merkle40.Merkle40Error)
+  := do
+  eip8141.checked_receipt_root_40
+    merkle40.Shake256Hasher40.Insts.Libssz_merkleMerkle40MerkleHasher40 ()
+    merkle40.PackingMode40.Packed40 raw
+
+/-- [libssz_merkle::eip8141::checked_receipt_root_keccak320_padded32]:
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 866:0-868:1
+    Visibility: public -/
+def eip8141.checked_receipt_root_keccak320_padded32
+  (raw : Slice Std.U8) :
+  Result (core.result.Result (Array Std.U8 40#usize) merkle40.Merkle40Error)
+  := do
+  eip8141.checked_receipt_root_40
+    merkle40.Keccak40Hasher.Insts.Libssz_merkleMerkle40MerkleHasher40 ()
+    merkle40.PackingMode40.Padded32 raw
+
+/-- [libssz_merkle::eip8141::checked_receipt_root_keccak320_packed40]:
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 872:0-874:1
+    Visibility: public -/
+def eip8141.checked_receipt_root_keccak320_packed40
+  (raw : Slice Std.U8) :
+  Result (core.result.Result (Array Std.U8 40#usize) merkle40.Merkle40Error)
+  := do
+  eip8141.checked_receipt_root_40
+    merkle40.Keccak40Hasher.Insts.Libssz_merkleMerkle40MerkleHasher40 ()
+    merkle40.PackingMode40.Packed40 raw
+
 /-- [libssz_merkle::Sha256Hasher::hash_pair]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 48:4-53:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 51:4-56:5
     Visibility: public -/
 @[trait_default]
 def Sha256Hasher.hash_pair.default
@@ -637,7 +4562,7 @@ def Sha256Hasher.hash_pair.default
   Sha256HasherInst.hash self s6
 
 /-- [libssz_merkle::layer]: loop 0:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 80:4-83:5 -/
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 83:4-86:5 -/
 @[rust_loop]
 def layer_loop
   {H : Type _} (Sha256HasherInst : Sha256Hasher H) (hasher : H)
@@ -659,7 +4584,7 @@ def layer_loop
 partial_fixpoint
 
 /-- [libssz_merkle::layer]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 77:0-87:1 -/
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 80:0-90:1 -/
 def layer
   {H : Type _} (Sha256HasherInst : Sha256Hasher H) (hasher : H)
   (nodes : Slice (Array Std.U8 32#usize)) (out : Slice (Array Std.U8 32#usize))
@@ -680,7 +4605,7 @@ def layer
   else ok out1
 
 /-- [libssz_merkle::Sha256Hasher::hash_layer]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 63:4-65:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 66:4-68:5
     Visibility: public -/
 @[trait_default]
 def Sha256Hasher.hash_layer.default
@@ -692,7 +4617,7 @@ def Sha256Hasher.hash_layer.default
   layer Sha256HasherInst self nodes out zero_hash
 
 /-- [libssz_merkle::layer_in_place]: loop 0:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 94:4-98:5 -/
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 97:4-101:5 -/
 @[rust_loop]
 def layer_in_place_loop
   {H : Type _} (Sha256HasherInst : Sha256Hasher H) (hasher : H)
@@ -713,7 +4638,7 @@ def layer_in_place_loop
 partial_fixpoint
 
 /-- [libssz_merkle::layer_in_place]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 91:0-103:1 -/
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 94:0-106:1 -/
 def layer_in_place
   {H : Type _} (Sha256HasherInst : Sha256Hasher H) (hasher : H)
   (nodes : Slice (Array Std.U8 32#usize)) (zero_hash : Array Std.U8 32#usize) :
@@ -734,7 +4659,7 @@ def layer_in_place
   else ok nodes1
 
 /-- [libssz_merkle::Sha256Hasher::hash_layer_in_place]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 71:4-73:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 74:4-76:5
     Visibility: public -/
 @[trait_default]
 def Sha256Hasher.hash_layer_in_place.default
@@ -745,7 +4670,7 @@ def Sha256Hasher.hash_layer_in_place.default
   layer_in_place Sha256HasherInst self nodes zero_hash
 
 /-- [libssz_merkle::hash_nodes]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 171:0-173:1
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 174:0-176:1
     Visibility: public -/
 def hash_nodes
   {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0) (hasher : T0)
@@ -755,7 +4680,7 @@ def hash_nodes
   Sha256HasherInst.hash_pair hasher a b
 
 /-- [libssz_merkle::pack]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 177:0-188:1
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 180:0-191:1
     Visibility: public -/
 def pack
   (values : Slice Std.U8) :
@@ -783,7 +4708,7 @@ def pack
     alloc.vec.Vec.push chunks1 last1
 
 /-- [libssz_merkle::basic_items_bytes]: loop 0:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 198:8-200:9 -/
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 201:8-203:9 -/
 @[rust_loop]
 def basic_items_bytes_loop
   {T : Type _} (libsszencodeSszEncodeInst : _root_.libssz_codec.encode.SszEncode T)
@@ -799,7 +4724,7 @@ def basic_items_bytes_loop
 partial_fixpoint
 
 /-- [libssz_merkle::basic_items_bytes]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 192:0-203:1 -/
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 195:0-206:1 -/
 def basic_items_bytes
   {T : Type _} (libsszencodeSszEncodeInst : _root_.libssz_codec.encode.SszEncode T)
   (items : Slice T) :
@@ -816,7 +4741,7 @@ def basic_items_bytes
       Std.U8)
 
 /-- [libssz_merkle::pack_bits]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 208:0-212:1
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 211:0-215:1
     Visibility: public -/
 def pack_bits
   (bits : Slice Std.U8) (num_bits : Std.Usize) :
@@ -1412,7 +5337,7 @@ def ZERO_HASHES.row64 : Array Std.U8 32#usize :=
   ]
 
 /-- [libssz_merkle::ZERO_HASHES]
-    Source: 'target/x86_64-unknown-linux-gnu/debug/build/libssz-merkle/6d4589deb9d1ca89/out/zero_hashes.rs', lines 3:0-69:2
+    Source: 'target/x86_64-unknown-linux-gnu/debug/build/libssz-merkle/a05c3ddfbf57a3ad/out/zero_hashes.rs', lines 3:0-69:2
     Visibility: public -/
 @[global_simps, irreducible]
 def ZERO_HASHES : Array (Array Std.U8 32#usize) 65#usize :=
@@ -1485,7 +5410,7 @@ def ZERO_HASHES : Array (Array Std.U8 32#usize) 65#usize :=
   ]
 
 /-- [libssz_merkle::real_root]: loop 0:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 335:4-339:5 -/
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 338:4-342:5 -/
 @[rust_loop]
 def real_root_loop
   {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0) (hasher : T0)
@@ -1509,7 +5434,7 @@ def real_root_loop
 partial_fixpoint
 
 /-- [libssz_merkle::real_root]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 333:0-341:1 -/
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 336:0-344:1 -/
 def real_root
   {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0) (hasher : T0)
   (nodes : Slice (Array Std.U8 32#usize)) (level : Std.Usize) :
@@ -1521,7 +5446,7 @@ def real_root
   ok (a, nodes1)
 
 /-- [libssz_merkle::real_root_on_stack]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 320:0-324:1 -/
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 323:0-327:1 -/
 def real_root_on_stack
   {T1 : Type _} (M : Std.Usize) (Sha256HasherInst : Sha256Hasher T1)
   (hasher : T1) (chunks : Slice (Array Std.U8 32#usize)) :
@@ -1543,7 +5468,7 @@ def real_root_on_stack
   ok a2
 
 /-- [libssz_merkle::ceil_log2]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 294:0-300:1 -/
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 297:0-303:1 -/
 def ceil_log2 (count : Std.Usize) : Result Std.Usize := do
   if count <= 1#usize
   then ok 0#usize
@@ -1555,7 +5480,7 @@ def ceil_log2 (count : Std.Usize) : Result Std.Usize := do
     ok (UScalar.cast .Usize i3)
 
 /-- [libssz_merkle::virtual_root]: loop 0:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 309:4-312:5 -/
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 312:4-315:5 -/
 @[rust_loop]
 def virtual_root_loop
   {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0) (hasher : T0)
@@ -1572,7 +5497,7 @@ def virtual_root_loop
 partial_fixpoint
 
 /-- [libssz_merkle::virtual_root]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 305:0-314:1 -/
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 308:0-317:1 -/
 def virtual_root
   {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0) (hasher : T0)
   (root : Array Std.U8 32#usize) (len : Std.Usize) (depth : Std.Usize) :
@@ -1582,7 +5507,7 @@ def virtual_root
   virtual_root_loop Sha256HasherInst hasher root depth level
 
 /-- [libssz_merkle::tree_depth]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 269:0-284:1 -/
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 272:0-287:1 -/
 def tree_depth
   (len : Std.Usize) (limit : Option Std.Usize) : Result Std.Usize := do
   let count ←
@@ -1615,7 +5540,7 @@ def tree_depth
   ceil_log2 count
 
 /-- [libssz_merkle::merkleize]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 224:0-243:1
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 227:0-246:1
     Visibility: public -/
 def merkleize
   {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0) (hasher : T0)
@@ -1652,7 +5577,7 @@ def merkleize
     virtual_root Sha256HasherInst hasher root i2 depth
 
 /-- [libssz_merkle::merkleize_in_place]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 247:0-262:1
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 250:0-265:1
     Visibility: public -/
 def merkleize_in_place
   {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0) (hasher : T0)
@@ -1672,7 +5597,7 @@ def merkleize_in_place
     ok (a, chunks1)
 
 /-- [libssz_merkle::merkleize_groups]: loop 0:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 356:4-360:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 359:4-363:5
     Visibility: public -/
 @[rust_loop]
 def merkleize_groups_loop
@@ -1696,7 +5621,7 @@ def merkleize_groups_loop
 partial_fixpoint
 
 /-- [libssz_merkle::merkleize_groups]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 353:0-361:1
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 356:0-364:1
     Visibility: public -/
 def merkleize_groups
   {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0) (hasher : T0)
@@ -1707,7 +5632,7 @@ def merkleize_groups
   merkleize_groups_loop Sha256HasherInst hasher nodes len width
 
 /-- [libssz_merkle::merkleize_progressive_inner]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 377:0-393:1 -/
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 380:0-396:1 -/
 def merkleize_progressive_inner
   {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0) (hasher : T0)
   (chunks : Slice (Array Std.U8 32#usize)) (num_leaves : Std.Usize) :
@@ -1734,7 +5659,7 @@ def merkleize_progressive_inner
 partial_fixpoint
 
 /-- [libssz_merkle::merkleize_progressive]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 372:0-374:1
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 375:0-377:1
     Visibility: public -/
 def merkleize_progressive
   {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0) (hasher : T0)
@@ -1744,7 +5669,7 @@ def merkleize_progressive
   merkleize_progressive_inner Sha256HasherInst hasher chunks 1#usize
 
 /-- [libssz_merkle::mix_in_length]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 416:0-420:1
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 419:0-423:1
     Visibility: public -/
 def mix_in_length
   {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0) (hasher : T0)
@@ -1764,7 +5689,7 @@ def mix_in_length
   hash_nodes Sha256HasherInst hasher root length_node1
 
 /-- [libssz_merkle::mix_in_selector]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 424:0-428:1
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 427:0-431:1
     Visibility: public -/
 def mix_in_selector
   {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0) (hasher : T0)
@@ -1776,14 +5701,14 @@ def mix_in_selector
   hash_nodes Sha256HasherInst hasher root selector_node1
 
 /-- [libssz_merkle::HashTreeRoot::is_basic_type]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 438:4-443:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 441:4-446:5
     Visibility: public -/
 @[trait_default]
 def HashTreeRoot.is_basic_type.default (Self : Type _) : Result Bool := do
   ok false
 
 /-- [libssz_merkle::HashTreeRoot::hash_tree_root_width]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 448:4-453:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 451:4-456:5
     Visibility: public -/
 @[trait_default]
 def HashTreeRoot.hash_tree_root_width.default
@@ -1791,7 +5716,7 @@ def HashTreeRoot.hash_tree_root_width.default
   ok 1#usize
 
 /-- [libssz_merkle::HashTreeRoot::hash_tree_root_row]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 465:4-467:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 468:4-470:5
     Visibility: public -/
 @[trait_default]
 def HashTreeRoot.hash_tree_root_row.default
@@ -1804,7 +5729,7 @@ def HashTreeRoot.hash_tree_root_row.default
   Slice.update row 0#usize a
 
 /-- [libssz_merkle::hash_tree_roots]: loop 1:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 497:8-500:9
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 500:8-503:9
     Visibility: public -/
 @[rust_loop]
 def hash_tree_roots_loop0_loop0
@@ -1833,7 +5758,7 @@ def hash_tree_roots_loop0_loop0
 partial_fixpoint
 
 /-- [libssz_merkle::hash_tree_roots]: loop 0:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 490:4-504:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 493:4-507:5
     Visibility: public -/
 @[rust_loop]
 def hash_tree_roots_loop0
@@ -1883,7 +5808,7 @@ def hash_tree_roots_loop0
 partial_fixpoint
 
 /-- [libssz_merkle::hash_tree_roots]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 482:0-505:1
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 485:0-508:1
     Visibility: public -/
 def hash_tree_roots
   {T : Type _} {T1 : Type _} (HashTreeRootInst : HashTreeRoot T)
@@ -1901,13 +5826,13 @@ def hash_tree_roots
     width per_block leaves 0#usize
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for bool}::is_basic_type]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 517:4-519:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 520:4-522:5
     Visibility: public -/
 def Bool.Insts.Libssz_merkleHashTreeRoot.is_basic_type : Result Bool := do
   ok true
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for bool}::hash_tree_root]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 511:4-515:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 514:4-518:5
     Visibility: public -/
 def Bool.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0) (self : Bool)
@@ -1919,7 +5844,7 @@ def Bool.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   Array.update node 0#usize i
 
 /-- Trait implementation: [libssz_merkle::{impl libssz_merkle::HashTreeRoot for bool}]
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 509:0-520:1 -/
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 512:0-523:1 -/
 @[reducible]
 impl_def Bool.Insts.Libssz_merkleHashTreeRoot : HashTreeRoot Bool := {
   hash_tree_root := fun {T0 : Type} (Sha256HasherInst : Sha256Hasher T0) =>
@@ -1932,13 +5857,13 @@ impl_def Bool.Insts.Libssz_merkleHashTreeRoot : HashTreeRoot Bool := {
 }
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u8}::is_basic_type]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 533:4-535:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 536:4-538:5
     Visibility: public -/
 def U8.Insts.Libssz_merkleHashTreeRoot.is_basic_type : Result Bool := do
   ok true
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u8}::hash_tree_root]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 526:4-531:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 529:4-534:5
     Visibility: public -/
 def U8.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0) (self : Std.U8)
@@ -1958,7 +5883,7 @@ def U8.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   ok (index_mut_back s3)
 
 /-- Trait implementation: [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u8}]
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 524:0-536:1 -/
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 527:0-539:1 -/
 @[reducible]
 impl_def U8.Insts.Libssz_merkleHashTreeRoot : HashTreeRoot Std.U8 := {
   hash_tree_root := fun {T0 : Type} (Sha256HasherInst : Sha256Hasher T0) =>
@@ -1971,13 +5896,13 @@ impl_def U8.Insts.Libssz_merkleHashTreeRoot : HashTreeRoot Std.U8 := {
 }
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u16}::is_basic_type]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 547:4-549:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 550:4-552:5
     Visibility: public -/
 def U16.Insts.Libssz_merkleHashTreeRoot.is_basic_type : Result Bool := do
   ok true
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u16}::hash_tree_root]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 540:4-545:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 543:4-548:5
     Visibility: public -/
 def U16.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0) (self : Std.U16)
@@ -1997,7 +5922,7 @@ def U16.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   ok (index_mut_back s3)
 
 /-- Trait implementation: [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u16}]
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 538:0-550:1 -/
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 541:0-553:1 -/
 @[reducible]
 impl_def U16.Insts.Libssz_merkleHashTreeRoot : HashTreeRoot Std.U16 := {
   hash_tree_root := fun {T0 : Type} (Sha256HasherInst : Sha256Hasher T0) =>
@@ -2010,13 +5935,13 @@ impl_def U16.Insts.Libssz_merkleHashTreeRoot : HashTreeRoot Std.U16 := {
 }
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u32}::is_basic_type]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 561:4-563:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 564:4-566:5
     Visibility: public -/
 def U32.Insts.Libssz_merkleHashTreeRoot.is_basic_type : Result Bool := do
   ok true
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u32}::hash_tree_root]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 554:4-559:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 557:4-562:5
     Visibility: public -/
 def U32.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0) (self : Std.U32)
@@ -2036,7 +5961,7 @@ def U32.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   ok (index_mut_back s3)
 
 /-- Trait implementation: [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u32}]
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 552:0-564:1 -/
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 555:0-567:1 -/
 @[reducible]
 impl_def U32.Insts.Libssz_merkleHashTreeRoot : HashTreeRoot Std.U32 := {
   hash_tree_root := fun {T0 : Type} (Sha256HasherInst : Sha256Hasher T0) =>
@@ -2049,13 +5974,13 @@ impl_def U32.Insts.Libssz_merkleHashTreeRoot : HashTreeRoot Std.U32 := {
 }
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u64}::is_basic_type]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 575:4-577:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 578:4-580:5
     Visibility: public -/
 def U64.Insts.Libssz_merkleHashTreeRoot.is_basic_type : Result Bool := do
   ok true
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u64}::hash_tree_root]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 568:4-573:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 571:4-576:5
     Visibility: public -/
 def U64.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0) (self : Std.U64)
@@ -2075,7 +6000,7 @@ def U64.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   ok (index_mut_back s3)
 
 /-- Trait implementation: [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u64}]
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 566:0-578:1 -/
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 569:0-581:1 -/
 @[reducible]
 impl_def U64.Insts.Libssz_merkleHashTreeRoot : HashTreeRoot Std.U64 := {
   hash_tree_root := fun {T0 : Type} (Sha256HasherInst : Sha256Hasher T0) =>
@@ -2088,13 +6013,13 @@ impl_def U64.Insts.Libssz_merkleHashTreeRoot : HashTreeRoot Std.U64 := {
 }
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u128}::is_basic_type]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 589:4-591:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 592:4-594:5
     Visibility: public -/
 def U128.Insts.Libssz_merkleHashTreeRoot.is_basic_type : Result Bool := do
   ok true
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u128}::hash_tree_root]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 582:4-587:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 585:4-590:5
     Visibility: public -/
 def U128.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0) (self : Std.U128)
@@ -2114,7 +6039,7 @@ def U128.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   ok (index_mut_back s3)
 
 /-- Trait implementation: [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u128}]
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 580:0-592:1 -/
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 583:0-595:1 -/
 @[reducible]
 impl_def U128.Insts.Libssz_merkleHashTreeRoot : HashTreeRoot Std.U128 := {
   hash_tree_root := fun {T0 : Type} (Sha256HasherInst : Sha256Hasher T0) =>
@@ -2127,14 +6052,14 @@ impl_def U128.Insts.Libssz_merkleHashTreeRoot : HashTreeRoot Std.U128 := {
 }
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for [u8; N]}::is_basic_type]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 620:4-622:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 623:4-625:5
     Visibility: public -/
 def ArrayU8N.Insts.Libssz_merkleHashTreeRoot.is_basic_type
   (N : Std.Usize) : Result Bool := do
   ok false
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for [u8; N]}::hash_tree_root]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 601:4-618:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 604:4-621:5
     Visibility: public -/
 def ArrayU8N.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   {T1 : Type _} {N : Std.Usize} (Sha256HasherInst : Sha256Hasher T1)
@@ -2199,7 +6124,7 @@ def ArrayU8N.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
       ok node
 
 /-- Trait implementation: [libssz_merkle::{impl libssz_merkle::HashTreeRoot for [u8; N]}]
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 600:0-623:1 -/
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 603:0-626:1 -/
 @[reducible]
 impl_def ArrayU8N.Insts.Libssz_merkleHashTreeRoot (N : Std.Usize) :
   HashTreeRoot (Array Std.U8 N) := {
@@ -2214,7 +6139,7 @@ impl_def ArrayU8N.Insts.Libssz_merkleHashTreeRoot (N : Std.Usize) :
 }
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for alloc::vec::Vec<T>}::hash_tree_root]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 629:4-643:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 632:4-646:5
     Visibility: public -/
 def alloc.vec.Vec.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   {T : Type _} {T1 : Type _} (HashTreeRootInst : HashTreeRoot T)
@@ -2257,6 +6182,70 @@ def alloc.vec.Vec.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
       ok root1
   let i := alloc.vec.Vec.len self
   mix_in_length Sha256HasherInst hasher root i
+
+/-- [libssz_merkle::merkle40::pack_bits_40]:
+    Source: 'crates/ssz-merkle/src/merkle40.rs', lines 209:0-217:1
+    Visibility: public -/
+def merkle40.pack_bits_40
+  (mode : merkle40.PackingMode40) (bits : Slice Std.U8) (num_bits : Std.Usize)
+  :
+  Result (alloc.vec.Vec (Array Std.U8 40#usize))
+  := do
+  let num_bytes ← core.num.Usize.div_ceil num_bits 8#usize
+  let i := Slice.len bits
+  let eff_len ← if num_bytes < i
+                  then ok num_bytes
+                  else ok (Slice.len bits)
+  let s ←
+    core.slice.index.Slice.index (core.slice.index.SliceIndexRangeToUsizeSlice
+      Std.U8) bits { «end» := eff_len }
+  merkle40.pack_40 mode s
+
+/-- [libssz_merkle::merkle40::merkleize_in_place_40]:
+    Source: 'crates/ssz-merkle/src/merkle40.rs', lines 259:0-280:1
+    Visibility: public -/
+def merkle40.merkleize_in_place_40
+  {H : Type _} (MerkleHasher40Inst : merkle40.MerkleHasher40 H) (hasher : H)
+  (chunks : Slice (Array Std.U8 40#usize)) (limit : Option Std.Usize) :
+  Result ((core.result.Result (Array Std.U8 40#usize) merkle40.Merkle40Error)
+    × (Slice (Array Std.U8 40#usize)))
+  := do
+  match limit with
+  | none =>
+    let count := Slice.len chunks
+    let depth ← merkle40.ceil_log2_40 count
+    let b ← core.slice.Slice.is_empty chunks
+    if b
+    then
+      let a ← MerkleHasher40Inst.zero_hash_40 hasher depth
+      ok (core.result.Result.Ok a, chunks)
+    else
+      let len := Slice.len chunks
+      let (root, chunks1) ←
+        merkle40.real_root_40 MerkleHasher40Inst hasher chunks 0#usize
+      let a ←
+        merkle40.virtual_root_40 MerkleHasher40Inst hasher root len depth
+      ok (core.result.Result.Ok a, chunks1)
+  | some l =>
+    let i := Slice.len chunks
+    if i > l
+    then
+      ok (core.result.Result.Err merkle40.Merkle40Error.ChunkCountExceedsLimit,
+        chunks)
+    else
+      let depth ← merkle40.ceil_log2_40 l
+      let b ← core.slice.Slice.is_empty chunks
+      if b
+      then
+        let a ← MerkleHasher40Inst.zero_hash_40 hasher depth
+        ok (core.result.Result.Ok a, chunks)
+      else
+        let len := Slice.len chunks
+        let (root, chunks1) ←
+          merkle40.real_root_40 MerkleHasher40Inst hasher chunks 0#usize
+        let a ←
+          merkle40.virtual_root_40 MerkleHasher40Inst hasher root len depth
+        ok (core.result.Result.Ok a, chunks1)
 
 /-- [libssz_merkle::shani::K]
     Source: 'crates/ssz-merkle/src/shani.rs', lines 35:0-52:2 -/

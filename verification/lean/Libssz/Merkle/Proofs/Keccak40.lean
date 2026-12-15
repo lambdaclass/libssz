@@ -7,7 +7,7 @@ public import EthLib.Cryptography.Proofs.Hash.Keccak320
 @[expose] public section
 
 /-!
-# Stage 2 Proof: Scalar `Keccak-f[1600]` 80B → 40B Compressor
+# Equivalence Proof: Scalar `Keccak-f[1600]` 80B → 40B Compressor
 
 Proves that the Charon+Aeneas extraction of `crates/ssz-merkle/src/keccak40.rs`:
 - `keccak40.theta`, `rho`, `pi`, `chi`, `iota`, `round`, `keccak_f1600`
@@ -366,7 +366,7 @@ theorem squeeze_40.spec (s : keccak40.State) :
     hb30, hb31, hb32, hb33, hb34, hb35, hb36, hb37, hb38, hb39]
   rfl
 
-/-- **Main Stage 2 compression theorem**: the extracted Rust `compress_80_to_40` computes
+/-- Main 80B → 40B compression theorem: the extracted Rust `compress_80_to_40` computes
 EthLib's general 320-bit Keccak/SHAKE sponge `keccakSponge320Bytes` on `left ++ right`. -/
 theorem compress_80_to_40.spec (left right : Std.Array Std.U8 40#usize) (suffix : Std.U8) :
     keccak40.compress_80_to_40 left right suffix ⦃ r =>
@@ -405,7 +405,7 @@ theorem compress_80_to_40.spec (left right : Std.Array Std.U8 40#usize) (suffix 
   rw [compress80_eq_sponge]
   rfl
 
-/-- **Stage 2 FIPS 202 `SHAKE256-320` theorem**: `shake256_pair_40` computes EthLib's
+/-- FIPS 202 `SHAKE256-320` pair theorem: `shake256_pair_40` computes EthLib's
 `shake256_320Bytes (left ++ right)`. -/
 theorem shake256_pair_40.spec (left right : Std.Array Std.U8 40#usize) :
     keccak40.shake256_pair_40 left right ⦃ r =>
@@ -415,7 +415,7 @@ theorem shake256_pair_40.spec (left right : Std.Array Std.U8 40#usize) :
   simpa [keccak40.SHAKE256_SUFFIX, shake256_320Bytes, SHAKE256_SUFFIX, byte] using
     compress_80_to_40.spec left right keccak40.SHAKE256_SUFFIX
 
-/-- **Stage 2 legacy `Keccak-320` theorem**: `keccak_pair_40` computes EthLib's
+/-- Legacy `Keccak-320` pair theorem: `keccak_pair_40` computes EthLib's
 `keccak320Bytes (left ++ right)`. -/
 theorem keccak_pair_40.spec (left right : Std.Array Std.U8 40#usize) :
     keccak40.keccak_pair_40 left right ⦃ r =>

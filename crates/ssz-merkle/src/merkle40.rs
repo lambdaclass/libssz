@@ -64,12 +64,6 @@ pub trait MerkleHasher40 {
 
     /// Return the precomputed root of the all-zero binary tree of height `depth` (`0..=64`).
     fn zero_hash_40(&self, depth: usize) -> Node40;
-
-    /// Hash one layer of `nodes` in place, pairing a trailing odd node with `zero`.
-    #[inline]
-    fn hash_layer_in_place_40(&self, nodes: &mut [Node40], zero: &Node40) {
-        layer_in_place_40(self, nodes, zero);
-    }
 }
 
 /// Default in-place layer hashing for any [`MerkleHasher40`].
@@ -237,7 +231,7 @@ fn real_root_40<H: MerkleHasher40>(hasher: &H, nodes: &mut [Node40], mut level: 
     let mut len = nodes.len();
     while len > 1 {
         let z = hasher.zero_hash_40(level);
-        hasher.hash_layer_in_place_40(&mut nodes[..len], &z);
+        layer_in_place_40(hasher, &mut nodes[..len], &z);
         len = len.div_ceil(2);
         level += 1;
     }

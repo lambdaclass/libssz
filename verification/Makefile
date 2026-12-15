@@ -67,6 +67,20 @@ $(LLBC_MERKLE): $(wildcard $(CRATE_MERKLE)/src/*.rs) $(CRATE_MERKLE)/build.rs $(
 	  --start-from crate::mix_in_length --start-from crate::mix_in_selector \
 	  --start-from crate::merkleize_progressive \
 	  --start-from crate::keccak40::shake256_pair_40 --start-from crate::keccak40::keccak_pair_40 \
+	  --start-from crate::merkle40::pack_padded32_40 --start-from crate::merkle40::pack_packed40 \
+	  --start-from crate::merkle40::pack_40 --start-from crate::merkle40::pack_bits_40 \
+	  --start-from crate::merkle40::merkleize_40 --start-from crate::merkle40::merkleize_in_place_40 \
+	  --start-from crate::merkle40::merkleize_progressive_40 \
+	  --start-from crate::merkle40::mix_in_length_40 --start-from crate::merkle40::mix_in_selector_40 \
+	  --start-from crate::merkle40::mix_in_active_fields_40 \
+	  --start-from crate::eip8141::checked_tx_root_shake256_padded32 \
+	  --start-from crate::eip8141::checked_tx_root_shake256_packed40 \
+	  --start-from crate::eip8141::checked_tx_root_keccak320_padded32 \
+	  --start-from crate::eip8141::checked_tx_root_keccak320_packed40 \
+	  --start-from crate::eip8141::checked_receipt_root_shake256_padded32 \
+	  --start-from crate::eip8141::checked_receipt_root_shake256_packed40 \
+	  --start-from crate::eip8141::checked_receipt_root_keccak320_padded32 \
+	  --start-from crate::eip8141::checked_receipt_root_keccak320_packed40 \
 	  --start-from crate::verif_example \
 	  --dest-file=$(LLBC_MERKLE) -- --features verif-example --target $(X86)
 

@@ -243,14 +243,19 @@ fn decode_var_list_offsets(data: &[u8]) -> Result<Vec<usize>, Merkle40Error> {
     offsets.push(first);
     let mut prev = first;
     let mut i = 1;
-    while i < count {
+    let mut valid = true;
+    while i < count && valid {
         let off = read_u32_le(data, i * 4);
         if off < prev || off > data.len() {
-            return Err(Merkle40Error::InvalidEncoding);
+            valid = false;
+        } else {
+            offsets.push(off);
+            prev = off;
+            i += 1;
         }
-        offsets.push(off);
-        prev = off;
-        i += 1;
+    }
+    if !valid {
+        return Err(Merkle40Error::InvalidEncoding);
     }
     Ok(offsets)
 }
@@ -355,15 +360,22 @@ pub fn decode_basic_tx_payload(data: &[u8]) -> Result<BasicFrameTransactionPaylo
     let frame_offsets = decode_var_list_offsets(frames_slice)?;
     let mut frames = Vec::with_capacity(frame_offsets.len());
     let mut i = 0;
-    while i < frame_offsets.len() {
+    let mut err: Option<Merkle40Error> = None;
+    while i < frame_offsets.len() && err.is_none() {
         let start = frame_offsets[i];
         let end = if i + 1 < frame_offsets.len() {
             frame_offsets[i + 1]
         } else {
             frames_slice.len()
         };
-        frames.push(decode_frame(&frames_slice[start..end])?);
+        match decode_frame(&frames_slice[start..end]) {
+            Ok(f) => frames.push(f),
+            Err(e) => err = Some(e),
+        }
         i += 1;
+    }
+    if let Some(e) = err {
+        return Err(e);
     }
 
     let blob_versioned_hashes = decode_bytes32_list(&data[off_blobs..], None)?;
@@ -417,7 +429,6 @@ pub fn decode_transaction(data: &[u8]) -> Result<Transaction, Merkle40Error> {
             proofs_slice.len()
         };
         let item = &proofs_slice[start..end];
-        check_ssz_len(item)?;
         proofs.push(copy_bytes(item));
         i += 1;
     }
@@ -465,15 +476,22 @@ pub fn decode_basic_frame_receipt(data: &[u8]) -> Result<BasicFrameReceipt, Merk
     let log_offsets = decode_var_list_offsets(logs_slice)?;
     let mut logs = Vec::with_capacity(log_offsets.len());
     let mut i = 0;
-    while i < log_offsets.len() {
+    let mut err: Option<Merkle40Error> = None;
+    while i < log_offsets.len() && err.is_none() {
         let start = log_offsets[i];
         let end = if i + 1 < log_offsets.len() {
             log_offsets[i + 1]
         } else {
             logs_slice.len()
         };
-        logs.push(decode_log(&logs_slice[start..end])?);
+        match decode_log(&logs_slice[start..end]) {
+            Ok(l) => logs.push(l),
+            Err(e) => err = Some(e),
+        }
         i += 1;
+    }
+    if let Some(e) = err {
+        return Err(e);
     }
     Ok(BasicFrameReceipt {
         status,
@@ -510,15 +528,22 @@ pub fn decode_frame_tx_receipt(data: &[u8]) -> Result<FrameTransactionReceipt, M
     let rec_offsets = decode_var_list_offsets(rec_slice)?;
     let mut frame_receipts = Vec::with_capacity(rec_offsets.len());
     let mut i = 0;
-    while i < rec_offsets.len() {
+    let mut err: Option<Merkle40Error> = None;
+    while i < rec_offsets.len() && err.is_none() {
         let start = rec_offsets[i];
         let end = if i + 1 < rec_offsets.len() {
             rec_offsets[i + 1]
         } else {
             rec_slice.len()
         };
-        frame_receipts.push(decode_frame_receipt(&rec_slice[start..end])?);
+        match decode_frame_receipt(&rec_slice[start..end]) {
+            Ok(r) => frame_receipts.push(r),
+            Err(e) => err = Some(e),
+        }
         i += 1;
+    }
+    if let Some(e) = err {
+        return Err(e);
     }
     Ok(FrameTransactionReceipt {
         cumulative_gas_used,
@@ -612,9 +637,16 @@ pub fn basic_tx_payload_root_40<H: MerkleHasher40>(
 ) -> Result<Node40, Merkle40Error> {
     let mut frame_roots = Vec::with_capacity(payload.frames.len());
     let mut i = 0;
-    while i < payload.frames.len() {
-        frame_roots.push(frame_root_40(hasher, mode, &payload.frames[i])?);
+    let mut err: Option<Merkle40Error> = None;
+    while i < payload.frames.len() && err.is_none() {
+        match frame_root_40(hasher, mode, &payload.frames[i]) {
+            Ok(r) => frame_roots.push(r),
+            Err(e) => err = Some(e),
+        }
         i += 1;
+    }
+    if let Some(e) = err {
+        return Err(e);
     }
     let frames_tree = merkleize_progressive_40(hasher, &frame_roots);
     let frames_root = mix_in_length_40(hasher, &frames_tree, payload.frames.len());
@@ -687,9 +719,16 @@ pub fn basic_frame_receipt_root_40<H: MerkleHasher40>(
 ) -> Result<Node40, Merkle40Error> {
     let mut log_roots = Vec::with_capacity(rec.logs.len());
     let mut i = 0;
-    while i < rec.logs.len() {
-        log_roots.push(log_root_40(hasher, mode, &rec.logs[i])?);
+    let mut err: Option<Merkle40Error> = None;
+    while i < rec.logs.len() && err.is_none() {
+        match log_root_40(hasher, mode, &rec.logs[i]) {
+            Ok(r) => log_roots.push(r),
+            Err(e) => err = Some(e),
+        }
         i += 1;
+    }
+    if let Some(e) = err {
+        return Err(e);
     }
     let logs_tree = merkleize_progressive_40(hasher, &log_roots);
     let logs_root = mix_in_length_40(hasher, &logs_tree, rec.logs.len());
@@ -725,13 +764,16 @@ pub fn frame_tx_receipt_root_40<H: MerkleHasher40>(
 ) -> Result<Node40, Merkle40Error> {
     let mut rec_roots = Vec::with_capacity(rec.frame_receipts.len());
     let mut i = 0;
-    while i < rec.frame_receipts.len() {
-        rec_roots.push(frame_receipt_root_40(
-            hasher,
-            mode,
-            &rec.frame_receipts[i],
-        )?);
+    let mut err: Option<Merkle40Error> = None;
+    while i < rec.frame_receipts.len() && err.is_none() {
+        match frame_receipt_root_40(hasher, mode, &rec.frame_receipts[i]) {
+            Ok(r) => rec_roots.push(r),
+            Err(e) => err = Some(e),
+        }
         i += 1;
+    }
+    if let Some(e) = err {
+        return Err(e);
     }
     let recs_tree = merkleize_progressive_40(hasher, &rec_roots);
     let recs_root = mix_in_length_40(hasher, &recs_tree, rec.frame_receipts.len());
