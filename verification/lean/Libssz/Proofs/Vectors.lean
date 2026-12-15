@@ -16,7 +16,11 @@ item.
 
 A vector encodes as a list of the same items: `serialize_vector_eq_list`.
 
-Both theorems take `0 < n`: SSZ has no vector of length 0. There the two sides differ, and
+When `n · w`, or the `4n` bytes of the offset table, does not fit in a `usize`, `decode_vector`
+refuses every input, of any length, with `usize::MAX` as the expected size:
+`decode_fixed_vector.overflow_spec` and `decode_var_vector.overflow_spec`.
+
+These theorems take `0 < n`: SSZ has no vector of length 0. There the two sides differ, and
 libssz decides: it accepts only the empty input, while EthLib's `vectorSlices` accepts any input
 for variable-size items.
 -/
@@ -188,5 +192,52 @@ theorem decode_var_vector.spec {T : Type} (inst : decode.SszDecode T) (d : Desc)
   have hfo' : (readUint (bytes s.val) 0 4 != n.val * 4) = false := by simpa using hfo
   simp only [hfor, Bool.false_eq_true, ↓reduceIte, hfo']
   exact decode_table_items.spec inst d toV helem s n hs (by omega) hn
+
+/-- **Decode of a vector of fixed-size items whose size does not fit in a `usize`.** `n` items
+of `w` bytes take more than `usize::MAX` bytes, so `decode_vector` refuses every input, of any
+length up to and including `usize::MAX`, with `usize::MAX` as the expected size. -/
+theorem decode_fixed_vector.overflow_spec {T : Type} (inst : decode.SszDecode T) (w : Std.Usize)
+    (hfix : inst.is_fixed_size = ok true) (hsize : inst.fixed_size = ok w)
+    (s : Slice Std.U8) (n : Std.Usize) (hn : 0 < n.val) (hw : 0 < w.val)
+    (hwn : Usize.max < w.val * n.val) :
+    decode.decode_vector inst s n =
+      ok (core.result.Result.Err
+        (error.DecodeError.InvalidFixedLength core.num.Usize.MAX s.len)) := by
+  have hc : Usize.checked_mul w n = none := by
+    have hcm := Usize.checked_mul_bv_spec w n
+    cases hc : Usize.checked_mul w n with
+    | none => rfl
+    | some z =>
+      rw [hc] at hcm
+      obtain ⟨hle, _, _⟩ := hcm
+      exact absurd hle (Nat.not_le.mpr hwn)
+  have hn0 : n ≠ 0#usize := by intro h; rw [h] at hn; simp at hn
+  have hw0 : w ≠ 0#usize := by intro h; rw [h] at hw; simp at hw
+  unfold decode.decode_vector
+  simp only [hn0, hfix, hsize, bind_ok, ↓reduceIte, lift, hc, hw0]
+
+/-- **Decode of a vector of variable-size items whose offset table does not fit in a `usize`.**
+The `4n` bytes of the table of `n` offsets are more than `usize::MAX`, so `decode_vector` refuses
+every input, of any length up to and including `usize::MAX`, with `usize::MAX` as the expected
+size. -/
+theorem decode_var_vector.overflow_spec {T : Type} (inst : decode.SszDecode T)
+    (hvar : inst.is_fixed_size = ok false) (s : Slice Std.U8) (n : Std.Usize) (hn : 0 < n.val)
+    (hn4 : Usize.max < 4 * n.val) :
+    decode.decode_vector inst s n =
+      ok (core.result.Result.Err
+        (error.DecodeError.InvalidByteLength core.num.Usize.MAX s.len)) := by
+  have hc : Usize.checked_mul 4#usize n = none := by
+    have hcm := Usize.checked_mul_bv_spec 4#usize n
+    cases hc : Usize.checked_mul 4#usize n with
+    | none => rfl
+    | some z =>
+      rw [hc] at hcm
+      obtain ⟨hle, _, _⟩ := hcm
+      have hle' : 4 * n.val ≤ Usize.max := hle
+      omega
+  have hn0 : n ≠ 0#usize := by intro h; rw [h] at hn; simp at hn
+  unfold decode.decode_vector
+  simp only [hn0, hvar, bind_ok, Bool.false_eq_true, ↓reduceIte, lift, BYTES_PER_LENGTH_OFFSET,
+    hc]
 
 end Libssz.Proofs

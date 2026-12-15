@@ -16,7 +16,7 @@ terminates without panicking and its result `r` satisfies `P`. `P` compares `r` 
 | `bool`, `u8`…`u128`: encode and decode | `U64.ssz_append.spec`, `U64.from_ssz_bytes.spec`, … | `Libssz/Proofs/Bool.lean`, `Uint.lean` |
 | lists of fixed-size items (integers, `bool`, `[u8; N]`) | `U64.decode_list.spec`, `U64.encode_list.spec`, … | `Libssz/Proofs/Lists.lean` |
 | lists of variable-size items, generic in the item | `decode_var_list.spec`, `encode_var_list.agrees` | `Libssz/Proofs/VarLists.lean`, `VarEncode.lean` |
-| vectors of fixed-size or variable-size items, generic in the item | `decode_fixed_vector.spec`, `decode_var_vector.spec` | `Libssz/Proofs/Vectors.lean` |
+| vectors of fixed-size or variable-size items, generic in the item | `decode_fixed_vector.spec`, `decode_var_vector.spec`, and their `overflow_spec` | `Libssz/Proofs/Vectors.lean` |
 | containers, on the code `#[derive]` generates | `Example.from_ssz_bytes.spec`, `Example.encode.agrees` | `Libssz/Proofs/Container.lean` |
 | fixed-size consensus containers (`Checkpoint`, `Fork`, `Validator`, …) | `Validator.from_ssz_bytes.spec`, … | `Libssz/Proofs/FixedContainers.lean` |
 | the SHA-NI kernel (x86-64) computes `combine` | `hash_pair.spec`, `hash_pairs_x2.spec`, `hash_pairs_x4.spec`, `hash_layer.spec` | `Libssz/Merkle/Proofs/Kernel.lean` |
@@ -26,7 +26,7 @@ terminates without panicking and its result `r` satisfies `P`. `P` compares `r` 
 | `SszList`, `SszVector`, bitfields, `BeaconBlock`, `BeaconState` (phase0) | `SszListU64.hash_tree_root.spec`, `BeaconState.hash_tree_root.spec`, … | `Libssz/SszTypes/Proofs/` |
 | `SszList` and `SszVector`: decode generic in the item; encode of `u8`, `u64` and `[u8; M]` items | `SszList.from_ssz_bytes.spec`, `SszVector.from_ssz_bytes.spec`, `SszVectorU64.ssz_append.spec`, … | `Libssz/SszTypes/Proofs/Codec.lean` |
 
-`Axioms.lean` lists the main theorems (352) and prints their axioms: only Lean's standard ones
+`Axioms.lean` lists the main theorems (354) and prints their axioms: only Lean's standard ones
 (`propext`, `Classical.choice`, `Quot.sound`), no `sorry`. `make proofs` runs it and fails if
 any theorem is missing or uses another axiom (`scripts/check_axioms.py`).
 

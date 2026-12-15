@@ -445,10 +445,13 @@ pub fn decode_vector<T: SszDecode>(bytes: &[u8], len: usize) -> Result<Vec<T>, D
                 got: bytes.len(),
             });
         }
-        // `len` items of `item_size` bytes; a product past `usize::MAX` matches no input.
-        let expected = match item_size.checked_mul(len) {
-            Some(expected) => expected,
-            None => usize::MAX,
+        // `len` items of `item_size` bytes. A size past `usize::MAX` matches no input, so it is
+        // refused outright rather than compared with the length of the input.
+        let Some(expected) = item_size.checked_mul(len) else {
+            return Err(DecodeError::InvalidFixedLength {
+                expected: usize::MAX,
+                got: bytes.len(),
+            });
         };
         if bytes.len() != expected {
             return Err(DecodeError::InvalidFixedLength {
@@ -458,10 +461,13 @@ pub fn decode_vector<T: SszDecode>(bytes: &[u8], len: usize) -> Result<Vec<T>, D
         }
         T::ssz_decode_fixed_vec(bytes)
     } else {
-        // The table of `len` offsets must fit before the first body.
-        let table = match BYTES_PER_LENGTH_OFFSET.checked_mul(len) {
-            Some(table) => table,
-            None => usize::MAX,
+        // The table of `len` offsets must fit before the first body. A table past `usize::MAX`
+        // bytes fits in no input, so it is refused outright.
+        let Some(table) = BYTES_PER_LENGTH_OFFSET.checked_mul(len) else {
+            return Err(DecodeError::InvalidByteLength {
+                expected: usize::MAX,
+                got: bytes.len(),
+            });
         };
         if bytes.len() < table {
             return Err(DecodeError::InvalidByteLength {

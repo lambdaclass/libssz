@@ -118,6 +118,8 @@ open Libssz.Proofs
 #print axioms serialize_vector_eq_list
 #print axioms decode_fixed_vector.spec
 #print axioms decode_var_vector.spec
+#print axioms decode_fixed_vector.overflow_spec
+#print axioms decode_var_vector.overflow_spec
 #print axioms offsetSpansFrom_ok
 #print axioms offsetSpansFrom_err
 #print axioms chainOK_iff

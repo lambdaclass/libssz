@@ -668,8 +668,9 @@ fn vector_decode_rejects_zero_size_items() {
 }
 
 #[test]
-fn vector_decode_saturates_an_impossible_size() {
-    // `usize::MAX` items of 8 bytes cannot be held, so every input is refused.
+fn vector_decode_rejects_an_impossible_size() {
+    // Neither `usize::MAX` items of 8 bytes nor their table of 4-byte offsets fit in a `usize`,
+    // so every input is refused, with `usize::MAX` as the expected size.
     assert_eq!(
         decode_vector::<u64>(&[0; 8], usize::MAX),
         Err(DecodeError::InvalidFixedLength {
