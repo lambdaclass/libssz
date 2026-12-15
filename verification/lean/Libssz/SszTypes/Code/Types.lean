@@ -41,13 +41,13 @@ namespace libssz_types
 /- Link: this is `_root_.libssz_codec.encode.SszEncode`, from the codec extraction; the code below names it that way. -/
 
 /- Trait declaration: [libssz_merkle::Sha256Hasher]
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 41:0-41:22
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 46:0-46:22
     Name pattern: [libssz_merkle::Sha256Hasher]
     Visibility: public -/
 /- Link: this is `_root_.libssz_merkle.Sha256Hasher`, from the tree extraction; the code below names it that way. -/
 
 /- Trait declaration: [libssz_merkle::HashTreeRoot]
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 444:0-444:22
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 449:0-449:22
     Name pattern: [libssz_merkle::HashTreeRoot]
     Visibility: public -/
 /- Link: this is `_root_.libssz_merkle.HashTreeRoot`, from the tree extraction; the code below names it that way. -/
@@ -83,7 +83,7 @@ namespace libssz_types
 /- Link: this is `_root_.libssz_merkle.verif_example.AttestationData`, from the tree extraction; the code below names it that way. -/
 
 /-- Trait declaration: [smallvec::Array]
-    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/smallvec-1.16.6/src/lib.rs', lines 2549:0-2549:22
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/smallvec-1.16.5/src/lib.rs', lines 2580:0-2580:22
     Name pattern: [smallvec::Array]
     Visibility: public -/
 @[rust_trait "smallvec::Array"]

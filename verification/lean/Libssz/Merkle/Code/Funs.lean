@@ -81,23 +81,23 @@ abbrev ArrayU8N.Insts.LibsszEncodeSszEncode (N : Std.Usize) :
   _root_.libssz_codec.ArrayU8N.Insts.LibsszEncodeSszEncode (N := N)
 
 /-- [libssz_merkle::eip8141::MAX_SSZ_BYTES]
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 24:0-24:41 -/
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 28:0-28:41 -/
 @[global_simps, irreducible]
 def eip8141.MAX_SSZ_BYTES : Std.U64 := 4294967296#u64
 
 /-- [libssz_merkle::eip8141::MAX_TOPICS_PER_LOG]
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 27:0-27:40
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 31:0-31:40
     Visibility: public -/
 @[global_simps, irreducible]
 def eip8141.MAX_TOPICS_PER_LOG : Std.Usize := 4#usize
 
 /-- [libssz_merkle::eip8141::UNION_SELECTOR_BASIC]
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 30:0-30:42
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 34:0-34:42
     Visibility: public -/
 @[global_simps, irreducible] def eip8141.UNION_SELECTOR_BASIC : Std.U8 := 1#u8
 
 /-- [libssz_merkle::eip8141::check_ssz_len]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 135:0-140:1 -/
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 139:0-144:1 -/
 def eip8141.check_ssz_len
   (data : Slice Std.U8) :
   Result (core.result.Result Unit merkle40.Merkle40Error)
@@ -109,7 +109,7 @@ def eip8141.check_ssz_len
   else ok (core.result.Result.Ok ())
 
 /-- [libssz_merkle::eip8141::read_u32_le]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 143:0-149:1 -/
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 147:0-153:1 -/
 def eip8141.read_u32_le
   (data : Slice Std.U8) (offset : Std.Usize) : Result Std.Usize := do
   let i ← Slice.index_usize data offset
@@ -132,7 +132,7 @@ def eip8141.read_u32_le
   ok (UScalar.cast .Usize i12)
 
 /-- [libssz_merkle::eip8141::read_u64_le]: loop 0:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 155:4-158:5 -/
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 159:4-162:5 -/
 @[rust_loop]
 def eip8141.read_u64_le_loop
   (data : Slice Std.U8) (offset : Std.Usize) (bytes : Array Std.U8 8#usize)
@@ -150,7 +150,7 @@ def eip8141.read_u64_le_loop
 partial_fixpoint
 
 /-- [libssz_merkle::eip8141::read_u64_le]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 152:0-160:1 -/
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 156:0-164:1 -/
 def eip8141.read_u64_le
   (data : Slice Std.U8) (offset : Std.Usize) : Result Std.U64 := do
   let bytes := Array.repeat 8#usize 0#u8
@@ -158,7 +158,7 @@ def eip8141.read_u64_le
   ok (core.num.U64.from_le_bytes bytes1)
 
 /-- [libssz_merkle::eip8141::read_bytes20]: loop 0:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 166:4-169:5 -/
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 170:4-173:5 -/
 @[rust_loop]
 def eip8141.read_bytes20_loop
   (data : Slice Std.U8) (offset : Std.Usize) (out : Array Std.U8 20#usize)
@@ -176,7 +176,7 @@ def eip8141.read_bytes20_loop
 partial_fixpoint
 
 /-- [libssz_merkle::eip8141::read_bytes20]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 163:0-171:1 -/
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 167:0-175:1 -/
 def eip8141.read_bytes20
   (data : Slice Std.U8) (offset : Std.Usize) :
   Result (Array Std.U8 20#usize)
@@ -185,7 +185,7 @@ def eip8141.read_bytes20
   eip8141.read_bytes20_loop data offset out 0#usize
 
 /-- [libssz_merkle::eip8141::read_bytes32]: loop 0:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 177:4-180:5 -/
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 181:4-184:5 -/
 @[rust_loop]
 def eip8141.read_bytes32_loop
   (data : Slice Std.U8) (offset : Std.Usize) (out : Array Std.U8 32#usize)
@@ -203,7 +203,7 @@ def eip8141.read_bytes32_loop
 partial_fixpoint
 
 /-- [libssz_merkle::eip8141::read_bytes32]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 174:0-182:1 -/
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 178:0-186:1 -/
 def eip8141.read_bytes32
   (data : Slice Std.U8) (offset : Std.Usize) :
   Result (Array Std.U8 32#usize)
@@ -212,7 +212,7 @@ def eip8141.read_bytes32
   eip8141.read_bytes32_loop data offset out 0#usize
 
 /-- [libssz_merkle::eip8141::copy_bytes]: loop 0:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 187:4-190:5 -/
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 191:4-194:5 -/
 @[rust_loop]
 def eip8141.copy_bytes_loop
   (data : Slice Std.U8) (out : alloc.vec.Vec Std.U8) (i : Std.Usize) :
@@ -229,7 +229,7 @@ def eip8141.copy_bytes_loop
 partial_fixpoint
 
 /-- [libssz_merkle::eip8141::copy_bytes]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 184:0-192:1 -/
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 188:0-196:1 -/
 def eip8141.copy_bytes
   (data : Slice Std.U8) : Result (alloc.vec.Vec Std.U8) := do
   let i := Slice.len data
@@ -237,7 +237,7 @@ def eip8141.copy_bytes
   eip8141.copy_bytes_loop data out 0#usize
 
 /-- [libssz_merkle::eip8141::decode_uint256_list]: loop 0:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 202:4-205:5 -/
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 206:4-209:5 -/
 @[rust_loop]
 def eip8141.decode_uint256_list_loop
   (data : Slice Std.U8) (count : Std.Usize)
@@ -255,7 +255,7 @@ def eip8141.decode_uint256_list_loop
 partial_fixpoint
 
 /-- [libssz_merkle::eip8141::decode_uint256_list]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 194:0-207:1 -/
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 198:0-211:1 -/
 def eip8141.decode_uint256_list
   (data : Slice Std.U8) :
   Result (core.result.Result (alloc.vec.Vec merkle40.Uint256)
@@ -281,7 +281,7 @@ def eip8141.decode_uint256_list
       merkle40.Merkle40Error) residual
 
 /-- [libssz_merkle::eip8141::decode_bytes32_list]: loop 0:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 222:4-225:5 -/
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 226:4-229:5 -/
 @[rust_loop]
 def eip8141.decode_bytes32_list_loop0
   (data : Slice Std.U8) (count : Std.Usize)
@@ -299,7 +299,7 @@ def eip8141.decode_bytes32_list_loop0
 partial_fixpoint
 
 /-- [libssz_merkle::eip8141::decode_bytes32_list]: loop 1:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 222:4-225:5 -/
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 226:4-229:5 -/
 @[rust_loop]
 def eip8141.decode_bytes32_list_loop1
   (data : Slice Std.U8) (count : Std.Usize)
@@ -317,7 +317,7 @@ def eip8141.decode_bytes32_list_loop1
 partial_fixpoint
 
 /-- [libssz_merkle::eip8141::decode_bytes32_list]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 209:0-227:1 -/
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 213:0-231:1 -/
 def eip8141.decode_bytes32_list
   (data : Slice Std.U8) (limit : Option Std.Usize) :
   Result (core.result.Result (alloc.vec.Vec (Array Std.U8 32#usize))
@@ -352,7 +352,7 @@ def eip8141.decode_bytes32_list
       merkle40.Merkle40Error) residual
 
 /-- [libssz_merkle::eip8141::decode_var_list_offsets]: loop 0:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 247:4-256:5 -/
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 251:4-260:5 -/
 @[rust_loop]
 def eip8141.decode_var_list_offsets_loop
   (data : Slice Std.U8) (count : Std.Usize) (offsets : alloc.vec.Vec Std.Usize)
@@ -381,7 +381,7 @@ def eip8141.decode_var_list_offsets_loop
 partial_fixpoint
 
 /-- [libssz_merkle::eip8141::decode_var_list_offsets]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 229:0-261:1 -/
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 233:0-265:1 -/
 def eip8141.decode_var_list_offsets
   (data : Slice Std.U8) :
   Result (core.result.Result (alloc.vec.Vec Std.Usize) merkle40.Merkle40Error)
@@ -430,7 +430,7 @@ def eip8141.decode_var_list_offsets
       residual
 
 /-- [libssz_merkle::eip8141::decode_basic_frame]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 280:0-306:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 284:0-310:1
     Visibility: public -/
 def eip8141.decode_basic_frame
   (data : Slice Std.U8) :
@@ -478,7 +478,7 @@ def eip8141.decode_basic_frame
       residual
 
 /-- [libssz_merkle::eip8141::decode_frame]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 309:0-318:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 313:0-322:1
     Visibility: public -/
 def eip8141.decode_frame
   (data : Slice Std.U8) :
@@ -506,7 +506,7 @@ def eip8141.decode_frame
           eip8141.Frame (core.convert.FromSame merkle40.Merkle40Error) residual
 
 /-- [libssz_merkle::eip8141::decode_basic_tx_payload]: loop 0:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 364:4-376:5
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 368:4-380:5
     Visibility: public -/
 @[rust_loop]
 def eip8141.decode_basic_tx_payload_loop
@@ -551,7 +551,7 @@ def eip8141.decode_basic_tx_payload_loop
 partial_fixpoint
 
 /-- [libssz_merkle::eip8141::decode_basic_tx_payload]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 333:0-392:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 337:0-396:1
     Visibility: public -/
 def eip8141.decode_basic_tx_payload
   (data : Slice Std.U8) :
@@ -651,7 +651,7 @@ def eip8141.decode_basic_tx_payload
       merkle40.Merkle40Error) residual
 
 /-- [libssz_merkle::eip8141::decode_transaction_payload]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 395:0-404:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 399:0-408:1
     Visibility: public -/
 def eip8141.decode_transaction_payload
   (data : Slice Std.U8) :
@@ -680,7 +680,7 @@ def eip8141.decode_transaction_payload
           merkle40.Merkle40Error) residual
 
 /-- [libssz_merkle::eip8141::decode_transaction]: loop 0:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 424:4-434:5
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 428:4-438:5
     Visibility: public -/
 @[rust_loop]
 def eip8141.decode_transaction_loop
@@ -712,7 +712,7 @@ def eip8141.decode_transaction_loop
 partial_fixpoint
 
 /-- [libssz_merkle::eip8141::decode_transaction]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 407:0-437:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 411:0-441:1
     Visibility: public -/
 def eip8141.decode_transaction
   (data : Slice Std.U8) :
@@ -777,7 +777,7 @@ def eip8141.decode_transaction
       residual
 
 /-- [libssz_merkle::eip8141::decode_log]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 440:0-458:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 444:0-462:1
     Visibility: public -/
 def eip8141.decode_log
   (data : Slice Std.U8) :
@@ -830,7 +830,7 @@ def eip8141.decode_log
       eip8141.Log (core.convert.FromSame merkle40.Merkle40Error) residual
 
 /-- [libssz_merkle::eip8141::decode_basic_frame_receipt]: loop 0:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 480:4-492:5
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 484:4-496:5
     Visibility: public -/
 @[rust_loop]
 def eip8141.decode_basic_frame_receipt_loop
@@ -875,7 +875,7 @@ def eip8141.decode_basic_frame_receipt_loop
 partial_fixpoint
 
 /-- [libssz_merkle::eip8141::decode_basic_frame_receipt]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 461:0-501:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 465:0-505:1
     Visibility: public -/
 def eip8141.decode_basic_frame_receipt
   (data : Slice Std.U8) :
@@ -932,7 +932,7 @@ def eip8141.decode_basic_frame_receipt
       residual
 
 /-- [libssz_merkle::eip8141::decode_frame_receipt]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 504:0-513:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 508:0-517:1
     Visibility: public -/
 def eip8141.decode_frame_receipt
   (data : Slice Std.U8) :
@@ -961,7 +961,7 @@ def eip8141.decode_frame_receipt
           residual
 
 /-- [libssz_merkle::eip8141::decode_frame_tx_receipt]: loop 0:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 532:4-544:5
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 536:4-548:5
     Visibility: public -/
 @[rust_loop]
 def eip8141.decode_frame_tx_receipt_loop
@@ -1007,7 +1007,7 @@ def eip8141.decode_frame_tx_receipt_loop
 partial_fixpoint
 
 /-- [libssz_merkle::eip8141::decode_frame_tx_receipt]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 516:0-553:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 520:0-557:1
     Visibility: public -/
 def eip8141.decode_frame_tx_receipt
   (data : Slice Std.U8) :
@@ -1062,7 +1062,7 @@ def eip8141.decode_frame_tx_receipt
       merkle40.Merkle40Error) residual
 
 /-- [libssz_merkle::eip8141::decode_receipt]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 556:0-565:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 560:0-569:1
     Visibility: public -/
 def eip8141.decode_receipt
   (data : Slice Std.U8) :
@@ -1444,7 +1444,7 @@ def merkle40.merkleize_progressive_40
     1#usize
 
 /-- [libssz_merkle::eip8141::frame_gas_amounts_root_40]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 572:0-583:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 576:0-587:1
     Visibility: public -/
 def eip8141.frame_gas_amounts_root_40
   {H : Type _} (merkle40MerkleHasher40Inst : merkle40.MerkleHasher40 H)
@@ -1707,7 +1707,7 @@ def U8.Insts.Libssz_merkleMerkle40HashTreeRoot40.hash_tree_root_40
   Array.update node 0#usize self
 
 /-- [libssz_merkle::eip8141::basic_frame_root_40]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 586:0-601:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 590:0-605:1
     Visibility: public -/
 def eip8141.basic_frame_root_40
   {H : Type _} (merkle40MerkleHasher40Inst : merkle40.MerkleHasher40 H)
@@ -1785,7 +1785,7 @@ def merkle40.mix_in_selector_40
       residual
 
 /-- [libssz_merkle::eip8141::frame_root_40]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 604:0-615:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 608:0-619:1
     Visibility: public -/
 def eip8141.frame_root_40
   {H : Type _} (merkle40MerkleHasher40Inst : merkle40.MerkleHasher40 H)
@@ -1806,7 +1806,7 @@ def eip8141.frame_root_40
       residual
 
 /-- [libssz_merkle::eip8141::frame_tx_fees_root_40]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 618:0-630:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 622:0-634:1
     Visibility: public -/
 def eip8141.frame_tx_fees_root_40
   {H : Type _} (merkle40MerkleHasher40Inst : merkle40.MerkleHasher40 H)
@@ -1922,7 +1922,7 @@ def merkle40.progressive_uint256_list_root_40
   merkle40.mix_in_length_40 MerkleHasher40Inst hasher root i2
 
 /-- [libssz_merkle::eip8141::basic_tx_payload_root_40]: loop 0:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 641:4-647:5
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 645:4-651:5
     Visibility: public -/
 @[rust_loop]
 def eip8141.basic_tx_payload_root_40_loop
@@ -1959,7 +1959,7 @@ def eip8141.basic_tx_payload_root_40_loop
 partial_fixpoint
 
 /-- [libssz_merkle::eip8141::basic_tx_payload_root_40]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 633:0-665:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 637:0-669:1
     Visibility: public -/
 def eip8141.basic_tx_payload_root_40
   {H : Type _} (merkle40MerkleHasher40Inst : merkle40.MerkleHasher40 H)
@@ -2020,7 +2020,7 @@ def eip8141.basic_tx_payload_root_40
   | some e => ok (core.result.Result.Err e)
 
 /-- [libssz_merkle::eip8141::transaction_payload_root_40]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 668:0-679:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 672:0-683:1
     Visibility: public -/
 def eip8141.transaction_payload_root_40
   {H : Type _} (merkle40MerkleHasher40Inst : merkle40.MerkleHasher40 H)
@@ -2043,7 +2043,7 @@ def eip8141.transaction_payload_root_40
       residual
 
 /-- [libssz_merkle::eip8141::transaction_root_40]: loop 0:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 690:4-693:5
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 694:4-697:5
     Visibility: public -/
 @[rust_loop]
 def eip8141.transaction_root_40_loop
@@ -2071,7 +2071,7 @@ def eip8141.transaction_root_40_loop
 partial_fixpoint
 
 /-- [libssz_merkle::eip8141::transaction_root_40]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 682:0-698:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 686:0-702:1
     Visibility: public -/
 def eip8141.transaction_root_40
   {H : Type _} (merkle40MerkleHasher40Inst : merkle40.MerkleHasher40 H)
@@ -2154,7 +2154,7 @@ def merkle40.bounded_bytes32_list_root_40
         residual
 
 /-- [libssz_merkle::eip8141::log_root_40]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 701:0-712:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 705:0-716:1
     Visibility: public -/
 def eip8141.log_root_40
   {H : Type _} (merkle40MerkleHasher40Inst : merkle40.MerkleHasher40 H)
@@ -2183,7 +2183,7 @@ def eip8141.log_root_40
       residual
 
 /-- [libssz_merkle::eip8141::basic_frame_receipt_root_40]: loop 0:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 723:4-729:5
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 727:4-733:5
     Visibility: public -/
 @[rust_loop]
 def eip8141.basic_frame_receipt_root_40_loop
@@ -2219,7 +2219,7 @@ def eip8141.basic_frame_receipt_root_40_loop
 partial_fixpoint
 
 /-- [libssz_merkle::eip8141::basic_frame_receipt_root_40]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 715:0-743:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 719:0-747:1
     Visibility: public -/
 def eip8141.basic_frame_receipt_root_40
   {H : Type _} (merkle40MerkleHasher40Inst : merkle40.MerkleHasher40 H)
@@ -2264,7 +2264,7 @@ def eip8141.basic_frame_receipt_root_40
   | some e => ok (core.result.Result.Err e)
 
 /-- [libssz_merkle::eip8141::frame_receipt_root_40]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 746:0-757:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 750:0-761:1
     Visibility: public -/
 def eip8141.frame_receipt_root_40
   {H : Type _} (merkle40MerkleHasher40Inst : merkle40.MerkleHasher40 H)
@@ -2286,7 +2286,7 @@ def eip8141.frame_receipt_root_40
       residual
 
 /-- [libssz_merkle::eip8141::frame_tx_receipt_root_40]: loop 0:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 768:4-774:5
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 772:4-778:5
     Visibility: public -/
 @[rust_loop]
 def eip8141.frame_tx_receipt_root_40_loop
@@ -2324,7 +2324,7 @@ def eip8141.frame_tx_receipt_root_40_loop
 partial_fixpoint
 
 /-- [libssz_merkle::eip8141::frame_tx_receipt_root_40]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 760:0-788:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 764:0-792:1
     Visibility: public -/
 def eip8141.frame_tx_receipt_root_40
   {H : Type _} (merkle40MerkleHasher40Inst : merkle40.MerkleHasher40 H)
@@ -2360,7 +2360,7 @@ def eip8141.frame_tx_receipt_root_40
   | some e => ok (core.result.Result.Err e)
 
 /-- [libssz_merkle::eip8141::receipt_root_40]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 791:0-802:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 795:0-806:1
     Visibility: public -/
 def eip8141.receipt_root_40
   {H : Type _} (merkle40MerkleHasher40Inst : merkle40.MerkleHasher40 H)
@@ -2382,7 +2382,7 @@ def eip8141.receipt_root_40
       residual
 
 /-- [libssz_merkle::eip8141::checked_transaction_root_40]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 809:0-816:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 813:0-820:1
     Visibility: public -/
 def eip8141.checked_transaction_root_40
   {H : Type _} (merkle40MerkleHasher40Inst : merkle40.MerkleHasher40 H)
@@ -2400,7 +2400,7 @@ def eip8141.checked_transaction_root_40
       residual
 
 /-- [libssz_merkle::eip8141::checked_receipt_root_40]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 819:0-826:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 823:0-830:1
     Visibility: public -/
 def eip8141.checked_receipt_root_40
   {H : Type _} (merkle40MerkleHasher40Inst : merkle40.MerkleHasher40 H)
@@ -3063,7 +3063,7 @@ def merkle40.ZERO_HASHES_SHAKE256_40.row64 : Array Std.U8 40#usize :=
   ]
 
 /-- [libssz_merkle::merkle40::ZERO_HASHES_SHAKE256_40]
-    Source: 'target/x86_64-unknown-linux-gnu/debug/build/libssz-merkle/a05c3ddfbf57a3ad/out/zero_hashes_40.rs', lines 3:0-69:2
+    Source: 'target/x86_64-unknown-linux-gnu/debug/build/libssz-merkle/4bf142daa338bd33/out/zero_hashes_40.rs', lines 3:0-69:2
     Visibility: public -/
 @[global_simps, irreducible]
 def merkle40.ZERO_HASHES_SHAKE256_40 : Array (Array Std.U8 40#usize) 65#usize :=
@@ -3245,7 +3245,7 @@ def keccak40.load_lane_40
   ok (i31 ||| i35)
 
 /-- [libssz_merkle::keccak40::iota]:
-    Source: 'crates/ssz-merkle/src/keccak40.rs', lines 221:0-226:1
+    Source: 'crates/ssz-merkle/src/keccak40.rs', lines 224:0-226:1
     Visibility: public -/
 def keccak40.iota
   (rc : Std.U64) (a : keccak40.State) : Result keccak40.State := do
@@ -3253,7 +3253,7 @@ def keccak40.iota
   ok { a with a0 := i }
 
 /-- [libssz_merkle::keccak40::chi]:
-    Source: 'crates/ssz-merkle/src/keccak40.rs', lines 189:0-217:1
+    Source: 'crates/ssz-merkle/src/keccak40.rs', lines 192:0-220:1
     Visibility: public -/
 def keccak40.chi (a : keccak40.State) : Result keccak40.State := do
   let i ← lift (~~~ a.a1)
@@ -3361,7 +3361,7 @@ def keccak40.chi (a : keccak40.State) : Result keccak40.State := do
     }
 
 /-- [libssz_merkle::keccak40::pi]:
-    Source: 'crates/ssz-merkle/src/keccak40.rs', lines 157:0-185:1
+    Source: 'crates/ssz-merkle/src/keccak40.rs', lines 160:0-188:1
     Visibility: public -/
 def keccak40.pi (a : keccak40.State) : Result keccak40.State := do
   ok
@@ -3395,7 +3395,7 @@ def keccak40.pi (a : keccak40.State) : Result keccak40.State := do
     }
 
 /-- [libssz_merkle::keccak40::rotl]:
-    Source: 'crates/ssz-merkle/src/keccak40.rs', lines 75:0-77:1 -/
+    Source: 'crates/ssz-merkle/src/keccak40.rs', lines 78:0-80:1 -/
 def keccak40.rotl (v : Std.U64) (n : Std.U32) : Result Std.U64 := do
   let i ← v <<< n
   let i1 ← 64#u32 - n
@@ -3403,7 +3403,7 @@ def keccak40.rotl (v : Std.U64) (n : Std.U32) : Result Std.U64 := do
   ok (i ||| i2)
 
 /-- [libssz_merkle::keccak40::rho]:
-    Source: 'crates/ssz-merkle/src/keccak40.rs', lines 125:0-153:1
+    Source: 'crates/ssz-merkle/src/keccak40.rs', lines 128:0-156:1
     Visibility: public -/
 def keccak40.rho (a : keccak40.State) : Result keccak40.State := do
   let i ← keccak40.rotl a.a1 1#u32
@@ -3461,7 +3461,7 @@ def keccak40.rho (a : keccak40.State) : Result keccak40.State := do
     }
 
 /-- [libssz_merkle::keccak40::theta]:
-    Source: 'crates/ssz-merkle/src/keccak40.rs', lines 81:0-121:1
+    Source: 'crates/ssz-merkle/src/keccak40.rs', lines 84:0-124:1
     Visibility: public -/
 def keccak40.theta (a : keccak40.State) : Result keccak40.State := do
   let i ← lift (a.a0 ^^^ a.a5)
@@ -3683,7 +3683,7 @@ def merkle40.Shake256Hasher40.Insts.Libssz_merkleMerkle40MerkleHasher40 :
 }
 
 /-- [libssz_merkle::eip8141::checked_tx_root_shake256_padded32]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 830:0-832:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 834:0-836:1
     Visibility: public -/
 def eip8141.checked_tx_root_shake256_padded32
   (raw : Slice Std.U8) :
@@ -3694,7 +3694,7 @@ def eip8141.checked_tx_root_shake256_padded32
     merkle40.PackingMode40.Padded32 raw
 
 /-- [libssz_merkle::eip8141::checked_tx_root_shake256_packed40]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 836:0-838:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 840:0-842:1
     Visibility: public -/
 def eip8141.checked_tx_root_shake256_packed40
   (raw : Slice Std.U8) :
@@ -4350,7 +4350,7 @@ def merkle40.ZERO_HASHES_KECCAK_40.row64 : Array Std.U8 40#usize :=
   ]
 
 /-- [libssz_merkle::merkle40::ZERO_HASHES_KECCAK_40]
-    Source: 'target/x86_64-unknown-linux-gnu/debug/build/libssz-merkle/a05c3ddfbf57a3ad/out/zero_hashes_40.rs', lines 73:0-139:2
+    Source: 'target/x86_64-unknown-linux-gnu/debug/build/libssz-merkle/4bf142daa338bd33/out/zero_hashes_40.rs', lines 73:0-139:2
     Visibility: public -/
 @[global_simps, irreducible]
 def merkle40.ZERO_HASHES_KECCAK_40 : Array (Array Std.U8 40#usize) 65#usize :=
@@ -4469,7 +4469,7 @@ def merkle40.Keccak40Hasher.Insts.Libssz_merkleMerkle40MerkleHasher40 :
 }
 
 /-- [libssz_merkle::eip8141::checked_tx_root_keccak320_padded32]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 842:0-844:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 846:0-848:1
     Visibility: public -/
 def eip8141.checked_tx_root_keccak320_padded32
   (raw : Slice Std.U8) :
@@ -4480,7 +4480,7 @@ def eip8141.checked_tx_root_keccak320_padded32
     merkle40.PackingMode40.Padded32 raw
 
 /-- [libssz_merkle::eip8141::checked_tx_root_keccak320_packed40]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 848:0-850:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 852:0-854:1
     Visibility: public -/
 def eip8141.checked_tx_root_keccak320_packed40
   (raw : Slice Std.U8) :
@@ -4491,7 +4491,7 @@ def eip8141.checked_tx_root_keccak320_packed40
     merkle40.PackingMode40.Packed40 raw
 
 /-- [libssz_merkle::eip8141::checked_receipt_root_shake256_padded32]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 854:0-856:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 858:0-860:1
     Visibility: public -/
 def eip8141.checked_receipt_root_shake256_padded32
   (raw : Slice Std.U8) :
@@ -4502,7 +4502,7 @@ def eip8141.checked_receipt_root_shake256_padded32
     merkle40.PackingMode40.Padded32 raw
 
 /-- [libssz_merkle::eip8141::checked_receipt_root_shake256_packed40]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 860:0-862:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 864:0-866:1
     Visibility: public -/
 def eip8141.checked_receipt_root_shake256_packed40
   (raw : Slice Std.U8) :
@@ -4513,7 +4513,7 @@ def eip8141.checked_receipt_root_shake256_packed40
     merkle40.PackingMode40.Packed40 raw
 
 /-- [libssz_merkle::eip8141::checked_receipt_root_keccak320_padded32]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 866:0-868:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 870:0-872:1
     Visibility: public -/
 def eip8141.checked_receipt_root_keccak320_padded32
   (raw : Slice Std.U8) :
@@ -4524,7 +4524,7 @@ def eip8141.checked_receipt_root_keccak320_padded32
     merkle40.PackingMode40.Padded32 raw
 
 /-- [libssz_merkle::eip8141::checked_receipt_root_keccak320_packed40]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 872:0-874:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 876:0-878:1
     Visibility: public -/
 def eip8141.checked_receipt_root_keccak320_packed40
   (raw : Slice Std.U8) :
@@ -5337,7 +5337,7 @@ def ZERO_HASHES.row64 : Array Std.U8 32#usize :=
   ]
 
 /-- [libssz_merkle::ZERO_HASHES]
-    Source: 'target/x86_64-unknown-linux-gnu/debug/build/libssz-merkle/6d4589deb9d1ca89/out/zero_hashes.rs', lines 3:0-69:2
+    Source: 'target/x86_64-unknown-linux-gnu/debug/build/libssz-merkle/4bf142daa338bd33/out/zero_hashes.rs', lines 3:0-69:2
     Visibility: public -/
 @[global_simps, irreducible]
 def ZERO_HASHES : Array (Array Std.U8 32#usize) 65#usize :=
@@ -5669,7 +5669,7 @@ def merkleize_progressive
   merkleize_progressive_inner Sha256HasherInst hasher chunks 1#usize
 
 /-- [libssz_merkle::mix_in_length]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 419:0-423:1
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 434:0-438:1
     Visibility: public -/
 def mix_in_length
   {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0) (hasher : T0)
@@ -5689,7 +5689,7 @@ def mix_in_length
   hash_nodes Sha256HasherInst hasher root length_node1
 
 /-- [libssz_merkle::mix_in_selector]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 427:0-431:1
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 442:0-446:1
     Visibility: public -/
 def mix_in_selector
   {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0) (hasher : T0)
@@ -5701,14 +5701,14 @@ def mix_in_selector
   hash_nodes Sha256HasherInst hasher root selector_node1
 
 /-- [libssz_merkle::HashTreeRoot::is_basic_type]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 436:4-441:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 456:4-461:5
     Visibility: public -/
 @[trait_default]
 def HashTreeRoot.is_basic_type.default (Self : Type _) : Result Bool := do
   ok false
 
 /-- [libssz_merkle::HashTreeRoot::hash_tree_root_width]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 446:4-451:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 466:4-471:5
     Visibility: public -/
 @[trait_default]
 def HashTreeRoot.hash_tree_root_width.default
@@ -5716,7 +5716,7 @@ def HashTreeRoot.hash_tree_root_width.default
   ok 1#usize
 
 /-- [libssz_merkle::HashTreeRoot::hash_tree_root_row]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 463:4-465:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 483:4-485:5
     Visibility: public -/
 @[trait_default]
 def HashTreeRoot.hash_tree_root_row.default
@@ -5729,7 +5729,7 @@ def HashTreeRoot.hash_tree_root_row.default
   Slice.update row 0#usize a
 
 /-- [libssz_merkle::hash_tree_roots]: loop 1:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 495:8-498:9
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 515:8-518:9
     Visibility: public -/
 @[rust_loop]
 def hash_tree_roots_loop0_loop0
@@ -5758,7 +5758,7 @@ def hash_tree_roots_loop0_loop0
 partial_fixpoint
 
 /-- [libssz_merkle::hash_tree_roots]: loop 0:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 488:4-502:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 508:4-522:5
     Visibility: public -/
 @[rust_loop]
 def hash_tree_roots_loop0
@@ -5808,7 +5808,7 @@ def hash_tree_roots_loop0
 partial_fixpoint
 
 /-- [libssz_merkle::hash_tree_roots]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 480:0-503:1
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 500:0-523:1
     Visibility: public -/
 def hash_tree_roots
   {T : Type _} {T1 : Type _} (HashTreeRootInst : HashTreeRoot T)
@@ -5826,13 +5826,13 @@ def hash_tree_roots
     width per_block leaves 0#usize
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for bool}::is_basic_type]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 515:4-517:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 535:4-537:5
     Visibility: public -/
 def Bool.Insts.Libssz_merkleHashTreeRoot.is_basic_type : Result Bool := do
   ok true
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for bool}::hash_tree_root]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 509:4-513:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 529:4-533:5
     Visibility: public -/
 def Bool.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0) (self : Bool)
@@ -5844,7 +5844,7 @@ def Bool.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   Array.update node 0#usize i
 
 /-- Trait implementation: [libssz_merkle::{impl libssz_merkle::HashTreeRoot for bool}]
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 507:0-518:1 -/
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 527:0-538:1 -/
 @[reducible]
 impl_def Bool.Insts.Libssz_merkleHashTreeRoot : HashTreeRoot Bool := {
   hash_tree_root := fun {T0 : Type} (Sha256HasherInst : Sha256Hasher T0) =>
@@ -5857,13 +5857,13 @@ impl_def Bool.Insts.Libssz_merkleHashTreeRoot : HashTreeRoot Bool := {
 }
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u8}::is_basic_type]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 531:4-533:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 551:4-553:5
     Visibility: public -/
 def U8.Insts.Libssz_merkleHashTreeRoot.is_basic_type : Result Bool := do
   ok true
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u8}::hash_tree_root]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 524:4-529:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 544:4-549:5
     Visibility: public -/
 def U8.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0) (self : Std.U8)
@@ -5883,7 +5883,7 @@ def U8.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   ok (index_mut_back s3)
 
 /-- Trait implementation: [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u8}]
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 522:0-534:1 -/
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 542:0-554:1 -/
 @[reducible]
 impl_def U8.Insts.Libssz_merkleHashTreeRoot : HashTreeRoot Std.U8 := {
   hash_tree_root := fun {T0 : Type} (Sha256HasherInst : Sha256Hasher T0) =>
@@ -5896,13 +5896,13 @@ impl_def U8.Insts.Libssz_merkleHashTreeRoot : HashTreeRoot Std.U8 := {
 }
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u16}::is_basic_type]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 545:4-547:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 565:4-567:5
     Visibility: public -/
 def U16.Insts.Libssz_merkleHashTreeRoot.is_basic_type : Result Bool := do
   ok true
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u16}::hash_tree_root]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 538:4-543:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 558:4-563:5
     Visibility: public -/
 def U16.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0) (self : Std.U16)
@@ -5922,7 +5922,7 @@ def U16.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   ok (index_mut_back s3)
 
 /-- Trait implementation: [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u16}]
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 536:0-548:1 -/
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 556:0-568:1 -/
 @[reducible]
 impl_def U16.Insts.Libssz_merkleHashTreeRoot : HashTreeRoot Std.U16 := {
   hash_tree_root := fun {T0 : Type} (Sha256HasherInst : Sha256Hasher T0) =>
@@ -5935,13 +5935,13 @@ impl_def U16.Insts.Libssz_merkleHashTreeRoot : HashTreeRoot Std.U16 := {
 }
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u32}::is_basic_type]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 559:4-561:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 579:4-581:5
     Visibility: public -/
 def U32.Insts.Libssz_merkleHashTreeRoot.is_basic_type : Result Bool := do
   ok true
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u32}::hash_tree_root]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 552:4-557:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 572:4-577:5
     Visibility: public -/
 def U32.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0) (self : Std.U32)
@@ -5961,7 +5961,7 @@ def U32.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   ok (index_mut_back s3)
 
 /-- Trait implementation: [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u32}]
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 550:0-562:1 -/
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 570:0-582:1 -/
 @[reducible]
 impl_def U32.Insts.Libssz_merkleHashTreeRoot : HashTreeRoot Std.U32 := {
   hash_tree_root := fun {T0 : Type} (Sha256HasherInst : Sha256Hasher T0) =>
@@ -5974,13 +5974,13 @@ impl_def U32.Insts.Libssz_merkleHashTreeRoot : HashTreeRoot Std.U32 := {
 }
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u64}::is_basic_type]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 573:4-575:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 593:4-595:5
     Visibility: public -/
 def U64.Insts.Libssz_merkleHashTreeRoot.is_basic_type : Result Bool := do
   ok true
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u64}::hash_tree_root]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 566:4-571:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 586:4-591:5
     Visibility: public -/
 def U64.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0) (self : Std.U64)
@@ -6000,7 +6000,7 @@ def U64.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   ok (index_mut_back s3)
 
 /-- Trait implementation: [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u64}]
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 564:0-576:1 -/
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 584:0-596:1 -/
 @[reducible]
 impl_def U64.Insts.Libssz_merkleHashTreeRoot : HashTreeRoot Std.U64 := {
   hash_tree_root := fun {T0 : Type} (Sha256HasherInst : Sha256Hasher T0) =>
@@ -6013,13 +6013,13 @@ impl_def U64.Insts.Libssz_merkleHashTreeRoot : HashTreeRoot Std.U64 := {
 }
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u128}::is_basic_type]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 587:4-589:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 607:4-609:5
     Visibility: public -/
 def U128.Insts.Libssz_merkleHashTreeRoot.is_basic_type : Result Bool := do
   ok true
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u128}::hash_tree_root]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 580:4-585:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 600:4-605:5
     Visibility: public -/
 def U128.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0) (self : Std.U128)
@@ -6039,7 +6039,7 @@ def U128.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   ok (index_mut_back s3)
 
 /-- Trait implementation: [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u128}]
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 578:0-590:1 -/
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 598:0-610:1 -/
 @[reducible]
 impl_def U128.Insts.Libssz_merkleHashTreeRoot : HashTreeRoot Std.U128 := {
   hash_tree_root := fun {T0 : Type} (Sha256HasherInst : Sha256Hasher T0) =>
@@ -6052,14 +6052,14 @@ impl_def U128.Insts.Libssz_merkleHashTreeRoot : HashTreeRoot Std.U128 := {
 }
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for [u8; N]}::is_basic_type]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 618:4-620:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 638:4-640:5
     Visibility: public -/
 def ArrayU8N.Insts.Libssz_merkleHashTreeRoot.is_basic_type
   (N : Std.Usize) : Result Bool := do
   ok false
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for [u8; N]}::hash_tree_root]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 599:4-616:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 619:4-636:5
     Visibility: public -/
 def ArrayU8N.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   {T1 : Type _} {N : Std.Usize} (Sha256HasherInst : Sha256Hasher T1)
@@ -6124,7 +6124,7 @@ def ArrayU8N.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
       ok node
 
 /-- Trait implementation: [libssz_merkle::{impl libssz_merkle::HashTreeRoot for [u8; N]}]
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 598:0-621:1 -/
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 618:0-641:1 -/
 @[reducible]
 impl_def ArrayU8N.Insts.Libssz_merkleHashTreeRoot (N : Std.Usize) :
   HashTreeRoot (Array Std.U8 N) := {
@@ -6139,7 +6139,7 @@ impl_def ArrayU8N.Insts.Libssz_merkleHashTreeRoot (N : Std.Usize) :
 }
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for alloc::vec::Vec<T>}::hash_tree_root]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 627:4-641:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 647:4-661:5
     Visibility: public -/
 def alloc.vec.Vec.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   {T : Type _} {T1 : Type _} (HashTreeRootInst : HashTreeRoot T)

@@ -29,7 +29,7 @@ namespace libssz_merkle
 /- Link: this is `_root_.libssz_codec.encode.SszEncode`, from the codec extraction; the code below names it that way. -/
 
 /-- [libssz_merkle::eip8141::FrameGasAmounts]
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 40:0-43:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 44:0-47:1
     Visibility: public -/
 structure eip8141.FrameGasAmounts where
   execution : Std.U64
@@ -42,7 +42,7 @@ structure eip8141.FrameGasAmounts where
 def merkle40.Uint256 := Array Std.U8 32#usize
 
 /-- [libssz_merkle::eip8141::BasicFrame]
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 47:0-54:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 51:0-58:1
     Visibility: public -/
 structure eip8141.BasicFrame where
   mode : Std.U8
@@ -53,21 +53,21 @@ structure eip8141.BasicFrame where
   data : alloc.vec.Vec Std.U8
 
 /-- [libssz_merkle::eip8141::Frame]
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 58:0-60:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 62:0-64:1
     Visibility: public -/
 @[discriminant isize]
 inductive eip8141.Frame where
 | Basic : eip8141.BasicFrame → eip8141.Frame
 
 /-- [libssz_merkle::eip8141::FrameTxFees]
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 64:0-67:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 68:0-71:1
     Visibility: public -/
 structure eip8141.FrameTxFees where
   max_fee : merkle40.Uint256
   max_priority_fee_per_gas : merkle40.Uint256
 
 /-- [libssz_merkle::eip8141::BasicFrameTransactionPayload]
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 71:0-79:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 75:0-83:1
     Visibility: public -/
 structure eip8141.BasicFrameTransactionPayload where
   chain_id : merkle40.Uint256
@@ -79,21 +79,21 @@ structure eip8141.BasicFrameTransactionPayload where
   blob_versioned_hashes : alloc.vec.Vec (Array Std.U8 32#usize)
 
 /-- [libssz_merkle::eip8141::TransactionPayload]
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 83:0-85:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 87:0-89:1
     Visibility: public -/
 @[discriminant isize]
 inductive eip8141.TransactionPayload where
 | Basic : eip8141.BasicFrameTransactionPayload → eip8141.TransactionPayload
 
 /-- [libssz_merkle::eip8141::Transaction]
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 89:0-92:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 93:0-96:1
     Visibility: public -/
 structure eip8141.Transaction where
   payload : eip8141.TransactionPayload
   proofs : alloc.vec.Vec (alloc.vec.Vec Std.U8)
 
 /-- [libssz_merkle::eip8141::Log]
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 96:0-100:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 100:0-104:1
     Visibility: public -/
 structure eip8141.Log where
   address : Array Std.U8 20#usize
@@ -101,7 +101,7 @@ structure eip8141.Log where
   data : alloc.vec.Vec Std.U8
 
 /-- [libssz_merkle::eip8141::BasicFrameReceipt]
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 104:0-108:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 108:0-112:1
     Visibility: public -/
 structure eip8141.BasicFrameReceipt where
   status : Std.U8
@@ -109,14 +109,14 @@ structure eip8141.BasicFrameReceipt where
   logs : alloc.vec.Vec eip8141.Log
 
 /-- [libssz_merkle::eip8141::FrameReceipt]
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 112:0-114:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 116:0-118:1
     Visibility: public -/
 @[discriminant isize]
 inductive eip8141.FrameReceipt where
 | Basic : eip8141.BasicFrameReceipt → eip8141.FrameReceipt
 
 /-- [libssz_merkle::eip8141::FrameTransactionReceipt]
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 118:0-122:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 122:0-126:1
     Visibility: public -/
 structure eip8141.FrameTransactionReceipt where
   cumulative_gas_used : Std.U64
@@ -124,7 +124,7 @@ structure eip8141.FrameTransactionReceipt where
   frame_receipts : alloc.vec.Vec eip8141.FrameReceipt
 
 /-- [libssz_merkle::eip8141::Receipt]
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 126:0-128:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 130:0-132:1
     Visibility: public -/
 @[discriminant isize]
 inductive eip8141.Receipt where
@@ -212,7 +212,7 @@ structure Sha256Hasher (Self : Type _) where
     32#usize → Result (Slice (Array Std.U8 32#usize))
 
 /-- Trait declaration: [libssz_merkle::HashTreeRoot]
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 429:0-466:1
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 449:0-486:1
     Visibility: public -/
 structure HashTreeRoot (Self : Type _) where
   hash_tree_root : forall {T1 : Type} (Sha256HasherInst : Sha256Hasher T1),
