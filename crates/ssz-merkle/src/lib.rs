@@ -3,10 +3,10 @@
 #[cfg(feature = "alloc")]
 extern crate alloc;
 
-pub mod keccak40;
-pub mod merkle40;
 #[cfg(feature = "alloc")]
 pub mod eip8141;
+pub mod keccak40;
+pub mod merkle40;
 
 #[cfg(feature = "alloc")]
 use alloc::{vec, vec::Vec};

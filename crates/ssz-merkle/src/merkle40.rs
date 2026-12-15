@@ -628,7 +628,12 @@ pub fn bounded_bytes32_list_root_40<H: MerkleHasher40>(
     Ok(mix_in_length_40(hasher, &root, items.len()))
 }
 
-#[cfg(all(test, feature = "alloc", feature = "shake256-40", feature = "keccak-40"))]
+#[cfg(all(
+    test,
+    feature = "alloc",
+    feature = "shake256-40",
+    feature = "keccak-40"
+))]
 mod tests {
     use super::*;
 

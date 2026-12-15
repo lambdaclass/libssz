@@ -219,10 +219,7 @@ pub fn chi(a: State) -> State {
 /// FIPS 202 §3.2.5 `iota` step mapping.
 #[inline(always)]
 pub fn iota(rc: u64, a: State) -> State {
-    State {
-        a0: a.a0 ^ rc,
-        ..a
-    }
+    State { a0: a.a0 ^ rc, ..a }
 }
 
 /// One FIPS 202 §3.3 round: `iota(chi(pi(rho(theta(a)))), rc)`.

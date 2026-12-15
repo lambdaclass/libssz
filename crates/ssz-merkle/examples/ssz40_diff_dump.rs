@@ -75,10 +75,14 @@ fn main() {
             }
             "bytes" => {
                 let raw = decode_hex(arg);
-                let r1 = progressive_byte_list_root_40(&Shake256Hasher40, PackingMode40::Padded32, &raw);
-                let r2 = progressive_byte_list_root_40(&Shake256Hasher40, PackingMode40::Packed40, &raw);
-                let r3 = progressive_byte_list_root_40(&Keccak40Hasher, PackingMode40::Padded32, &raw);
-                let r4 = progressive_byte_list_root_40(&Keccak40Hasher, PackingMode40::Packed40, &raw);
+                let r1 =
+                    progressive_byte_list_root_40(&Shake256Hasher40, PackingMode40::Padded32, &raw);
+                let r2 =
+                    progressive_byte_list_root_40(&Shake256Hasher40, PackingMode40::Packed40, &raw);
+                let r3 =
+                    progressive_byte_list_root_40(&Keccak40Hasher, PackingMode40::Padded32, &raw);
+                let r4 =
+                    progressive_byte_list_root_40(&Keccak40Hasher, PackingMode40::Packed40, &raw);
                 println!(
                     "bytes {} {} {} {}",
                     encode_hex(&r1),
@@ -96,10 +100,26 @@ fn main() {
                     a.copy_from_slice(chunk);
                     items.push(Uint256(a));
                 }
-                let r1 = progressive_uint256_list_root_40(&Shake256Hasher40, PackingMode40::Padded32, &items);
-                let r2 = progressive_uint256_list_root_40(&Shake256Hasher40, PackingMode40::Packed40, &items);
-                let r3 = progressive_uint256_list_root_40(&Keccak40Hasher, PackingMode40::Padded32, &items);
-                let r4 = progressive_uint256_list_root_40(&Keccak40Hasher, PackingMode40::Packed40, &items);
+                let r1 = progressive_uint256_list_root_40(
+                    &Shake256Hasher40,
+                    PackingMode40::Padded32,
+                    &items,
+                );
+                let r2 = progressive_uint256_list_root_40(
+                    &Shake256Hasher40,
+                    PackingMode40::Packed40,
+                    &items,
+                );
+                let r3 = progressive_uint256_list_root_40(
+                    &Keccak40Hasher,
+                    PackingMode40::Padded32,
+                    &items,
+                );
+                let r4 = progressive_uint256_list_root_40(
+                    &Keccak40Hasher,
+                    PackingMode40::Packed40,
+                    &items,
+                );
                 println!(
                     "u256s {} {} {} {}",
                     encode_hex(&r1),

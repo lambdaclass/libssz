@@ -9,16 +9,16 @@ extern crate alloc;
 
 use alloc::vec::Vec;
 
+#[cfg(feature = "keccak-40")]
+use crate::merkle40::Keccak40Hasher;
+#[cfg(feature = "shake256-40")]
+use crate::merkle40::Shake256Hasher40;
 use crate::merkle40::{
     bounded_bytes32_list_root_40, lift_chunk_32_to_40, merkleize_40, merkleize_progressive_40,
     mix_in_active_fields_40, mix_in_length_40, mix_in_selector_40, progressive_byte_list_root_40,
     progressive_bytes32_list_root_40, progressive_uint256_list_root_40, HashTreeRoot40,
     Merkle40Error, MerkleHasher40, Node40, PackingMode40, Uint256,
 };
-#[cfg(feature = "keccak-40")]
-use crate::merkle40::Keccak40Hasher;
-#[cfg(feature = "shake256-40")]
-use crate::merkle40::Shake256Hasher40;
 
 /// SSZ 32-bit offset space bound (`2^32`).
 const MAX_SSZ_BYTES: u64 = 0x1_0000_0000;
@@ -960,9 +960,8 @@ pub fn encode_basic_tx_payload(payload: &BasicFrameTransactionPayload) -> Vec<u8
     let off_frames: u32 = off_nonce_keys + nonce_keys_bytes.len() as u32;
     let off_blobs: u32 = off_frames + frames_bytes.len() as u32;
 
-    let mut out = Vec::with_capacity(
-        136 + nonce_keys_bytes.len() + frames_bytes.len() + blobs_bytes.len(),
-    );
+    let mut out =
+        Vec::with_capacity(136 + nonce_keys_bytes.len() + frames_bytes.len() + blobs_bytes.len());
     out.extend_from_slice(&payload.chain_id.0);
     out.extend_from_slice(&off_nonce_keys.to_le_bytes());
     out.extend_from_slice(&payload.nonce.to_le_bytes());
@@ -1241,6 +1240,9 @@ mod tests {
             data: vec![],
         };
         let raw_bad_log = encode_log(&bad_log);
-        assert_eq!(decode_log(&raw_bad_log), Err(Merkle40Error::InvalidEncoding));
+        assert_eq!(
+            decode_log(&raw_bad_log),
+            Err(Merkle40Error::InvalidEncoding)
+        );
     }
 }
