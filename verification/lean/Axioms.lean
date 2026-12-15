@@ -115,6 +115,11 @@ open Libssz.Proofs
 #print axioms decode_var_list.spec
 #print axioms VecU8.vec_from_ssz_bytes.spec
 #print axioms VecVecU8.vec_from_ssz_bytes.spec
+#print axioms serialize_vector_eq_list
+#print axioms decode_fixed_vector.spec
+#print axioms decode_var_vector.spec
+#print axioms decode_fixed_vector.overflow_spec
+#print axioms decode_var_vector.overflow_spec
 #print axioms offsetSpansFrom_ok
 #print axioms offsetSpansFrom_err
 #print axioms chainOK_iff
@@ -310,8 +315,7 @@ open Libssz.Merkle in
 #print axioms Uints.hash_tree_root.spec
 
 /-! `Vec<T>`: `Vec<u64>` is EthLib's `List[uint64, len]`, through the link with the codec
-(`<u64 as SszEncode>::ssz_fixed_slice_to_vec`). And the difference from the specification for
-`Vec<[u8; 4]>` (`VecU8x4.diverges`; see the divergences in `README.md`). -/
+(`<u64 as SszEncode>::ssz_fixed_slice_to_vec`). -/
 
 open Libssz.Merkle in
 #print axioms hashTreeRoot_list_basic
@@ -321,8 +325,6 @@ open Libssz.Merkle in
 #print axioms basic_items_bytes_u64.spec
 open Libssz.Merkle in
 #print axioms VecU64.hash_tree_root.spec
-open Libssz.Merkle in
-#print axioms basic_items_bytes_u8n.spec
 open Libssz.Merkle in
 #print axioms vec_basic_root
 
@@ -387,11 +389,7 @@ open Libssz.SszTypes in
 open Libssz.SszTypes in
 #print axioms concatParts_size32
 open Libssz.SszTypes in
-#print axioms packBytes_concat32
-open Libssz.SszTypes in
 #print axioms hashTreeRoot_bytes32
-open Libssz.SszTypes in
-#print axioms mapM_bytes32
 open Libssz.SszTypes in
 #print axioms basic_items_bytes_eq
 open Libssz.SszTypes in
@@ -402,6 +400,10 @@ open Libssz.SszTypes in
 #print axioms SszVector.composite_root
 open Libssz.SszTypes in
 #print axioms pack_le_cap
+open Libssz.SszTypes in
+#print axioms chunksForBytes_mul
+open Libssz.SszTypes in
+#print axioms basic_chunk_limit.spec
 open Libssz.SszTypes in
 #print axioms SszList.basic_rust
 open Libssz.SszTypes in
@@ -415,12 +417,6 @@ open Libssz.SszTypes in
 open Libssz.SszTypes in
 #print axioms SszVectorU64.hash_tree_root.spec
 open Libssz.SszTypes in
-#print axioms bytes_map_size32
-open Libssz.SszTypes in
-#print axioms SszListBytes32.hash_tree_root.spec
-open Libssz.SszTypes in
-#print axioms SszVectorBytes32.hash_tree_root.spec
-open Libssz.SszTypes in
 #print axioms u8n_not_basic
 open Libssz.SszTypes in
 #print axioms SszListU8N.hash_tree_root.spec
@@ -428,8 +424,6 @@ open Libssz.SszTypes in
 #print axioms SszVectorU8N.hash_tree_root.spec
 open Libssz.SszTypes in
 #print axioms SszListValidator.hash_tree_root.spec
-open Libssz.SszTypes in
-#print axioms SszVectorU8x4.spec
 open Libssz.SszTypes in
 #print axioms IndexedAttestation.hash_tree_root.spec
 open Libssz.SszTypes in
@@ -548,7 +542,39 @@ open Libssz.SszTypes in
 open Libssz.SszTypes in
 #print axioms deserialize_bitList
 open Libssz.SszTypes in
+#print axioms bitlist.decoded_bit_len.spec
+open Libssz.SszTypes in
 #print axioms SszBitlist.from_ssz_bytes.spec
+open Libssz.SszTypes in
+#print axioms SszList.from_ssz_bytes.spec
+open Libssz.SszTypes in
+#print axioms SszVector.from_ssz_bytes.spec
+open Libssz.SszTypes in
+#print axioms SszListU8.from_ssz_bytes.spec
+open Libssz.SszTypes in
+#print axioms SszListU64.from_ssz_bytes.spec
+open Libssz.SszTypes in
+#print axioms SszListU8M.from_ssz_bytes.spec
+open Libssz.SszTypes in
+#print axioms SszListSszListU8.from_ssz_bytes.spec
+open Libssz.SszTypes in
+#print axioms SszVectorU8.from_ssz_bytes.spec
+open Libssz.SszTypes in
+#print axioms SszVectorU64.from_ssz_bytes.spec
+open Libssz.SszTypes in
+#print axioms SszVectorU8M.from_ssz_bytes.spec
+open Libssz.SszTypes in
+#print axioms SszListU64.ssz_append.spec
+open Libssz.SszTypes in
+#print axioms SszListU8.ssz_append.spec
+open Libssz.SszTypes in
+#print axioms SszListU8M.ssz_append.spec
+open Libssz.SszTypes in
+#print axioms SszVectorU8.ssz_append.spec
+open Libssz.SszTypes in
+#print axioms SszVectorU64.ssz_append.spec
+open Libssz.SszTypes in
+#print axioms SszVectorU8M.ssz_append.spec
 open Libssz.SszTypes in
 #print axioms Attestation.hash_tree_root.spec
 open Libssz.SszTypes in

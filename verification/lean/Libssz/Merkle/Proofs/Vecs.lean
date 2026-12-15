@@ -13,8 +13,7 @@ The theorems compare against EthLib's `hashTreeRoot` for `List[T, len]`.
   `<u64 as SszEncode>::ssz_fixed_slice_to_vec`, from the codec: it is one of the functions
   linked with the codec extraction, and its theorem is the codec's
   (`U64.fixed_slice_to_vec.spec`).
-* `Vec<[u8; 48]>`: composite items, one node per item.
-* `Vec<[u8; 4]>`: **here libssz does not match the specification** (see `README.md`).
+* `Vec<[u8; N]>`: composite items, one node per item, for every `N` (`Composite.lean`).
 -/
 
 open Aeneas Aeneas.Std Result
@@ -200,30 +199,7 @@ theorem VecU64.hash_tree_root.spec (v : alloc.vec.Vec Std.U64) (hsz : 8 * v.leng
       rw [hr, hroot]
       simp
 
-/-! ## `Vec<[u8; N]>` with `N ≤ 32` -/
-
-/-- `basic_items_bytes` for `[u8; N]`: the arrays one after another. The default method
-`ssz_fixed_slice_to_vec` is translated in this extraction; `ssz_append_fixed_slice` is the
-codec's, linked. -/
-theorem basic_items_bytes_u8n.spec (N : Std.Usize) (items : Slice (Std.Array Std.U8 N))
-    (hsz : N.val * items.length ≤ Usize.max) :
-    basic_items_bytes (ArrayU8N.Insts.LibsszEncodeSszEncode N) items ⦃ out =>
-      bytes out.val = concatParts (items.val.map fun a => bytes a.val) ⦄ := by
-  unfold basic_items_bytes
-  simp only [ArrayU8N.Insts.LibsszEncodeSszEncode, ArrayU8N.Insts.LibsszEncodeSszEncode.is_fixed_size,
-    libssz_codec.ArrayU8N.Insts.LibsszEncodeSszEncode.is_fixed_size, bind_ok, ↓reduceIte]
-  simp only [ArrayU8N.Insts.LibsszEncodeSszEncode.fixed_size,
-    libssz_codec.ArrayU8N.Insts.LibsszEncodeSszEncode.fixed_size, bind_ok]
-  step as ⟨ i2, hi2 ⟩
-  simp only [ArrayU8N.Insts.LibsszEncodeSszEncode.ssz_append_fixed_slice,
-    libssz_codec.ArrayU8N.Insts.LibsszEncodeSszEncode.ssz_append_fixed_slice]
-  step as ⟨ plano, hplano, hplanol ⟩
-  step as ⟨ buf', hbuf' ⟩
-  · simp [alloc.vec.Vec.with_capacity]
-  rw [hbuf']
-  have hnil : (alloc.vec.Vec.with_capacity Std.U8 i2).val = [] := rfl
-  rw [hnil, List.nil_append, hplano, Libssz.Proofs.bytes_flatten]
-
+/-! ## The basic-item path -/
 include hl in
 /-- **The basic-item path of `Vec<T>`**, for any `T` that claims to be basic: the bytes built
 by `basic_items_bytes`, in nodes (`pack`), merkleized without a limit, and the length mixed in
@@ -278,7 +254,6 @@ theorem vec_basic_root {T : Type} (HI : HashTreeRoot T) (EI : libssz_codec.encod
       step with mix_in_length.spec inst h hl root v.len as ⟨ r, hr ⟩
       rw [hr, hroot]
       simp
-
 end Vec
 
 end Libssz.Merkle

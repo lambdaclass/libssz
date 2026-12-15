@@ -5337,7 +5337,7 @@ def ZERO_HASHES.row64 : Array Std.U8 32#usize :=
   ]
 
 /-- [libssz_merkle::ZERO_HASHES]
-    Source: 'target/x86_64-unknown-linux-gnu/debug/build/libssz-merkle/a05c3ddfbf57a3ad/out/zero_hashes.rs', lines 3:0-69:2
+    Source: 'target/x86_64-unknown-linux-gnu/debug/build/libssz-merkle/6d4589deb9d1ca89/out/zero_hashes.rs', lines 3:0-69:2
     Visibility: public -/
 @[global_simps, irreducible]
 def ZERO_HASHES : Array (Array Std.U8 32#usize) 65#usize :=
@@ -5701,14 +5701,14 @@ def mix_in_selector
   hash_nodes Sha256HasherInst hasher root selector_node1
 
 /-- [libssz_merkle::HashTreeRoot::is_basic_type]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 441:4-446:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 436:4-441:5
     Visibility: public -/
 @[trait_default]
 def HashTreeRoot.is_basic_type.default (Self : Type _) : Result Bool := do
   ok false
 
 /-- [libssz_merkle::HashTreeRoot::hash_tree_root_width]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 451:4-456:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 446:4-451:5
     Visibility: public -/
 @[trait_default]
 def HashTreeRoot.hash_tree_root_width.default
@@ -5716,7 +5716,7 @@ def HashTreeRoot.hash_tree_root_width.default
   ok 1#usize
 
 /-- [libssz_merkle::HashTreeRoot::hash_tree_root_row]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 468:4-470:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 463:4-465:5
     Visibility: public -/
 @[trait_default]
 def HashTreeRoot.hash_tree_root_row.default
@@ -5729,7 +5729,7 @@ def HashTreeRoot.hash_tree_root_row.default
   Slice.update row 0#usize a
 
 /-- [libssz_merkle::hash_tree_roots]: loop 1:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 500:8-503:9
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 495:8-498:9
     Visibility: public -/
 @[rust_loop]
 def hash_tree_roots_loop0_loop0
@@ -5758,7 +5758,7 @@ def hash_tree_roots_loop0_loop0
 partial_fixpoint
 
 /-- [libssz_merkle::hash_tree_roots]: loop 0:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 493:4-507:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 488:4-502:5
     Visibility: public -/
 @[rust_loop]
 def hash_tree_roots_loop0
@@ -5808,7 +5808,7 @@ def hash_tree_roots_loop0
 partial_fixpoint
 
 /-- [libssz_merkle::hash_tree_roots]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 485:0-508:1
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 480:0-503:1
     Visibility: public -/
 def hash_tree_roots
   {T : Type _} {T1 : Type _} (HashTreeRootInst : HashTreeRoot T)
@@ -5826,13 +5826,13 @@ def hash_tree_roots
     width per_block leaves 0#usize
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for bool}::is_basic_type]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 520:4-522:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 515:4-517:5
     Visibility: public -/
 def Bool.Insts.Libssz_merkleHashTreeRoot.is_basic_type : Result Bool := do
   ok true
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for bool}::hash_tree_root]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 514:4-518:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 509:4-513:5
     Visibility: public -/
 def Bool.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0) (self : Bool)
@@ -5844,7 +5844,7 @@ def Bool.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   Array.update node 0#usize i
 
 /-- Trait implementation: [libssz_merkle::{impl libssz_merkle::HashTreeRoot for bool}]
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 512:0-523:1 -/
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 507:0-518:1 -/
 @[reducible]
 impl_def Bool.Insts.Libssz_merkleHashTreeRoot : HashTreeRoot Bool := {
   hash_tree_root := fun {T0 : Type} (Sha256HasherInst : Sha256Hasher T0) =>
@@ -5857,13 +5857,13 @@ impl_def Bool.Insts.Libssz_merkleHashTreeRoot : HashTreeRoot Bool := {
 }
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u8}::is_basic_type]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 536:4-538:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 531:4-533:5
     Visibility: public -/
 def U8.Insts.Libssz_merkleHashTreeRoot.is_basic_type : Result Bool := do
   ok true
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u8}::hash_tree_root]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 529:4-534:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 524:4-529:5
     Visibility: public -/
 def U8.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0) (self : Std.U8)
@@ -5883,7 +5883,7 @@ def U8.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   ok (index_mut_back s3)
 
 /-- Trait implementation: [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u8}]
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 527:0-539:1 -/
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 522:0-534:1 -/
 @[reducible]
 impl_def U8.Insts.Libssz_merkleHashTreeRoot : HashTreeRoot Std.U8 := {
   hash_tree_root := fun {T0 : Type} (Sha256HasherInst : Sha256Hasher T0) =>
@@ -5896,13 +5896,13 @@ impl_def U8.Insts.Libssz_merkleHashTreeRoot : HashTreeRoot Std.U8 := {
 }
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u16}::is_basic_type]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 550:4-552:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 545:4-547:5
     Visibility: public -/
 def U16.Insts.Libssz_merkleHashTreeRoot.is_basic_type : Result Bool := do
   ok true
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u16}::hash_tree_root]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 543:4-548:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 538:4-543:5
     Visibility: public -/
 def U16.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0) (self : Std.U16)
@@ -5922,7 +5922,7 @@ def U16.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   ok (index_mut_back s3)
 
 /-- Trait implementation: [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u16}]
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 541:0-553:1 -/
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 536:0-548:1 -/
 @[reducible]
 impl_def U16.Insts.Libssz_merkleHashTreeRoot : HashTreeRoot Std.U16 := {
   hash_tree_root := fun {T0 : Type} (Sha256HasherInst : Sha256Hasher T0) =>
@@ -5935,13 +5935,13 @@ impl_def U16.Insts.Libssz_merkleHashTreeRoot : HashTreeRoot Std.U16 := {
 }
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u32}::is_basic_type]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 564:4-566:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 559:4-561:5
     Visibility: public -/
 def U32.Insts.Libssz_merkleHashTreeRoot.is_basic_type : Result Bool := do
   ok true
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u32}::hash_tree_root]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 557:4-562:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 552:4-557:5
     Visibility: public -/
 def U32.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0) (self : Std.U32)
@@ -5961,7 +5961,7 @@ def U32.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   ok (index_mut_back s3)
 
 /-- Trait implementation: [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u32}]
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 555:0-567:1 -/
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 550:0-562:1 -/
 @[reducible]
 impl_def U32.Insts.Libssz_merkleHashTreeRoot : HashTreeRoot Std.U32 := {
   hash_tree_root := fun {T0 : Type} (Sha256HasherInst : Sha256Hasher T0) =>
@@ -5974,13 +5974,13 @@ impl_def U32.Insts.Libssz_merkleHashTreeRoot : HashTreeRoot Std.U32 := {
 }
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u64}::is_basic_type]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 578:4-580:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 573:4-575:5
     Visibility: public -/
 def U64.Insts.Libssz_merkleHashTreeRoot.is_basic_type : Result Bool := do
   ok true
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u64}::hash_tree_root]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 571:4-576:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 566:4-571:5
     Visibility: public -/
 def U64.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0) (self : Std.U64)
@@ -6000,7 +6000,7 @@ def U64.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   ok (index_mut_back s3)
 
 /-- Trait implementation: [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u64}]
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 569:0-581:1 -/
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 564:0-576:1 -/
 @[reducible]
 impl_def U64.Insts.Libssz_merkleHashTreeRoot : HashTreeRoot Std.U64 := {
   hash_tree_root := fun {T0 : Type} (Sha256HasherInst : Sha256Hasher T0) =>
@@ -6013,13 +6013,13 @@ impl_def U64.Insts.Libssz_merkleHashTreeRoot : HashTreeRoot Std.U64 := {
 }
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u128}::is_basic_type]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 592:4-594:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 587:4-589:5
     Visibility: public -/
 def U128.Insts.Libssz_merkleHashTreeRoot.is_basic_type : Result Bool := do
   ok true
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u128}::hash_tree_root]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 585:4-590:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 580:4-585:5
     Visibility: public -/
 def U128.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0) (self : Std.U128)
@@ -6039,7 +6039,7 @@ def U128.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   ok (index_mut_back s3)
 
 /-- Trait implementation: [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u128}]
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 583:0-595:1 -/
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 578:0-590:1 -/
 @[reducible]
 impl_def U128.Insts.Libssz_merkleHashTreeRoot : HashTreeRoot Std.U128 := {
   hash_tree_root := fun {T0 : Type} (Sha256HasherInst : Sha256Hasher T0) =>
@@ -6052,14 +6052,14 @@ impl_def U128.Insts.Libssz_merkleHashTreeRoot : HashTreeRoot Std.U128 := {
 }
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for [u8; N]}::is_basic_type]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 623:4-625:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 618:4-620:5
     Visibility: public -/
 def ArrayU8N.Insts.Libssz_merkleHashTreeRoot.is_basic_type
   (N : Std.Usize) : Result Bool := do
   ok false
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for [u8; N]}::hash_tree_root]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 604:4-621:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 599:4-616:5
     Visibility: public -/
 def ArrayU8N.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   {T1 : Type _} {N : Std.Usize} (Sha256HasherInst : Sha256Hasher T1)
@@ -6124,7 +6124,7 @@ def ArrayU8N.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
       ok node
 
 /-- Trait implementation: [libssz_merkle::{impl libssz_merkle::HashTreeRoot for [u8; N]}]
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 603:0-626:1 -/
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 598:0-621:1 -/
 @[reducible]
 impl_def ArrayU8N.Insts.Libssz_merkleHashTreeRoot (N : Std.Usize) :
   HashTreeRoot (Array Std.U8 N) := {
@@ -6139,7 +6139,7 @@ impl_def ArrayU8N.Insts.Libssz_merkleHashTreeRoot (N : Std.Usize) :
 }
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for alloc::vec::Vec<T>}::hash_tree_root]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 632:4-646:5
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 627:4-641:5
     Visibility: public -/
 def alloc.vec.Vec.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   {T : Type _} {T1 : Type _} (HashTreeRootInst : HashTreeRoot T)

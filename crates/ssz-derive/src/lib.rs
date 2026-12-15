@@ -11,7 +11,9 @@ struct SszAttrs {
     progressive_container: bool,
     union_enum: bool,
     /// `active_fields` from `#[ssz(progressive_container, active_fields = [1, 0, 1])]`.
-    /// `None` means every field is active.
+    /// Once `ssz_attrs` returns, it is set for every progressive container, and only for one:
+    /// the explicit list, or every field active when the attribute omits it, already checked
+    /// against the EIP-7495 rules.
     active_fields: Option<Vec<bool>>,
 }
 
@@ -32,13 +34,18 @@ fn ssz_attrs(input: &DeriveInput) -> SszAttrs {
         }
         let result = attr.parse_nested_meta(|meta| {
             if meta.path.is_ident("transparent") {
+                reject_duplicate(parsed.transparent, "transparent");
                 parsed.transparent = true;
             } else if meta.path.is_ident("progressive_container") {
+                reject_duplicate(parsed.progressive_container, "progressive_container");
                 parsed.progressive_container = true;
             } else if meta.path.is_ident("active_fields") {
+                reject_duplicate(parsed.active_fields.is_some(), "active_fields");
                 let array: syn::ExprArray = meta.value()?.parse()?;
                 parsed.active_fields = Some(parse_active_fields(&array));
             } else if meta.path.is_ident("enum_behaviour") {
+                // Any value but "union" is rejected below, so `union_enum` records the key.
+                reject_duplicate(parsed.union_enum, "enum_behaviour");
                 let value: syn::LitStr = meta.value()?.parse()?;
                 match value.value().as_str() {
                     "union" => parsed.union_enum = true,
@@ -70,8 +77,96 @@ fn ssz_attrs(input: &DeriveInput) -> SszAttrs {
     if parsed.active_fields.is_some() && !parsed.progressive_container {
         panic!("#[ssz(active_fields = [...])] requires #[ssz(progressive_container)]");
     }
+    if parsed.union_enum && (parsed.transparent || parsed.progressive_container) {
+        panic!("#[ssz(enum_behaviour = \"union\")] does not combine with other #[ssz] keys");
+    }
+    if parsed.union_enum {
+        match &input.data {
+            Data::Enum(data) => validate_union(data),
+            _ => panic!("#[ssz(enum_behaviour = \"union\")] applies to enums"),
+        }
+    }
+    // The spec makes a container with no fields illegal: it would encode to nothing and hash
+    // to the zero node, like no value at all. A transparent wrapper has its own rule.
+    if let (Data::Struct(data), false) = (&input.data, parsed.transparent) {
+        assert!(
+            !data.fields.is_empty(),
+            "an SSZ container needs at least one field"
+        );
+    }
+    // The EIP-7495 rules are checked here, once, so that every derive enforces them: a
+    // progressive container that only derives the codec must be as legal as one that also
+    // derives `HashTreeRoot`. Omitted `active_fields` means every field is active, which is
+    // legal for 1 to 256 fields.
+    if parsed.progressive_container {
+        let data = match &input.data {
+            Data::Struct(data) => data,
+            _ => panic!("#[ssz(progressive_container)] applies to structs, not enums or unions"),
+        };
+        let num_fields = named_fields(data, "#[ssz(progressive_container)]").len();
+        let active_fields = parsed
+            .active_fields
+            .get_or_insert_with(|| vec![true; num_fields]);
+        validate_active_fields(active_fields, num_fields);
+    }
 
     parsed
+}
+
+/// Reject a key given twice in `#[ssz(...)]`, where the second value would silently replace the
+/// first.
+fn reject_duplicate(already_given: bool, key: &str) {
+    assert!(
+        !already_given,
+        "duplicate #[ssz({key})]; give each key once"
+    );
+}
+
+/// The most options a union can have: selectors above 127 are reserved.
+///
+/// Source: consensus-specs, ssz/simple-serialize.md, "Union".
+const MAX_UNION_OPTIONS: usize = 128;
+
+/// Check a union enum against the SSZ rules for `Union[...]`.
+///
+/// The selector of a variant is its position, so the rules on selectors are rules on the variants.
+///
+/// Source: consensus-specs, ssz/simple-serialize.md, "Union" and "Illegal types".
+///
+/// # Panics
+///
+/// - The enum has no variant, or more than 128.
+/// - A variant has an explicit discriminant, which would not be its selector.
+/// - A unit variant, the spec's `None`, is not first, or is the only variant.
+/// - A variant holds two or more values, named fields, or an empty tuple.
+fn validate_union(data: &syn::DataEnum) {
+    let count = data.variants.len();
+    assert!(count > 0, "a union needs at least one option");
+    assert!(
+        count <= MAX_UNION_OPTIONS,
+        "a union has at most {MAX_UNION_OPTIONS} options, found {count}"
+    );
+    for (i, variant) in data.variants.iter().enumerate() {
+        let name = &variant.ident;
+        // An explicit discriminant would read as the selector, but the selector is the position.
+        assert!(
+            variant.discriminant.is_none(),
+            "union variant `{name}` has an explicit discriminant; its selector is its position"
+        );
+        match &variant.fields {
+            Fields::Unnamed(f) if f.unnamed.len() == 1 => {}
+            Fields::Unit if i == 0 => {
+                assert!(
+                    count > 1,
+                    "a union cannot have `None` (`{name}`) as its only option"
+                );
+            }
+            Fields::Unit => {
+                panic!("union variant `{name}` holds no value; only the first option may be `None`")
+            }
+            _ => panic!("union variant `{name}` must hold one unnamed value, as in `{name}(T)`"),
+        }
+    }
 }
 
 /// Parse an `active_fields` array literal such as `[1, 0, 1]` into booleans.
@@ -851,6 +946,10 @@ fn derive_decode_union_enum(
 ///   own root, adding no tree level of its own.
 /// - `#[ssz(enum_behaviour = "union")]` is required on enums, and mixes the
 ///   selector into the root.
+///   The selector of a variant is its position, so variants take no explicit discriminants.
+///   A union has 1 to 128 variants, since selectors above 127 are reserved.
+///   Each variant holds one unnamed value.
+///   Only the first variant may be a unit variant, the spec's `None`, and only if another follows.
 /// - `#[ssz(progressive_container)]` merkleizes as an EIP-7495
 ///   `ProgressiveContainer`.
 ///
@@ -879,9 +978,11 @@ fn derive_decode_union_enum(
 /// }
 /// ```
 ///
-/// The EIP-7495 legality rules are enforced at compile time: `active_fields`
-/// must be non-empty, hold at most 256 entries, not end in `0`, and have
-/// exactly as many `1` entries as the struct has fields.
+/// The EIP-7495 legality rules are enforced at compile time, by every derive
+/// (`SszEncode`, `SszDecode` and `HashTreeRoot`): `active_fields` must be
+/// non-empty, hold at most 256 entries, not end in `0`, and have exactly as
+/// many `1` entries as the struct has fields. Without `active_fields`, the
+/// struct must have 1 to 256 fields.
 #[proc_macro_derive(HashTreeRoot, attributes(ssz))]
 pub fn derive_hash_tree_root(input: TokenStream) -> TokenStream {
     let input = parse_macro_input!(input as DeriveInput);
@@ -899,14 +1000,16 @@ pub fn derive_hash_tree_root(input: TokenStream) -> TokenStream {
                     where_clause,
                     data_struct,
                 )
-            } else if attrs.progressive_container {
+            } else if let Some(active_fields) = attrs.active_fields.as_deref() {
+                // `ssz_attrs` sets `active_fields` for every progressive container, and only
+                // for one.
                 derive_htr_progressive_container(
                     name,
                     &impl_generics,
                     &ty_generics,
                     where_clause,
                     data_struct,
-                    attrs.active_fields.as_deref(),
+                    active_fields,
                 )
             } else {
                 derive_htr_struct(
@@ -919,10 +1022,6 @@ pub fn derive_hash_tree_root(input: TokenStream) -> TokenStream {
             }
         }
         Data::Enum(data_enum) => {
-            assert!(
-                !attrs.progressive_container,
-                "#[ssz(progressive_container)] applies to structs, not enums"
-            );
             if attrs.union_enum {
                 derive_htr_union_enum(name, &impl_generics, &ty_generics, where_clause, data_enum)
             } else {
@@ -1066,7 +1165,8 @@ fn active_fields_node(active_fields: &[bool]) -> [u8; 32] {
     node
 }
 
-/// `HashTreeRoot` for an EIP-7495 `ProgressiveContainer`.
+/// `HashTreeRoot` for an EIP-7495 `ProgressiveContainer`, given the `active_fields`
+/// that `ssz_attrs` resolved and validated.
 ///
 /// The `active_fields` chunk is folded in here rather than rebuilt on every
 /// call: it is fully determined by the configuration, so calling
@@ -1077,12 +1177,9 @@ fn derive_htr_progressive_container(
     ty_generics: &syn::TypeGenerics,
     where_clause: Option<&syn::WhereClause>,
     data: &syn::DataStruct,
-    active_fields: Option<&[bool]>,
+    active_fields: &[bool],
 ) -> proc_macro2::TokenStream {
     let fields = named_fields(data, "#[ssz(progressive_container)]");
-    let num_fields = fields.len();
-    let active_fields = active_fields.map_or_else(|| vec![true; num_fields], <[bool]>::to_vec);
-    validate_active_fields(&active_fields, num_fields);
 
     let mut field_roots = field_root_exprs(fields).into_iter();
     let chunks: Vec<proc_macro2::TokenStream> = active_fields
@@ -1098,7 +1195,7 @@ fn derive_htr_progressive_container(
         })
         .collect();
     let num_chunks = chunks.len();
-    let active_node = active_fields_node(&active_fields);
+    let active_node = active_fields_node(active_fields);
     let active_node_bytes = active_node.iter();
 
     quote! {
@@ -1159,5 +1256,315 @@ fn derive_htr_union_enum(
                 }
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use syn::parse_quote;
+
+    /// A union enum with `count` options, each holding a `u8`.
+    fn union_of(count: usize) -> DeriveInput {
+        let variants = (0..count).map(|i| quote::format_ident!("V{i}"));
+        parse_quote! {
+            #[ssz(enum_behaviour = "union")]
+            enum U { #(#variants(u8)),* }
+        }
+    }
+
+    #[test]
+    fn union_accepts_legal_shapes() {
+        // One option, 128 options (top selector 127), and `None` first followed by a value.
+        ssz_attrs(&union_of(1));
+        ssz_attrs(&union_of(MAX_UNION_OPTIONS));
+        ssz_attrs(&parse_quote! {
+            #[ssz(enum_behaviour = "union")]
+            enum U { None, Some(u8) }
+        });
+    }
+
+    #[test]
+    #[should_panic(expected = "at most 128 options, found 129")]
+    fn union_rejects_selector_past_127() {
+        // 129 options, so the last selector is 128, the first reserved value.
+        ssz_attrs(&union_of(MAX_UNION_OPTIONS + 1));
+    }
+
+    #[test]
+    #[should_panic(expected = "at least one option")]
+    fn union_rejects_no_option() {
+        ssz_attrs(&union_of(0));
+    }
+
+    #[test]
+    #[should_panic(expected = "only the first option may be `None`")]
+    fn union_rejects_none_after_first() {
+        ssz_attrs(&parse_quote! {
+            #[ssz(enum_behaviour = "union")]
+            enum U { Some(u8), None }
+        });
+    }
+
+    #[test]
+    #[should_panic(expected = "as its only option")]
+    fn union_rejects_lone_none() {
+        ssz_attrs(&parse_quote! {
+            #[ssz(enum_behaviour = "union")]
+            enum U { None }
+        });
+    }
+
+    #[test]
+    #[should_panic(expected = "explicit discriminant")]
+    fn union_rejects_discriminant() {
+        ssz_attrs(&parse_quote! {
+            #[ssz(enum_behaviour = "union")]
+            enum U { A = 1, B = 0 }
+        });
+    }
+
+    #[test]
+    #[should_panic(expected = "explicit discriminant")]
+    fn union_rejects_discriminant_on_value() {
+        ssz_attrs(&parse_quote! {
+            #[ssz(enum_behaviour = "union")]
+            #[repr(u8)]
+            enum U { A(u8) = 1, B(u16) }
+        });
+    }
+
+    #[test]
+    #[should_panic(expected = "must hold one unnamed value")]
+    fn union_rejects_two_values() {
+        ssz_attrs(&parse_quote! {
+            #[ssz(enum_behaviour = "union")]
+            enum U { A(u8, u8), B(u16) }
+        });
+    }
+
+    #[test]
+    #[should_panic(expected = "must hold one unnamed value")]
+    fn union_rejects_named_value() {
+        ssz_attrs(&parse_quote! {
+            #[ssz(enum_behaviour = "union")]
+            enum U { A { x: u8 }, B(u16) }
+        });
+    }
+
+    #[test]
+    #[should_panic(expected = "must hold one unnamed value")]
+    fn union_rejects_empty_tuple() {
+        ssz_attrs(&parse_quote! {
+            #[ssz(enum_behaviour = "union")]
+            enum U { A(), B(u16) }
+        });
+    }
+
+    #[test]
+    #[should_panic(expected = "does not combine")]
+    fn union_rejects_progressive_container() {
+        ssz_attrs(&parse_quote! {
+            #[ssz(enum_behaviour = "union", progressive_container)]
+            enum U { A(u8) }
+        });
+    }
+
+    #[test]
+    #[should_panic(expected = "explicit discriminant")]
+    fn union_rejects_discriminant_after_first() {
+        ssz_attrs(&parse_quote! {
+            #[ssz(enum_behaviour = "union")]
+            #[repr(u8)]
+            enum U { A(u8), B(u16) = 5 }
+        });
+    }
+
+    #[test]
+    #[should_panic(expected = "does not combine")]
+    fn union_rejects_transparent() {
+        ssz_attrs(&parse_quote! {
+            #[ssz(enum_behaviour = "union", transparent)]
+            enum U { A(u8) }
+        });
+    }
+
+    #[test]
+    fn container_accepts_one_field() {
+        ssz_attrs(&parse_quote! { struct S { a: u8 } });
+        ssz_attrs(&parse_quote! { struct S(u8); });
+    }
+
+    #[test]
+    #[should_panic(expected = "at least one field")]
+    fn container_rejects_no_named_field() {
+        ssz_attrs(&parse_quote! { struct S {} });
+    }
+
+    #[test]
+    #[should_panic(expected = "at least one field")]
+    fn container_rejects_unit_struct() {
+        ssz_attrs(&parse_quote! { struct S; });
+    }
+
+    #[test]
+    #[should_panic(expected = "at least one field")]
+    fn container_rejects_empty_tuple_struct() {
+        ssz_attrs(&parse_quote! { struct S(); });
+    }
+
+    #[test]
+    fn transparent_keeps_its_own_rule() {
+        // The derive rejects this later, with "requires exactly one field".
+        ssz_attrs(&parse_quote! {
+            #[ssz(transparent)]
+            struct W;
+        });
+    }
+
+    #[test]
+    #[should_panic(expected = "at least one field")]
+    fn progressive_container_rejects_no_field() {
+        ssz_attrs(&parse_quote! {
+            #[ssz(progressive_container)]
+            struct S {}
+        });
+    }
+
+    #[test]
+    #[should_panic(expected = "applies to enums")]
+    fn union_rejects_struct() {
+        ssz_attrs(&parse_quote! {
+            #[ssz(enum_behaviour = "union")]
+            struct S { a: u8 }
+        });
+    }
+
+    #[test]
+    #[should_panic(expected = "duplicate #[ssz(transparent)]")]
+    fn duplicate_transparent_is_rejected() {
+        ssz_attrs(&parse_quote! {
+            #[ssz(transparent, transparent)]
+            struct W(u8);
+        });
+    }
+
+    #[test]
+    #[should_panic(expected = "duplicate #[ssz(progressive_container)]")]
+    fn duplicate_progressive_container_is_rejected() {
+        // The second key sits in its own attribute.
+        ssz_attrs(&parse_quote! {
+            #[ssz(progressive_container)]
+            #[ssz(progressive_container)]
+            struct S { a: u8 }
+        });
+    }
+
+    #[test]
+    #[should_panic(expected = "duplicate #[ssz(active_fields)]")]
+    fn duplicate_active_fields_is_rejected() {
+        // Without the check, the second list would silently replace the first.
+        ssz_attrs(&parse_quote! {
+            #[ssz(progressive_container, active_fields = [1, 0, 1], active_fields = [1, 1])]
+            struct S { a: u8, b: u8 }
+        });
+    }
+
+    #[test]
+    #[should_panic(expected = "duplicate #[ssz(enum_behaviour)]")]
+    fn duplicate_enum_behaviour_is_rejected() {
+        ssz_attrs(&parse_quote! {
+            #[ssz(enum_behaviour = "union", enum_behaviour = "union")]
+            enum U { A(u8) }
+        });
+    }
+
+    /// A struct with `count` `u8` fields and the given `#[ssz(...)]` attribute.
+    fn struct_of(attr: proc_macro2::TokenStream, count: usize) -> DeriveInput {
+        let fields = (0..count).map(|i| quote::format_ident!("f{i}"));
+        parse_quote! {
+            #[ssz(#attr)]
+            struct S { #(#fields: u8),* }
+        }
+    }
+
+    #[test]
+    fn progressive_container_resolves_active_fields() {
+        // Omitted, every field is active, from 1 field up to 256.
+        let attrs = ssz_attrs(&struct_of(quote!(progressive_container), 1));
+        assert_eq!(attrs.active_fields, Some(vec![true]));
+        let attrs = ssz_attrs(&struct_of(quote!(progressive_container), 256));
+        assert_eq!(attrs.active_fields, Some(vec![true; 256]));
+        // Given, it is kept as written.
+        let attrs = ssz_attrs(&struct_of(
+            quote!(progressive_container, active_fields = [1, 0, 1]),
+            2,
+        ));
+        assert_eq!(attrs.active_fields, Some(vec![true, false, true]));
+        // Other containers have none.
+        assert_eq!(ssz_attrs(&struct_of(quote!(), 2)).active_fields, None);
+    }
+
+    #[test]
+    #[should_panic(expected = "active_fields must not end in 0")]
+    fn progressive_container_rejects_trailing_inactive_field() {
+        ssz_attrs(&struct_of(
+            quote!(progressive_container, active_fields = [1, 0]),
+            1,
+        ));
+    }
+
+    #[test]
+    #[should_panic(expected = "has 2 active entries but the struct has 1 fields")]
+    fn progressive_container_rejects_too_many_active_entries() {
+        ssz_attrs(&struct_of(
+            quote!(progressive_container, active_fields = [1, 1]),
+            1,
+        ));
+    }
+
+    #[test]
+    #[should_panic(expected = "has 1 active entries but the struct has 2 fields")]
+    fn progressive_container_rejects_too_few_active_entries() {
+        ssz_attrs(&struct_of(
+            quote!(progressive_container, active_fields = [0, 1]),
+            2,
+        ));
+    }
+
+    #[test]
+    #[should_panic(expected = "at most 256 active_fields entries, found 257")]
+    fn progressive_container_rejects_257_active_fields_entries() {
+        // 256 inactive slots, then the one field.
+        let entries = (0..257).map(|i| if i < 256 { quote!(0) } else { quote!(1) });
+        ssz_attrs(&struct_of(
+            quote!(progressive_container, active_fields = [#(#entries),*]),
+            1,
+        ));
+    }
+
+    #[test]
+    #[should_panic(expected = "at most 256 active_fields entries, found 257")]
+    fn progressive_container_rejects_257_fields_without_active_fields() {
+        // Omitted `active_fields` stands for one entry per field, so the cap still applies.
+        ssz_attrs(&struct_of(quote!(progressive_container), 257));
+    }
+
+    #[test]
+    #[should_panic(expected = "#[ssz(progressive_container)] applies to structs")]
+    fn progressive_container_rejects_enum() {
+        ssz_attrs(&parse_quote! {
+            #[ssz(progressive_container)]
+            enum E { A(u8) }
+        });
+    }
+
+    #[test]
+    #[should_panic(expected = "structs with named fields")]
+    fn progressive_container_rejects_tuple_struct() {
+        ssz_attrs(&parse_quote! {
+            #[ssz(progressive_container)]
+            struct S(u8);
+        });
     }
 }
