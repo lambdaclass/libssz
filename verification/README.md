@@ -24,7 +24,7 @@ terminates without panicking and its result `r` satisfies `P`. `P` compares `r` 
 | `hash_tree_root` of basic types, `[u8; N]`, `Vec<T>`, containers | `Validator.hash_tree_root.spec`, `VecU64.hash_tree_root.spec`, … | `Libssz/Merkle/Proofs/Types.lean`, `Vecs.lean`, `Composite.lean` |
 | `SszList`, `SszVector`, bitfields, `BeaconBlock`, `BeaconState` (phase0) | `SszListU64.hash_tree_root.spec`, `BeaconState.hash_tree_root.spec`, … | `Libssz/SszTypes/Proofs/` |
 
-`Axioms.lean` lists the main theorems (339) and prints their axioms: only Lean's standard ones
+`Axioms.lean` lists the main theorems (331) and prints their axioms: only Lean's standard ones
 (`propext`, `Classical.choice`, `Quot.sound`), no `sorry`. `make proofs` runs it and fails if
 any theorem is missing or uses another axiom (`scripts/check_axioms.py`).
 
@@ -50,11 +50,6 @@ generates for them.
 * **Encode of values of 4 GiB or more.** Offsets are written with `as u32` and silently
   truncated, so `decode(encode(x)) ≠ x`; EthLib rejects the value. Proven for both places in
   the code: lists (`encode_var_list.diverges`) and containers (`Example.encode.diverges`).
-* **`[u8; N]` as a basic type.** For SSZ a `ByteVector[N]` is composite, but libssz treats
-  `[u8; N]` with `N ≤ 32` as basic. In a list or vector of `[u8; N]` with `N < 32` it packs
-  the items together, where the specification gives each item its own node, so the root
-  differs. `VecU8x4.diverges` proves it for a list of two `[u8; 4]`. Consensus types are not
-  affected (their byte lists are 32, 48 or 96 bytes).
 
 ## Layout
 

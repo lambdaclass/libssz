@@ -42,7 +42,7 @@ structure Sha256Hasher (Self : Type _) where
     32#usize → Result (Slice (Array Std.U8 32#usize))
 
 /-- Trait declaration: [libssz_merkle::HashTreeRoot]
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 429:0-465:1
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 429:0-466:1
     Visibility: public -/
 structure HashTreeRoot (Self : Type _) where
   hash_tree_root : forall {T1 : Type} (Sha256HasherInst : Sha256Hasher T1),
