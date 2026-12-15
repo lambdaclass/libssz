@@ -33,7 +33,7 @@ theorem serialize_progressiveList_eq_list (elem : Desc) (values : List Value) :
   simp [serialize, boundCheck]
 
 /-- `usize::MAX` is at least `2^32 - 1`. -/
-private theorem usize_max_ge : 2 ^ 32 - 1 ≤ core.num.Usize.MAX.val := by
+theorem usize_max_ge : 2 ^ 32 - 1 ≤ core.num.Usize.MAX.val := by
   have : core.num.Usize.MAX.val = Usize.max := rfl
   rw [this]
   cases System.Platform.numBits_eq <;> simp_all [Usize.max, Usize.numBits]
