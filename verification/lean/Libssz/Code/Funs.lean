@@ -850,7 +850,7 @@ def ArrayU8N.Insts.LibsszDecodeSszDecode (N : Std.Usize) : decode.SszDecode
 @[global_simps, irreducible] def BYTES_PER_LENGTH_OFFSET : Std.Usize := 4#usize
 
 /-- [libssz::decode::read_offset]:
-    Source: 'crates/ssz/src/decode.rs', lines 512:0-522:1 -/
+    Source: 'crates/ssz/src/decode.rs', lines 579:0-589:1 -/
 def decode.read_offset
   (bytes : Slice Std.U8) (pos : Std.Usize) :
   Result (core.result.Result Std.Usize error.DecodeError)
@@ -875,7 +875,7 @@ def decode.read_offset
     ok (core.result.Result.Ok i4)
 
 /-- [libssz::decode::decode_items]: loop 0:
-    Source: 'crates/ssz/src/decode.rs', lines 504:4-509:1 -/
+    Source: 'crates/ssz/src/decode.rs', lines 571:4-576:1 -/
 @[rust_loop]
 def decode.decode_items_loop
   {T : Type _} (SszDecodeInst : decode.SszDecode T) (bytes : Slice Std.U8)
@@ -904,7 +904,7 @@ def decode.decode_items_loop
 partial_fixpoint
 
 /-- [libssz::decode::decode_items]:
-    Source: 'crates/ssz/src/decode.rs', lines 497:0-509:1 -/
+    Source: 'crates/ssz/src/decode.rs', lines 564:0-576:1 -/
 def decode.decode_items
   {T : Type _} (SszDecodeInst : decode.SszDecode T) (bytes : Slice Std.U8)
   (offsets : Slice Std.Usize) (num_items : Std.Usize) :
@@ -914,7 +914,7 @@ def decode.decode_items
   decode.decode_items_loop SszDecodeInst bytes offsets num_items result 0#usize
 
 /-- [libssz::decode::read_item_offsets]: loop 0:
-    Source: 'crates/ssz/src/decode.rs', lines 478:4-494:1 -/
+    Source: 'crates/ssz/src/decode.rs', lines 545:4-561:1 -/
 @[rust_loop]
 def decode.read_item_offsets_loop
   (bytes : Slice Std.U8) (num_items : Std.Usize)
@@ -971,7 +971,7 @@ def decode.read_item_offsets_loop
 partial_fixpoint
 
 /-- [libssz::decode::read_item_offsets]:
-    Source: 'crates/ssz/src/decode.rs', lines 475:0-494:1 -/
+    Source: 'crates/ssz/src/decode.rs', lines 542:0-561:1 -/
 def decode.read_item_offsets
   (bytes : Slice Std.U8) (num_items : Std.Usize) :
   Result (core.result.Result (alloc.vec.Vec Std.Usize) error.DecodeError)
@@ -981,7 +981,7 @@ def decode.read_item_offsets
   decode.read_item_offsets_loop bytes num_items offsets 0#usize
 
 /-- [libssz::decode::decode_variable_length_items_with_max]:
-    Source: 'crates/ssz/src/decode.rs', lines 425:0-471:1 -/
+    Source: 'crates/ssz/src/decode.rs', lines 492:0-538:1 -/
 def decode.decode_variable_length_items_with_max
   {T : Type _} (SszDecodeInst : decode.SszDecode T) (bytes : Slice Std.U8)
   (max_len : Std.Usize) :
@@ -1166,12 +1166,93 @@ def alloc.vec.Vec.Insts.LibsszDecodeSszDecode {T : Type _} (SszDecodeInst :
     SszDecodeInst
 }
 
+/-- [libssz::decode::decode_vector]:
+    Source: 'crates/ssz/src/decode.rs', lines 428:0-489:1
+    Visibility: public -/
+def decode.decode_vector
+  {T : Type _} (SszDecodeInst : decode.SszDecode T) (bytes : Slice Std.U8)
+  (len : Std.Usize) :
+  Result (core.result.Result (alloc.vec.Vec T) error.DecodeError)
+  := do
+  if len = 0#usize
+  then
+    let b ← core.slice.Slice.is_empty bytes
+    if b
+    then ok (core.result.Result.Ok (alloc.vec.Vec.new T))
+    else
+      let i := Slice.len bytes
+      ok (core.result.Result.Err (error.DecodeError.InvalidFixedLength 0#usize
+        i))
+  else
+    let b ← SszDecodeInst.is_fixed_size
+    if b
+    then
+      let item_size ← SszDecodeInst.fixed_size
+      if item_size = 0#usize
+      then
+        let i := Slice.len bytes
+        ok (core.result.Result.Err (error.DecodeError.InvalidByteLength 0#usize
+          i))
+      else
+        let o ← lift (Usize.checked_mul item_size len)
+        match o with
+        | none =>
+          let i := Slice.len bytes
+          ok (core.result.Result.Err (error.DecodeError.InvalidFixedLength
+            core.num.Usize.MAX i))
+        | some expected =>
+          let i := Slice.len bytes
+          if i != expected
+          then
+            let i1 := Slice.len bytes
+            ok (core.result.Result.Err (error.DecodeError.InvalidFixedLength
+              expected i1))
+          else SszDecodeInst.ssz_decode_fixed_vec bytes
+    else
+      let o ← lift (Usize.checked_mul BYTES_PER_LENGTH_OFFSET len)
+      match o with
+      | none =>
+        let i := Slice.len bytes
+        ok (core.result.Result.Err (error.DecodeError.InvalidByteLength
+          core.num.Usize.MAX i))
+      | some table =>
+        let i := Slice.len bytes
+        if i < table
+        then
+          let i1 := Slice.len bytes
+          ok (core.result.Result.Err (error.DecodeError.InvalidByteLength table
+            i1))
+        else
+          let r ← decode.read_offset bytes 0#usize
+          let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+          match cf with
+          | core.ops.control_flow.ControlFlow.Continue val =>
+            if val != table
+            then
+              ok (core.result.Result.Err (error.DecodeError.InvalidFirstOffset
+                table val))
+            else
+              let r1 ← decode.read_item_offsets bytes len
+              let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r1
+              match cf1 with
+              | core.ops.control_flow.ControlFlow.Continue val1 =>
+                let s := alloc.vec.Vec.deref val1
+                decode.decode_items SszDecodeInst bytes s len
+              | core.ops.control_flow.ControlFlow.Break residual =>
+                core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                  (alloc.vec.Vec T) (core.convert.FromSame error.DecodeError)
+                  residual
+          | core.ops.control_flow.ControlFlow.Break residual =>
+            core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+              (alloc.vec.Vec T) (core.convert.FromSame error.DecodeError)
+              residual
+
 /-- [libssz::decode::INLINE_OFFSETS]
-    Source: 'crates/ssz/src/decode.rs', lines 542:0-542:32 -/
+    Source: 'crates/ssz/src/decode.rs', lines 609:0-609:32 -/
 @[global_simps, irreducible] def decode.INLINE_OFFSETS : Std.Usize := 8#usize
 
 /-- [libssz::decode::{libssz::decode::ContainerDecoder<'a>}::new]:
-    Source: 'crates/ssz/src/decode.rs', lines 547:4-564:5
+    Source: 'crates/ssz/src/decode.rs', lines 614:4-631:5
     Visibility: public -/
 def decode.ContainerDecoder.new
   (bytes : Slice Std.U8) (fixed_part_len : Std.Usize) :
@@ -1197,7 +1278,7 @@ def decode.ContainerDecoder.new
       })
 
 /-- [libssz::decode::{libssz::decode::ContainerDecoder<'a>}::decode_fixed]:
-    Source: 'crates/ssz/src/decode.rs', lines 567:4-579:5
+    Source: 'crates/ssz/src/decode.rs', lines 634:4-646:5
     Visibility: public -/
 def decode.ContainerDecoder.decode_fixed
   {T : Type _} (SszDecodeInst : decode.SszDecode T)
@@ -1228,7 +1309,7 @@ def decode.ContainerDecoder.decode_fixed
       ok (r1, self)
 
 /-- [libssz::decode::{libssz::decode::ContainerDecoder<'a>}::offset_at]:
-    Source: 'crates/ssz/src/decode.rs', lines 615:4-621:5 -/
+    Source: 'crates/ssz/src/decode.rs', lines 682:4-688:5 -/
 def decode.ContainerDecoder.offset_at
   (self : decode.ContainerDecoder) (i : Std.Usize) : Result Std.Usize := do
   if i < decode.INLINE_OFFSETS
@@ -1239,7 +1320,7 @@ def decode.ContainerDecoder.offset_at
       self.spilled_offsets i1
 
 /-- [libssz::decode::{libssz::decode::ContainerDecoder<'a>}::read_variable_offset]:
-    Source: 'crates/ssz/src/decode.rs', lines 583:4-611:5
+    Source: 'crates/ssz/src/decode.rs', lines 650:4-678:5
     Visibility: public -/
 def decode.ContainerDecoder.read_variable_offset
   (self : decode.ContainerDecoder) :
@@ -1328,7 +1409,7 @@ def decode.ContainerDecoder.read_variable_offset
     ok (r1, self)
 
 /-- [libssz::decode::{libssz::decode::ContainerDecoder<'a>}::decode_variable]:
-    Source: 'crates/ssz/src/decode.rs', lines 625:4-644:5
+    Source: 'crates/ssz/src/decode.rs', lines 692:4-711:5
     Visibility: public -/
 def decode.ContainerDecoder.decode_variable
   {T : Type _} (SszDecodeInst : decode.SszDecode T)
@@ -1354,7 +1435,7 @@ def decode.ContainerDecoder.decode_variable
     ok (r, { self with variable_index := i })
 
 /-- [libssz::decode::{libssz::decode::ContainerDecoder<'a>}::finish_fixed]:
-    Source: 'crates/ssz/src/decode.rs', lines 647:4-655:5
+    Source: 'crates/ssz/src/decode.rs', lines 714:4-722:5
     Visibility: public -/
 def decode.ContainerDecoder.finish_fixed
   (self : decode.ContainerDecoder) :
@@ -1369,7 +1450,7 @@ def decode.ContainerDecoder.finish_fixed
   else ok (core.result.Result.Ok ())
 
 /-- [libssz::decode::{libssz::decode::ContainerDecoder<'a>}::decode_fixed_part]:
-    Source: 'crates/ssz/src/decode.rs', lines 661:4-668:5
+    Source: 'crates/ssz/src/decode.rs', lines 728:4-735:5
     Visibility: public -/
 def decode.ContainerDecoder.decode_fixed_part
   {T : Type _} (SszDecodeInst : decode.SszDecode T)
@@ -1403,7 +1484,7 @@ def decode.ContainerDecoder.decode_fixed_part
       ok (r1, self1)
 
 /-- [libssz::decode::{libssz::decode::ContainerDecoder<'a>}::decode_variable_part]:
-    Source: 'crates/ssz/src/decode.rs', lines 673:4-682:5
+    Source: 'crates/ssz/src/decode.rs', lines 740:4-749:5
     Visibility: public -/
 def decode.ContainerDecoder.decode_variable_part
   {T : Type _} (SszDecodeInst : decode.SszDecode T)

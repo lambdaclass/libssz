@@ -17,7 +17,7 @@ extern crate self as libssz;
 #[cfg(feature = "verif-example")]
 pub mod verif_example;
 
-pub use decode::{decode_list_with_max, ContainerDecoder, SszDecode};
+pub use decode::{decode_list_with_max, decode_vector, ContainerDecoder, SszDecode};
 pub use encode::{ContainerEncoder, SszEncode};
 pub use error::DecodeError;
 
