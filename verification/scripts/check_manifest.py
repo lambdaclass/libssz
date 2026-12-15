@@ -8,7 +8,8 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 LEAN_DIR = ROOT / "verification" / "lean"
-ETHLIB_DIR = ROOT.parent / "EthLib"
+# Where Lake checks out the EthLib commit pinned in `lake-manifest.json`.
+ETHLIB_DIR = LEAN_DIR / ".lake" / "packages" / "EthLib"
 
 ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 

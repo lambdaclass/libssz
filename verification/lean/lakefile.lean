@@ -6,9 +6,11 @@ open Lake DSL
 require aeneas from git "https://github.com/AeneasVerif/aeneas.git" @
   "5a392f4b80a4d0d05abc240eb2a7fa70622a9a35" / "backends/lean"
 
--- The specification: EthLib's SSZ serialization and Merkleization.
+-- The specification: EthLib's SSZ serialization and Merkleization. This commit is on the
+-- `ssz-40-lean435` branch of the fork: ethereum/EthLib at `cdd1676` plus the 40-byte
+-- Merkleization.
 require EthLib from git "https://github.com/lambdaclass/EthLib.git" @
-  "fb245632feadbdabf8ec21d41ab6d52ef0a8309c"
+  "d5fd89dbc3501c87d54e452bd75c2b2abb285ca7"
 
 package «libssz-verification» where
   leanOptions := #[⟨`maxHeartbeats, (1000000 : Nat)⟩]
