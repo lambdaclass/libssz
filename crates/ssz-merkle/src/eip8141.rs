@@ -5,6 +5,10 @@
 //! decoding and 40-byte Merkle roots over both hash primitives (`SHAKE256-320`, `Keccak-320`) and
 //! both leaf-packing modes (`Padded32`, `Packed40`).
 
+// The decoders test divisibility with `%`, not `is_multiple_of`: the Lean proofs
+// (`Eip8141Decode.lean`) are about the `%` form, as Aeneas extracts it.
+#![allow(clippy::manual_is_multiple_of)]
+
 extern crate alloc;
 
 use alloc::vec::Vec;

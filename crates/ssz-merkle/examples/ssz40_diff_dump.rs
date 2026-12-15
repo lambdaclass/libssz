@@ -15,7 +15,7 @@ use libssz_merkle::merkle40::{
 
 fn decode_hex(s: &str) -> Vec<u8> {
     let b = s.as_bytes();
-    assert!(b.len() % 2 == 0);
+    assert!(b.len().is_multiple_of(2));
     let mut out = Vec::with_capacity(b.len() / 2);
     let mut i = 0;
     while i < b.len() {
@@ -93,12 +93,10 @@ fn main() {
             }
             "u256s" => {
                 let raw = decode_hex(arg);
-                assert!(raw.len() % 32 == 0);
+                assert!(raw.len().is_multiple_of(32));
                 let mut items = Vec::with_capacity(raw.len() / 32);
-                for chunk in raw.chunks_exact(32) {
-                    let mut a = [0u8; 32];
-                    a.copy_from_slice(chunk);
-                    items.push(Uint256(a));
+                for chunk in raw.as_chunks::<32>().0 {
+                    items.push(Uint256(*chunk));
                 }
                 let r1 = progressive_uint256_list_root_40(
                     &Shake256Hasher40,
@@ -130,12 +128,10 @@ fn main() {
             }
             "b32s" => {
                 let raw = decode_hex(arg);
-                assert!(raw.len() % 32 == 0);
+                assert!(raw.len().is_multiple_of(32));
                 let mut items = Vec::with_capacity(raw.len() / 32);
-                for chunk in raw.chunks_exact(32) {
-                    let mut a = [0u8; 32];
-                    a.copy_from_slice(chunk);
-                    items.push(a);
+                for chunk in raw.as_chunks::<32>().0 {
+                    items.push(*chunk);
                 }
                 let r1 = progressive_bytes32_list_root_40(&Shake256Hasher40, &items);
                 let r2 = progressive_bytes32_list_root_40(&Keccak40Hasher, &items);

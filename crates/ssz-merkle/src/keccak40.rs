@@ -71,6 +71,9 @@ pub struct State {
 }
 
 /// Rotate a 64-bit lane left by `n` bits (`1 <= n < 64`).
+// Written with shifts, not `rotate_left`: the Lean proofs (`Keccak40.lean`) are about this form,
+// as Aeneas extracts it.
+#[allow(clippy::manual_rotate)]
 #[inline(always)]
 fn rotl(v: u64, n: u32) -> u64 {
     (v << n) | (v >> (64 - n))
