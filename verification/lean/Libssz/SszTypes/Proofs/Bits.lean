@@ -481,10 +481,11 @@ theorem pad_get (Bl : List Std.U8) (k j : Nat) (hj : j < Bl.length + k) :
     simp
 
 /-- **Encode `SszBitlist<N>`**: appends to `buf` exactly the EthLib encoding (the bits and the
-delimiter), if the bytes are canonical and there are at most `N` bits. -/
+delimiter), if the bytes are canonical, there are at most `N` bits, and the `len / 8 + 1` bytes
+of the encoding fit after `buf` in a `usize`. -/
 theorem SszBitlist.ssz_append.spec {N : Std.Usize} (x : libssz_types.bitlist.SszBitlist N)
     (buf : alloc.vec.Vec Std.U8) (hc : Canon (bytes x.bytes.val) x.len.val)
-    (hlen : x.len.val ≤ N.val) (hsz : buf.length + x.len.val + 1 ≤ Usize.max) :
+    (hlen : x.len.val ≤ N.val) (hsz : buf.length + (x.len.val / 8 + 1) ≤ Usize.max) :
     libssz_types.bitlist.SszBitlist.Insts.LibsszEncodeSszEncode.ssz_append x buf ⦃ buf' =>
       ∃ enc, serialize (.bitList N.val) (.bits (unpackBits (bytes x.bytes.val) x.len.val)) = .ok enc ∧
         bytes buf'.val = bytes buf.val ++ enc ⦄ := by
@@ -511,10 +512,10 @@ theorem SszBitlist.ssz_append.spec {N : Std.Usize} (x : libssz_types.bitlist.Ssz
     simp only [libssz_types.bitlist.SszBitlist.Insts.LibsszEncodeSszEncode.encoded_len,
       libssz_types.smallvec.SmallVec.Insts.CoreOpsDerefDerefSlice.deref,
       Libssz.SmallVecModel.deref, bind_ok]
-    step as ⟨ l1, hl1 ⟩
+    step as ⟨ q, hq ⟩
     step as ⟨ E, hE ⟩
     have hE' : E.val = (x.len.val + 8) / 8 := by
-      rw [hE, Nat.ceilDiv_eq_add_pred_div, hl1]; omega
+      rw [hE, hq]; omega
     step with Libssz.Proofs.extend_from_slice_u8_spec buf (alloc.vec.Vec.deref x.bytes)
       (by simp [alloc.vec.Vec.deref, alloc.vec.Vec.length] at hsz ⊢; omega) as ⟨ buf1, hbuf1 ⟩
     step as ⟨ i, hi ⟩

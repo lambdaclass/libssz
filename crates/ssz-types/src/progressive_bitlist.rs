@@ -110,7 +110,9 @@ impl SszEncode for ProgressiveBitlist {
     }
 
     fn encoded_len(&self) -> usize {
-        (self.len + 1).div_ceil(8)
+        // ceil((len + 1) / 8) bytes for the data and the delimiter bit, written as
+        // len / 8 + 1 so that it cannot overflow, even for len == usize::MAX.
+        self.len / 8 + 1
     }
 
     fn ssz_append(&self, buf: &mut Vec<u8>) {
@@ -133,6 +135,22 @@ impl SszEncode for ProgressiveBitlist {
 
 // ── SszDecode: same as Bitlist but no limit check ──
 
+/// The bit count of an encoding of `len` bytes whose delimiter is bit `delimiter` of the last
+/// byte.
+///
+/// A progressive bitlist has no limit, so every count that fits in a `usize` is accepted, up to
+/// and including `usize::MAX`, whose `encoded_len` does not overflow either. A count past
+/// `usize::MAX` is refused with `usize::MAX` as both the expected and the reported count.
+fn progressive_bit_len(len: usize, delimiter: usize) -> Result<usize, DecodeError> {
+    match decoded_bit_len(len, delimiter, usize::MAX) {
+        Ok(bit_len) => Ok(bit_len),
+        Err(got) => Err(DecodeError::InvalidByteLength {
+            expected: usize::MAX,
+            got,
+        }),
+    }
+}
+
 impl SszDecode for ProgressiveBitlist {
     fn is_fixed_size() -> bool {
         false
@@ -153,16 +171,7 @@ impl SszDecode for ProgressiveBitlist {
         }
 
         let highest_bit = 7 - last_byte.leading_zeros() as usize;
-        // The bit count must fit in a `usize`.
-        let bit_len = match decoded_bit_len(bytes.len(), highest_bit, usize::MAX) {
-            Ok(bit_len) => bit_len,
-            Err(got) => {
-                return Err(DecodeError::InvalidByteLength {
-                    expected: usize::MAX,
-                    got,
-                })
-            }
-        };
+        let bit_len = progressive_bit_len(bytes.len(), highest_bit)?;
 
         // Copy bytes, clear the delimiter bit
         let mut data = SmallVec::from_slice(bytes);
@@ -249,5 +258,37 @@ mod tests {
             pb.set(i, true).unwrap();
         }
         assert_eq!(pb.count_ones(), 5);
+    }
+
+    #[test]
+    fn encoded_len_is_bits_plus_delimiter_in_bytes() {
+        for len in 0..100usize {
+            let pb = ProgressiveBitlist {
+                bytes: SmallVec::new(),
+                len,
+            };
+            assert_eq!(pb.encoded_len(), (len + 1).div_ceil(8), "len = {len}");
+        }
+    }
+
+    #[test]
+    fn decode_accepts_every_bit_count_that_fits_in_a_usize() {
+        // `usize::MAX / 8` full bytes and the delimiter at bit 7: exactly `usize::MAX` bits.
+        let len = usize::MAX / 8 + 1;
+        assert_eq!(progressive_bit_len(len, 7), Ok(usize::MAX));
+        // That count encodes back to the same number of bytes, without overflow.
+        let pb = ProgressiveBitlist {
+            bytes: SmallVec::new(),
+            len: usize::MAX,
+        };
+        assert_eq!(pb.encoded_len(), len);
+        // One more full byte holds a count past `usize::MAX`.
+        assert_eq!(
+            progressive_bit_len(usize::MAX / 8 + 2, 0),
+            Err(DecodeError::InvalidByteLength {
+                expected: usize::MAX,
+                got: usize::MAX
+            })
+        );
     }
 }

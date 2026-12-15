@@ -47,7 +47,7 @@ namespace libssz_types
 /- Link: this is `_root_.libssz_merkle.Sha256Hasher`, from the tree extraction; the code below names it that way. -/
 
 /- Trait declaration: [libssz_merkle::HashTreeRoot]
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 429:0-429:22
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 444:0-444:22
     Name pattern: [libssz_merkle::HashTreeRoot]
     Visibility: public -/
 /- Link: this is `_root_.libssz_merkle.HashTreeRoot`, from the tree extraction; the code below names it that way. -/

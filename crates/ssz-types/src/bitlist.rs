@@ -99,9 +99,10 @@ impl<const N: usize> SszBitlist<N> {
     /// Push a bit. Returns `Err` if at capacity.
     pub fn push(&mut self, value: bool) -> Result<(), TypeError> {
         if self.len >= N {
+            // At capacity, `self.len` may be `usize::MAX`.
             return Err(TypeError::OverCapacity {
                 max: N,
-                got: self.len + 1,
+                got: self.len.saturating_add(1),
             });
         }
         let byte_index = self.len / 8;
@@ -147,8 +148,9 @@ impl<const N: usize> SszEncode for SszBitlist<N> {
     }
 
     fn encoded_len(&self) -> usize {
-        // Need ceil((len + 1) / 8) bytes for data + delimiter bit
-        (self.len + 1).div_ceil(8)
+        // ceil((len + 1) / 8) bytes for the data and the delimiter bit, written as
+        // len / 8 + 1 so that it cannot overflow, even for len == usize::MAX.
+        self.len / 8 + 1
     }
 
     fn ssz_append(&self, buf: &mut Vec<u8>) {
@@ -303,6 +305,41 @@ mod tests {
         bl.push(false).unwrap();
         let err = bl.push(true).unwrap_err();
         assert_eq!(err, TypeError::OverCapacity { max: 2, got: 3 });
+    }
+
+    #[test]
+    fn push_over_capacity_at_usize_max() {
+        // A full bitlist of `usize::MAX` bits, built without allocating its bytes.
+        let mut bl = SszBitlist::<{ usize::MAX }> {
+            bytes: SmallVec::new(),
+            len: usize::MAX,
+        };
+        let err = bl.push(true).unwrap_err();
+        assert_eq!(
+            err,
+            TypeError::OverCapacity {
+                max: usize::MAX,
+                got: usize::MAX
+            }
+        );
+    }
+
+    #[test]
+    fn encoded_len_is_bits_plus_delimiter_in_bytes() {
+        for len in 0..100usize {
+            let bl = SszBitlist::<{ usize::MAX }> {
+                bytes: SmallVec::new(),
+                len,
+            };
+            assert_eq!(bl.encoded_len(), (len + 1).div_ceil(8), "len = {len}");
+        }
+        // No overflow at the largest length: usize::MAX bits and the delimiter take
+        // usize::MAX / 8 + 1 bytes.
+        let bl = SszBitlist::<{ usize::MAX }> {
+            bytes: SmallVec::new(),
+            len: usize::MAX,
+        };
+        assert_eq!(bl.encoded_len(), usize::MAX / 8 + 1);
     }
 
     #[test]

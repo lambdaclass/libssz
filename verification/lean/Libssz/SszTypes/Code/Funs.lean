@@ -45,14 +45,14 @@ abbrev ArrayU8N.Insts.LibsszEncodeSszEncode (N : Std.Usize) :
   _root_.libssz_merkle.ArrayU8N.Insts.LibsszEncodeSszEncode (N := N)
 
 /-- Trait implementation: [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u8}]
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 522:0-522:24
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 537:0-537:24
     Name pattern: [libssz_merkle::HashTreeRoot<u8>] -/
 /- Link: the same Rust declaration as `libssz_merkle.U8.Insts.Libssz_merkleHashTreeRoot`, from the tree extraction. -/
 abbrev U8.Insts.Libssz_merkleHashTreeRoot : _root_.libssz_merkle.HashTreeRoot Std.U8 :=
   _root_.libssz_merkle.U8.Insts.Libssz_merkleHashTreeRoot
 
 /-- Trait implementation: [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u64}]
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 564:0-564:25
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 579:0-579:25
     Name pattern: [libssz_merkle::HashTreeRoot<u64>] -/
 /- Link: the same Rust declaration as `libssz_merkle.U64.Insts.Libssz_merkleHashTreeRoot`, from the tree extraction. -/
 abbrev U64.Insts.Libssz_merkleHashTreeRoot : _root_.libssz_merkle.HashTreeRoot
@@ -60,7 +60,7 @@ abbrev U64.Insts.Libssz_merkleHashTreeRoot : _root_.libssz_merkle.HashTreeRoot
   _root_.libssz_merkle.U64.Insts.Libssz_merkleHashTreeRoot
 
 /-- Trait implementation: [libssz_merkle::{impl libssz_merkle::HashTreeRoot for [u8; N]}]
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 598:0-598:45
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 613:0-613:45
     Name pattern: [libssz_merkle::HashTreeRoot<[u8; @N]>] -/
 /- Link: the same Rust declaration as `libssz_merkle.ArrayU8N.Insts.Libssz_merkleHashTreeRoot`, from the tree extraction. -/
 abbrev ArrayU8N.Insts.Libssz_merkleHashTreeRoot (N : Std.Usize) :
@@ -124,15 +124,15 @@ def bitlist.SszBitlist.as_bytes
     (ArrayT64.Insts.SmallvecArray Std.U8) self.bytes
 
 /-- [libssz_types::bitlist::{impl libssz::encode::SszEncode for libssz_types::bitlist::SszBitlist<N>}::encoded_len]:
-    Source: 'crates/ssz-types/src/bitlist.rs', lines 149:4-152:5
+    Source: 'crates/ssz-types/src/bitlist.rs', lines 150:4-154:5
     Visibility: public -/
 def bitlist.SszBitlist.Insts.LibsszEncodeSszEncode.encoded_len
   {N : Std.Usize} (self : bitlist.SszBitlist N) : Result Std.Usize := do
-  let i ← self.len + 1#usize
-  core.num.Usize.div_ceil i 8#usize
+  let i ← self.len / 8#usize
+  i + 1#usize
 
 /-- [libssz_types::bitlist::{impl libssz::encode::SszEncode for libssz_types::bitlist::SszBitlist<N>}::ssz_append]:
-    Source: 'crates/ssz-types/src/bitlist.rs', lines 154:4-173:5
+    Source: 'crates/ssz-types/src/bitlist.rs', lines 156:4-175:5
     Visibility: public -/
 def bitlist.SszBitlist.Insts.LibsszEncodeSszEncode.ssz_append
   {N : Std.Usize} (self : bitlist.SszBitlist N) (buf : alloc.vec.Vec Std.U8) :
@@ -161,14 +161,14 @@ def bitlist.SszBitlist.Insts.LibsszEncodeSszEncode.ssz_append
     ok (index_mut_back i4)
 
 /-- [libssz_types::bitlist::{impl libssz::encode::SszEncode for libssz_types::bitlist::SszBitlist<N>}::fixed_size]:
-    Source: 'crates/ssz-types/src/bitlist.rs', lines 145:4-147:5
+    Source: 'crates/ssz-types/src/bitlist.rs', lines 146:4-148:5
     Visibility: public -/
 def bitlist.SszBitlist.Insts.LibsszEncodeSszEncode.fixed_size
   (N : Std.Usize) : Result Std.Usize := do
   ok 0#usize
 
 /-- [libssz_types::bitlist::{impl libssz::encode::SszEncode for libssz_types::bitlist::SszBitlist<N>}::ssz_append_fixed_slice]: loop 0:
-    Source: 'crates/ssz-types/src/bitlist.rs', lines 182:8-185:9
+    Source: 'crates/ssz-types/src/bitlist.rs', lines 184:8-187:9
     Visibility: public -/
 @[rust_loop]
 def bitlist.SszBitlist.Insts.LibsszEncodeSszEncode.ssz_append_fixed_slice_loop
@@ -189,7 +189,7 @@ def bitlist.SszBitlist.Insts.LibsszEncodeSszEncode.ssz_append_fixed_slice_loop
 partial_fixpoint
 
 /-- [libssz_types::bitlist::{impl libssz::encode::SszEncode for libssz_types::bitlist::SszBitlist<N>}::ssz_append_fixed_slice]:
-    Source: 'crates/ssz-types/src/bitlist.rs', lines 179:4-186:5
+    Source: 'crates/ssz-types/src/bitlist.rs', lines 181:4-188:5
     Visibility: public -/
 def bitlist.SszBitlist.Insts.LibsszEncodeSszEncode.ssz_append_fixed_slice
   {N : Std.Usize} (items : Slice (bitlist.SszBitlist N))
@@ -204,14 +204,14 @@ def bitlist.SszBitlist.Insts.LibsszEncodeSszEncode.ssz_append_fixed_slice
     items buf1 0#usize
 
 /-- [libssz_types::bitlist::{impl libssz::encode::SszEncode for libssz_types::bitlist::SszBitlist<N>}::is_fixed_size]:
-    Source: 'crates/ssz-types/src/bitlist.rs', lines 141:4-143:5
+    Source: 'crates/ssz-types/src/bitlist.rs', lines 142:4-144:5
     Visibility: public -/
 def bitlist.SszBitlist.Insts.LibsszEncodeSszEncode.is_fixed_size
   (N : Std.Usize) : Result Bool := do
   ok false
 
 /-- Trait implementation: [libssz_types::bitlist::{impl libssz::encode::SszEncode for libssz_types::bitlist::SszBitlist<N>}]
-    Source: 'crates/ssz-types/src/bitlist.rs', lines 140:0-187:1 -/
+    Source: 'crates/ssz-types/src/bitlist.rs', lines 141:0-189:1 -/
 @[reducible]
 impl_def bitlist.SszBitlist.Insts.LibsszEncodeSszEncode (N : Std.Usize) :
   _root_.libssz_codec.encode.SszEncode (bitlist.SszBitlist N) := {
@@ -234,7 +234,7 @@ impl_def bitlist.SszBitlist.Insts.LibsszEncodeSszEncode (N : Std.Usize) :
 }
 
 /-- [libssz_types::bitlist::decoded_bit_len]:
-    Source: 'crates/ssz-types/src/bitlist.rs', lines 192:0-204:1 -/
+    Source: 'crates/ssz-types/src/bitlist.rs', lines 194:0-206:1 -/
 def bitlist.decoded_bit_len
   (len : Std.Usize) (delimiter : Std.Usize) (max : Std.Usize) :
   Result (core.result.Result Std.Usize Std.Usize)
@@ -251,7 +251,7 @@ def bitlist.decoded_bit_len
     else ok (core.result.Result.Ok bit_len)
 
 /-- [libssz_types::bitlist::{impl libssz::decode::SszDecode for libssz_types::bitlist::SszBitlist<N>}::from_ssz_bytes]:
-    Source: 'crates/ssz-types/src/bitlist.rs', lines 217:4-256:5
+    Source: 'crates/ssz-types/src/bitlist.rs', lines 219:4-258:5
     Visibility: public -/
 def bitlist.SszBitlist.Insts.LibsszDecodeSszDecode.from_ssz_bytes
   (N : Std.Usize) (bytes : Slice Std.U8) :
@@ -329,14 +329,14 @@ def bitlist.SszBitlist.Insts.LibsszDecodeSszDecode.from_ssz_bytes
           N got))
 
 /-- [libssz_types::bitlist::{impl libssz::decode::SszDecode for libssz_types::bitlist::SszBitlist<N>}::fixed_size]:
-    Source: 'crates/ssz-types/src/bitlist.rs', lines 213:4-215:5
+    Source: 'crates/ssz-types/src/bitlist.rs', lines 215:4-217:5
     Visibility: public -/
 def bitlist.SszBitlist.Insts.LibsszDecodeSszDecode.fixed_size
   (N : Std.Usize) : Result Std.Usize := do
   ok 0#usize
 
 /-- [libssz_types::bitlist::{impl libssz::decode::SszDecode for libssz_types::bitlist::SszBitlist<N>}::ssz_decode_fixed_vec]: loop 0:
-    Source: 'crates/ssz-types/src/bitlist.rs', lines 265:8-271:5
+    Source: 'crates/ssz-types/src/bitlist.rs', lines 267:8-273:5
     Visibility: public -/
 @[rust_loop]
 def bitlist.SszBitlist.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop
@@ -369,7 +369,7 @@ def bitlist.SszBitlist.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop
 partial_fixpoint
 
 /-- [libssz_types::bitlist::{impl libssz::decode::SszDecode for libssz_types::bitlist::SszBitlist<N>}::ssz_decode_fixed_vec]:
-    Source: 'crates/ssz-types/src/bitlist.rs', lines 259:4-271:5
+    Source: 'crates/ssz-types/src/bitlist.rs', lines 261:4-273:5
     Visibility: public -/
 def bitlist.SszBitlist.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec
   (N : Std.Usize) (bytes : Slice Std.U8) :
@@ -385,14 +385,14 @@ def bitlist.SszBitlist.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec
     bytes item_size count result 0#usize
 
 /-- [libssz_types::bitlist::{impl libssz::decode::SszDecode for libssz_types::bitlist::SszBitlist<N>}::is_fixed_size]:
-    Source: 'crates/ssz-types/src/bitlist.rs', lines 209:4-211:5
+    Source: 'crates/ssz-types/src/bitlist.rs', lines 211:4-213:5
     Visibility: public -/
 def bitlist.SszBitlist.Insts.LibsszDecodeSszDecode.is_fixed_size
   (N : Std.Usize) : Result Bool := do
   ok false
 
 /-- Trait implementation: [libssz_types::bitlist::{impl libssz::decode::SszDecode for libssz_types::bitlist::SszBitlist<N>}]
-    Source: 'crates/ssz-types/src/bitlist.rs', lines 208:0-272:1 -/
+    Source: 'crates/ssz-types/src/bitlist.rs', lines 210:0-274:1 -/
 @[reducible]
 def bitlist.SszBitlist.Insts.LibsszDecodeSszDecode (N : Std.Usize) :
   _root_.libssz_codec.decode.SszDecode (bitlist.SszBitlist N) := {
