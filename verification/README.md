@@ -30,8 +30,9 @@ terminates without panicking and its result `r` satisfies `P`. `P` compares `r` 
 | progressive containers (EIP-7495), on the code `#[derive]` generates: one field, gaps, and `ExecutionPayloadBid` (heze) | `ExecutionPayloadBid.hash_tree_root.spec`, `ProgressiveSingleList.hash_tree_root.spec`, … | `Libssz/SszTypes/Proofs/ProgressiveContainers.lean` |
 | `ExecutionPayloadBid` (heze) encode and decode: a progressive container encodes as a container (EIP-7495) | `ExecutionPayloadBid.encode.agrees`, `ExecutionPayloadBid.from_ssz_bytes.spec`, … | `Libssz/SszTypes/Proofs/BidCodec.lean` |
 | `ExecutionPayload` (capella) encode and decode, with lists of byte lists and of `Withdrawal`; encode of a `Vec` of any fixed-size item, given the encode of a slice of items | `ExecutionPayload.encode.agrees`, `ExecutionPayload.from_ssz_bytes.spec`, `encode_fixed_list.spec`, … | `Libssz/SszTypes/Proofs/PayloadCodec.lean` |
+| `SszList`, `SszVector` and `ProgressiveList` encode of `bool`, `u16`, `u32`, `u128` and of any fixed-size item (`Withdrawal`); `SszList` and `SszVector` `hash_tree_root` of `bool` to `u128`; `Vec<T>` `hash_tree_root` of `bool` and `u8` to `u128` | `SszListU16.ssz_append.spec`, `SszList.ssz_append_fixed.spec`, `SszVectorBool.hash_tree_root.spec`, `VecU128.hash_tree_root.spec`, … | `Libssz/SszTypes/Proofs/Instances.lean` |
 
-`Axioms.lean` lists the main theorems (407) and prints their axioms: only Lean's standard ones
+`Axioms.lean` lists the main theorems (436) and prints their axioms: only Lean's standard ones
 (`propext`, `Classical.choice`, `Quot.sound`), no `sorry`. `make proofs` runs it and fails if
 any theorem is missing or uses another axiom (`scripts/check_axioms.py`).
 

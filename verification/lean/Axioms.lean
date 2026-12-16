@@ -760,3 +760,66 @@ open Libssz.MerkleNeon in
 #print axioms merkleize_neon
 open Libssz.MerkleNeon in
 #print axioms beacon_state_neon
+
+/-! More item types: encode of `SszList`, `SszVector` and `ProgressiveList` of `bool`, `u16`,
+`u32`, `u128` and fixed-size items; roots of `SszList` and `SszVector` of `bool` to `u128`, and of
+`Vec<T>` of `bool` and `u8` to `u128`. -/
+
+open Libssz.SszTypes in
+#print axioms SszListBool.ssz_append.spec
+open Libssz.SszTypes in
+#print axioms SszListU16.ssz_append.spec
+open Libssz.SszTypes in
+#print axioms SszListU32.ssz_append.spec
+open Libssz.SszTypes in
+#print axioms SszListU128.ssz_append.spec
+open Libssz.SszTypes in
+#print axioms SszList.ssz_append_fixed.spec
+open Libssz.SszTypes in
+#print axioms SszListWithdrawal.ssz_append.spec
+open Libssz.SszTypes in
+#print axioms SszVectorBool.ssz_append.spec
+open Libssz.SszTypes in
+#print axioms SszVectorU16.ssz_append.spec
+open Libssz.SszTypes in
+#print axioms SszVectorU32.ssz_append.spec
+open Libssz.SszTypes in
+#print axioms SszVectorU128.ssz_append.spec
+open Libssz.SszTypes in
+#print axioms SszVector.ssz_append_fixed.spec
+open Libssz.SszTypes in
+#print axioms ProgressiveListBool.ssz_append.spec
+open Libssz.SszTypes in
+#print axioms ProgressiveListU16.ssz_append.spec
+open Libssz.SszTypes in
+#print axioms ProgressiveListU32.ssz_append.spec
+open Libssz.SszTypes in
+#print axioms ProgressiveListU128.ssz_append.spec
+open Libssz.SszTypes in
+#print axioms ProgressiveList.ssz_append_fixed.spec
+open Libssz.SszTypes in
+#print axioms SszListBool.hash_tree_root.spec
+open Libssz.SszTypes in
+#print axioms SszListU16.hash_tree_root.spec
+open Libssz.SszTypes in
+#print axioms SszListU32.hash_tree_root.spec
+open Libssz.SszTypes in
+#print axioms SszListU128.hash_tree_root.spec
+open Libssz.SszTypes in
+#print axioms SszVectorBool.hash_tree_root.spec
+open Libssz.SszTypes in
+#print axioms SszVectorU16.hash_tree_root.spec
+open Libssz.SszTypes in
+#print axioms SszVectorU32.hash_tree_root.spec
+open Libssz.SszTypes in
+#print axioms SszVectorU128.hash_tree_root.spec
+open Libssz.SszTypes in
+#print axioms VecBool.hash_tree_root.spec
+open Libssz.SszTypes in
+#print axioms VecU8.hash_tree_root.spec
+open Libssz.SszTypes in
+#print axioms VecU16.hash_tree_root.spec
+open Libssz.SszTypes in
+#print axioms VecU32.hash_tree_root.spec
+open Libssz.SszTypes in
+#print axioms VecU128.hash_tree_root.spec
