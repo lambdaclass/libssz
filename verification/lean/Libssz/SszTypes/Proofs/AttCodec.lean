@@ -243,11 +243,12 @@ theorem IndexedAttestation.ethlib_encode (x : libssz_types.verif_example.Indexed
 /-- **`IndexedAttestation` encode ≡ EthLib**, for at most 2048 indices. -/
 theorem IndexedAttestation.encode.agrees (x : libssz_types.verif_example.IndexedAttestation)
     (hai : x.attesting_indices.length ≤ 2048) (buf : alloc.vec.Vec Std.U8)
-    (h : buf.length + (iaEnc x).size ≤ Usize.max) :
+    (h : buf.length + (228 + 8 * x.attesting_indices.length) ≤ Usize.max) :
     libssz_types.verif_example.IndexedAttestation.Insts.LibsszEncodeSszEncode.ssz_append x buf
       ⦃ buf' => ∃ enc, serialize (.container iaNames iaFields) (iaV x) = .ok enc ∧
         bytes buf'.val = bytes buf.val ++ enc ⦄ := by
-  apply WP.spec_mono (IndexedAttestation.ssz_append.bytes_spec x buf h)
+  apply WP.spec_mono (IndexedAttestation.ssz_append.bytes_spec x buf
+    (by rw [iaEnc_size]; exact h))
   intro buf' hb'
   exact ⟨_, IndexedAttestation.ethlib_encode x hai, hb'⟩
 
@@ -360,7 +361,7 @@ theorem Attestation.ssz_append.bytes_spec (x : libssz_types.verif_example.Attest
   simp only [bytes, Array.toList_append, hce, attEnc, List.toList_toArray]
   simp
 
-/-- What EthLib gives for an `Attestation` with at most 2048 canonical bits: `attEnc x`. -/
+/-- What EthLib gives for an `Attestation` with at most 2048 bits: `attEnc x`. -/
 theorem Attestation.ethlib_encode (x : libssz_types.verif_example.Attestation)
     (hlen : x.aggregation_bits.len.val ≤ 2048) :
     serialize (.container attNames attFields) (attV x) = .ok (attEnc x) := by
@@ -391,11 +392,12 @@ theorem Attestation.ethlib_encode (x : libssz_types.verif_example.Attestation)
 theorem Attestation.encode.agrees (x : libssz_types.verif_example.Attestation)
     (hc : Canon (bytes x.aggregation_bits.bytes.val) x.aggregation_bits.len.val)
     (hlen : x.aggregation_bits.len.val ≤ 2048) (buf : alloc.vec.Vec Std.U8)
-    (h : buf.length + (attEnc x).size ≤ Usize.max) :
+    (h : buf.length + (228 + (x.aggregation_bits.len.val / 8 + 1)) ≤ Usize.max) :
     libssz_types.verif_example.Attestation.Insts.LibsszEncodeSszEncode.ssz_append x buf
       ⦃ buf' => ∃ enc, serialize (.container attNames attFields) (attV x) = .ok enc ∧
         bytes buf'.val = bytes buf.val ++ enc ⦄ := by
-  apply WP.spec_mono (Attestation.ssz_append.bytes_spec x hc hlen buf h)
+  apply WP.spec_mono (Attestation.ssz_append.bytes_spec x hc hlen buf
+    (by rw [attEnc_size]; exact h))
   intro buf' hb'
   exact ⟨_, Attestation.ethlib_encode x hlen, hb'⟩
 
@@ -516,11 +518,12 @@ theorem PendingAttestation.ethlib_encode (x : libssz_types.verif_example.Pending
 theorem PendingAttestation.encode.agrees (x : libssz_types.verif_example.PendingAttestation)
     (hc : Canon (bytes x.aggregation_bits.bytes.val) x.aggregation_bits.len.val)
     (hlen : x.aggregation_bits.len.val ≤ 2048) (buf : alloc.vec.Vec Std.U8)
-    (h : buf.length + (paEnc x).size ≤ Usize.max) :
+    (h : buf.length + (148 + (x.aggregation_bits.len.val / 8 + 1)) ≤ Usize.max) :
     libssz_types.verif_example.PendingAttestation.Insts.LibsszEncodeSszEncode.ssz_append x buf
       ⦃ buf' => ∃ enc, serialize (.container paNames paFields) (paV x) = .ok enc ∧
         bytes buf'.val = bytes buf.val ++ enc ⦄ := by
-  apply WP.spec_mono (PendingAttestation.ssz_append.bytes_spec x hc hlen buf h)
+  apply WP.spec_mono (PendingAttestation.ssz_append.bytes_spec x hc hlen buf
+    (by rw [paEnc_size]; exact h))
   intro buf' hb'
   exact ⟨_, PendingAttestation.ethlib_encode x hlen, hb'⟩
 
@@ -749,7 +752,7 @@ theorem serialize_vector_fixed (d : Desc) (hd : d.isFixed = true) (n : Nat)
 
 /-! ## `Deposit` -/
 
-/-- What libssz writes for a `Deposit`: the 33 proof roots, then the data, 1240 bytes. -/
+/-- What libssz writes for a `Deposit`: its proof roots, then the data. -/
 def depEnc (x : libssz_types.verif_example.Deposit) : Bytes :=
   concatParts (x.proof.val.map fun a => bytes a.val) ++ ddEnc x.data
 
@@ -981,11 +984,13 @@ theorem AttesterSlashing.ethlib_encode (x : libssz_types.verif_example.AttesterS
 theorem AttesterSlashing.encode.agrees (x : libssz_types.verif_example.AttesterSlashing)
     (h1 : x.attestation_1.attesting_indices.length ≤ 2048)
     (h2 : x.attestation_2.attesting_indices.length ≤ 2048) (buf : alloc.vec.Vec Std.U8)
-    (h : buf.length + (asEnc x).size ≤ Usize.max) :
+    (h : buf.length + (8 + (228 + 8 * x.attestation_1.attesting_indices.length) +
+      (228 + 8 * x.attestation_2.attesting_indices.length)) ≤ Usize.max) :
     libssz_types.verif_example.AttesterSlashing.Insts.LibsszEncodeSszEncode.ssz_append x buf
       ⦃ buf' => ∃ enc, serialize (.container asNames asFields) (asV x) = .ok enc ∧
         bytes buf'.val = bytes buf.val ++ enc ⦄ := by
-  apply WP.spec_mono (AttesterSlashing.ssz_append.bytes_spec x buf h)
+  apply WP.spec_mono (AttesterSlashing.ssz_append.bytes_spec x buf
+    (by rw [asEnc_size, iaEnc_size, iaEnc_size]; exact h))
   intro buf' hb'
   exact ⟨_, AttesterSlashing.ethlib_encode x h1 h2, hb'⟩
 
