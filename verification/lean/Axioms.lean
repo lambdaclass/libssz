@@ -158,6 +158,8 @@ open Libssz.Proofs
 #print axioms Example.encode.agrees
 #print axioms Example.encode.diverges
 #print axioms Example.from_ssz_bytes.spec
+#print axioms Example.decode_diverges
+#print axioms Example.decode_diverges_64
 
 /-! The per-field steps of `ssz-derive`. -/
 
