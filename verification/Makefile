@@ -35,6 +35,8 @@ DERIVE       := $(wildcard ../crates/ssz-derive/src/*.rs)
 
 LLBC_CODEC  := $(abspath libssz.llbc)
 LLBC_MERKLE := $(abspath libssz-merkle-shani.llbc)
+# The tree's LLBC after scripts/patch_active_fields.py, which Aeneas reads.
+LLBC_MERKLE_PATCHED := $(abspath libssz-merkle-shani-patched.llbc)
 LLBC_NEON   := $(abspath libssz-merkle-neon.llbc)
 LLBC_TYPES  := $(abspath libssz-types.llbc)
 
@@ -65,6 +67,8 @@ $(LLBC_MERKLE): $(wildcard $(CRATE_MERKLE)/src/*.rs) $(CRATE_MERKLE)/Cargo.toml 
 	  --start-from crate::merkleize_groups --start-from crate::hash_tree_roots \
 	  --start-from crate::pack --start-from crate::pack_bits \
 	  --start-from crate::mix_in_length --start-from crate::mix_in_selector \
+	  --start-from crate::mix_in_active_fields \
+	  --no-dedup-serialized-ast \
 	  --start-from crate::merkleize_progressive \
 	  --start-from crate::verif_example \
 	  --dest-file=$(LLBC_MERKLE) -- --features verif-example --target $(X86)
@@ -87,13 +91,19 @@ extract-codec: $(LLBC_CODEC)
 	  $(CODE_CODEC)/FunsExternal_Template.lean $(CODE_CODEC)/FunsExternal.lean
 	rm -f $(CODE_CODEC)/FunsExternal_Template.lean
 
+# `mix_in_active_fields` compares `active_fields.last()` with a promoted `&Some(&true)`, which
+# Aeneas does not translate; scripts/patch_active_fields.py rewrites that comparison in the LLBC
+# into the match it computes (see there why the meaning is the same). The LLBC is written
+# without deduplication (`--no-dedup-serialized-ast`), so that the script can edit it.
+#
 # The SHA-NI kernel uses eight intrinsics from `core::arch::x86_64`, the `__m128i` type and
 # `black_box`. Aeneas leaves them external; scripts/complete_externals_merkle.py plugs in the
 # hand-written models from lean/Libssz/Merkle/Intrinsics.lean (and fails if any other axiom
 # appears). This is the technique of gattaca-com/silver. `pack` also uses `as_chunks`, which
 # gets the same model as in the codec (lean/Libssz/StdModel.lean).
 extract-merkle: $(LLBC_MERKLE)
-	$(AENEAS) $(AENEAS_FLAGS) $(LLBC_MERKLE) -subdir /Libssz/Merkle/Code \
+	python3 -I scripts/patch_active_fields.py $(LLBC_MERKLE) $(LLBC_MERKLE_PATCHED)
+	$(AENEAS) $(AENEAS_FLAGS) $(LLBC_MERKLE_PATCHED) -subdir /Libssz/Merkle/Code \
 	  -namespace libssz_merkle -filter-trait-methods
 	python3 -I scripts/complete_externals_merkle.py $(CODE_MERKLE)
 
@@ -131,4 +141,4 @@ kraken-crosscheck:
 	cd kraken-crosscheck && lake build && lake env lean Axioms.lean 2>&1 | python3 -I ../scripts/check_axioms.py Axioms.lean
 
 clean:
-	rm -f $(LLBC_CODEC) $(LLBC_MERKLE) $(LLBC_NEON) $(LLBC_TYPES)
+	rm -f $(LLBC_CODEC) $(LLBC_MERKLE) $(LLBC_MERKLE_PATCHED) $(LLBC_NEON) $(LLBC_TYPES)

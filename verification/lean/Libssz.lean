@@ -24,6 +24,7 @@ public import Libssz.Merkle.Proofs.Pack
 public import Libssz.Merkle.Proofs.Types
 public import Libssz.Merkle.Proofs.Vecs
 public import Libssz.Merkle.Proofs.Composite
+public import Libssz.Merkle.Proofs.ActiveFields
 public import Libssz.MerkleNeon.Code.Funs
 public import Libssz.MerkleNeon.Intrinsics
 public import Libssz.MerkleNeon.Proofs.Rounds
