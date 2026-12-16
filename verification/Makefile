@@ -80,6 +80,13 @@ $(LLBC_TYPES): $(wildcard $(CRATE_TYPES)/src/*.rs) $(CRATE_TYPES)/Cargo.toml $(D
 	cd $(CRATE_TYPES) && $(CHARON) cargo --preset=aeneas --start-from crate::verif_example \
 	  --dest-file=$(LLBC_TYPES) -- --features verif-example --target $(X86)
 
+# The tree links to the codec, and the types link to both (see scripts/link.py): a change in
+# their sources changes what those extractions translate and link.
+SRC_CODEC  := $(wildcard $(CRATE_CODEC)/src/*.rs) $(CRATE_CODEC)/Cargo.toml
+SRC_MERKLE := $(wildcard $(CRATE_MERKLE)/src/*.rs) $(CRATE_MERKLE)/Cargo.toml
+$(LLBC_MERKLE): $(SRC_CODEC)
+$(LLBC_TYPES): $(SRC_CODEC) $(SRC_MERKLE)
+
 extract-codec: $(LLBC_CODEC)
 	$(AENEAS) $(AENEAS_FLAGS) $(LLBC_CODEC) -subdir /Libssz/Code -namespace libssz_codec \
 	  -filter-trait-methods
