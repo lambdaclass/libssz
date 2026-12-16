@@ -291,12 +291,12 @@ theorem append_fixed.spec_write {T : Type} (inst : encode.SszEncode T) (encOf : 
     simp only [List.append_assoc, List.length_append, Nat.sub_add_eq, hUl]
   · simp [hi1, hcur, hUl]; omega
 
-/-- **`append_variable`**: writes the body's offset into the fixed part (with `as u32`, which
-`uintBytes 4` also truncates to 32 bits) and appends the body at the end. -/
-theorem append_variable.spec {T : Type} (inst : encode.SszEncode T) (encOf : T → Bytes)
-    (helem : ∀ x (b : alloc.vec.Vec Std.U8), b.length + (encOf x).size ≤ Usize.max →
+/-- **`append_variable`** of one value: writes the body's offset into the fixed part (with
+`as u32`, which `uintBytes 4` also truncates to 32 bits) and appends the body at the end. -/
+theorem append_variable.spec_at {T : Type} (inst : encode.SszEncode T) (encOf : T → Bytes)
+    (x : T) (helem : ∀ b : alloc.vec.Vec Std.U8, b.length + (encOf x).size ≤ Usize.max →
       inst.ssz_append x b ⦃ b' => bytes b'.val = bytes b.val ++ encOf x ⦄)
-    (ce : encode.ContainerEncoder) (x : T) (L0 : List UInt8) (F : Nat) (head body : List UInt8)
+    (ce : encode.ContainerEncoder) (L0 : List UInt8) (F : Nat) (head body : List UInt8)
     (hinv : EncInv ce L0 F head body) (hfit : head.length + 4 ≤ F)
     (hmax : ce.buf.length + (encOf x).size ≤ Usize.max) :
     encode.ContainerEncoder.append_variable inst ce x ⦃ ce' back =>
@@ -350,7 +350,7 @@ theorem append_variable.spec {T : Type} (inst : encode.SszEncode T) (encOf : T �
     simp only [alloc.vec.Vec.length, this, List.length_append, List.length_replicate, hUl]
     simp only [alloc.vec.Vec.length] at hlen
     omega
-  step with helem x (back s2) (by rw [hb1l]; exact hmax) as ⟨ v1, hv1 ⟩
+  step with helem (back s2) (by rw [hb1l]; exact hmax) as ⟨ v1, hv1 ⟩
   refine ⟨⟨?_, hst, ?_, hF, by simp [uintBytes_size]; omega⟩, by simp⟩
   · have := congrArg Array.toList hv1
     simp only [bytes, List.toList_toArray, Array.toList_append] at this
@@ -358,6 +358,19 @@ theorem append_variable.spec {T : Type} (inst : encode.SszEncode T) (encOf : T �
     simp only [List.length_append, List.append_assoc, Nat.sub_add_eq, hU, Array.length_toList,
       uintBytes_size]
   · simp [hi1, hcur, uintBytes_size]; omega
+
+/-- **`append_variable`**: writes the body's offset into the fixed part (with `as u32`, which
+`uintBytes 4` also truncates to 32 bits) and appends the body at the end. -/
+theorem append_variable.spec {T : Type} (inst : encode.SszEncode T) (encOf : T → Bytes)
+    (helem : ∀ x (b : alloc.vec.Vec Std.U8), b.length + (encOf x).size ≤ Usize.max →
+      inst.ssz_append x b ⦃ b' => bytes b'.val = bytes b.val ++ encOf x ⦄)
+    (ce : encode.ContainerEncoder) (x : T) (L0 : List UInt8) (F : Nat) (head body : List UInt8)
+    (hinv : EncInv ce L0 F head body) (hfit : head.length + 4 ≤ F)
+    (hmax : ce.buf.length + (encOf x).size ≤ Usize.max) :
+    encode.ContainerEncoder.append_variable inst ce x ⦃ ce' back =>
+      EncInv ce' L0 F (head ++ (uintBytes 4 (F + body.length)).toList)
+        (body ++ (encOf x).toList) ∧ ∀ c, (back c).buf = c.buf ⦄ :=
+  append_variable.spec_at inst encOf x (helem x) ce L0 F head body hinv hfit hmax
 
 /-- **`finalize`**: if the fixed part is complete, the buffer is what was there before, the
 fixed part and the bodies. (`finalize` is a `debug_assert`, which Charon translates as
