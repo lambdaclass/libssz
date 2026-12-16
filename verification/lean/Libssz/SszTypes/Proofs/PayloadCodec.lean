@@ -2,6 +2,7 @@ module
 public import Libssz.SszTypes.Proofs.Payload
 public import Libssz.SszTypes.Proofs.Codec
 public import Libssz.Proofs.FixedContainers
+public import Libssz.Proofs.Defaults
 public import EthLib.Consensus.Containers.Execution
 
 @[expose] public section
@@ -979,38 +980,6 @@ theorem ArrayU8N.dec_ok (N : Std.Usize) (hN : N.val < 2 ^ 32) (s : Slice Std.U8)
   have hlt : ¬ (2 ^ (8 * bytesPerOffset) ≤ N.val) := by rw [bytesPerOffset]; omega
   simp only [deserialize, h1, hlt, bne_self_eq_false, Bool.false_eq_true, ↓reduceIte]
   rfl
-
-/-- EthLib on a list of fixed-size items, in closed form, up to the decode of each item. -/
-private theorem deserialize_list_fixed (d : Desc) (w cap : Nat) (hd : d.fixedSize = some w)
-    (hw : 0 < w) (l : List Std.U8) (hs : l.length < 2 ^ 32) :
-    deserialize (.list d cap) (bytes l) =
-      if l.length = 0 then .ok (.seq [])
-      else if l.length % w ≠ 0 then .error (.scopeUndivided l.length w)
-      else if l.length / w > cap then .error (.overLimit cap (l.length / w))
-      else Value.seq <$> deserializeEach d
-        ((List.range (l.length / w)).map fun k => bytes ((l.drop (k * w)).take w)) := by
-  rw [deserialize]
-  simp only [listSlices_eq, bytes_size, hd, bytesPerOffset]
-  have h32 : ¬ l.length ≥ 2 ^ (8 * 4) := by norm_num; omega
-  have hw0 : (w == 0) = false := by simp; omega
-  simp only [h32, ↓reduceIte, hw0, Bool.false_eq_true]
-  by_cases h0 : l.length = 0
-  · simp only [h0, beq_self_eq_true, ↓reduceIte]
-    show (Value.seq <$> deserializeEach d []) = _
-    rw [deserializeEach_nil]; rfl
-  by_cases hm : l.length % w = 0
-  swap
-  · simp [h0, hm]; rfl
-  by_cases hc : l.length / w > cap
-  · simp [h0, hm, hc]; rfl
-  have h0' : (l.length == 0) = false := by simp [h0]
-  simp only [h0', hc, Bool.false_eq_true, ↓reduceIte, h0, hm, ne_eq, not_true_eq_false]
-  show Value.seq <$> deserializeEach d _ = Value.seq <$> deserializeEach d _
-  congr 2
-  apply List.map_congr_left
-  intro i _
-  have hw' : (i + 1) * w - i * w = w := by rw [Nat.add_mul, Nat.one_mul]; omega
-  simp only [bytes_extract, hw']
 
 /-- EthLib on items that each decode to the value of a Rust item. -/
 private theorem deserializeEach_forall₂ {α : Type} (d : Desc) (f : α → Value) :
