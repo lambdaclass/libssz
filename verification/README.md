@@ -30,8 +30,9 @@ terminates without panicking and its result `r` satisfies `P`. `P` compares `r` 
 | progressive containers (EIP-7495), on the code `#[derive]` generates: one field, gaps, and `ExecutionPayloadBid` (heze) | `ExecutionPayloadBid.hash_tree_root.spec`, `ProgressiveSingleList.hash_tree_root.spec`, … | `Libssz/SszTypes/Proofs/ProgressiveContainers.lean` |
 | `ExecutionPayloadBid` (heze) encode and decode: a progressive container encodes as a container (EIP-7495) | `ExecutionPayloadBid.encode.agrees`, `ExecutionPayloadBid.from_ssz_bytes.spec`, … | `Libssz/SszTypes/Proofs/BidCodec.lean` |
 | `ExecutionPayload` (capella) encode and decode, with lists of byte lists and of `Withdrawal`; encode of a `Vec` of any fixed-size item, given the encode of a slice of items | `ExecutionPayload.encode.agrees`, `ExecutionPayload.from_ssz_bytes.spec`, `encode_fixed_list.spec`, … | `Libssz/SszTypes/Proofs/PayloadCodec.lean` |
+| constructors and mutators of `SszList`, `SszVector` and the bitfields keep their invariants (at most `N` items, exactly `N`, canonical bytes), and `get`, `set`, `push` and `count_ones` read, change, append and count bits | `SszBitlist.push.spec`, `SszBitlist.set.spec`, `SszBitlist.count_ones.spec`, `SszList.push.spec_ok`, … | `Libssz/SszTypes/Proofs/Invariants.lean` |
 
-`Axioms.lean` lists the main theorems (407) and prints their axioms: only Lean's standard ones
+`Axioms.lean` lists the main theorems (426) and prints their axioms: only Lean's standard ones
 (`propext`, `Classical.choice`, `Quot.sound`), no `sorry`. `make proofs` runs it and fails if
 any theorem is missing or uses another axiom (`scripts/check_axioms.py`).
 
@@ -89,7 +90,7 @@ lean/
   Libssz/MerkleNeon/Code/      Aeneas model of the AArch64 kernel (crates/ssz-merkle/src/neon.rs)
   Libssz/SszTypes/Code/        Aeneas model of crates/ssz-types
   Libssz/**/Proofs/            the proofs
-  Libssz/StdModel.lean         hand-written models of six core/alloc functions
+  Libssz/StdModel.lean         hand-written models of nine core/alloc functions
   Libssz/Merkle/Intrinsics.lean, Libssz/MerkleNeon/Intrinsics.lean
                                hand-written models of the SHA/SIMD instructions
   Libssz/SszTypes/SmallVecModel.lean
@@ -174,12 +175,15 @@ The first run downloads that toolchain and Kraken. It needs neither Mathlib nor 
   `U32::from_be_bytes`, …), and the modeling assumption that allocation never fails.
 * **Hand-written models** (definitions, not axioms, so `#print axioms` does not show them):
   * `Libssz/StdModel.lean`: `as_chunks`, `as_flattened`, `Vec::into_flattened`,
-    `Vec::into_boxed_slice`, `Iterator::map` and `Map::next`, from their documentation;
+    `Vec::into_boxed_slice`, `Iterator::map`, `Map::next`, `Iterator::sum`, `<usize as
+    Sum>::sum` and `u8::count_ones`, from their documentation. Like every Aeneas `+`, the sum
+    fails on overflow: that is the semantics of a debug build, and a release build wraps instead;
   * `Vec::reserve` as a no-op, `fun v _ => ok v` (Aeneas' model has no capacity). The real call
     panics past `isize::MAX` bytes of capacity and aborts when memory runs out, so the theorems
     that a function terminates without panicking assume that every reservation fits within
     Rust's `isize::MAX`-byte limit and in the available memory;
-  * `Libssz/SszTypes/SmallVecModel.lean`: `SmallVec` as a `Vec` of its items;
+  * `Libssz/SszTypes/SmallVecModel.lean`: `SmallVec` as a `Vec` of its items, and its ten
+    functions: six as those of `Vec`, the others as in `SmallVecModel.lean`;
   * `Libssz/Merkle/Intrinsics.lean`: `__m128i` as four 32-bit lanes and eight x86 instructions
     (`_mm_set_epi32`, `_mm_extract_epi32`, `_mm_add_epi32`, `_mm_shuffle_epi32`,
     `_mm_alignr_epi8`, `_mm_sha256msg1_epu32`, `_mm_sha256msg2_epu32`,

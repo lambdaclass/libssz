@@ -5,10 +5,10 @@ public import Aeneas
 /-!
 # Handwritten model of `SmallVec` (crate `smallvec` 1.16)
 
-`SszBitlist` and `SszBitvector` (crate `ssz-types`) store their bytes in a
-`SmallVec<[u8; 64]>`: a vector that keeps up to 64 items inline and, beyond that, requests them
+`SszBitlist`, `SszBitvector` and `ProgressiveBitlist` (crate `ssz-types`) store their bytes in
+a `SmallVec<[u8; 64]>`: a vector that keeps up to 64 items inline and, beyond that, requests them
 from the allocator. Charon does not translate the `smallvec` crate (it is a separate crate, and it
-uses `unsafe` internally), so Aeneas leaves the type and the five functions `ssz-types` uses as
+uses `unsafe` internally), so Aeneas leaves the type and the ten functions `ssz-types` uses as
 holes. This file is their model; `scripts/complete_externals_types.py` plugs it in.
 
 **What is assumed.** That a `SmallVec` behaves like a `Vec` of its items: where they are stored
@@ -17,11 +17,18 @@ documentation says does the same thing:
 
 * `SmallVec<A>`: a `Vec` of the items of `A` (Aeneas passes the item type, `A::Item`, as a
   parameter);
+* `new()`: an empty vector;
 * `from_slice(s)`: a vector with a copy of the items of `s`;
+* `from_elem(x, n)`: `n` copies of `x`, as `vec![x; n]`;
+* `len`: the number of items;
 * `deref`: the slice of its items;
-* `index_mut`: that of a `Vec`, with the same index (fails out of range, as in Rust);
+* `index` and `index_mut`: those of a `Vec`, with the same index (fail out of range, as in Rust);
+* `push(x)`: appends `x`, as `Vec::push` (fails if the length would pass `usize::MAX`);
 * `truncate(len)`: keeps the first `len` items; if it has `len` or fewer, it does not change;
 * `<[T; 64] as smallvec::Array>::size()`: 64.
+
+`new`, `from_elem`, `len`, `index`, `index_mut` and `push` are the `Vec` functions themselves:
+`scripts/complete_externals_types.py` writes them in place, so they have no definition here.
 
 As in Aeneas's model of `Vec`, running out of memory is not modeled.
 

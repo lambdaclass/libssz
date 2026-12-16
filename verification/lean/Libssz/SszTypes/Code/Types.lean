@@ -97,11 +97,37 @@ structure bitlist.SszBitlist (N : Std.Usize) where
   bytes : smallvec.SmallVec (Array Std.U8 64#usize) Std.U8
   len : Std.Usize
 
+/-- [libssz_types::error::TypeError]
+    Source: 'crates/ssz-types/src/error.rs', lines 6:0-14:1
+    Visibility: public -/
+@[discriminant isize]
+inductive error.TypeError where
+| InvalidLength : Std.Usize → Std.Usize → error.TypeError
+| OverCapacity : Std.Usize → Std.Usize → error.TypeError
+| Custom : String → error.TypeError
+
+/-- [libssz_types::error::IndexError]
+    Source: 'crates/ssz-types/src/error.rs', lines 36:0-39:1
+    Visibility: public -/
+structure error.IndexError where
+  index : Std.Usize
+  len : Std.Usize
+
+/-- [libssz_types::bitlist::{libssz_types::bitlist::SszBitlist<N>}::count_ones::{closure}]
+    Source: 'crates/ssz-types/src/bitlist.rs', lines 96:30-96:57 -/
+@[reducible]
+def bitlist.SszBitlist.count_ones.closure (N : Std.Usize) := Unit
+
 /-- [libssz_types::bitvector::SszBitvector]
     Source: 'crates/ssz-types/src/bitvector.rs', lines 14:0-16:1
     Visibility: public -/
 structure bitvector.SszBitvector (N : Std.Usize) where
   bytes : smallvec.SmallVec (Array Std.U8 64#usize) Std.U8
+
+/-- [libssz_types::bitvector::{libssz_types::bitvector::SszBitvector<N>}::count_ones::{closure}]
+    Source: 'crates/ssz-types/src/bitvector.rs', lines 77:30-77:57 -/
+@[reducible]
+def bitvector.SszBitvector.count_ones.closure (N : Std.Usize) := Unit
 
 /-- [libssz_types::vector::SszVector]
     Source: 'crates/ssz-types/src/vector.rs', lines 12:0-12:48
