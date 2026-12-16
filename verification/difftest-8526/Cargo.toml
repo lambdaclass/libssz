@@ -1,0 +1,12 @@
+[package]
+name = "libssz-difftest-8526"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Differential tests of the EIP-8526 SHAKE256/320 code of ssz-merkle: Rust vs its Aeneas model vs EthLib"
+
+# Standalone project: not part of any workspace.
+[workspace]
+
+[dependencies]
+merkle = { package = "libssz-merkle", path = "../../crates/ssz-merkle", features = ["eip8526", "verif-example"] }

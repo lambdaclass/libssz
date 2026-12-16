@@ -67,14 +67,14 @@ abbrev ArrayU8N.Insts.LibsszEncodeSszEncode (N : Std.Usize) :
   _root_.libssz_merkle.ArrayU8N.Insts.LibsszEncodeSszEncode (N := N)
 
 /-- Trait implementation: [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u8}]
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 537:0-537:24
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 594:0-594:24
     Name pattern: [libssz_merkle::HashTreeRoot<u8>] -/
 /- Link: the same Rust declaration as `libssz_merkle.U8.Insts.Libssz_merkleHashTreeRoot`, from the tree extraction. -/
 abbrev U8.Insts.Libssz_merkleHashTreeRoot : _root_.libssz_merkle.HashTreeRoot Std.U8 :=
   _root_.libssz_merkle.U8.Insts.Libssz_merkleHashTreeRoot
 
 /-- Trait implementation: [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u64}]
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 579:0-579:25
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 636:0-636:25
     Name pattern: [libssz_merkle::HashTreeRoot<u64>] -/
 /- Link: the same Rust declaration as `libssz_merkle.U64.Insts.Libssz_merkleHashTreeRoot`, from the tree extraction. -/
 abbrev U64.Insts.Libssz_merkleHashTreeRoot : _root_.libssz_merkle.HashTreeRoot
@@ -82,7 +82,7 @@ abbrev U64.Insts.Libssz_merkleHashTreeRoot : _root_.libssz_merkle.HashTreeRoot
   _root_.libssz_merkle.U64.Insts.Libssz_merkleHashTreeRoot
 
 /-- Trait implementation: [libssz_merkle::{impl libssz_merkle::HashTreeRoot for [u8; N]}]
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 613:0-613:45
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 670:0-670:45
     Name pattern: [libssz_merkle::HashTreeRoot<[u8; @N]>] -/
 /- Link: the same Rust declaration as `libssz_merkle.ArrayU8N.Insts.Libssz_merkleHashTreeRoot`, from the tree extraction. -/
 abbrev ArrayU8N.Insts.Libssz_merkleHashTreeRoot (N : Std.Usize) :

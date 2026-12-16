@@ -41,13 +41,13 @@ namespace libssz_types
 /- Link: this is `_root_.libssz_codec.encode.SszEncode`, from the codec extraction; the code below names it that way. -/
 
 /- Trait declaration: [libssz_merkle::Sha256Hasher]
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 41:0-41:22
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 98:0-98:22
     Name pattern: [libssz_merkle::Sha256Hasher]
     Visibility: public -/
 /- Link: this is `_root_.libssz_merkle.Sha256Hasher`, from the tree extraction; the code below names it that way. -/
 
 /- Trait declaration: [libssz_merkle::HashTreeRoot]
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 444:0-444:22
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 501:0-501:22
     Name pattern: [libssz_merkle::HashTreeRoot]
     Visibility: public -/
 /- Link: this is `_root_.libssz_merkle.HashTreeRoot`, from the tree extraction; the code below names it that way. -/

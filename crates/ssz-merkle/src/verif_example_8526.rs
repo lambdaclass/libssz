@@ -16,8 +16,8 @@ use crate::merkle8526::{
     chunk_count_bits_40, chunk_count_bytes_40, list_root_40, merkleize_40, merkleize_bits_40,
     merkleize_bytes_40, merkleize_progressive_40, mix_in_active_fields_40, mix_in_length_40,
     mix_in_selector_40, mix_in_union_selector_40, pack_basic_40, pack_bits_40, pack_bytes_40,
-    shake256_pair_40, vector_root_40, verify_merkle_proof_40, HashTreeRoot40, Merkle40Error,
-    Node40, Uint256,
+    progressive_list_root_40, shake256_pair_40, vector_root_40, verify_merkle_proof_40,
+    HashTreeRoot40, Merkle40Error, Node40, Uint256,
 };
 
 /// The parent of two nodes.
@@ -144,6 +144,31 @@ pub fn basic_g_root(value: u64) -> Result<Node40, Merkle40Error> {
     value.hash_tree_root_40()
 }
 
+/// `Vector(hash=Hasher.shake256_320)[uint256, 3]`: one value to a chunk, then 8 zero bytes.
+pub fn vector_u256_root(values: &[Uint256; 3]) -> Result<Node40, Merkle40Error> {
+    vector_root_40(values)
+}
+
+/// `ByteList(hash=Hasher.shake256_320)[100]`, the root `Shake<SszList<u8, 100>>` computes.
+pub fn byte_list_root(data: &[u8]) -> Result<Node40, Merkle40Error> {
+    list_root_40(data, 100)
+}
+
+/// `Bitlist(hash=Hasher.shake256_320)[600]` of `num_bits` bits in `bits`, the root
+/// `Shake<SszBitlist<600>>` computes. The bitlist type bounds its length; here it is checked.
+pub fn bitlist_root(bits: &[u8], num_bits: usize) -> Result<Node40, Merkle40Error> {
+    if num_bits > 600 {
+        return Err(Merkle40Error::LengthExceedsLimit);
+    }
+    let root = merkleize_bits_40(bits, num_bits, Some(chunk_count_bits_40(600)))?;
+    Ok(mix_in_length_40(&root, num_bits))
+}
+
+/// `ProgressiveList(hash=Hasher.shake256_320)[uint64]` (EIP-7916).
+pub fn progressive_list_root(values: &[u64]) -> Result<Node40, Merkle40Error> {
+    progressive_list_root_40(values)
+}
+
 /// The `Square` of the EIP's example:
 /// `ProgressiveContainer(active_fields=[1, 0, 1], hash=Hasher.shake256_320)`.
 #[derive(HashTreeRoot40)]
@@ -262,6 +287,88 @@ mod tests {
             ))
         );
         assert_eq!(basic_g_root(1), Ok(word(1)));
+    }
+
+    /// Roots computed by EthLib's `ethlib.serialization.ssz.eip8526.hash_tree_root`.
+    #[test]
+    fn wide_vectors_byte_lists_bitlists_and_progressive_lists() {
+        let mut v0 = [0u8; 32];
+        for (i, byte) in v0.iter_mut().enumerate() {
+            *byte = i as u8;
+        }
+        let mut v2 = [0u8; 32];
+        v2[0] = 7;
+        assert_eq!(
+            vector_u256_root(&[Uint256(v0), Uint256([0xff; 32]), Uint256(v2)]),
+            Ok(hex40(
+                "44e27c3eb6978a9e2fab3a81225f4eae424702720935090452e22910bda2281950900d2f0a5b7f81"
+            ))
+        );
+        let mut data = [0u8; 101];
+        for (i, byte) in data.iter_mut().enumerate() {
+            *byte = i as u8;
+        }
+        assert_eq!(
+            byte_list_root(&data[..81]),
+            Ok(hex40(
+                "d8b6c2f0e7841e7b6a77e937504cf99b0ea5d8a305666614318a1edb6fcaac4eedddb8eb67bcebdd"
+            ))
+        );
+        assert_eq!(
+            byte_list_root(&[]),
+            Ok(hex40(
+                "5aa47a6cc1181945fb9ccec08782030cbd1d85469edb636cd2bbe12228769246ad827dd3bf024749"
+            ))
+        );
+        assert_eq!(
+            byte_list_root(&data),
+            Err(Merkle40Error::LengthExceedsLimit)
+        );
+        let mut bits = [0u8; 76];
+        for i in [0usize, 255, 320] {
+            bits[i / 8] |= 1 << (i % 8);
+        }
+        // Bits past the length are ignored.
+        bits[40] |= 0b1111_1110;
+        assert_eq!(
+            bitlist_root(&bits, 321),
+            Ok(hex40(
+                "30b0dc6559a76b32ea0dfd206a95eff07f033df4db74b2f6f4905077866c0039fa100ad5f8da7e07"
+            ))
+        );
+        assert_eq!(
+            bitlist_root(&[], 0),
+            Ok(hex40(
+                "95f95044f85bd866b2acad61852750b5bfe39fc298cc9367189df221e54a13b72ee52b412c4003c3"
+            ))
+        );
+        assert_eq!(
+            bitlist_root(&bits, 601),
+            Err(Merkle40Error::LengthExceedsLimit)
+        );
+        assert_eq!(
+            bitlist_root(&bits, 609),
+            Err(Merkle40Error::LengthExceedsLimit)
+        );
+        let values: Vec<u64> = (1..=30).collect();
+        assert_eq!(
+            progressive_list_root(&values[..6]),
+            Ok(hex40(
+                "e1e9a7848f2acb1a60ea7348ddebbb89582b78b40e1a452359ecf3f898c08901783cb10d43dc3361"
+            ))
+        );
+        assert_eq!(
+            progressive_list_root(&values),
+            Ok(hex40(
+                "2351317d42362f47fd85f1d3c0687170877cbb7ff98d5cfcf35d9e515ca86b98281ab63e3efdf733"
+            ))
+        );
+        assert_eq!(
+            progressive_list_root(&[]),
+            Ok(hex40(
+                "e23705e003f45d695b63c3e87ab8fdc8226b493e61c42df923cc0f03b553aaafeb3e73f6eebbc399"
+            ))
+        );
     }
 
     #[test]

@@ -31,7 +31,8 @@ terminates without panicking and its result `r` satisfies `P`. `P` compares `r` 
 | `ExecutionPayloadBid` (gloas) encode and decode: a progressive container encodes as a container (EIP-7495) | `ExecutionPayloadBid.encode.agrees`, `ExecutionPayloadBid.from_ssz_bytes.spec`, … | `Libssz/SszTypes/Proofs/BidCodec.lean` |
 | `ExecutionPayload` (capella) encode and decode, with lists of byte lists and of `Withdrawal`; encode of a `Vec` of any fixed-size item, given the encode of a slice of items | `ExecutionPayload.encode.agrees`, `ExecutionPayload.from_ssz_bytes.spec`, `encode_fixed_list.spec`, … | `Libssz/SszTypes/Proofs/PayloadCodec.lean` |
 
-`Axioms.lean` lists the main theorems (407) and prints their axioms: only Lean's standard ones
+`Axioms.lean` lists the main theorems (507: 407 for SHA-256 SSZ, and 100 for EIP-8526, see
+[below](#eip-8526-shake256320-merkleization)) and prints their axioms: only Lean's standard ones
 (`propext`, `Classical.choice`, `Quot.sound`), no `sorry`. `make proofs` runs it and fails if
 any theorem is missing or uses another axiom (`scripts/check_axioms.py`).
 
@@ -56,6 +57,17 @@ How to read the statements:
   condition and no size bound: for `SszBitlist`, `8 ×` the length must fit in a `usize`; for
   `ProgressiveBitlist`, the bit count must fit in a `usize`. Encode statements say that EthLib
   accepts the value and libssz writes exactly its bytes.
+* **Width checks of the words mixed into a root.** Since the upgrade of EthLib to `ae3feef8c`, the
+  base of the commit [below](#versions), two of its functions check their argument and can fail:
+  `activeFieldsWord` refuses an `active_fields` of more than 256 bits, and `lengthWord` a length
+  of 2²⁵⁶ or more. The generic lemmas about EthLib's roots take any `active_fields` and any
+  length, so they propagate the check instead of concluding `.ok`:
+  `hashTreeRoot_progressiveContainer` (`ProgressiveContainers.lean`) gives
+  `(activeFieldsWord active).map …`, and `hashTreeRoot_progressiveList_basic` and
+  `hashTreeRoot_progressiveList_composite` (`Progressive.lean`) give `(lengthWord n).map …`: an
+  error exactly when the word does not fit. The theorems about the Rust code still conclude `.ok`
+  with the root, and none has a hypothesis about these checks: a Rust length is a `usize`, below
+  2⁶⁴, and the `active_fields` of each example container is a constant that fits.
 
 The containers in `crates/*/src/verif_example.rs` (behind the `verif-example` feature, not part
 of the API) exist for these proofs: Charon translates exactly the code that `#[derive]`
@@ -80,6 +92,106 @@ generates for them.
   truncated, so `decode(encode(x)) ≠ x`; EthLib rejects the value. Proven for both places in
   the code: lists (`encode_var_list.diverges`) and containers (`Example.encode.diverges`).
 
+## EIP-8526: SHAKE256/320 Merkleization
+
+[EIP-8526](https://github.com/etan-status/EIPs/blob/2a471bdce7a50aaf3d139969b4d2d95eb8d54fb0/EIPS/eip-8526.md)
+gives SSZ types an optional `hash=Hasher.shake256_320`: 40-byte chunks and nodes, and a parent
+node that is the 40-byte SHAKE256 output of its two children. The specification is EthLib's
+`EthLib.Serialization.Ssz.Eip8526` (at the EthLib commit below). The Rust code is the reference
+path of `crates/ssz-merkle`: `src/keccak40.rs`, `src/merkle8526/` and the examples of
+`src/verif_example_8526.rs`, extracted by `make extract-eip8526` into `lean/Libssz/Eip8526/Code/`.
+The AVX-512, AVX2 and NEON paths (`eip8526-simd`) are not extracted: the Rust tests compare them
+with the reference code, and `scripts/eip8526_crosscheck.py` with EthLib's Python bindings.
+
+| What | Main theorems | Where (`lean/Libssz/Eip8526/Proofs/`) |
+|---|---|---|
+| the compression `shake256_pair_40` is EthLib's `combine40`, FIPS 202 `SHAKE256(left ‖ right, 320)`: the five step mappings, the 24 rounds of Keccak-f[1600], the absorb of the one 80-byte block and the squeeze | `shake256_pair_40.spec`, `Keccak.keccak_f1600_eq`, `Keccak.round_eq` | `Pair.lean`, `KeccakRounds.lean` |
+| the `ZERO_HASHES_40` table that `build.rs` writes: the Lean kernel recomputes its 64 hashes | `zeroRow40_eq` | `Zero.lean` |
+| bounded and progressive trees, the tree hashed in place, the zero subtrees above the chunks | `merkleize_40.spec`, `merkleize_in_place_40.spec`, `merkleize_progressive_40.spec` | `Tree.lean` |
+| packing: bytes; bits, with the bits past the length ignored; whole `uint8`, `uint64`, `uint128` and `uint256` values (`uint128` two to a chunk and `uint256` one, then 8 zero bytes) | `pack_bytes_40.spec`, `pack_bits_40.spec`, `pack_basic_40.u64_spec`, `u128_spec`, `u256_spec`, `u8_spec` | `Pack.lean` |
+| the roots of the basic values | `U64.Insts.…hash_tree_root_40.spec`, … | `Pack.lean` |
+| mix-ins: the length, a `CompatibleUnion` selector (1 to 127), a `Union` selector (0 to 127), `active_fields` | `mix_in_length_40.spec`, `mix_in_selector_40.spec`, `mix_in_union_selector_40.spec`, `mix_in_active_fields_40.spec` | `MixIn.lean` |
+| Merkle branches: the depth of a generalized index, the branch indices, `calculate_merkle_root_40`, `verify_merkle_proof_40`, with every error case | `gindex_depth_40.spec`, `get_branch_indices.spec`, `calculate_merkle_root_40.spec`, `verify_merkle_proof_40.spec` | `Proof.lean` |
+| **binding of a branch**: two different branches that both verify for the same index and root give two distinct 80-byte inputs of `shake256_320` with the same output | `verify_merkle_proof_40.binding` | `Proof.lean` |
+| the roots of the examples: vectors of `uint64`, `uint128` and `uint256`, a `Bitvector[577]`, `List[ByteVector[80], 4]`, `List[uint64, 9]`, `ByteList[100]`, `Bitlist[600]`, `ProgressiveList[uint64]`, a `uint64`, and the containers and unions `#[derive(HashTreeRoot40)]` generates: `Container`, `ProgressiveContainer` (with a gap), `CompatibleUnion`, `Union` | `vector_a_root.spec`, …, `E.hash_tree_root_40.spec`, `Square.hash_tree_root_40.spec`, `Pair.hash_tree_root_40.spec`, `MaybeU16.hash_tree_root_40.spec` | `Roots.lean`, `RootsBasic.lean`, `RootsBits.lean`, `RootsUnion.lean` |
+| **binding of the roots**: two values of an example type with the same root are equal (equal bits, for the bitfields), or their commitment trees give two distinct 80-byte inputs of `shake256_320` with the same output | `vector_a_root.binding`, …, `Pair.binding`, `MaybeU16.binding` | the same files |
+
+How to read the statements:
+
+* `Agrees40 r spec` (`Basic.lean`) holds when Rust returns a node and EthLib returns the same
+  bytes, or both return an error. The specs also say which error Rust returns, and when.
+* `chunksOf` turns a slice of nodes into EthLib's array of chunks, and `bitsOf` the bytes of a
+  bitfield into EthLib's `Array Bool`. The `*V` functions of the `Roots` files encode the example
+  values into EthLib's `Value`; they are injective, and the values they give fit (`Fits`) the
+  types.
+* The compression is EthLib's `combine40` everywhere. Only `Pair.lean`, `KeccakRounds.lean` and
+  the zero table look inside SHAKE256; the other proofs use `combine40` as an opaque function.
+* **Binding.** `verify_merkle_proof_40.binding` composes the verifier theorem with EthLib's
+  `verifyMerkleProof40_binding`. Each `*.binding` of the roots composes the root theorem with
+  EthLib's `hashTreeRoot8526_binding` (`binding_transfer`, `SpecRoots.lean`): the conclusion is
+  `x = y ∨ Collides40 shape (toV x) (toV y)`, where `Collides40` exhibits the collision
+  (`findMessageCollision40` on the two commitment trees). `MaybeU16`, an ordinary union, has no
+  `Desc` in EthLib: its root is `hashTreeRootWithHash` over `TaggedDesc`, and its binding is
+  proven directly (the root hashes one 80-byte message, which determines the value).
+* The derived roots first run `Schema40::validate` on the type's schema; the Lean kernel
+  evaluates its model on each schema of the examples.
+
+Two differences with EthLib's functions, both on purpose. `difftest-8526` checks the answer of each
+side on them:
+
+* `mix_in_active_fields_40` refuses an empty `active_fields`, or one that ends with `false`
+  (`InvalidActiveFields`, proven in `mix_in_active_fields_40.spec`); EthLib's
+  `mixInActiveFields40` only checks the length, so it gives a root for up to 256 entries and an
+  error for more. EIP-7495 makes those configurations illegal, and each would hash like another
+  one.
+* `get_branch_indices(1)` is `Ok([])` (proven in `get_branch_indices.spec`): the root is at depth 0
+  and its branch is empty. EthLib's `getBranchIndices 1` is the error `.rootHasNoBranch`, but its
+  EIP-8526 `buildProof40` follows the same convention as Rust: it gives the empty branch for index
+  1, without calling `getBranchIndices`. For every index above 1 the two lists must be equal, and
+  both sides refuse 0.
+
+Not covered:
+
+* the multiproofs (`calculate_multi_merkle_root_40`, `verify_merkle_multiproof_40`), the typed
+  paths and selector claims (`path.rs`, `verify_*_with_selectors_40`), and
+  `Schema40::is_compatible_with`, which `difftest-8526` checks;
+* the `Shake<…>` wrappers of `crates/ssz-types` (the examples' entry points call the same
+  functions of `ssz-merkle`), and the derive macro itself: what is verified is the code it
+  generates for the types of `verif_example_8526.rs`;
+* the whole-element packing theorems (`pack_basic_40.*_spec`, `pack_u*.spec`) and the
+  progressive-list root assume `values.length + 40 ≤ usize::MAX`, which every slice of `u64` or
+  wider values meets (a slice holds at most `isize::MAX` bytes).
+
+### Planted bugs
+
+`scripts/planted_bug_matrix_8526.py` plants one minimal bug at a time in the Rust code and runs
+four checks: `cargo test --features eip8526`, the 13,445 cases of `eip8526_crosscheck.py` against
+EthLib's Python bindings, `make extract-eip8526` then `make proofs` (the proofs must still build
+with standard axioms), and `make difftest-8526`. The last row is a positive control.
+
+* A check only counts as `fails` when its output shows a failed test, a mismatch or a proof that no
+  longer holds. A check that runs out of time is a `TIMEOUT`, and one that fails for another reason
+  (a build error, a missing tool) an `ERROR`: the bug is then not counted as killed, and the script
+  exits with an error.
+* The bugs are planted in the checkout itself, so the script only starts when
+  `git status --porcelain` is empty. After each bug, also when it is interrupted, it puts back the
+  source file, the generated model and the LLBC, and checks that `git status` is empty again. Its
+  logs go to a temporary directory outside the repository, which it prints first.
+
+| # | Planted bug | File | cargo | crosscheck | lean | difftest | Verdict |
+|---|---|---|---|---|---|---|---|
+| 1 | SHAKE256 domain separator 0x1f -> 0x01 | `keccak40.rs` | fails | fails | fails | fails | killed |
+| 2 | uint128 packing stride: two values spread over 40 bytes, not 32 + 8 padding | `mod.rs` | fails | fails | fails | fails | killed |
+| 3 | mix_in_length_40 mixes in length + 1 | `mod.rs` | fails | fails | fails | fails | killed |
+| 4 | calculate_merkle_root_40 swaps left and right children | `proof.rs` | fails | fails | fails | fails | killed |
+| 5 | CompatibleUnion options compared with themselves only | `schema.rs` | fails | passes | passes | fails | killed |
+| 6 | SelectorClaim40 mismatch accepted in verify_merkle_proof_with_selectors_40 | `proof.rs` | fails | passes | passes | passes | killed |
+| 7 | positive control: a comment reworded on the same line | `keccak40.rs` | passes | passes | passes | passes | PASS |
+
+The proofs do not catch bugs 5 and 6, which are outside what they cover: `Schema40::validate` is
+modeled by hand (`difftest-8526` compares the model with the Rust function and catches bug 5), and
+the selector claims are not extracted (the Rust tests catch bug 6).
+
 ## Layout
 
 ```
@@ -94,11 +206,16 @@ lean/
                                hand-written models of the SHA/SIMD instructions
   Libssz/SszTypes/SmallVecModel.lean
                                hand-written model of SmallVec
+  Libssz/Eip8526/Code/         Aeneas model of the EIP-8526 code of crates/ssz-merkle
+  Libssz/Eip8526/Proofs/       the EIP-8526 proofs
+  Libssz/Eip8526/SchemaModel.lean
+                               hand-written model of Schema40::validate
   Axioms.lean                  the main theorems and their axioms
   DiffTest*.lean               executables that run the model and EthLib, for difftest/
 scripts/                       post-processing of the Aeneas output, and proof generators
 difftest/                      libssz vs libssz before the rewrite vs Lean model vs EthLib
 difftest-merkle/               SHA kernels: CPU vs instruction models vs Aeneas model vs EthLib vs sha2
+difftest-8526/                 EIP-8526: Rust vs Aeneas model vs EthLib, and the validate model vs Rust
 kraken-crosscheck/             the x86 instruction models vs Kraken's x64 semantics (a Lake
                                package of its own)
 ```
@@ -110,6 +227,8 @@ crates/ssz         ──charon──▶ libssz.llbc              ──aeneas�
 crates/ssz-merkle  ──charon──▶ libssz-merkle-shani.llbc ──aeneas──▶ lean/Libssz/Merkle/Code/
   (for aarch64)    ──charon──▶ libssz-merkle-neon.llbc  ──aeneas──▶ lean/Libssz/MerkleNeon/Code/
 crates/ssz-types   ──charon──▶ libssz-types.llbc        ──aeneas──▶ lean/Libssz/SszTypes/Code/
+crates/ssz-merkle  ──charon──▶ libssz-merkle-8526.llbc  ──aeneas──▶ lean/Libssz/Eip8526/Code/
+  (EIP-8526)
                    (each FunsExternal.lean is completed by scripts/complete_externals_*.py)
 ```
 
@@ -126,7 +245,7 @@ Then, from `verification/`:
 
 ```bash
 make proofs     # lake build + the axioms check (fails on `sorry` or any other axiom)
-make difftest   # builds the Lean executables, then cargo test --release in both difftest crates
+make difftest   # builds the Lean executables, then cargo test --release in the difftest crates
 ```
 
 `make proofs` does not need Charon or Aeneas: the generated model is committed. To regenerate it
@@ -138,7 +257,25 @@ make extract CHARON=/path/to/charon AENEAS=/path/to/aeneas
 ```
 
 `git diff lean/` then shows how the model changed, and `make proofs` whether the proofs still
-hold.
+hold. `make extract-eip8526` and `make difftest-8526` regenerate and test only the EIP-8526 model.
+The planted-bug matrix (see [Planted bugs](#planted-bugs)) also needs EthLib's Python bindings. They
+are built once, with [uv](https://docs.astral.sh/uv/), in Lake's checkout of the EthLib commit that
+the proofs use. From the repository root:
+
+```bash
+(cd verification/lean && lake build @EthLib/Exports)
+(cd verification/lean/.lake/packages/EthLib && ETHLIB_SKIP_LAKE=1 uv sync --locked)
+```
+
+Then, also from the repository root and with nothing uncommitted:
+
+```bash
+python3 -I verification/scripts/planted_bug_matrix_8526.py \
+    --charon /path/to/charon --aeneas /path/to/aeneas   # or with both in the PATH
+python3 -I verification/scripts/planted_bug_matrix_8526.py --only 1 7   # only these rows
+```
+
+`--ethlib` takes another EthLib checkout with the bindings built.
 
 The cross-check against Kraken is a separate target, because Kraken pins another Lean toolchain:
 
@@ -197,6 +334,20 @@ The first run downloads that toolchain and Kraken. It needs neither Mathlib nor 
   Six of the eight x86 models are also proven equal, on every input, to the definition of the
   same instruction in Kraken's x64 semantics (see [Cross-check against Kraken](#cross-check-against-kraken)).
   The models stay in the trusted base: Kraken's definitions are written by hand too.
+* **EIP-8526:** the model of `Schema40::validate` (`Libssz/Eip8526/SchemaModel.lean`): Aeneas does
+  not translate its loops (early returns, breaks out of nested loops), so the extraction keeps it
+  opaque and the model is written by hand from `schema.rs`, check for check and in the same order.
+  `difftest-8526` runs it against the Rust function (6,006 legal and illegal schemas, and 6,006
+  compatibility pairs). The model only speaks about finite, acyclic `Schema40` trees, the values of
+  the inductive Lean type. They cover every schema that `#[derive(HashTreeRoot40)]` and the
+  `Shake<T>` wrappers build from the basic types (associated constants, which rustc does not let
+  depend on themselves). Handwritten Rust can also make a cyclic schema out of `'static`
+  references (`static S: Schema40 = Schema40::ProgressiveList(&S)`): it is outside the Lean model,
+  and nothing is claimed about `validate` on it. `Vec::try_reserve_exact` always succeeds and
+  `TryReserveError` is `Unit` (`scripts/complete_externals_8526.py`): the theorems are about runs
+  where every reservation succeeds; Rust returns `AllocationFailed` otherwise. Also the `Desc`s of
+  the example types (`SpecRoots.lean`) and the encodings of their values (`*V`), which appear in
+  the statements.
 * **The unverified dispatch to the kernels:** the `unsafe` calls in `Sha2Hasher` are correct if
   `shani::available()` / `neon::available()` tell the truth about the CPU; the fallback path
   with the `sha2` crate; and `shaniHasher` / `neonHasher`, the Lean copies of what
@@ -237,6 +388,17 @@ other `axiom` is left.
   Rust code. (B) checks the Aeneas translation, including functions without a theorem.
 * `difftest-merkle/`: the CPU's SHA and SIMD instructions against their Lean models, and the
   SHA-NI kernel against its Aeneas model, EthLib and the `sha2` crate.
+* `difftest-8526/`: the EIP-8526 code (the compression, the zero table, the trees, packing,
+  mix-ins, branches and the roots of every example) against its Aeneas model, which must give
+  the same value or error, and against EthLib's `EthLib.Serialization.Ssz.Eip8526`: the test
+  vectors of the EIP and of the examples, then generated inputs, 12,144 cases.
+  In 49 of them Rust and EthLib differ on purpose (see [above](#eip-8526-shake256320-merkleization)),
+  and EthLib's answer is checked against the one expected of it: 45 `active_fields` that only Rust
+  refuses, where EthLib must give the root of that exact word, and 4 branches of the root, which
+  only `getBranchIndices` refuses (`ROOT_HAS_NO_BRANCH`). An `active_fields` of more than 256
+  entries must be refused by both. The branch indices of the 305 indices above 1 must be the same
+  list in Rust, in the model and in EthLib. It also runs the model of `Schema40::validate` and of
+  `is_compatible_with` against the Rust functions (12,012 cases).
 
 ## Cross-check against Kraken
 
@@ -291,7 +453,10 @@ Not covered:
 
 ## Versions
 
-* EthLib `ae3feef8c7356882a6cc3bf28d9d81e06381aca1`.
+* EthLib `31cc00bf60df96ac400d489ee833703d2e5fa30e`, from
+  [lambdaclass/EthLib](https://github.com/lambdaclass/EthLib): upstream
+  `ae3feef8c7356882a6cc3bf28d9d81e06381aca1` with EIP-8526 (`EthLib.Serialization.Ssz.Eip8526` and
+  its proofs), which is [ethereum/EthLib#6435](https://github.com/ethereum/EthLib/pull/6435).
 * Aeneas `b89ab1eb38812ae8d668fae9974bbb92ca3eb37f` (Lean library and binary), with the Charon
   commit pinned in Aeneas' `charon-pin`.
 * Lean `v4.36.0`, Mathlib `fc4f59e` (resolved through Aeneas and EthLib; see
