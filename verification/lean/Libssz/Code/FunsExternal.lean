@@ -4,6 +4,7 @@
 module
 public import Aeneas
 public import Libssz.Code.Types
+public import Libssz.EthTypesModel
 public import Libssz.StdModel
 @[expose] public section
 open Aeneas Aeneas.Std Result ControlFlow Error
@@ -108,4 +109,246 @@ def alloc.vec.VecArray.into_flattened
   {T : Type _} (A : Type _) {N : Std.Usize} :
   alloc.vec.Vec (Array T N) → Result (alloc.vec.Vec T) :=
   Libssz.StdModel.into_flattened
+
+/- Hand-written model: see `Libssz/EthTypesModel.lean`. -/
+/-- [ethereum_types::hash::{ethereum_types::hash::H32}::as_bytes]:
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/fixed-hash-0.8.0/src/hash.rs', lines 128:3-128:34; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ethereum-types-0.15.1/src/hash.rs', lines 25:0-25:44
+    Name pattern: [ethereum_types::hash::{ethereum_types::hash::H32}::as_bytes]
+    Visibility: public -/
+@[rust_fun "ethereum_types::hash::{ethereum_types::hash::H32}::as_bytes"]
+def ethereum_types.hash.H32.as_bytes
+  : ethereum_types.hash.H32 → Result (Slice Std.U8) :=
+  Libssz.EthTypesModel.as_bytes
+
+/- Hand-written model: see `Libssz/EthTypesModel.lean`. -/
+/-- [ethereum_types::hash::{ethereum_types::hash::H32}::from_slice]:
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/fixed-hash-0.8.0/src/hash.rs', lines 191:3-191:40; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ethereum-types-0.15.1/src/hash.rs', lines 25:0-25:44
+    Name pattern: [ethereum_types::hash::{ethereum_types::hash::H32}::from_slice]
+    Visibility: public -/
+@[rust_fun "ethereum_types::hash::{ethereum_types::hash::H32}::from_slice"]
+def ethereum_types.hash.H32.from_slice
+  : Slice Std.U8 → Result ethereum_types.hash.H32 :=
+  Libssz.EthTypesModel.from_slice 4#usize
+
+/- Hand-written model: see `Libssz/EthTypesModel.lean`. -/
+/-- [ethereum_types::hash::{ethereum_types::hash::H64}::as_bytes]:
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/fixed-hash-0.8.0/src/hash.rs', lines 128:3-128:34; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ethereum-types-0.15.1/src/hash.rs', lines 33:0-36:1
+    Name pattern: [ethereum_types::hash::{ethereum_types::hash::H64}::as_bytes]
+    Visibility: public -/
+@[rust_fun "ethereum_types::hash::{ethereum_types::hash::H64}::as_bytes"]
+def ethereum_types.hash.H64.as_bytes
+  : ethereum_types.hash.H64 → Result (Slice Std.U8) :=
+  Libssz.EthTypesModel.as_bytes
+
+/- Hand-written model: see `Libssz/EthTypesModel.lean`. -/
+/-- [ethereum_types::hash::{ethereum_types::hash::H64}::from_slice]:
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/fixed-hash-0.8.0/src/hash.rs', lines 191:3-191:40; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ethereum-types-0.15.1/src/hash.rs', lines 33:0-36:1
+    Name pattern: [ethereum_types::hash::{ethereum_types::hash::H64}::from_slice]
+    Visibility: public -/
+@[rust_fun "ethereum_types::hash::{ethereum_types::hash::H64}::from_slice"]
+def ethereum_types.hash.H64.from_slice
+  : Slice Std.U8 → Result ethereum_types.hash.H64 :=
+  Libssz.EthTypesModel.from_slice 8#usize
+
+/- Hand-written model: see `Libssz/EthTypesModel.lean`. -/
+/-- [ethereum_types::hash::{ethereum_types::hash::H264}::as_bytes]:
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/fixed-hash-0.8.0/src/hash.rs', lines 128:3-128:34; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ethereum-types-0.15.1/src/hash.rs', lines 46:0-49:1
+    Name pattern: [ethereum_types::hash::{ethereum_types::hash::H264}::as_bytes]
+    Visibility: public -/
+@[rust_fun "ethereum_types::hash::{ethereum_types::hash::H264}::as_bytes"]
+def ethereum_types.hash.H264.as_bytes
+  : ethereum_types.hash.H264 → Result (Slice Std.U8) :=
+  Libssz.EthTypesModel.as_bytes
+
+/- Hand-written model: see `Libssz/EthTypesModel.lean`. -/
+/-- [ethereum_types::hash::{ethereum_types::hash::H264}::from_slice]:
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/fixed-hash-0.8.0/src/hash.rs', lines 191:3-191:40; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ethereum-types-0.15.1/src/hash.rs', lines 46:0-49:1
+    Name pattern: [ethereum_types::hash::{ethereum_types::hash::H264}::from_slice]
+    Visibility: public -/
+@[rust_fun "ethereum_types::hash::{ethereum_types::hash::H264}::from_slice"]
+def ethereum_types.hash.H264.from_slice
+  : Slice Std.U8 → Result ethereum_types.hash.H264 :=
+  Libssz.EthTypesModel.from_slice 33#usize
+
+/- Hand-written model: see `Libssz/EthTypesModel.lean`. -/
+/-- [ethereum_types::hash::{ethereum_types::hash::H520}::as_bytes]:
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/fixed-hash-0.8.0/src/hash.rs', lines 128:3-128:34; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ethereum-types-0.15.1/src/hash.rs', lines 59:0-62:1
+    Name pattern: [ethereum_types::hash::{ethereum_types::hash::H520}::as_bytes]
+    Visibility: public -/
+@[rust_fun "ethereum_types::hash::{ethereum_types::hash::H520}::as_bytes"]
+def ethereum_types.hash.H520.as_bytes
+  : ethereum_types.hash.H520 → Result (Slice Std.U8) :=
+  Libssz.EthTypesModel.as_bytes
+
+/- Hand-written model: see `Libssz/EthTypesModel.lean`. -/
+/-- [ethereum_types::hash::{ethereum_types::hash::H520}::from_slice]:
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/fixed-hash-0.8.0/src/hash.rs', lines 191:3-191:40; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ethereum-types-0.15.1/src/hash.rs', lines 59:0-62:1
+    Name pattern: [ethereum_types::hash::{ethereum_types::hash::H520}::from_slice]
+    Visibility: public -/
+@[rust_fun "ethereum_types::hash::{ethereum_types::hash::H520}::from_slice"]
+def ethereum_types.hash.H520.from_slice
+  : Slice Std.U8 → Result ethereum_types.hash.H520 :=
+  Libssz.EthTypesModel.from_slice 65#usize
+
+/- Hand-written model: see `Libssz/EthTypesModel.lean`. -/
+/-- [ethereum_types::uint::{ethereum_types::uint::U64}::to_little_endian]:
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/uint-0.10.2/src/uint.rs', lines 766:3-766:55; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ethereum-types-0.15.1/src/uint.rs', lines 19:0-22:1
+    Name pattern: [ethereum_types::uint::{ethereum_types::uint::U64}::to_little_endian]
+    Visibility: public -/
+@[rust_fun
+  "ethereum_types::uint::{ethereum_types::uint::U64}::to_little_endian"]
+def ethereum_types.uint.U64.to_little_endian
+  : ethereum_types.uint.U64 → Result (Array Std.U8 8#usize) :=
+  Libssz.EthTypesModel.to_little_endian 8#usize (by rfl)
+
+/- Hand-written model: see `Libssz/EthTypesModel.lean`. -/
+/-- [ethereum_types::uint::{ethereum_types::uint::U64}::from_little_endian]:
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/uint-0.10.2/src/uint.rs', lines 1271:3-1271:50; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ethereum-types-0.15.1/src/uint.rs', lines 19:0-22:1
+    Name pattern: [ethereum_types::uint::{ethereum_types::uint::U64}::from_little_endian]
+    Visibility: public -/
+@[rust_fun
+  "ethereum_types::uint::{ethereum_types::uint::U64}::from_little_endian"]
+def ethereum_types.uint.U64.from_little_endian
+  : Slice Std.U8 → Result ethereum_types.uint.U64 :=
+  Libssz.EthTypesModel.from_little_endian 1#usize
+
+/- Hand-written model: see `Libssz/EthTypesModel.lean`. -/
+/-- [primitive_types::{primitive_types::U128}::to_little_endian]:
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/uint-0.10.2/src/uint.rs', lines 766:3-766:55; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/primitive-types-0.13.1/src/lib.rs', lines 39:0-43:1
+    Name pattern: [primitive_types::{primitive_types::U128}::to_little_endian]
+    Visibility: public -/
+@[rust_fun "primitive_types::{primitive_types::U128}::to_little_endian"]
+def primitive_types.U128.to_little_endian
+  : primitive_types.U128 → Result (Array Std.U8 16#usize) :=
+  Libssz.EthTypesModel.to_little_endian 16#usize (by rfl)
+
+/- Hand-written model: see `Libssz/EthTypesModel.lean`. -/
+/-- [primitive_types::{primitive_types::U128}::from_little_endian]:
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/uint-0.10.2/src/uint.rs', lines 1271:3-1271:50; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/primitive-types-0.13.1/src/lib.rs', lines 39:0-43:1
+    Name pattern: [primitive_types::{primitive_types::U128}::from_little_endian]
+    Visibility: public -/
+@[rust_fun "primitive_types::{primitive_types::U128}::from_little_endian"]
+def primitive_types.U128.from_little_endian
+  : Slice Std.U8 → Result primitive_types.U128 :=
+  Libssz.EthTypesModel.from_little_endian 2#usize
+
+/- Hand-written model: see `Libssz/EthTypesModel.lean`. -/
+/-- [primitive_types::{primitive_types::U256}::to_little_endian]:
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/uint-0.10.2/src/uint.rs', lines 766:3-766:55; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/primitive-types-0.13.1/src/lib.rs', lines 44:0-48:1
+    Name pattern: [primitive_types::{primitive_types::U256}::to_little_endian]
+    Visibility: public -/
+@[rust_fun "primitive_types::{primitive_types::U256}::to_little_endian"]
+def primitive_types.U256.to_little_endian
+  : primitive_types.U256 → Result (Array Std.U8 32#usize) :=
+  Libssz.EthTypesModel.to_little_endian 32#usize (by rfl)
+
+/- Hand-written model: see `Libssz/EthTypesModel.lean`. -/
+/-- [primitive_types::{primitive_types::U256}::from_little_endian]:
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/uint-0.10.2/src/uint.rs', lines 1271:3-1271:50; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/primitive-types-0.13.1/src/lib.rs', lines 44:0-48:1
+    Name pattern: [primitive_types::{primitive_types::U256}::from_little_endian]
+    Visibility: public -/
+@[rust_fun "primitive_types::{primitive_types::U256}::from_little_endian"]
+def primitive_types.U256.from_little_endian
+  : Slice Std.U8 → Result primitive_types.U256 :=
+  Libssz.EthTypesModel.from_little_endian 4#usize
+
+/- Hand-written model: see `Libssz/EthTypesModel.lean`. -/
+/-- [primitive_types::{primitive_types::U512}::to_little_endian]:
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/uint-0.10.2/src/uint.rs', lines 766:3-766:55; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/primitive-types-0.13.1/src/lib.rs', lines 49:0-53:1
+    Name pattern: [primitive_types::{primitive_types::U512}::to_little_endian]
+    Visibility: public -/
+@[rust_fun "primitive_types::{primitive_types::U512}::to_little_endian"]
+def primitive_types.U512.to_little_endian
+  : primitive_types.U512 → Result (Array Std.U8 64#usize) :=
+  Libssz.EthTypesModel.to_little_endian 64#usize (by rfl)
+
+/- Hand-written model: see `Libssz/EthTypesModel.lean`. -/
+/-- [primitive_types::{primitive_types::U512}::from_little_endian]:
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/uint-0.10.2/src/uint.rs', lines 1271:3-1271:50; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/primitive-types-0.13.1/src/lib.rs', lines 49:0-53:1
+    Name pattern: [primitive_types::{primitive_types::U512}::from_little_endian]
+    Visibility: public -/
+@[rust_fun "primitive_types::{primitive_types::U512}::from_little_endian"]
+def primitive_types.U512.from_little_endian
+  : Slice Std.U8 → Result primitive_types.U512 :=
+  Libssz.EthTypesModel.from_little_endian 8#usize
+
+/- Hand-written model: see `Libssz/EthTypesModel.lean`. -/
+/-- [primitive_types::{primitive_types::H128}::as_bytes]:
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/fixed-hash-0.8.0/src/hash.rs', lines 128:3-128:34; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/primitive-types-0.13.1/src/lib.rs', lines 55:0-59:1
+    Name pattern: [primitive_types::{primitive_types::H128}::as_bytes]
+    Visibility: public -/
+@[rust_fun "primitive_types::{primitive_types::H128}::as_bytes"]
+def primitive_types.H128.as_bytes
+  : primitive_types.H128 → Result (Slice Std.U8) :=
+  Libssz.EthTypesModel.as_bytes
+
+/- Hand-written model: see `Libssz/EthTypesModel.lean`. -/
+/-- [primitive_types::{primitive_types::H128}::from_slice]:
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/fixed-hash-0.8.0/src/hash.rs', lines 191:3-191:40; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/primitive-types-0.13.1/src/lib.rs', lines 55:0-59:1
+    Name pattern: [primitive_types::{primitive_types::H128}::from_slice]
+    Visibility: public -/
+@[rust_fun "primitive_types::{primitive_types::H128}::from_slice"]
+def primitive_types.H128.from_slice
+  : Slice Std.U8 → Result primitive_types.H128 :=
+  Libssz.EthTypesModel.from_slice 16#usize
+
+/- Hand-written model: see `Libssz/EthTypesModel.lean`. -/
+/-- [primitive_types::{primitive_types::H160}::as_bytes]:
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/fixed-hash-0.8.0/src/hash.rs', lines 128:3-128:34; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/primitive-types-0.13.1/src/lib.rs', lines 61:0-65:1
+    Name pattern: [primitive_types::{primitive_types::H160}::as_bytes]
+    Visibility: public -/
+@[rust_fun "primitive_types::{primitive_types::H160}::as_bytes"]
+def primitive_types.H160.as_bytes
+  : primitive_types.H160 → Result (Slice Std.U8) :=
+  Libssz.EthTypesModel.as_bytes
+
+/- Hand-written model: see `Libssz/EthTypesModel.lean`. -/
+/-- [primitive_types::{primitive_types::H160}::from_slice]:
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/fixed-hash-0.8.0/src/hash.rs', lines 191:3-191:40; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/primitive-types-0.13.1/src/lib.rs', lines 61:0-65:1
+    Name pattern: [primitive_types::{primitive_types::H160}::from_slice]
+    Visibility: public -/
+@[rust_fun "primitive_types::{primitive_types::H160}::from_slice"]
+def primitive_types.H160.from_slice
+  : Slice Std.U8 → Result primitive_types.H160 :=
+  Libssz.EthTypesModel.from_slice 20#usize
+
+/- Hand-written model: see `Libssz/EthTypesModel.lean`. -/
+/-- [primitive_types::{primitive_types::H256}::as_bytes]:
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/fixed-hash-0.8.0/src/hash.rs', lines 128:3-128:34; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/primitive-types-0.13.1/src/lib.rs', lines 66:0-70:1
+    Name pattern: [primitive_types::{primitive_types::H256}::as_bytes]
+    Visibility: public -/
+@[rust_fun "primitive_types::{primitive_types::H256}::as_bytes"]
+def primitive_types.H256.as_bytes
+  : primitive_types.H256 → Result (Slice Std.U8) :=
+  Libssz.EthTypesModel.as_bytes
+
+/- Hand-written model: see `Libssz/EthTypesModel.lean`. -/
+/-- [primitive_types::{primitive_types::H256}::from_slice]:
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/fixed-hash-0.8.0/src/hash.rs', lines 191:3-191:40; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/primitive-types-0.13.1/src/lib.rs', lines 66:0-70:1
+    Name pattern: [primitive_types::{primitive_types::H256}::from_slice]
+    Visibility: public -/
+@[rust_fun "primitive_types::{primitive_types::H256}::from_slice"]
+def primitive_types.H256.from_slice
+  : Slice Std.U8 → Result primitive_types.H256 :=
+  Libssz.EthTypesModel.from_slice 32#usize
+
+/- Hand-written model: see `Libssz/EthTypesModel.lean`. -/
+/-- [primitive_types::{primitive_types::H512}::as_bytes]:
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/fixed-hash-0.8.0/src/hash.rs', lines 128:3-128:34; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/primitive-types-0.13.1/src/lib.rs', lines 76:0-80:1
+    Name pattern: [primitive_types::{primitive_types::H512}::as_bytes]
+    Visibility: public -/
+@[rust_fun "primitive_types::{primitive_types::H512}::as_bytes"]
+def primitive_types.H512.as_bytes
+  : primitive_types.H512 → Result (Slice Std.U8) :=
+  Libssz.EthTypesModel.as_bytes
+
+/- Hand-written model: see `Libssz/EthTypesModel.lean`. -/
+/-- [primitive_types::{primitive_types::H512}::from_slice]:
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/fixed-hash-0.8.0/src/hash.rs', lines 191:3-191:40; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/primitive-types-0.13.1/src/lib.rs', lines 76:0-80:1
+    Name pattern: [primitive_types::{primitive_types::H512}::from_slice]
+    Visibility: public -/
+@[rust_fun "primitive_types::{primitive_types::H512}::from_slice"]
+def primitive_types.H512.from_slice
+  : Slice Std.U8 → Result primitive_types.H512 :=
+  Libssz.EthTypesModel.from_slice 64#usize
 

@@ -3697,6 +3697,1712 @@ def error.DecodeError.Insts.CoreErrorError : core.error.Error error.DecodeError
   fmtDisplayInst := error.DecodeError.Insts.CoreFmtDisplay
 }
 
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for ethereum_types::hash::H32}::ssz_write_fixed]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 36:4-38:5
+    Visibility: public -/
+def ethereum_types.hash.H32.Insts.LibsszEncodeSszEncode.ssz_write_fixed
+  (self : ethereum_types.hash.H32) (out : Slice Std.U8) :
+  Result (Slice Std.U8)
+  := do
+  let s ← ethereum_types.hash.H32.as_bytes self
+  core.slice.Slice.copy_from_slice core.marker.CopyU8 out s
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for ethereum_types::hash::H32}::ssz_has_write_fixed]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 31:4-33:5
+    Visibility: public -/
+def ethereum_types.hash.H32.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed
+  : Result Bool := do
+  ok true
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for ethereum_types::hash::H32}::ssz_append]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 27:4-29:5
+    Visibility: public -/
+def ethereum_types.hash.H32.Insts.LibsszEncodeSszEncode.ssz_append
+  (self : ethereum_types.hash.H32) (buf : alloc.vec.Vec Std.U8) :
+  Result (alloc.vec.Vec Std.U8)
+  := do
+  let s ← ethereum_types.hash.H32.as_bytes self
+  alloc.vec.Vec.extend_from_slice core.clone.CloneU8 buf s
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for ethereum_types::hash::H32}::encoded_len]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 23:4-25:5
+    Visibility: public -/
+def ethereum_types.hash.H32.Insts.LibsszEncodeSszEncode.encoded_len
+  (self : ethereum_types.hash.H32) : Result Std.Usize := do
+  ok 4#usize
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for ethereum_types::hash::H32}::fixed_size]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 19:4-21:5
+    Visibility: public -/
+def ethereum_types.hash.H32.Insts.LibsszEncodeSszEncode.fixed_size
+  : Result Std.Usize := do
+  ok 4#usize
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for ethereum_types::hash::H32}::is_fixed_size]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 15:4-17:5
+    Visibility: public -/
+def ethereum_types.hash.H32.Insts.LibsszEncodeSszEncode.is_fixed_size
+  : Result Bool := do
+  ok true
+
+/-- The implementation below, where each field that refers to it fails: the defaults
+with a loop read the other fields from it (see `scripts/resolve_loop_defaults.py`). -/
+@[reducible]
+def ethereum_types.hash.H32.Insts.LibsszEncodeSszEncode.pre : encode.SszEncode
+  ethereum_types.hash.H32 := {
+  is_fixed_size :=
+    ethereum_types.hash.H32.Insts.LibsszEncodeSszEncode.is_fixed_size
+  fixed_size := ethereum_types.hash.H32.Insts.LibsszEncodeSszEncode.fixed_size
+  encoded_len :=
+    ethereum_types.hash.H32.Insts.LibsszEncodeSszEncode.encoded_len
+  ssz_append := ethereum_types.hash.H32.Insts.LibsszEncodeSszEncode.ssz_append
+  to_ssz := fun _ => fail .panic
+  ssz_append_fixed_slice := fun _ _ => fail .panic
+  ssz_has_write_fixed :=
+    ethereum_types.hash.H32.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed
+  ssz_write_fixed :=
+    ethereum_types.hash.H32.Insts.LibsszEncodeSszEncode.ssz_write_fixed
+  ssz_fixed_slice_to_vec := fun _ => fail .panic
+}
+
+/-- Trait implementation: [libssz::ethereum_types::{impl libssz::encode::SszEncode for ethereum_types::hash::H32}]
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 13:0-39:1 -/
+@[reducible]
+impl_def ethereum_types.hash.H32.Insts.LibsszEncodeSszEncode : encode.SszEncode
+  ethereum_types.hash.H32 := {
+  is_fixed_size :=
+    ethereum_types.hash.H32.Insts.LibsszEncodeSszEncode.is_fixed_size
+  fixed_size := ethereum_types.hash.H32.Insts.LibsszEncodeSszEncode.fixed_size
+  encoded_len :=
+    ethereum_types.hash.H32.Insts.LibsszEncodeSszEncode.encoded_len
+  ssz_append := ethereum_types.hash.H32.Insts.LibsszEncodeSszEncode.ssz_append
+  to_ssz := encode.SszEncode.to_ssz.default
+    ethereum_types.hash.H32.Insts.LibsszEncodeSszEncode
+  ssz_append_fixed_slice := encode.SszEncode.ssz_append_fixed_slice.default
+    ethereum_types.hash.H32.Insts.LibsszEncodeSszEncode.pre
+  ssz_has_write_fixed :=
+    ethereum_types.hash.H32.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed
+  ssz_write_fixed :=
+    ethereum_types.hash.H32.Insts.LibsszEncodeSszEncode.ssz_write_fixed
+  ssz_fixed_slice_to_vec := encode.SszEncode.ssz_fixed_slice_to_vec.default
+    ethereum_types.hash.H32.Insts.LibsszEncodeSszEncode
+}
+
+/-- [libssz::ethereum_types::{impl libssz::decode::SszDecode for ethereum_types::hash::H32}::from_ssz_bytes]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 50:4-58:5
+    Visibility: public -/
+def ethereum_types.hash.H32.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  (bytes : Slice Std.U8) :
+  Result (core.result.Result ethereum_types.hash.H32 error.DecodeError)
+  := do
+  let i := Slice.len bytes
+  if i != 4#usize
+  then
+    let i1 := Slice.len bytes
+    ok (core.result.Result.Err (error.DecodeError.InvalidFixedLength 4#usize
+      i1))
+  else
+    let h ← ethereum_types.hash.H32.from_slice bytes
+    ok (core.result.Result.Ok h)
+
+/-- [libssz::ethereum_types::{impl libssz::decode::SszDecode for ethereum_types::hash::H32}::fixed_size]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 47:4-49:5
+    Visibility: public -/
+def ethereum_types.hash.H32.Insts.LibsszDecodeSszDecode.fixed_size
+  : Result Std.Usize := do
+  ok 4#usize
+
+/-- [libssz::ethereum_types::{impl libssz::decode::SszDecode for ethereum_types::hash::H32}::is_fixed_size]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 43:4-45:5
+    Visibility: public -/
+def ethereum_types.hash.H32.Insts.LibsszDecodeSszDecode.is_fixed_size
+  : Result Bool := do
+  ok true
+
+/-- The implementation below, where each field that refers to it fails: the defaults
+with a loop read the other fields from it (see `scripts/resolve_loop_defaults.py`). -/
+@[reducible]
+def ethereum_types.hash.H32.Insts.LibsszDecodeSszDecode.pre : decode.SszDecode
+  ethereum_types.hash.H32 := {
+  is_fixed_size :=
+    ethereum_types.hash.H32.Insts.LibsszDecodeSszDecode.is_fixed_size
+  fixed_size := ethereum_types.hash.H32.Insts.LibsszDecodeSszDecode.fixed_size
+  from_ssz_bytes :=
+    ethereum_types.hash.H32.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  ssz_decode_fixed_vec := fun _ => fail .panic
+}
+
+/-- Trait implementation: [libssz::ethereum_types::{impl libssz::decode::SszDecode for ethereum_types::hash::H32}]
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 41:0-59:1 -/
+@[reducible]
+impl_def ethereum_types.hash.H32.Insts.LibsszDecodeSszDecode : decode.SszDecode
+  ethereum_types.hash.H32 := {
+  is_fixed_size :=
+    ethereum_types.hash.H32.Insts.LibsszDecodeSszDecode.is_fixed_size
+  fixed_size := ethereum_types.hash.H32.Insts.LibsszDecodeSszDecode.fixed_size
+  from_ssz_bytes :=
+    ethereum_types.hash.H32.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  ssz_decode_fixed_vec := decode.SszDecode.ssz_decode_fixed_vec.default
+    ethereum_types.hash.H32.Insts.LibsszDecodeSszDecode.pre
+}
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for ethereum_types::hash::H64}::ssz_write_fixed]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 84:4-86:5
+    Visibility: public -/
+def ethereum_types.hash.H64.Insts.LibsszEncodeSszEncode.ssz_write_fixed
+  (self : ethereum_types.hash.H64) (out : Slice Std.U8) :
+  Result (Slice Std.U8)
+  := do
+  let s ← ethereum_types.hash.H64.as_bytes self
+  core.slice.Slice.copy_from_slice core.marker.CopyU8 out s
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for ethereum_types::hash::H64}::ssz_has_write_fixed]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 79:4-81:5
+    Visibility: public -/
+def ethereum_types.hash.H64.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed
+  : Result Bool := do
+  ok true
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for ethereum_types::hash::H64}::ssz_append]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 75:4-77:5
+    Visibility: public -/
+def ethereum_types.hash.H64.Insts.LibsszEncodeSszEncode.ssz_append
+  (self : ethereum_types.hash.H64) (buf : alloc.vec.Vec Std.U8) :
+  Result (alloc.vec.Vec Std.U8)
+  := do
+  let s ← ethereum_types.hash.H64.as_bytes self
+  alloc.vec.Vec.extend_from_slice core.clone.CloneU8 buf s
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for ethereum_types::hash::H64}::encoded_len]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 71:4-73:5
+    Visibility: public -/
+def ethereum_types.hash.H64.Insts.LibsszEncodeSszEncode.encoded_len
+  (self : ethereum_types.hash.H64) : Result Std.Usize := do
+  ok 8#usize
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for ethereum_types::hash::H64}::fixed_size]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 67:4-69:5
+    Visibility: public -/
+def ethereum_types.hash.H64.Insts.LibsszEncodeSszEncode.fixed_size
+  : Result Std.Usize := do
+  ok 8#usize
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for ethereum_types::hash::H64}::is_fixed_size]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 63:4-65:5
+    Visibility: public -/
+def ethereum_types.hash.H64.Insts.LibsszEncodeSszEncode.is_fixed_size
+  : Result Bool := do
+  ok true
+
+/-- The implementation below, where each field that refers to it fails: the defaults
+with a loop read the other fields from it (see `scripts/resolve_loop_defaults.py`). -/
+@[reducible]
+def ethereum_types.hash.H64.Insts.LibsszEncodeSszEncode.pre : encode.SszEncode
+  ethereum_types.hash.H64 := {
+  is_fixed_size :=
+    ethereum_types.hash.H64.Insts.LibsszEncodeSszEncode.is_fixed_size
+  fixed_size := ethereum_types.hash.H64.Insts.LibsszEncodeSszEncode.fixed_size
+  encoded_len :=
+    ethereum_types.hash.H64.Insts.LibsszEncodeSszEncode.encoded_len
+  ssz_append := ethereum_types.hash.H64.Insts.LibsszEncodeSszEncode.ssz_append
+  to_ssz := fun _ => fail .panic
+  ssz_append_fixed_slice := fun _ _ => fail .panic
+  ssz_has_write_fixed :=
+    ethereum_types.hash.H64.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed
+  ssz_write_fixed :=
+    ethereum_types.hash.H64.Insts.LibsszEncodeSszEncode.ssz_write_fixed
+  ssz_fixed_slice_to_vec := fun _ => fail .panic
+}
+
+/-- Trait implementation: [libssz::ethereum_types::{impl libssz::encode::SszEncode for ethereum_types::hash::H64}]
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 61:0-87:1 -/
+@[reducible]
+impl_def ethereum_types.hash.H64.Insts.LibsszEncodeSszEncode : encode.SszEncode
+  ethereum_types.hash.H64 := {
+  is_fixed_size :=
+    ethereum_types.hash.H64.Insts.LibsszEncodeSszEncode.is_fixed_size
+  fixed_size := ethereum_types.hash.H64.Insts.LibsszEncodeSszEncode.fixed_size
+  encoded_len :=
+    ethereum_types.hash.H64.Insts.LibsszEncodeSszEncode.encoded_len
+  ssz_append := ethereum_types.hash.H64.Insts.LibsszEncodeSszEncode.ssz_append
+  to_ssz := encode.SszEncode.to_ssz.default
+    ethereum_types.hash.H64.Insts.LibsszEncodeSszEncode
+  ssz_append_fixed_slice := encode.SszEncode.ssz_append_fixed_slice.default
+    ethereum_types.hash.H64.Insts.LibsszEncodeSszEncode.pre
+  ssz_has_write_fixed :=
+    ethereum_types.hash.H64.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed
+  ssz_write_fixed :=
+    ethereum_types.hash.H64.Insts.LibsszEncodeSszEncode.ssz_write_fixed
+  ssz_fixed_slice_to_vec := encode.SszEncode.ssz_fixed_slice_to_vec.default
+    ethereum_types.hash.H64.Insts.LibsszEncodeSszEncode
+}
+
+/-- [libssz::ethereum_types::{impl libssz::decode::SszDecode for ethereum_types::hash::H64}::from_ssz_bytes]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 98:4-106:5
+    Visibility: public -/
+def ethereum_types.hash.H64.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  (bytes : Slice Std.U8) :
+  Result (core.result.Result ethereum_types.hash.H64 error.DecodeError)
+  := do
+  let i := Slice.len bytes
+  if i != 8#usize
+  then
+    let i1 := Slice.len bytes
+    ok (core.result.Result.Err (error.DecodeError.InvalidFixedLength 8#usize
+      i1))
+  else
+    let h ← ethereum_types.hash.H64.from_slice bytes
+    ok (core.result.Result.Ok h)
+
+/-- [libssz::ethereum_types::{impl libssz::decode::SszDecode for ethereum_types::hash::H64}::fixed_size]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 95:4-97:5
+    Visibility: public -/
+def ethereum_types.hash.H64.Insts.LibsszDecodeSszDecode.fixed_size
+  : Result Std.Usize := do
+  ok 8#usize
+
+/-- [libssz::ethereum_types::{impl libssz::decode::SszDecode for ethereum_types::hash::H64}::is_fixed_size]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 91:4-93:5
+    Visibility: public -/
+def ethereum_types.hash.H64.Insts.LibsszDecodeSszDecode.is_fixed_size
+  : Result Bool := do
+  ok true
+
+/-- The implementation below, where each field that refers to it fails: the defaults
+with a loop read the other fields from it (see `scripts/resolve_loop_defaults.py`). -/
+@[reducible]
+def ethereum_types.hash.H64.Insts.LibsszDecodeSszDecode.pre : decode.SszDecode
+  ethereum_types.hash.H64 := {
+  is_fixed_size :=
+    ethereum_types.hash.H64.Insts.LibsszDecodeSszDecode.is_fixed_size
+  fixed_size := ethereum_types.hash.H64.Insts.LibsszDecodeSszDecode.fixed_size
+  from_ssz_bytes :=
+    ethereum_types.hash.H64.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  ssz_decode_fixed_vec := fun _ => fail .panic
+}
+
+/-- Trait implementation: [libssz::ethereum_types::{impl libssz::decode::SszDecode for ethereum_types::hash::H64}]
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 89:0-107:1 -/
+@[reducible]
+impl_def ethereum_types.hash.H64.Insts.LibsszDecodeSszDecode : decode.SszDecode
+  ethereum_types.hash.H64 := {
+  is_fixed_size :=
+    ethereum_types.hash.H64.Insts.LibsszDecodeSszDecode.is_fixed_size
+  fixed_size := ethereum_types.hash.H64.Insts.LibsszDecodeSszDecode.fixed_size
+  from_ssz_bytes :=
+    ethereum_types.hash.H64.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  ssz_decode_fixed_vec := decode.SszDecode.ssz_decode_fixed_vec.default
+    ethereum_types.hash.H64.Insts.LibsszDecodeSszDecode.pre
+}
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for primitive_types::H128}::ssz_write_fixed]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 132:4-134:5
+    Visibility: public -/
+def primitive_types.H128.Insts.LibsszEncodeSszEncode.ssz_write_fixed
+  (self : primitive_types.H128) (out : Slice Std.U8) :
+  Result (Slice Std.U8)
+  := do
+  let s ← primitive_types.H128.as_bytes self
+  core.slice.Slice.copy_from_slice core.marker.CopyU8 out s
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for primitive_types::H128}::ssz_has_write_fixed]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 127:4-129:5
+    Visibility: public -/
+def primitive_types.H128.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed
+  : Result Bool := do
+  ok true
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for primitive_types::H128}::ssz_append]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 123:4-125:5
+    Visibility: public -/
+def primitive_types.H128.Insts.LibsszEncodeSszEncode.ssz_append
+  (self : primitive_types.H128) (buf : alloc.vec.Vec Std.U8) :
+  Result (alloc.vec.Vec Std.U8)
+  := do
+  let s ← primitive_types.H128.as_bytes self
+  alloc.vec.Vec.extend_from_slice core.clone.CloneU8 buf s
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for primitive_types::H128}::encoded_len]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 119:4-121:5
+    Visibility: public -/
+def primitive_types.H128.Insts.LibsszEncodeSszEncode.encoded_len
+  (self : primitive_types.H128) : Result Std.Usize := do
+  ok 16#usize
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for primitive_types::H128}::fixed_size]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 115:4-117:5
+    Visibility: public -/
+def primitive_types.H128.Insts.LibsszEncodeSszEncode.fixed_size
+  : Result Std.Usize := do
+  ok 16#usize
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for primitive_types::H128}::is_fixed_size]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 111:4-113:5
+    Visibility: public -/
+def primitive_types.H128.Insts.LibsszEncodeSszEncode.is_fixed_size
+  : Result Bool := do
+  ok true
+
+/-- The implementation below, where each field that refers to it fails: the defaults
+with a loop read the other fields from it (see `scripts/resolve_loop_defaults.py`). -/
+@[reducible]
+def primitive_types.H128.Insts.LibsszEncodeSszEncode.pre : encode.SszEncode
+  primitive_types.H128 := {
+  is_fixed_size :=
+    primitive_types.H128.Insts.LibsszEncodeSszEncode.is_fixed_size
+  fixed_size := primitive_types.H128.Insts.LibsszEncodeSszEncode.fixed_size
+  encoded_len := primitive_types.H128.Insts.LibsszEncodeSszEncode.encoded_len
+  ssz_append := primitive_types.H128.Insts.LibsszEncodeSszEncode.ssz_append
+  to_ssz := fun _ => fail .panic
+  ssz_append_fixed_slice := fun _ _ => fail .panic
+  ssz_has_write_fixed :=
+    primitive_types.H128.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed
+  ssz_write_fixed :=
+    primitive_types.H128.Insts.LibsszEncodeSszEncode.ssz_write_fixed
+  ssz_fixed_slice_to_vec := fun _ => fail .panic
+}
+
+/-- Trait implementation: [libssz::ethereum_types::{impl libssz::encode::SszEncode for primitive_types::H128}]
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 109:0-135:1 -/
+@[reducible]
+impl_def primitive_types.H128.Insts.LibsszEncodeSszEncode : encode.SszEncode
+  primitive_types.H128 := {
+  is_fixed_size :=
+    primitive_types.H128.Insts.LibsszEncodeSszEncode.is_fixed_size
+  fixed_size := primitive_types.H128.Insts.LibsszEncodeSszEncode.fixed_size
+  encoded_len := primitive_types.H128.Insts.LibsszEncodeSszEncode.encoded_len
+  ssz_append := primitive_types.H128.Insts.LibsszEncodeSszEncode.ssz_append
+  to_ssz := encode.SszEncode.to_ssz.default
+    primitive_types.H128.Insts.LibsszEncodeSszEncode
+  ssz_append_fixed_slice := encode.SszEncode.ssz_append_fixed_slice.default
+    primitive_types.H128.Insts.LibsszEncodeSszEncode.pre
+  ssz_has_write_fixed :=
+    primitive_types.H128.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed
+  ssz_write_fixed :=
+    primitive_types.H128.Insts.LibsszEncodeSszEncode.ssz_write_fixed
+  ssz_fixed_slice_to_vec := encode.SszEncode.ssz_fixed_slice_to_vec.default
+    primitive_types.H128.Insts.LibsszEncodeSszEncode
+}
+
+/-- [libssz::ethereum_types::{impl libssz::decode::SszDecode for primitive_types::H128}::from_ssz_bytes]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 146:4-154:5
+    Visibility: public -/
+def primitive_types.H128.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  (bytes : Slice Std.U8) :
+  Result (core.result.Result primitive_types.H128 error.DecodeError)
+  := do
+  let i := Slice.len bytes
+  if i != 16#usize
+  then
+    let i1 := Slice.len bytes
+    ok (core.result.Result.Err (error.DecodeError.InvalidFixedLength 16#usize
+      i1))
+  else
+    let h ← primitive_types.H128.from_slice bytes
+    ok (core.result.Result.Ok h)
+
+/-- [libssz::ethereum_types::{impl libssz::decode::SszDecode for primitive_types::H128}::fixed_size]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 143:4-145:5
+    Visibility: public -/
+def primitive_types.H128.Insts.LibsszDecodeSszDecode.fixed_size
+  : Result Std.Usize := do
+  ok 16#usize
+
+/-- [libssz::ethereum_types::{impl libssz::decode::SszDecode for primitive_types::H128}::is_fixed_size]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 139:4-141:5
+    Visibility: public -/
+def primitive_types.H128.Insts.LibsszDecodeSszDecode.is_fixed_size
+  : Result Bool := do
+  ok true
+
+/-- The implementation below, where each field that refers to it fails: the defaults
+with a loop read the other fields from it (see `scripts/resolve_loop_defaults.py`). -/
+@[reducible]
+def primitive_types.H128.Insts.LibsszDecodeSszDecode.pre : decode.SszDecode
+  primitive_types.H128 := {
+  is_fixed_size :=
+    primitive_types.H128.Insts.LibsszDecodeSszDecode.is_fixed_size
+  fixed_size := primitive_types.H128.Insts.LibsszDecodeSszDecode.fixed_size
+  from_ssz_bytes :=
+    primitive_types.H128.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  ssz_decode_fixed_vec := fun _ => fail .panic
+}
+
+/-- Trait implementation: [libssz::ethereum_types::{impl libssz::decode::SszDecode for primitive_types::H128}]
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 137:0-155:1 -/
+@[reducible]
+impl_def primitive_types.H128.Insts.LibsszDecodeSszDecode : decode.SszDecode
+  primitive_types.H128 := {
+  is_fixed_size :=
+    primitive_types.H128.Insts.LibsszDecodeSszDecode.is_fixed_size
+  fixed_size := primitive_types.H128.Insts.LibsszDecodeSszDecode.fixed_size
+  from_ssz_bytes :=
+    primitive_types.H128.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  ssz_decode_fixed_vec := decode.SszDecode.ssz_decode_fixed_vec.default
+    primitive_types.H128.Insts.LibsszDecodeSszDecode.pre
+}
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for primitive_types::H160}::ssz_write_fixed]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 180:4-182:5
+    Visibility: public -/
+def primitive_types.H160.Insts.LibsszEncodeSszEncode.ssz_write_fixed
+  (self : primitive_types.H160) (out : Slice Std.U8) :
+  Result (Slice Std.U8)
+  := do
+  let s ← primitive_types.H160.as_bytes self
+  core.slice.Slice.copy_from_slice core.marker.CopyU8 out s
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for primitive_types::H160}::ssz_has_write_fixed]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 175:4-177:5
+    Visibility: public -/
+def primitive_types.H160.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed
+  : Result Bool := do
+  ok true
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for primitive_types::H160}::ssz_append]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 171:4-173:5
+    Visibility: public -/
+def primitive_types.H160.Insts.LibsszEncodeSszEncode.ssz_append
+  (self : primitive_types.H160) (buf : alloc.vec.Vec Std.U8) :
+  Result (alloc.vec.Vec Std.U8)
+  := do
+  let s ← primitive_types.H160.as_bytes self
+  alloc.vec.Vec.extend_from_slice core.clone.CloneU8 buf s
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for primitive_types::H160}::encoded_len]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 167:4-169:5
+    Visibility: public -/
+def primitive_types.H160.Insts.LibsszEncodeSszEncode.encoded_len
+  (self : primitive_types.H160) : Result Std.Usize := do
+  ok 20#usize
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for primitive_types::H160}::fixed_size]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 163:4-165:5
+    Visibility: public -/
+def primitive_types.H160.Insts.LibsszEncodeSszEncode.fixed_size
+  : Result Std.Usize := do
+  ok 20#usize
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for primitive_types::H160}::is_fixed_size]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 159:4-161:5
+    Visibility: public -/
+def primitive_types.H160.Insts.LibsszEncodeSszEncode.is_fixed_size
+  : Result Bool := do
+  ok true
+
+/-- The implementation below, where each field that refers to it fails: the defaults
+with a loop read the other fields from it (see `scripts/resolve_loop_defaults.py`). -/
+@[reducible]
+def primitive_types.H160.Insts.LibsszEncodeSszEncode.pre : encode.SszEncode
+  primitive_types.H160 := {
+  is_fixed_size :=
+    primitive_types.H160.Insts.LibsszEncodeSszEncode.is_fixed_size
+  fixed_size := primitive_types.H160.Insts.LibsszEncodeSszEncode.fixed_size
+  encoded_len := primitive_types.H160.Insts.LibsszEncodeSszEncode.encoded_len
+  ssz_append := primitive_types.H160.Insts.LibsszEncodeSszEncode.ssz_append
+  to_ssz := fun _ => fail .panic
+  ssz_append_fixed_slice := fun _ _ => fail .panic
+  ssz_has_write_fixed :=
+    primitive_types.H160.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed
+  ssz_write_fixed :=
+    primitive_types.H160.Insts.LibsszEncodeSszEncode.ssz_write_fixed
+  ssz_fixed_slice_to_vec := fun _ => fail .panic
+}
+
+/-- Trait implementation: [libssz::ethereum_types::{impl libssz::encode::SszEncode for primitive_types::H160}]
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 157:0-183:1 -/
+@[reducible]
+impl_def primitive_types.H160.Insts.LibsszEncodeSszEncode : encode.SszEncode
+  primitive_types.H160 := {
+  is_fixed_size :=
+    primitive_types.H160.Insts.LibsszEncodeSszEncode.is_fixed_size
+  fixed_size := primitive_types.H160.Insts.LibsszEncodeSszEncode.fixed_size
+  encoded_len := primitive_types.H160.Insts.LibsszEncodeSszEncode.encoded_len
+  ssz_append := primitive_types.H160.Insts.LibsszEncodeSszEncode.ssz_append
+  to_ssz := encode.SszEncode.to_ssz.default
+    primitive_types.H160.Insts.LibsszEncodeSszEncode
+  ssz_append_fixed_slice := encode.SszEncode.ssz_append_fixed_slice.default
+    primitive_types.H160.Insts.LibsszEncodeSszEncode.pre
+  ssz_has_write_fixed :=
+    primitive_types.H160.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed
+  ssz_write_fixed :=
+    primitive_types.H160.Insts.LibsszEncodeSszEncode.ssz_write_fixed
+  ssz_fixed_slice_to_vec := encode.SszEncode.ssz_fixed_slice_to_vec.default
+    primitive_types.H160.Insts.LibsszEncodeSszEncode
+}
+
+/-- [libssz::ethereum_types::{impl libssz::decode::SszDecode for primitive_types::H160}::from_ssz_bytes]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 194:4-202:5
+    Visibility: public -/
+def primitive_types.H160.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  (bytes : Slice Std.U8) :
+  Result (core.result.Result primitive_types.H160 error.DecodeError)
+  := do
+  let i := Slice.len bytes
+  if i != 20#usize
+  then
+    let i1 := Slice.len bytes
+    ok (core.result.Result.Err (error.DecodeError.InvalidFixedLength 20#usize
+      i1))
+  else
+    let h ← primitive_types.H160.from_slice bytes
+    ok (core.result.Result.Ok h)
+
+/-- [libssz::ethereum_types::{impl libssz::decode::SszDecode for primitive_types::H160}::fixed_size]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 191:4-193:5
+    Visibility: public -/
+def primitive_types.H160.Insts.LibsszDecodeSszDecode.fixed_size
+  : Result Std.Usize := do
+  ok 20#usize
+
+/-- [libssz::ethereum_types::{impl libssz::decode::SszDecode for primitive_types::H160}::is_fixed_size]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 187:4-189:5
+    Visibility: public -/
+def primitive_types.H160.Insts.LibsszDecodeSszDecode.is_fixed_size
+  : Result Bool := do
+  ok true
+
+/-- The implementation below, where each field that refers to it fails: the defaults
+with a loop read the other fields from it (see `scripts/resolve_loop_defaults.py`). -/
+@[reducible]
+def primitive_types.H160.Insts.LibsszDecodeSszDecode.pre : decode.SszDecode
+  primitive_types.H160 := {
+  is_fixed_size :=
+    primitive_types.H160.Insts.LibsszDecodeSszDecode.is_fixed_size
+  fixed_size := primitive_types.H160.Insts.LibsszDecodeSszDecode.fixed_size
+  from_ssz_bytes :=
+    primitive_types.H160.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  ssz_decode_fixed_vec := fun _ => fail .panic
+}
+
+/-- Trait implementation: [libssz::ethereum_types::{impl libssz::decode::SszDecode for primitive_types::H160}]
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 185:0-203:1 -/
+@[reducible]
+impl_def primitive_types.H160.Insts.LibsszDecodeSszDecode : decode.SszDecode
+  primitive_types.H160 := {
+  is_fixed_size :=
+    primitive_types.H160.Insts.LibsszDecodeSszDecode.is_fixed_size
+  fixed_size := primitive_types.H160.Insts.LibsszDecodeSszDecode.fixed_size
+  from_ssz_bytes :=
+    primitive_types.H160.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  ssz_decode_fixed_vec := decode.SszDecode.ssz_decode_fixed_vec.default
+    primitive_types.H160.Insts.LibsszDecodeSszDecode.pre
+}
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for primitive_types::H256}::ssz_write_fixed]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 228:4-230:5
+    Visibility: public -/
+def primitive_types.H256.Insts.LibsszEncodeSszEncode.ssz_write_fixed
+  (self : primitive_types.H256) (out : Slice Std.U8) :
+  Result (Slice Std.U8)
+  := do
+  let s ← primitive_types.H256.as_bytes self
+  core.slice.Slice.copy_from_slice core.marker.CopyU8 out s
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for primitive_types::H256}::ssz_has_write_fixed]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 223:4-225:5
+    Visibility: public -/
+def primitive_types.H256.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed
+  : Result Bool := do
+  ok true
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for primitive_types::H256}::ssz_append]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 219:4-221:5
+    Visibility: public -/
+def primitive_types.H256.Insts.LibsszEncodeSszEncode.ssz_append
+  (self : primitive_types.H256) (buf : alloc.vec.Vec Std.U8) :
+  Result (alloc.vec.Vec Std.U8)
+  := do
+  let s ← primitive_types.H256.as_bytes self
+  alloc.vec.Vec.extend_from_slice core.clone.CloneU8 buf s
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for primitive_types::H256}::encoded_len]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 215:4-217:5
+    Visibility: public -/
+def primitive_types.H256.Insts.LibsszEncodeSszEncode.encoded_len
+  (self : primitive_types.H256) : Result Std.Usize := do
+  ok 32#usize
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for primitive_types::H256}::fixed_size]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 211:4-213:5
+    Visibility: public -/
+def primitive_types.H256.Insts.LibsszEncodeSszEncode.fixed_size
+  : Result Std.Usize := do
+  ok 32#usize
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for primitive_types::H256}::is_fixed_size]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 207:4-209:5
+    Visibility: public -/
+def primitive_types.H256.Insts.LibsszEncodeSszEncode.is_fixed_size
+  : Result Bool := do
+  ok true
+
+/-- The implementation below, where each field that refers to it fails: the defaults
+with a loop read the other fields from it (see `scripts/resolve_loop_defaults.py`). -/
+@[reducible]
+def primitive_types.H256.Insts.LibsszEncodeSszEncode.pre : encode.SszEncode
+  primitive_types.H256 := {
+  is_fixed_size :=
+    primitive_types.H256.Insts.LibsszEncodeSszEncode.is_fixed_size
+  fixed_size := primitive_types.H256.Insts.LibsszEncodeSszEncode.fixed_size
+  encoded_len := primitive_types.H256.Insts.LibsszEncodeSszEncode.encoded_len
+  ssz_append := primitive_types.H256.Insts.LibsszEncodeSszEncode.ssz_append
+  to_ssz := fun _ => fail .panic
+  ssz_append_fixed_slice := fun _ _ => fail .panic
+  ssz_has_write_fixed :=
+    primitive_types.H256.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed
+  ssz_write_fixed :=
+    primitive_types.H256.Insts.LibsszEncodeSszEncode.ssz_write_fixed
+  ssz_fixed_slice_to_vec := fun _ => fail .panic
+}
+
+/-- Trait implementation: [libssz::ethereum_types::{impl libssz::encode::SszEncode for primitive_types::H256}]
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 205:0-231:1 -/
+@[reducible]
+impl_def primitive_types.H256.Insts.LibsszEncodeSszEncode : encode.SszEncode
+  primitive_types.H256 := {
+  is_fixed_size :=
+    primitive_types.H256.Insts.LibsszEncodeSszEncode.is_fixed_size
+  fixed_size := primitive_types.H256.Insts.LibsszEncodeSszEncode.fixed_size
+  encoded_len := primitive_types.H256.Insts.LibsszEncodeSszEncode.encoded_len
+  ssz_append := primitive_types.H256.Insts.LibsszEncodeSszEncode.ssz_append
+  to_ssz := encode.SszEncode.to_ssz.default
+    primitive_types.H256.Insts.LibsszEncodeSszEncode
+  ssz_append_fixed_slice := encode.SszEncode.ssz_append_fixed_slice.default
+    primitive_types.H256.Insts.LibsszEncodeSszEncode.pre
+  ssz_has_write_fixed :=
+    primitive_types.H256.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed
+  ssz_write_fixed :=
+    primitive_types.H256.Insts.LibsszEncodeSszEncode.ssz_write_fixed
+  ssz_fixed_slice_to_vec := encode.SszEncode.ssz_fixed_slice_to_vec.default
+    primitive_types.H256.Insts.LibsszEncodeSszEncode
+}
+
+/-- [libssz::ethereum_types::{impl libssz::decode::SszDecode for primitive_types::H256}::from_ssz_bytes]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 242:4-250:5
+    Visibility: public -/
+def primitive_types.H256.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  (bytes : Slice Std.U8) :
+  Result (core.result.Result primitive_types.H256 error.DecodeError)
+  := do
+  let i := Slice.len bytes
+  if i != 32#usize
+  then
+    let i1 := Slice.len bytes
+    ok (core.result.Result.Err (error.DecodeError.InvalidFixedLength 32#usize
+      i1))
+  else
+    let h ← primitive_types.H256.from_slice bytes
+    ok (core.result.Result.Ok h)
+
+/-- [libssz::ethereum_types::{impl libssz::decode::SszDecode for primitive_types::H256}::fixed_size]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 239:4-241:5
+    Visibility: public -/
+def primitive_types.H256.Insts.LibsszDecodeSszDecode.fixed_size
+  : Result Std.Usize := do
+  ok 32#usize
+
+/-- [libssz::ethereum_types::{impl libssz::decode::SszDecode for primitive_types::H256}::is_fixed_size]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 235:4-237:5
+    Visibility: public -/
+def primitive_types.H256.Insts.LibsszDecodeSszDecode.is_fixed_size
+  : Result Bool := do
+  ok true
+
+/-- The implementation below, where each field that refers to it fails: the defaults
+with a loop read the other fields from it (see `scripts/resolve_loop_defaults.py`). -/
+@[reducible]
+def primitive_types.H256.Insts.LibsszDecodeSszDecode.pre : decode.SszDecode
+  primitive_types.H256 := {
+  is_fixed_size :=
+    primitive_types.H256.Insts.LibsszDecodeSszDecode.is_fixed_size
+  fixed_size := primitive_types.H256.Insts.LibsszDecodeSszDecode.fixed_size
+  from_ssz_bytes :=
+    primitive_types.H256.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  ssz_decode_fixed_vec := fun _ => fail .panic
+}
+
+/-- Trait implementation: [libssz::ethereum_types::{impl libssz::decode::SszDecode for primitive_types::H256}]
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 233:0-251:1 -/
+@[reducible]
+impl_def primitive_types.H256.Insts.LibsszDecodeSszDecode : decode.SszDecode
+  primitive_types.H256 := {
+  is_fixed_size :=
+    primitive_types.H256.Insts.LibsszDecodeSszDecode.is_fixed_size
+  fixed_size := primitive_types.H256.Insts.LibsszDecodeSszDecode.fixed_size
+  from_ssz_bytes :=
+    primitive_types.H256.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  ssz_decode_fixed_vec := decode.SszDecode.ssz_decode_fixed_vec.default
+    primitive_types.H256.Insts.LibsszDecodeSszDecode.pre
+}
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for ethereum_types::hash::H264}::ssz_write_fixed]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 276:4-278:5
+    Visibility: public -/
+def ethereum_types.hash.H264.Insts.LibsszEncodeSszEncode.ssz_write_fixed
+  (self : ethereum_types.hash.H264) (out : Slice Std.U8) :
+  Result (Slice Std.U8)
+  := do
+  let s ← ethereum_types.hash.H264.as_bytes self
+  core.slice.Slice.copy_from_slice core.marker.CopyU8 out s
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for ethereum_types::hash::H264}::ssz_has_write_fixed]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 271:4-273:5
+    Visibility: public -/
+def ethereum_types.hash.H264.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed
+  : Result Bool := do
+  ok true
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for ethereum_types::hash::H264}::ssz_append]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 267:4-269:5
+    Visibility: public -/
+def ethereum_types.hash.H264.Insts.LibsszEncodeSszEncode.ssz_append
+  (self : ethereum_types.hash.H264) (buf : alloc.vec.Vec Std.U8) :
+  Result (alloc.vec.Vec Std.U8)
+  := do
+  let s ← ethereum_types.hash.H264.as_bytes self
+  alloc.vec.Vec.extend_from_slice core.clone.CloneU8 buf s
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for ethereum_types::hash::H264}::encoded_len]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 263:4-265:5
+    Visibility: public -/
+def ethereum_types.hash.H264.Insts.LibsszEncodeSszEncode.encoded_len
+  (self : ethereum_types.hash.H264) : Result Std.Usize := do
+  ok 33#usize
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for ethereum_types::hash::H264}::fixed_size]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 259:4-261:5
+    Visibility: public -/
+def ethereum_types.hash.H264.Insts.LibsszEncodeSszEncode.fixed_size
+  : Result Std.Usize := do
+  ok 33#usize
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for ethereum_types::hash::H264}::is_fixed_size]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 255:4-257:5
+    Visibility: public -/
+def ethereum_types.hash.H264.Insts.LibsszEncodeSszEncode.is_fixed_size
+  : Result Bool := do
+  ok true
+
+/-- The implementation below, where each field that refers to it fails: the defaults
+with a loop read the other fields from it (see `scripts/resolve_loop_defaults.py`). -/
+@[reducible]
+def ethereum_types.hash.H264.Insts.LibsszEncodeSszEncode.pre : encode.SszEncode
+  ethereum_types.hash.H264 := {
+  is_fixed_size :=
+    ethereum_types.hash.H264.Insts.LibsszEncodeSszEncode.is_fixed_size
+  fixed_size := ethereum_types.hash.H264.Insts.LibsszEncodeSszEncode.fixed_size
+  encoded_len :=
+    ethereum_types.hash.H264.Insts.LibsszEncodeSszEncode.encoded_len
+  ssz_append := ethereum_types.hash.H264.Insts.LibsszEncodeSszEncode.ssz_append
+  to_ssz := fun _ => fail .panic
+  ssz_append_fixed_slice := fun _ _ => fail .panic
+  ssz_has_write_fixed :=
+    ethereum_types.hash.H264.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed
+  ssz_write_fixed :=
+    ethereum_types.hash.H264.Insts.LibsszEncodeSszEncode.ssz_write_fixed
+  ssz_fixed_slice_to_vec := fun _ => fail .panic
+}
+
+/-- Trait implementation: [libssz::ethereum_types::{impl libssz::encode::SszEncode for ethereum_types::hash::H264}]
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 253:0-279:1 -/
+@[reducible]
+impl_def ethereum_types.hash.H264.Insts.LibsszEncodeSszEncode : encode.SszEncode
+  ethereum_types.hash.H264 := {
+  is_fixed_size :=
+    ethereum_types.hash.H264.Insts.LibsszEncodeSszEncode.is_fixed_size
+  fixed_size := ethereum_types.hash.H264.Insts.LibsszEncodeSszEncode.fixed_size
+  encoded_len :=
+    ethereum_types.hash.H264.Insts.LibsszEncodeSszEncode.encoded_len
+  ssz_append := ethereum_types.hash.H264.Insts.LibsszEncodeSszEncode.ssz_append
+  to_ssz := encode.SszEncode.to_ssz.default
+    ethereum_types.hash.H264.Insts.LibsszEncodeSszEncode
+  ssz_append_fixed_slice := encode.SszEncode.ssz_append_fixed_slice.default
+    ethereum_types.hash.H264.Insts.LibsszEncodeSszEncode.pre
+  ssz_has_write_fixed :=
+    ethereum_types.hash.H264.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed
+  ssz_write_fixed :=
+    ethereum_types.hash.H264.Insts.LibsszEncodeSszEncode.ssz_write_fixed
+  ssz_fixed_slice_to_vec := encode.SszEncode.ssz_fixed_slice_to_vec.default
+    ethereum_types.hash.H264.Insts.LibsszEncodeSszEncode
+}
+
+/-- [libssz::ethereum_types::{impl libssz::decode::SszDecode for ethereum_types::hash::H264}::from_ssz_bytes]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 290:4-298:5
+    Visibility: public -/
+def ethereum_types.hash.H264.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  (bytes : Slice Std.U8) :
+  Result (core.result.Result ethereum_types.hash.H264 error.DecodeError)
+  := do
+  let i := Slice.len bytes
+  if i != 33#usize
+  then
+    let i1 := Slice.len bytes
+    ok (core.result.Result.Err (error.DecodeError.InvalidFixedLength 33#usize
+      i1))
+  else
+    let h ← ethereum_types.hash.H264.from_slice bytes
+    ok (core.result.Result.Ok h)
+
+/-- [libssz::ethereum_types::{impl libssz::decode::SszDecode for ethereum_types::hash::H264}::fixed_size]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 287:4-289:5
+    Visibility: public -/
+def ethereum_types.hash.H264.Insts.LibsszDecodeSszDecode.fixed_size
+  : Result Std.Usize := do
+  ok 33#usize
+
+/-- [libssz::ethereum_types::{impl libssz::decode::SszDecode for ethereum_types::hash::H264}::is_fixed_size]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 283:4-285:5
+    Visibility: public -/
+def ethereum_types.hash.H264.Insts.LibsszDecodeSszDecode.is_fixed_size
+  : Result Bool := do
+  ok true
+
+/-- The implementation below, where each field that refers to it fails: the defaults
+with a loop read the other fields from it (see `scripts/resolve_loop_defaults.py`). -/
+@[reducible]
+def ethereum_types.hash.H264.Insts.LibsszDecodeSszDecode.pre : decode.SszDecode
+  ethereum_types.hash.H264 := {
+  is_fixed_size :=
+    ethereum_types.hash.H264.Insts.LibsszDecodeSszDecode.is_fixed_size
+  fixed_size := ethereum_types.hash.H264.Insts.LibsszDecodeSszDecode.fixed_size
+  from_ssz_bytes :=
+    ethereum_types.hash.H264.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  ssz_decode_fixed_vec := fun _ => fail .panic
+}
+
+/-- Trait implementation: [libssz::ethereum_types::{impl libssz::decode::SszDecode for ethereum_types::hash::H264}]
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 281:0-299:1 -/
+@[reducible]
+impl_def ethereum_types.hash.H264.Insts.LibsszDecodeSszDecode : decode.SszDecode
+  ethereum_types.hash.H264 := {
+  is_fixed_size :=
+    ethereum_types.hash.H264.Insts.LibsszDecodeSszDecode.is_fixed_size
+  fixed_size := ethereum_types.hash.H264.Insts.LibsszDecodeSszDecode.fixed_size
+  from_ssz_bytes :=
+    ethereum_types.hash.H264.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  ssz_decode_fixed_vec := decode.SszDecode.ssz_decode_fixed_vec.default
+    ethereum_types.hash.H264.Insts.LibsszDecodeSszDecode.pre
+}
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for primitive_types::H512}::ssz_write_fixed]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 324:4-326:5
+    Visibility: public -/
+def primitive_types.H512.Insts.LibsszEncodeSszEncode.ssz_write_fixed
+  (self : primitive_types.H512) (out : Slice Std.U8) :
+  Result (Slice Std.U8)
+  := do
+  let s ← primitive_types.H512.as_bytes self
+  core.slice.Slice.copy_from_slice core.marker.CopyU8 out s
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for primitive_types::H512}::ssz_has_write_fixed]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 319:4-321:5
+    Visibility: public -/
+def primitive_types.H512.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed
+  : Result Bool := do
+  ok true
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for primitive_types::H512}::ssz_append]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 315:4-317:5
+    Visibility: public -/
+def primitive_types.H512.Insts.LibsszEncodeSszEncode.ssz_append
+  (self : primitive_types.H512) (buf : alloc.vec.Vec Std.U8) :
+  Result (alloc.vec.Vec Std.U8)
+  := do
+  let s ← primitive_types.H512.as_bytes self
+  alloc.vec.Vec.extend_from_slice core.clone.CloneU8 buf s
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for primitive_types::H512}::encoded_len]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 311:4-313:5
+    Visibility: public -/
+def primitive_types.H512.Insts.LibsszEncodeSszEncode.encoded_len
+  (self : primitive_types.H512) : Result Std.Usize := do
+  ok 64#usize
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for primitive_types::H512}::fixed_size]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 307:4-309:5
+    Visibility: public -/
+def primitive_types.H512.Insts.LibsszEncodeSszEncode.fixed_size
+  : Result Std.Usize := do
+  ok 64#usize
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for primitive_types::H512}::is_fixed_size]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 303:4-305:5
+    Visibility: public -/
+def primitive_types.H512.Insts.LibsszEncodeSszEncode.is_fixed_size
+  : Result Bool := do
+  ok true
+
+/-- The implementation below, where each field that refers to it fails: the defaults
+with a loop read the other fields from it (see `scripts/resolve_loop_defaults.py`). -/
+@[reducible]
+def primitive_types.H512.Insts.LibsszEncodeSszEncode.pre : encode.SszEncode
+  primitive_types.H512 := {
+  is_fixed_size :=
+    primitive_types.H512.Insts.LibsszEncodeSszEncode.is_fixed_size
+  fixed_size := primitive_types.H512.Insts.LibsszEncodeSszEncode.fixed_size
+  encoded_len := primitive_types.H512.Insts.LibsszEncodeSszEncode.encoded_len
+  ssz_append := primitive_types.H512.Insts.LibsszEncodeSszEncode.ssz_append
+  to_ssz := fun _ => fail .panic
+  ssz_append_fixed_slice := fun _ _ => fail .panic
+  ssz_has_write_fixed :=
+    primitive_types.H512.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed
+  ssz_write_fixed :=
+    primitive_types.H512.Insts.LibsszEncodeSszEncode.ssz_write_fixed
+  ssz_fixed_slice_to_vec := fun _ => fail .panic
+}
+
+/-- Trait implementation: [libssz::ethereum_types::{impl libssz::encode::SszEncode for primitive_types::H512}]
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 301:0-327:1 -/
+@[reducible]
+impl_def primitive_types.H512.Insts.LibsszEncodeSszEncode : encode.SszEncode
+  primitive_types.H512 := {
+  is_fixed_size :=
+    primitive_types.H512.Insts.LibsszEncodeSszEncode.is_fixed_size
+  fixed_size := primitive_types.H512.Insts.LibsszEncodeSszEncode.fixed_size
+  encoded_len := primitive_types.H512.Insts.LibsszEncodeSszEncode.encoded_len
+  ssz_append := primitive_types.H512.Insts.LibsszEncodeSszEncode.ssz_append
+  to_ssz := encode.SszEncode.to_ssz.default
+    primitive_types.H512.Insts.LibsszEncodeSszEncode
+  ssz_append_fixed_slice := encode.SszEncode.ssz_append_fixed_slice.default
+    primitive_types.H512.Insts.LibsszEncodeSszEncode.pre
+  ssz_has_write_fixed :=
+    primitive_types.H512.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed
+  ssz_write_fixed :=
+    primitive_types.H512.Insts.LibsszEncodeSszEncode.ssz_write_fixed
+  ssz_fixed_slice_to_vec := encode.SszEncode.ssz_fixed_slice_to_vec.default
+    primitive_types.H512.Insts.LibsszEncodeSszEncode
+}
+
+/-- [libssz::ethereum_types::{impl libssz::decode::SszDecode for primitive_types::H512}::from_ssz_bytes]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 338:4-346:5
+    Visibility: public -/
+def primitive_types.H512.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  (bytes : Slice Std.U8) :
+  Result (core.result.Result primitive_types.H512 error.DecodeError)
+  := do
+  let i := Slice.len bytes
+  if i != 64#usize
+  then
+    let i1 := Slice.len bytes
+    ok (core.result.Result.Err (error.DecodeError.InvalidFixedLength 64#usize
+      i1))
+  else
+    let h ← primitive_types.H512.from_slice bytes
+    ok (core.result.Result.Ok h)
+
+/-- [libssz::ethereum_types::{impl libssz::decode::SszDecode for primitive_types::H512}::fixed_size]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 335:4-337:5
+    Visibility: public -/
+def primitive_types.H512.Insts.LibsszDecodeSszDecode.fixed_size
+  : Result Std.Usize := do
+  ok 64#usize
+
+/-- [libssz::ethereum_types::{impl libssz::decode::SszDecode for primitive_types::H512}::is_fixed_size]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 331:4-333:5
+    Visibility: public -/
+def primitive_types.H512.Insts.LibsszDecodeSszDecode.is_fixed_size
+  : Result Bool := do
+  ok true
+
+/-- The implementation below, where each field that refers to it fails: the defaults
+with a loop read the other fields from it (see `scripts/resolve_loop_defaults.py`). -/
+@[reducible]
+def primitive_types.H512.Insts.LibsszDecodeSszDecode.pre : decode.SszDecode
+  primitive_types.H512 := {
+  is_fixed_size :=
+    primitive_types.H512.Insts.LibsszDecodeSszDecode.is_fixed_size
+  fixed_size := primitive_types.H512.Insts.LibsszDecodeSszDecode.fixed_size
+  from_ssz_bytes :=
+    primitive_types.H512.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  ssz_decode_fixed_vec := fun _ => fail .panic
+}
+
+/-- Trait implementation: [libssz::ethereum_types::{impl libssz::decode::SszDecode for primitive_types::H512}]
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 329:0-347:1 -/
+@[reducible]
+impl_def primitive_types.H512.Insts.LibsszDecodeSszDecode : decode.SszDecode
+  primitive_types.H512 := {
+  is_fixed_size :=
+    primitive_types.H512.Insts.LibsszDecodeSszDecode.is_fixed_size
+  fixed_size := primitive_types.H512.Insts.LibsszDecodeSszDecode.fixed_size
+  from_ssz_bytes :=
+    primitive_types.H512.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  ssz_decode_fixed_vec := decode.SszDecode.ssz_decode_fixed_vec.default
+    primitive_types.H512.Insts.LibsszDecodeSszDecode.pre
+}
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for ethereum_types::hash::H520}::ssz_write_fixed]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 372:4-374:5
+    Visibility: public -/
+def ethereum_types.hash.H520.Insts.LibsszEncodeSszEncode.ssz_write_fixed
+  (self : ethereum_types.hash.H520) (out : Slice Std.U8) :
+  Result (Slice Std.U8)
+  := do
+  let s ← ethereum_types.hash.H520.as_bytes self
+  core.slice.Slice.copy_from_slice core.marker.CopyU8 out s
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for ethereum_types::hash::H520}::ssz_has_write_fixed]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 367:4-369:5
+    Visibility: public -/
+def ethereum_types.hash.H520.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed
+  : Result Bool := do
+  ok true
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for ethereum_types::hash::H520}::ssz_append]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 363:4-365:5
+    Visibility: public -/
+def ethereum_types.hash.H520.Insts.LibsszEncodeSszEncode.ssz_append
+  (self : ethereum_types.hash.H520) (buf : alloc.vec.Vec Std.U8) :
+  Result (alloc.vec.Vec Std.U8)
+  := do
+  let s ← ethereum_types.hash.H520.as_bytes self
+  alloc.vec.Vec.extend_from_slice core.clone.CloneU8 buf s
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for ethereum_types::hash::H520}::encoded_len]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 359:4-361:5
+    Visibility: public -/
+def ethereum_types.hash.H520.Insts.LibsszEncodeSszEncode.encoded_len
+  (self : ethereum_types.hash.H520) : Result Std.Usize := do
+  ok 65#usize
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for ethereum_types::hash::H520}::fixed_size]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 355:4-357:5
+    Visibility: public -/
+def ethereum_types.hash.H520.Insts.LibsszEncodeSszEncode.fixed_size
+  : Result Std.Usize := do
+  ok 65#usize
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for ethereum_types::hash::H520}::is_fixed_size]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 351:4-353:5
+    Visibility: public -/
+def ethereum_types.hash.H520.Insts.LibsszEncodeSszEncode.is_fixed_size
+  : Result Bool := do
+  ok true
+
+/-- The implementation below, where each field that refers to it fails: the defaults
+with a loop read the other fields from it (see `scripts/resolve_loop_defaults.py`). -/
+@[reducible]
+def ethereum_types.hash.H520.Insts.LibsszEncodeSszEncode.pre : encode.SszEncode
+  ethereum_types.hash.H520 := {
+  is_fixed_size :=
+    ethereum_types.hash.H520.Insts.LibsszEncodeSszEncode.is_fixed_size
+  fixed_size := ethereum_types.hash.H520.Insts.LibsszEncodeSszEncode.fixed_size
+  encoded_len :=
+    ethereum_types.hash.H520.Insts.LibsszEncodeSszEncode.encoded_len
+  ssz_append := ethereum_types.hash.H520.Insts.LibsszEncodeSszEncode.ssz_append
+  to_ssz := fun _ => fail .panic
+  ssz_append_fixed_slice := fun _ _ => fail .panic
+  ssz_has_write_fixed :=
+    ethereum_types.hash.H520.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed
+  ssz_write_fixed :=
+    ethereum_types.hash.H520.Insts.LibsszEncodeSszEncode.ssz_write_fixed
+  ssz_fixed_slice_to_vec := fun _ => fail .panic
+}
+
+/-- Trait implementation: [libssz::ethereum_types::{impl libssz::encode::SszEncode for ethereum_types::hash::H520}]
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 349:0-375:1 -/
+@[reducible]
+impl_def ethereum_types.hash.H520.Insts.LibsszEncodeSszEncode : encode.SszEncode
+  ethereum_types.hash.H520 := {
+  is_fixed_size :=
+    ethereum_types.hash.H520.Insts.LibsszEncodeSszEncode.is_fixed_size
+  fixed_size := ethereum_types.hash.H520.Insts.LibsszEncodeSszEncode.fixed_size
+  encoded_len :=
+    ethereum_types.hash.H520.Insts.LibsszEncodeSszEncode.encoded_len
+  ssz_append := ethereum_types.hash.H520.Insts.LibsszEncodeSszEncode.ssz_append
+  to_ssz := encode.SszEncode.to_ssz.default
+    ethereum_types.hash.H520.Insts.LibsszEncodeSszEncode
+  ssz_append_fixed_slice := encode.SszEncode.ssz_append_fixed_slice.default
+    ethereum_types.hash.H520.Insts.LibsszEncodeSszEncode.pre
+  ssz_has_write_fixed :=
+    ethereum_types.hash.H520.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed
+  ssz_write_fixed :=
+    ethereum_types.hash.H520.Insts.LibsszEncodeSszEncode.ssz_write_fixed
+  ssz_fixed_slice_to_vec := encode.SszEncode.ssz_fixed_slice_to_vec.default
+    ethereum_types.hash.H520.Insts.LibsszEncodeSszEncode
+}
+
+/-- [libssz::ethereum_types::{impl libssz::decode::SszDecode for ethereum_types::hash::H520}::from_ssz_bytes]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 386:4-394:5
+    Visibility: public -/
+def ethereum_types.hash.H520.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  (bytes : Slice Std.U8) :
+  Result (core.result.Result ethereum_types.hash.H520 error.DecodeError)
+  := do
+  let i := Slice.len bytes
+  if i != 65#usize
+  then
+    let i1 := Slice.len bytes
+    ok (core.result.Result.Err (error.DecodeError.InvalidFixedLength 65#usize
+      i1))
+  else
+    let h ← ethereum_types.hash.H520.from_slice bytes
+    ok (core.result.Result.Ok h)
+
+/-- [libssz::ethereum_types::{impl libssz::decode::SszDecode for ethereum_types::hash::H520}::fixed_size]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 383:4-385:5
+    Visibility: public -/
+def ethereum_types.hash.H520.Insts.LibsszDecodeSszDecode.fixed_size
+  : Result Std.Usize := do
+  ok 65#usize
+
+/-- [libssz::ethereum_types::{impl libssz::decode::SszDecode for ethereum_types::hash::H520}::is_fixed_size]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 379:4-381:5
+    Visibility: public -/
+def ethereum_types.hash.H520.Insts.LibsszDecodeSszDecode.is_fixed_size
+  : Result Bool := do
+  ok true
+
+/-- The implementation below, where each field that refers to it fails: the defaults
+with a loop read the other fields from it (see `scripts/resolve_loop_defaults.py`). -/
+@[reducible]
+def ethereum_types.hash.H520.Insts.LibsszDecodeSszDecode.pre : decode.SszDecode
+  ethereum_types.hash.H520 := {
+  is_fixed_size :=
+    ethereum_types.hash.H520.Insts.LibsszDecodeSszDecode.is_fixed_size
+  fixed_size := ethereum_types.hash.H520.Insts.LibsszDecodeSszDecode.fixed_size
+  from_ssz_bytes :=
+    ethereum_types.hash.H520.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  ssz_decode_fixed_vec := fun _ => fail .panic
+}
+
+/-- Trait implementation: [libssz::ethereum_types::{impl libssz::decode::SszDecode for ethereum_types::hash::H520}]
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 377:0-395:1 -/
+@[reducible]
+impl_def ethereum_types.hash.H520.Insts.LibsszDecodeSszDecode : decode.SszDecode
+  ethereum_types.hash.H520 := {
+  is_fixed_size :=
+    ethereum_types.hash.H520.Insts.LibsszDecodeSszDecode.is_fixed_size
+  fixed_size := ethereum_types.hash.H520.Insts.LibsszDecodeSszDecode.fixed_size
+  from_ssz_bytes :=
+    ethereum_types.hash.H520.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  ssz_decode_fixed_vec := decode.SszDecode.ssz_decode_fixed_vec.default
+    ethereum_types.hash.H520.Insts.LibsszDecodeSszDecode.pre
+}
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for ethereum_types::uint::U64}::ssz_append]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 412:4-414:5
+    Visibility: public -/
+def ethereum_types.uint.U64.Insts.LibsszEncodeSszEncode.ssz_append
+  (self : ethereum_types.uint.U64) (buf : alloc.vec.Vec Std.U8) :
+  Result (alloc.vec.Vec Std.U8)
+  := do
+  let a ← ethereum_types.uint.U64.to_little_endian self
+  let s ← lift (Array.to_slice a)
+  alloc.vec.Vec.extend_from_slice core.clone.CloneU8 buf s
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for ethereum_types::uint::U64}::encoded_len]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 409:4-411:5
+    Visibility: public -/
+def ethereum_types.uint.U64.Insts.LibsszEncodeSszEncode.encoded_len
+  (self : ethereum_types.uint.U64) : Result Std.Usize := do
+  ok 8#usize
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for ethereum_types::uint::U64}::fixed_size]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 405:4-407:5
+    Visibility: public -/
+def ethereum_types.uint.U64.Insts.LibsszEncodeSszEncode.fixed_size
+  : Result Std.Usize := do
+  ok 8#usize
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for ethereum_types::uint::U64}::is_fixed_size]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 401:4-403:5
+    Visibility: public -/
+def ethereum_types.uint.U64.Insts.LibsszEncodeSszEncode.is_fixed_size
+  : Result Bool := do
+  ok true
+
+/-- The implementation below, where each field that refers to it fails: the defaults
+with a loop read the other fields from it (see `scripts/resolve_loop_defaults.py`). -/
+@[reducible]
+def ethereum_types.uint.U64.Insts.LibsszEncodeSszEncode.pre : encode.SszEncode
+  ethereum_types.uint.U64 := {
+  is_fixed_size :=
+    ethereum_types.uint.U64.Insts.LibsszEncodeSszEncode.is_fixed_size
+  fixed_size := ethereum_types.uint.U64.Insts.LibsszEncodeSszEncode.fixed_size
+  encoded_len :=
+    ethereum_types.uint.U64.Insts.LibsszEncodeSszEncode.encoded_len
+  ssz_append := ethereum_types.uint.U64.Insts.LibsszEncodeSszEncode.ssz_append
+  to_ssz := fun _ => fail .panic
+  ssz_append_fixed_slice := fun _ _ => fail .panic
+  ssz_has_write_fixed := encode.SszEncode.ssz_has_write_fixed.default
+    ethereum_types.uint.U64
+  ssz_write_fixed := fun _ _ => fail .panic
+  ssz_fixed_slice_to_vec := fun _ => fail .panic
+}
+
+/-- Trait implementation: [libssz::ethereum_types::{impl libssz::encode::SszEncode for ethereum_types::uint::U64}]
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 399:0-415:1 -/
+@[reducible]
+impl_def ethereum_types.uint.U64.Insts.LibsszEncodeSszEncode : encode.SszEncode
+  ethereum_types.uint.U64 := {
+  is_fixed_size :=
+    ethereum_types.uint.U64.Insts.LibsszEncodeSszEncode.is_fixed_size
+  fixed_size := ethereum_types.uint.U64.Insts.LibsszEncodeSszEncode.fixed_size
+  encoded_len :=
+    ethereum_types.uint.U64.Insts.LibsszEncodeSszEncode.encoded_len
+  ssz_append := ethereum_types.uint.U64.Insts.LibsszEncodeSszEncode.ssz_append
+  to_ssz := encode.SszEncode.to_ssz.default
+    ethereum_types.uint.U64.Insts.LibsszEncodeSszEncode
+  ssz_append_fixed_slice := encode.SszEncode.ssz_append_fixed_slice.default
+    ethereum_types.uint.U64.Insts.LibsszEncodeSszEncode.pre
+  ssz_has_write_fixed := encode.SszEncode.ssz_has_write_fixed.default
+    ethereum_types.uint.U64
+  ssz_write_fixed := encode.SszEncode.ssz_write_fixed.default
+    ethereum_types.uint.U64.Insts.LibsszEncodeSszEncode
+  ssz_fixed_slice_to_vec := encode.SszEncode.ssz_fixed_slice_to_vec.default
+    ethereum_types.uint.U64.Insts.LibsszEncodeSszEncode
+}
+
+/-- [libssz::ethereum_types::{impl libssz::decode::SszDecode for ethereum_types::uint::U64}::from_ssz_bytes]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 426:4-434:5
+    Visibility: public -/
+def ethereum_types.uint.U64.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  (bytes : Slice Std.U8) :
+  Result (core.result.Result ethereum_types.uint.U64 error.DecodeError)
+  := do
+  let i := Slice.len bytes
+  if i != 8#usize
+  then
+    let i1 := Slice.len bytes
+    ok (core.result.Result.Err (error.DecodeError.InvalidFixedLength 8#usize
+      i1))
+  else
+    let u ← ethereum_types.uint.U64.from_little_endian bytes
+    ok (core.result.Result.Ok u)
+
+/-- [libssz::ethereum_types::{impl libssz::decode::SszDecode for ethereum_types::uint::U64}::fixed_size]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 423:4-425:5
+    Visibility: public -/
+def ethereum_types.uint.U64.Insts.LibsszDecodeSszDecode.fixed_size
+  : Result Std.Usize := do
+  ok 8#usize
+
+/-- [libssz::ethereum_types::{impl libssz::decode::SszDecode for ethereum_types::uint::U64}::is_fixed_size]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 419:4-421:5
+    Visibility: public -/
+def ethereum_types.uint.U64.Insts.LibsszDecodeSszDecode.is_fixed_size
+  : Result Bool := do
+  ok true
+
+/-- The implementation below, where each field that refers to it fails: the defaults
+with a loop read the other fields from it (see `scripts/resolve_loop_defaults.py`). -/
+@[reducible]
+def ethereum_types.uint.U64.Insts.LibsszDecodeSszDecode.pre : decode.SszDecode
+  ethereum_types.uint.U64 := {
+  is_fixed_size :=
+    ethereum_types.uint.U64.Insts.LibsszDecodeSszDecode.is_fixed_size
+  fixed_size := ethereum_types.uint.U64.Insts.LibsszDecodeSszDecode.fixed_size
+  from_ssz_bytes :=
+    ethereum_types.uint.U64.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  ssz_decode_fixed_vec := fun _ => fail .panic
+}
+
+/-- Trait implementation: [libssz::ethereum_types::{impl libssz::decode::SszDecode for ethereum_types::uint::U64}]
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 417:0-435:1 -/
+@[reducible]
+impl_def ethereum_types.uint.U64.Insts.LibsszDecodeSszDecode : decode.SszDecode
+  ethereum_types.uint.U64 := {
+  is_fixed_size :=
+    ethereum_types.uint.U64.Insts.LibsszDecodeSszDecode.is_fixed_size
+  fixed_size := ethereum_types.uint.U64.Insts.LibsszDecodeSszDecode.fixed_size
+  from_ssz_bytes :=
+    ethereum_types.uint.U64.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  ssz_decode_fixed_vec := decode.SszDecode.ssz_decode_fixed_vec.default
+    ethereum_types.uint.U64.Insts.LibsszDecodeSszDecode.pre
+}
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for primitive_types::U128}::ssz_append]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 450:4-452:5
+    Visibility: public -/
+def primitive_types.U128.Insts.LibsszEncodeSszEncode.ssz_append
+  (self : primitive_types.U128) (buf : alloc.vec.Vec Std.U8) :
+  Result (alloc.vec.Vec Std.U8)
+  := do
+  let a ← primitive_types.U128.to_little_endian self
+  let s ← lift (Array.to_slice a)
+  alloc.vec.Vec.extend_from_slice core.clone.CloneU8 buf s
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for primitive_types::U128}::encoded_len]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 447:4-449:5
+    Visibility: public -/
+def primitive_types.U128.Insts.LibsszEncodeSszEncode.encoded_len
+  (self : primitive_types.U128) : Result Std.Usize := do
+  ok 16#usize
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for primitive_types::U128}::fixed_size]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 443:4-445:5
+    Visibility: public -/
+def primitive_types.U128.Insts.LibsszEncodeSszEncode.fixed_size
+  : Result Std.Usize := do
+  ok 16#usize
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for primitive_types::U128}::is_fixed_size]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 439:4-441:5
+    Visibility: public -/
+def primitive_types.U128.Insts.LibsszEncodeSszEncode.is_fixed_size
+  : Result Bool := do
+  ok true
+
+/-- The implementation below, where each field that refers to it fails: the defaults
+with a loop read the other fields from it (see `scripts/resolve_loop_defaults.py`). -/
+@[reducible]
+def primitive_types.U128.Insts.LibsszEncodeSszEncode.pre : encode.SszEncode
+  primitive_types.U128 := {
+  is_fixed_size :=
+    primitive_types.U128.Insts.LibsszEncodeSszEncode.is_fixed_size
+  fixed_size := primitive_types.U128.Insts.LibsszEncodeSszEncode.fixed_size
+  encoded_len := primitive_types.U128.Insts.LibsszEncodeSszEncode.encoded_len
+  ssz_append := primitive_types.U128.Insts.LibsszEncodeSszEncode.ssz_append
+  to_ssz := fun _ => fail .panic
+  ssz_append_fixed_slice := fun _ _ => fail .panic
+  ssz_has_write_fixed := encode.SszEncode.ssz_has_write_fixed.default
+    primitive_types.U128
+  ssz_write_fixed := fun _ _ => fail .panic
+  ssz_fixed_slice_to_vec := fun _ => fail .panic
+}
+
+/-- Trait implementation: [libssz::ethereum_types::{impl libssz::encode::SszEncode for primitive_types::U128}]
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 437:0-453:1 -/
+@[reducible]
+impl_def primitive_types.U128.Insts.LibsszEncodeSszEncode : encode.SszEncode
+  primitive_types.U128 := {
+  is_fixed_size :=
+    primitive_types.U128.Insts.LibsszEncodeSszEncode.is_fixed_size
+  fixed_size := primitive_types.U128.Insts.LibsszEncodeSszEncode.fixed_size
+  encoded_len := primitive_types.U128.Insts.LibsszEncodeSszEncode.encoded_len
+  ssz_append := primitive_types.U128.Insts.LibsszEncodeSszEncode.ssz_append
+  to_ssz := encode.SszEncode.to_ssz.default
+    primitive_types.U128.Insts.LibsszEncodeSszEncode
+  ssz_append_fixed_slice := encode.SszEncode.ssz_append_fixed_slice.default
+    primitive_types.U128.Insts.LibsszEncodeSszEncode.pre
+  ssz_has_write_fixed := encode.SszEncode.ssz_has_write_fixed.default
+    primitive_types.U128
+  ssz_write_fixed := encode.SszEncode.ssz_write_fixed.default
+    primitive_types.U128.Insts.LibsszEncodeSszEncode
+  ssz_fixed_slice_to_vec := encode.SszEncode.ssz_fixed_slice_to_vec.default
+    primitive_types.U128.Insts.LibsszEncodeSszEncode
+}
+
+/-- [libssz::ethereum_types::{impl libssz::decode::SszDecode for primitive_types::U128}::from_ssz_bytes]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 464:4-472:5
+    Visibility: public -/
+def primitive_types.U128.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  (bytes : Slice Std.U8) :
+  Result (core.result.Result primitive_types.U128 error.DecodeError)
+  := do
+  let i := Slice.len bytes
+  if i != 16#usize
+  then
+    let i1 := Slice.len bytes
+    ok (core.result.Result.Err (error.DecodeError.InvalidFixedLength 16#usize
+      i1))
+  else
+    let u ← primitive_types.U128.from_little_endian bytes
+    ok (core.result.Result.Ok u)
+
+/-- [libssz::ethereum_types::{impl libssz::decode::SszDecode for primitive_types::U128}::fixed_size]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 461:4-463:5
+    Visibility: public -/
+def primitive_types.U128.Insts.LibsszDecodeSszDecode.fixed_size
+  : Result Std.Usize := do
+  ok 16#usize
+
+/-- [libssz::ethereum_types::{impl libssz::decode::SszDecode for primitive_types::U128}::is_fixed_size]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 457:4-459:5
+    Visibility: public -/
+def primitive_types.U128.Insts.LibsszDecodeSszDecode.is_fixed_size
+  : Result Bool := do
+  ok true
+
+/-- The implementation below, where each field that refers to it fails: the defaults
+with a loop read the other fields from it (see `scripts/resolve_loop_defaults.py`). -/
+@[reducible]
+def primitive_types.U128.Insts.LibsszDecodeSszDecode.pre : decode.SszDecode
+  primitive_types.U128 := {
+  is_fixed_size :=
+    primitive_types.U128.Insts.LibsszDecodeSszDecode.is_fixed_size
+  fixed_size := primitive_types.U128.Insts.LibsszDecodeSszDecode.fixed_size
+  from_ssz_bytes :=
+    primitive_types.U128.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  ssz_decode_fixed_vec := fun _ => fail .panic
+}
+
+/-- Trait implementation: [libssz::ethereum_types::{impl libssz::decode::SszDecode for primitive_types::U128}]
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 455:0-473:1 -/
+@[reducible]
+impl_def primitive_types.U128.Insts.LibsszDecodeSszDecode : decode.SszDecode
+  primitive_types.U128 := {
+  is_fixed_size :=
+    primitive_types.U128.Insts.LibsszDecodeSszDecode.is_fixed_size
+  fixed_size := primitive_types.U128.Insts.LibsszDecodeSszDecode.fixed_size
+  from_ssz_bytes :=
+    primitive_types.U128.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  ssz_decode_fixed_vec := decode.SszDecode.ssz_decode_fixed_vec.default
+    primitive_types.U128.Insts.LibsszDecodeSszDecode.pre
+}
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for primitive_types::U256}::ssz_append]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 488:4-490:5
+    Visibility: public -/
+def primitive_types.U256.Insts.LibsszEncodeSszEncode.ssz_append
+  (self : primitive_types.U256) (buf : alloc.vec.Vec Std.U8) :
+  Result (alloc.vec.Vec Std.U8)
+  := do
+  let a ← primitive_types.U256.to_little_endian self
+  let s ← lift (Array.to_slice a)
+  alloc.vec.Vec.extend_from_slice core.clone.CloneU8 buf s
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for primitive_types::U256}::encoded_len]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 485:4-487:5
+    Visibility: public -/
+def primitive_types.U256.Insts.LibsszEncodeSszEncode.encoded_len
+  (self : primitive_types.U256) : Result Std.Usize := do
+  ok 32#usize
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for primitive_types::U256}::fixed_size]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 481:4-483:5
+    Visibility: public -/
+def primitive_types.U256.Insts.LibsszEncodeSszEncode.fixed_size
+  : Result Std.Usize := do
+  ok 32#usize
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for primitive_types::U256}::is_fixed_size]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 477:4-479:5
+    Visibility: public -/
+def primitive_types.U256.Insts.LibsszEncodeSszEncode.is_fixed_size
+  : Result Bool := do
+  ok true
+
+/-- The implementation below, where each field that refers to it fails: the defaults
+with a loop read the other fields from it (see `scripts/resolve_loop_defaults.py`). -/
+@[reducible]
+def primitive_types.U256.Insts.LibsszEncodeSszEncode.pre : encode.SszEncode
+  primitive_types.U256 := {
+  is_fixed_size :=
+    primitive_types.U256.Insts.LibsszEncodeSszEncode.is_fixed_size
+  fixed_size := primitive_types.U256.Insts.LibsszEncodeSszEncode.fixed_size
+  encoded_len := primitive_types.U256.Insts.LibsszEncodeSszEncode.encoded_len
+  ssz_append := primitive_types.U256.Insts.LibsszEncodeSszEncode.ssz_append
+  to_ssz := fun _ => fail .panic
+  ssz_append_fixed_slice := fun _ _ => fail .panic
+  ssz_has_write_fixed := encode.SszEncode.ssz_has_write_fixed.default
+    primitive_types.U256
+  ssz_write_fixed := fun _ _ => fail .panic
+  ssz_fixed_slice_to_vec := fun _ => fail .panic
+}
+
+/-- Trait implementation: [libssz::ethereum_types::{impl libssz::encode::SszEncode for primitive_types::U256}]
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 475:0-491:1 -/
+@[reducible]
+impl_def primitive_types.U256.Insts.LibsszEncodeSszEncode : encode.SszEncode
+  primitive_types.U256 := {
+  is_fixed_size :=
+    primitive_types.U256.Insts.LibsszEncodeSszEncode.is_fixed_size
+  fixed_size := primitive_types.U256.Insts.LibsszEncodeSszEncode.fixed_size
+  encoded_len := primitive_types.U256.Insts.LibsszEncodeSszEncode.encoded_len
+  ssz_append := primitive_types.U256.Insts.LibsszEncodeSszEncode.ssz_append
+  to_ssz := encode.SszEncode.to_ssz.default
+    primitive_types.U256.Insts.LibsszEncodeSszEncode
+  ssz_append_fixed_slice := encode.SszEncode.ssz_append_fixed_slice.default
+    primitive_types.U256.Insts.LibsszEncodeSszEncode.pre
+  ssz_has_write_fixed := encode.SszEncode.ssz_has_write_fixed.default
+    primitive_types.U256
+  ssz_write_fixed := encode.SszEncode.ssz_write_fixed.default
+    primitive_types.U256.Insts.LibsszEncodeSszEncode
+  ssz_fixed_slice_to_vec := encode.SszEncode.ssz_fixed_slice_to_vec.default
+    primitive_types.U256.Insts.LibsszEncodeSszEncode
+}
+
+/-- [libssz::ethereum_types::{impl libssz::decode::SszDecode for primitive_types::U256}::from_ssz_bytes]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 502:4-510:5
+    Visibility: public -/
+def primitive_types.U256.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  (bytes : Slice Std.U8) :
+  Result (core.result.Result primitive_types.U256 error.DecodeError)
+  := do
+  let i := Slice.len bytes
+  if i != 32#usize
+  then
+    let i1 := Slice.len bytes
+    ok (core.result.Result.Err (error.DecodeError.InvalidFixedLength 32#usize
+      i1))
+  else
+    let u ← primitive_types.U256.from_little_endian bytes
+    ok (core.result.Result.Ok u)
+
+/-- [libssz::ethereum_types::{impl libssz::decode::SszDecode for primitive_types::U256}::fixed_size]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 499:4-501:5
+    Visibility: public -/
+def primitive_types.U256.Insts.LibsszDecodeSszDecode.fixed_size
+  : Result Std.Usize := do
+  ok 32#usize
+
+/-- [libssz::ethereum_types::{impl libssz::decode::SszDecode for primitive_types::U256}::is_fixed_size]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 495:4-497:5
+    Visibility: public -/
+def primitive_types.U256.Insts.LibsszDecodeSszDecode.is_fixed_size
+  : Result Bool := do
+  ok true
+
+/-- The implementation below, where each field that refers to it fails: the defaults
+with a loop read the other fields from it (see `scripts/resolve_loop_defaults.py`). -/
+@[reducible]
+def primitive_types.U256.Insts.LibsszDecodeSszDecode.pre : decode.SszDecode
+  primitive_types.U256 := {
+  is_fixed_size :=
+    primitive_types.U256.Insts.LibsszDecodeSszDecode.is_fixed_size
+  fixed_size := primitive_types.U256.Insts.LibsszDecodeSszDecode.fixed_size
+  from_ssz_bytes :=
+    primitive_types.U256.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  ssz_decode_fixed_vec := fun _ => fail .panic
+}
+
+/-- Trait implementation: [libssz::ethereum_types::{impl libssz::decode::SszDecode for primitive_types::U256}]
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 493:0-511:1 -/
+@[reducible]
+impl_def primitive_types.U256.Insts.LibsszDecodeSszDecode : decode.SszDecode
+  primitive_types.U256 := {
+  is_fixed_size :=
+    primitive_types.U256.Insts.LibsszDecodeSszDecode.is_fixed_size
+  fixed_size := primitive_types.U256.Insts.LibsszDecodeSszDecode.fixed_size
+  from_ssz_bytes :=
+    primitive_types.U256.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  ssz_decode_fixed_vec := decode.SszDecode.ssz_decode_fixed_vec.default
+    primitive_types.U256.Insts.LibsszDecodeSszDecode.pre
+}
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for primitive_types::U512}::ssz_append]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 526:4-528:5
+    Visibility: public -/
+def primitive_types.U512.Insts.LibsszEncodeSszEncode.ssz_append
+  (self : primitive_types.U512) (buf : alloc.vec.Vec Std.U8) :
+  Result (alloc.vec.Vec Std.U8)
+  := do
+  let a ← primitive_types.U512.to_little_endian self
+  let s ← lift (Array.to_slice a)
+  alloc.vec.Vec.extend_from_slice core.clone.CloneU8 buf s
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for primitive_types::U512}::encoded_len]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 523:4-525:5
+    Visibility: public -/
+def primitive_types.U512.Insts.LibsszEncodeSszEncode.encoded_len
+  (self : primitive_types.U512) : Result Std.Usize := do
+  ok 64#usize
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for primitive_types::U512}::fixed_size]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 519:4-521:5
+    Visibility: public -/
+def primitive_types.U512.Insts.LibsszEncodeSszEncode.fixed_size
+  : Result Std.Usize := do
+  ok 64#usize
+
+/-- [libssz::ethereum_types::{impl libssz::encode::SszEncode for primitive_types::U512}::is_fixed_size]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 515:4-517:5
+    Visibility: public -/
+def primitive_types.U512.Insts.LibsszEncodeSszEncode.is_fixed_size
+  : Result Bool := do
+  ok true
+
+/-- The implementation below, where each field that refers to it fails: the defaults
+with a loop read the other fields from it (see `scripts/resolve_loop_defaults.py`). -/
+@[reducible]
+def primitive_types.U512.Insts.LibsszEncodeSszEncode.pre : encode.SszEncode
+  primitive_types.U512 := {
+  is_fixed_size :=
+    primitive_types.U512.Insts.LibsszEncodeSszEncode.is_fixed_size
+  fixed_size := primitive_types.U512.Insts.LibsszEncodeSszEncode.fixed_size
+  encoded_len := primitive_types.U512.Insts.LibsszEncodeSszEncode.encoded_len
+  ssz_append := primitive_types.U512.Insts.LibsszEncodeSszEncode.ssz_append
+  to_ssz := fun _ => fail .panic
+  ssz_append_fixed_slice := fun _ _ => fail .panic
+  ssz_has_write_fixed := encode.SszEncode.ssz_has_write_fixed.default
+    primitive_types.U512
+  ssz_write_fixed := fun _ _ => fail .panic
+  ssz_fixed_slice_to_vec := fun _ => fail .panic
+}
+
+/-- Trait implementation: [libssz::ethereum_types::{impl libssz::encode::SszEncode for primitive_types::U512}]
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 513:0-529:1 -/
+@[reducible]
+impl_def primitive_types.U512.Insts.LibsszEncodeSszEncode : encode.SszEncode
+  primitive_types.U512 := {
+  is_fixed_size :=
+    primitive_types.U512.Insts.LibsszEncodeSszEncode.is_fixed_size
+  fixed_size := primitive_types.U512.Insts.LibsszEncodeSszEncode.fixed_size
+  encoded_len := primitive_types.U512.Insts.LibsszEncodeSszEncode.encoded_len
+  ssz_append := primitive_types.U512.Insts.LibsszEncodeSszEncode.ssz_append
+  to_ssz := encode.SszEncode.to_ssz.default
+    primitive_types.U512.Insts.LibsszEncodeSszEncode
+  ssz_append_fixed_slice := encode.SszEncode.ssz_append_fixed_slice.default
+    primitive_types.U512.Insts.LibsszEncodeSszEncode.pre
+  ssz_has_write_fixed := encode.SszEncode.ssz_has_write_fixed.default
+    primitive_types.U512
+  ssz_write_fixed := encode.SszEncode.ssz_write_fixed.default
+    primitive_types.U512.Insts.LibsszEncodeSszEncode
+  ssz_fixed_slice_to_vec := encode.SszEncode.ssz_fixed_slice_to_vec.default
+    primitive_types.U512.Insts.LibsszEncodeSszEncode
+}
+
+/-- [libssz::ethereum_types::{impl libssz::decode::SszDecode for primitive_types::U512}::from_ssz_bytes]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 540:4-548:5
+    Visibility: public -/
+def primitive_types.U512.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  (bytes : Slice Std.U8) :
+  Result (core.result.Result primitive_types.U512 error.DecodeError)
+  := do
+  let i := Slice.len bytes
+  if i != 64#usize
+  then
+    let i1 := Slice.len bytes
+    ok (core.result.Result.Err (error.DecodeError.InvalidFixedLength 64#usize
+      i1))
+  else
+    let u ← primitive_types.U512.from_little_endian bytes
+    ok (core.result.Result.Ok u)
+
+/-- [libssz::ethereum_types::{impl libssz::decode::SszDecode for primitive_types::U512}::fixed_size]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 537:4-539:5
+    Visibility: public -/
+def primitive_types.U512.Insts.LibsszDecodeSszDecode.fixed_size
+  : Result Std.Usize := do
+  ok 64#usize
+
+/-- [libssz::ethereum_types::{impl libssz::decode::SszDecode for primitive_types::U512}::is_fixed_size]:
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 533:4-535:5
+    Visibility: public -/
+def primitive_types.U512.Insts.LibsszDecodeSszDecode.is_fixed_size
+  : Result Bool := do
+  ok true
+
+/-- The implementation below, where each field that refers to it fails: the defaults
+with a loop read the other fields from it (see `scripts/resolve_loop_defaults.py`). -/
+@[reducible]
+def primitive_types.U512.Insts.LibsszDecodeSszDecode.pre : decode.SszDecode
+  primitive_types.U512 := {
+  is_fixed_size :=
+    primitive_types.U512.Insts.LibsszDecodeSszDecode.is_fixed_size
+  fixed_size := primitive_types.U512.Insts.LibsszDecodeSszDecode.fixed_size
+  from_ssz_bytes :=
+    primitive_types.U512.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  ssz_decode_fixed_vec := fun _ => fail .panic
+}
+
+/-- Trait implementation: [libssz::ethereum_types::{impl libssz::decode::SszDecode for primitive_types::U512}]
+    Source: 'crates/ssz/src/ethereum_types.rs', lines 531:0-549:1 -/
+@[reducible]
+impl_def primitive_types.U512.Insts.LibsszDecodeSszDecode : decode.SszDecode
+  primitive_types.U512 := {
+  is_fixed_size :=
+    primitive_types.U512.Insts.LibsszDecodeSszDecode.is_fixed_size
+  fixed_size := primitive_types.U512.Insts.LibsszDecodeSszDecode.fixed_size
+  from_ssz_bytes :=
+    primitive_types.U512.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  ssz_decode_fixed_vec := decode.SszDecode.ssz_decode_fixed_vec.default
+    primitive_types.U512.Insts.LibsszDecodeSszDecode.pre
+}
+
 /-- [libssz::BYTES_PER_CHUNK]
     Source: 'crates/ssz/src/lib.rs', lines 25:0-25:38
     Visibility: public -/

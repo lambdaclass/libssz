@@ -11,6 +11,10 @@ functions untranslated, because its Lean library does not model them:
   `Vec::into_boxed_slice`, `Iterator::map` and `<Map<I, F> as Iterator>::next`: the
   hand-written definitions in `Libssz/StdModel.lean`.
 
+With the `ethereum_types` feature, it also fills `as_bytes` and `from_slice` of the hashes
+`H32` … `H520`, and `to_little_endian` and `from_little_endian` of the integers `U64` … `U512`,
+with the models in `Libssz/EthTypesModel.lean`.
+
 If the template has any other `axiom`, the script fails: it has to be inspected by hand.
 """
 import sys
@@ -136,5 +140,38 @@ def core.iter.adapters.map.Map.Insts.CoreIterTraitsIteratorIterator.next
 for name, old, new in CHANGES:
     assert src.count(old) == 1, f"the axiom of {name} changed in the template"
     src = src.replace(old, new)
+# With the `ethereum_types` feature: `as_bytes` and `from_slice` of each hash, and
+# `to_little_endian` and `from_little_endian` of each integer, from `Libssz/EthTypesModel.lean`.
+# The hashes have `n` bytes, and the integers `k` limbs of 64 bits.
+HASHES = [("ethereum_types.hash.H32", 4), ("ethereum_types.hash.H64", 8),
+          ("primitive_types.H128", 16), ("primitive_types.H160", 20),
+          ("primitive_types.H256", 32), ("ethereum_types.hash.H264", 33),
+          ("primitive_types.H512", 64), ("ethereum_types.hash.H520", 65)]
+UINTS = [("ethereum_types.uint.U64", 1), ("primitive_types.U128", 2),
+         ("primitive_types.U256", 4), ("primitive_types.U512", 8)]
+M = "Libssz.EthTypesModel"
+ETH = []
+for name, n in HASHES:
+    ETH.append((f"{name}.as_bytes", f": {name} → Result (Slice Std.U8)", f"{M}.as_bytes"))
+    ETH.append((f"{name}.from_slice", f": Slice Std.U8 → Result {name}",
+                f"{M}.from_slice {n}#usize"))
+for name, k in UINTS:
+    ETH.append((f"{name}.to_little_endian",
+                f": {name} → Result (Array Std.U8 {8 * k}#usize)",
+                f"{M}.to_little_endian {8 * k}#usize (by rfl)"))
+    ETH.append((f"{name}.from_little_endian", f": Slice Std.U8 → Result {name}",
+                f"{M}.from_little_endian {k}#usize"))
+if any(f"\naxiom {name}\n" in src for name, _, _ in ETH):
+    src = src.replace(IMPORT, IMPORT + "public import Libssz.EthTypesModel\n")
+    for name, signature, body in ETH:
+        old = f"\naxiom {name}\n  {signature}\n"
+        assert src.count(old) == 1, f"the axiom of {name} changed in the template"
+        src = src.replace(old, f"\ndef {name}\n  {signature} :=\n  {body}\n")
+        # The comment goes above the doc comment of the declaration.
+        i = src.index(f"\ndef {name}\n")
+        j = src.rindex("\n/--", 0, i)
+        src = (src[:j] + "\n/- Hand-written model: see `Libssz/EthTypesModel.lean`. -/"
+               + src[j:])
+
 assert "\naxiom " not in src, "the template has new axioms: inspect it by hand"
 open(sys.argv[2], "w").write(src)

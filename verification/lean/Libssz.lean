@@ -1,6 +1,7 @@
 module
 public import Libssz.Code.Funs
 public import Libssz.StdModel
+public import Libssz.EthTypesModel
 public import Libssz.Proofs.Bridge
 public import Libssz.Proofs.Iter
 public import Libssz.Proofs.StdSpecs
@@ -12,6 +13,7 @@ public import Libssz.Proofs.VarEncode
 public import Libssz.Proofs.Vectors
 public import Libssz.Proofs.Container
 public import Libssz.Proofs.FixedContainers
+public import Libssz.Proofs.EthTypes
 public import Libssz.Merkle.Code.Funs
 public import Libssz.Merkle.Intrinsics
 public import Libssz.Merkle.Proofs.Rounds
