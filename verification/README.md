@@ -19,6 +19,7 @@ terminates without panicking and its result `r` satisfies `P`. `P` compares `r` 
 | vectors of fixed-size or variable-size items, generic in the item | `decode_fixed_vector.spec`, `decode_var_vector.spec`, and their `overflow_spec` | `Libssz/Proofs/Vectors.lean` |
 | containers, on the code `#[derive]` generates | `Example.from_ssz_bytes.spec`, `Example.encode.agrees` | `Libssz/Proofs/Container.lean` |
 | fixed-size consensus containers (`Checkpoint`, `Fork`, `Validator`, …) | `Validator.from_ssz_bytes.spec`, … | `Libssz/Proofs/FixedContainers.lean` |
+| the trait defaults of `ssz_append_fixed_slice`, `ssz_fixed_slice_to_vec`, `ssz_write_fixed` and `ssz_decode_fixed_vec`, generic in the item; `ContainerDecoder::finish_fixed` | `ssz_decode_fixed_vec.default.spec`, `ssz_append_fixed_slice.default.spec`, `ContainerDecoder.finish_fixed.spec`, … | `Libssz/Proofs/Defaults.lean` |
 | the SHA-NI kernel (x86-64) computes `combine` | `hash_pair.spec`, `hash_pairs_x2.spec`, `hash_pairs_x4.spec`, `hash_layer.spec` | `Libssz/Merkle/Proofs/Kernel.lean` |
 | the same kernel for AArch64 | the same names | `Libssz/MerkleNeon/Proofs/Kernel.lean` |
 | the tree: `merkleize`, `pack`, `mix_in_length`, progressive | `merkleize.spec`, `pack.spec`, `mix_in_length.spec`, … | `Libssz/Merkle/Proofs/Tree.lean`, `Pack.lean`, `Zero.lean` |
@@ -31,7 +32,7 @@ terminates without panicking and its result `r` satisfies `P`. `P` compares `r` 
 | `ExecutionPayloadBid` (heze) encode and decode: a progressive container encodes as a container (EIP-7495) | `ExecutionPayloadBid.encode.agrees`, `ExecutionPayloadBid.from_ssz_bytes.spec`, … | `Libssz/SszTypes/Proofs/BidCodec.lean` |
 | `ExecutionPayload` (capella) encode and decode, with lists of byte lists and of `Withdrawal`; encode of a `Vec` of any fixed-size item, given the encode of a slice of items | `ExecutionPayload.encode.agrees`, `ExecutionPayload.from_ssz_bytes.spec`, `encode_fixed_list.spec`, … | `Libssz/SszTypes/Proofs/PayloadCodec.lean` |
 
-`Axioms.lean` lists the main theorems (407) and prints their axioms: only Lean's standard ones
+`Axioms.lean` lists the main theorems (414) and prints their axioms: only Lean's standard ones
 (`propext`, `Classical.choice`, `Quot.sound`), no `sorry`. `make proofs` runs it and fails if
 any theorem is missing or uses another axiom (`scripts/check_axioms.py`).
 
