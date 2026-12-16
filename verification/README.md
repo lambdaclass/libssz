@@ -291,7 +291,9 @@ Not covered:
 
 ## Versions
 
-* EthLib `cdd16763847e2a6cf52f01128cc1ce618a8c516c`.
+* EthLib `d5fd89dbc3501c87d54e452bd75c2b2abb285ca7`, on the `ssz-40-lean435` branch of
+  [lambdaclass/EthLib](https://github.com/lambdaclass/EthLib): `ethereum/EthLib` at
+  `cdd16763847e2a6cf52f01128cc1ce618a8c516c` plus the 40-byte Merkleization.
 * Aeneas `5a392f4b80a4d0d05abc240eb2a7fa70622a9a35` (Lean library and binary), with the Charon
   commit pinned in Aeneas' `charon-pin`.
 * Lean `v4.35.0`, Mathlib `56a0058` (resolved through Aeneas and EthLib; see

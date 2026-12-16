@@ -740,3 +740,65 @@ open Libssz.MerkleNeon in
 #print axioms merkleize_neon
 open Libssz.MerkleNeon in
 #print axioms beacon_state_neon
+
+/-! Scalar `Keccak-f[1600]` 80B → 40B compressor (`SHAKE256-320` and `Keccak-320`). -/
+
+open Libssz.Merkle.Keccak40 in
+#print axioms keccak_f1600.spec
+open Libssz.Merkle.Keccak40 in
+#print axioms compress_80_to_40.spec
+open Libssz.Merkle.Keccak40 in
+#print axioms shake256_pair_40.spec
+open Libssz.Merkle.Keccak40 in
+#print axioms keccak_pair_40.spec
+
+/-! 40-byte SSZ Merkleization and EIP-8141 end-to-end collision resistance. -/
+
+open Libssz.Merkle in
+#print axioms shake256ZeroRow_eq
+open Libssz.Merkle in
+#print axioms keccakZeroRow_eq
+open Libssz.Merkle in
+#print axioms Shake256Hasher40.lawful
+open Libssz.Merkle in
+#print axioms Keccak40Hasher.lawful
+open Libssz.Merkle in
+#print axioms layer_in_place_40.spec
+open Libssz.Merkle in
+#print axioms merkleize_40.spec
+open Libssz.Merkle in
+#print axioms merkleize_progressive_40.spec
+open Libssz.Merkle in
+#print axioms pack_40.spec
+open Libssz.Merkle.Eip8141 in
+#print axioms transaction_root_40.spec
+open Libssz.Merkle.Eip8141 in
+#print axioms receipt_root_40.spec
+open Libssz.Merkle.Eip8141 in
+#print axioms decode_transaction.spec
+open Libssz.Merkle.Eip8141 in
+#print axioms decode_receipt.spec
+open Libssz.Merkle.Eip8141 in
+#print axioms checked_transaction_root_40_binding
+open Libssz.Merkle.Eip8141 in
+#print axioms checked_receipt_root_40_binding
+open Libssz.Merkle.Eip8141 in
+#print axioms checked_tx_root_shake256_padded32_binding
+open Libssz.Merkle.Eip8141 in
+#print axioms checked_tx_root_shake256_packed40_binding
+open Libssz.Merkle.Eip8141 in
+#print axioms checked_tx_root_keccak320_padded32_binding
+open Libssz.Merkle.Eip8141 in
+#print axioms checked_tx_root_keccak320_packed40_binding
+open Libssz.Merkle.Eip8141 in
+#print axioms checked_receipt_root_shake256_padded32_binding
+open Libssz.Merkle.Eip8141 in
+#print axioms checked_receipt_root_shake256_packed40_binding
+open Libssz.Merkle.Eip8141 in
+#print axioms checked_receipt_root_keccak320_padded32_binding
+open Libssz.Merkle.Eip8141 in
+#print axioms checked_receipt_root_keccak320_packed40_binding
+open Libssz.Merkle.Eip8141 in
+#print axioms checked_transaction_root_40_nonvacuous
+open Libssz.Merkle.Eip8141 in
+#print axioms checked_receipt_root_40_nonvacuous

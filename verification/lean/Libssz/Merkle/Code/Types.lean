@@ -28,8 +28,178 @@ namespace libssz_merkle
     Visibility: public -/
 /- Link: this is `_root_.libssz_codec.encode.SszEncode`, from the codec extraction; the code below names it that way. -/
 
+/-- [libssz_merkle::eip8141::FrameGasAmounts]
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 44:0-47:1
+    Visibility: public -/
+structure eip8141.FrameGasAmounts where
+  execution : Std.U64
+  state : Std.U64
+
+/-- [libssz_merkle::merkle40::Uint256]
+    Source: 'crates/ssz-merkle/src/merkle40.rs', lines 55:0-55:33
+    Visibility: public -/
+@[reducible]
+def merkle40.Uint256 := Array Std.U8 32#usize
+
+/-- [libssz_merkle::eip8141::BasicFrame]
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 51:0-58:1
+    Visibility: public -/
+structure eip8141.BasicFrame where
+  mode : Std.U8
+  flags : Std.U8
+  target : Array Std.U8 20#usize
+  limits : eip8141.FrameGasAmounts
+  value : merkle40.Uint256
+  data : alloc.vec.Vec Std.U8
+
+/-- [libssz_merkle::eip8141::Frame]
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 62:0-64:1
+    Visibility: public -/
+@[discriminant isize]
+inductive eip8141.Frame where
+| Basic : eip8141.BasicFrame → eip8141.Frame
+
+/-- [libssz_merkle::eip8141::FrameTxFees]
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 68:0-71:1
+    Visibility: public -/
+structure eip8141.FrameTxFees where
+  max_fee : merkle40.Uint256
+  max_priority_fee_per_gas : merkle40.Uint256
+
+/-- [libssz_merkle::eip8141::BasicFrameTransactionPayload]
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 75:0-83:1
+    Visibility: public -/
+structure eip8141.BasicFrameTransactionPayload where
+  chain_id : merkle40.Uint256
+  nonce_keys : alloc.vec.Vec merkle40.Uint256
+  nonce : Std.U64
+  sender : Array Std.U8 20#usize
+  frames : alloc.vec.Vec eip8141.Frame
+  fees : eip8141.FrameTxFees
+  blob_versioned_hashes : alloc.vec.Vec (Array Std.U8 32#usize)
+
+/-- [libssz_merkle::eip8141::TransactionPayload]
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 87:0-89:1
+    Visibility: public -/
+@[discriminant isize]
+inductive eip8141.TransactionPayload where
+| Basic : eip8141.BasicFrameTransactionPayload → eip8141.TransactionPayload
+
+/-- [libssz_merkle::eip8141::Transaction]
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 93:0-96:1
+    Visibility: public -/
+structure eip8141.Transaction where
+  payload : eip8141.TransactionPayload
+  proofs : alloc.vec.Vec (alloc.vec.Vec Std.U8)
+
+/-- [libssz_merkle::eip8141::Log]
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 100:0-104:1
+    Visibility: public -/
+structure eip8141.Log where
+  address : Array Std.U8 20#usize
+  topics : alloc.vec.Vec (Array Std.U8 32#usize)
+  data : alloc.vec.Vec Std.U8
+
+/-- [libssz_merkle::eip8141::BasicFrameReceipt]
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 108:0-112:1
+    Visibility: public -/
+structure eip8141.BasicFrameReceipt where
+  status : Std.U8
+  gas_used : eip8141.FrameGasAmounts
+  logs : alloc.vec.Vec eip8141.Log
+
+/-- [libssz_merkle::eip8141::FrameReceipt]
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 116:0-118:1
+    Visibility: public -/
+@[discriminant isize]
+inductive eip8141.FrameReceipt where
+| Basic : eip8141.BasicFrameReceipt → eip8141.FrameReceipt
+
+/-- [libssz_merkle::eip8141::FrameTransactionReceipt]
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 122:0-126:1
+    Visibility: public -/
+structure eip8141.FrameTransactionReceipt where
+  cumulative_gas_used : Std.U64
+  payer : Array Std.U8 20#usize
+  frame_receipts : alloc.vec.Vec eip8141.FrameReceipt
+
+/-- [libssz_merkle::eip8141::Receipt]
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 130:0-132:1
+    Visibility: public -/
+@[discriminant isize]
+inductive eip8141.Receipt where
+| FrameTx : eip8141.FrameTransactionReceipt → eip8141.Receipt
+
+/-- [libssz_merkle::merkle40::Merkle40Error]
+    Source: 'crates/ssz-merkle/src/merkle40.rs', lines 38:0-47:1
+    Visibility: public -/
+@[discriminant isize]
+inductive merkle40.Merkle40Error where
+| ChunkCountExceedsLimit : merkle40.Merkle40Error
+| InvalidSelector : merkle40.Merkle40Error
+| InvalidActiveFields : merkle40.Merkle40Error
+| InvalidEncoding : merkle40.Merkle40Error
+
+/-- Trait declaration: [libssz_merkle::merkle40::MerkleHasher40]
+    Source: 'crates/ssz-merkle/src/merkle40.rs', lines 61:0-67:1
+    Visibility: public -/
+structure merkle40.MerkleHasher40 (Self : Type _) where
+  hash_pair_40 : Self → Array Std.U8 40#usize → Array Std.U8 40#usize →
+    Result (Array Std.U8 40#usize)
+  zero_hash_40 : Self → Std.Usize → Result (Array Std.U8 40#usize)
+
+/-- [libssz_merkle::merkle40::PackingMode40]
+    Source: 'crates/ssz-merkle/src/merkle40.rs', lines 29:0-34:1
+    Visibility: public -/
+@[discriminant isize]
+inductive merkle40.PackingMode40 where
+| Padded32 : merkle40.PackingMode40
+| Packed40 : merkle40.PackingMode40
+
+/-- [libssz_merkle::merkle40::Shake256Hasher40]
+    Source: 'crates/ssz-merkle/src/merkle40.rs', lines 91:0-91:28
+    Visibility: public -/
+@[reducible]
+def merkle40.Shake256Hasher40 := Unit
+
+/-- [libssz_merkle::keccak40::State]
+    Source: 'crates/ssz-merkle/src/keccak40.rs', lines 45:0-71:1
+    Visibility: public -/
+structure keccak40.State where
+  a0 : Std.U64
+  a1 : Std.U64
+  a2 : Std.U64
+  a3 : Std.U64
+  a4 : Std.U64
+  a5 : Std.U64
+  a6 : Std.U64
+  a7 : Std.U64
+  a8 : Std.U64
+  a9 : Std.U64
+  a10 : Std.U64
+  a11 : Std.U64
+  a12 : Std.U64
+  a13 : Std.U64
+  a14 : Std.U64
+  a15 : Std.U64
+  a16 : Std.U64
+  a17 : Std.U64
+  a18 : Std.U64
+  a19 : Std.U64
+  a20 : Std.U64
+  a21 : Std.U64
+  a22 : Std.U64
+  a23 : Std.U64
+  a24 : Std.U64
+
+/-- [libssz_merkle::merkle40::Keccak40Hasher]
+    Source: 'crates/ssz-merkle/src/merkle40.rs', lines 109:0-109:26
+    Visibility: public -/
+@[reducible]
+def merkle40.Keccak40Hasher := Unit
+
 /-- Trait declaration: [libssz_merkle::Sha256Hasher]
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 41:0-72:1
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 46:0-77:1
     Visibility: public -/
 structure Sha256Hasher (Self : Type _) where
   hash : Self → Slice Std.U8 → Result (Array Std.U8 32#usize)
@@ -42,7 +212,7 @@ structure Sha256Hasher (Self : Type _) where
     32#usize → Result (Slice (Array Std.U8 32#usize))
 
 /-- Trait declaration: [libssz_merkle::HashTreeRoot]
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 429:0-466:1
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 449:0-486:1
     Visibility: public -/
 structure HashTreeRoot (Self : Type _) where
   hash_tree_root : forall {T1 : Type} (Sha256HasherInst : Sha256Hasher T1),
