@@ -50,15 +50,15 @@ theorem offsetSpansFrom_ok : ∀ (l : List Nat) (s : Nat) (done : List Nat), l �
 
 theorem offsetSpansFrom_err : ∀ (l : List Nat) (s : Nat) (done : List Nat), l ≠ [] →
     ¬ ChainOK l s → ∃ e, offsetSpansFrom l s done = .error e ∧
-      (e = .offsetUnordered ∨ e = .offsetPastScope)
+      ((∃ o n, e = .offsetUnordered o n) ∨ ∃ o s, e = .offsetPastScope o s)
   | [], _, _, h, _ => absurd rfl h
   | [a], s, done, _, h => by
     simp only [ChainOK, Nat.not_le] at h
-    exact ⟨_, by simp [offsetSpansFrom, h], Or.inr rfl⟩
+    exact ⟨.offsetPastScope a s, by simp [offsetSpansFrom, h], Or.inr ⟨_, _, rfl⟩⟩
   | a :: b :: rest, s, done, _, h => by
     simp only [ChainOK, not_and_or, Nat.not_le] at h
     by_cases hab : b < a
-    · exact ⟨_, by simp [offsetSpansFrom, hab], Or.inl rfl⟩
+    · exact ⟨.offsetUnordered a b, by simp [offsetSpansFrom, hab], Or.inl ⟨_, _, rfl⟩⟩
     · simp only [offsetSpansFrom, hab, ↓reduceIte]
       rcases h with h | h
       · omega
@@ -185,7 +185,7 @@ theorem serialize_list_var (d : Desc) (hd : d.isFixed = false) (limit : Nat) (vs
     serialize (.list d limit) (.seq vs) =
       if (varLayout P).size ≥ 2 ^ 32 then .error (.offsetOverflow (varLayout P).size)
       else .ok (varLayout P) := by
-  rw [serialize]
+  rw [serialize_list_seq]
   simp only [hl, ↓reduceIte, serializeSequence, hP]
   show assemble (P.map fun _ => d.isFixed) P = _
   rw [hd, assemble_eq]
@@ -212,8 +212,8 @@ theorem runningOffsets_eq : ∀ (s : Nat) (P : List Bytes),
 /-- `uintBytes 4` keeps the 4 low bytes: it gives the same result with `n` and with
 `n mod 2³²`. This is why libssz's `offset as u32` writes the same bytes as EthLib. -/
 theorem uintBytes_mod32 (n : Nat) : uintBytes 4 (n % 2 ^ 32) = uintBytes 4 n := by
-  simp only [uintBytes, EthLib.Base.uintToBytes]
-  congr 1
+  simp only [uintBytes, EthLib.Base.ByteOrder.toLE]
+  congr 2
   apply Vector.ext
   intro i hi
   simp only [Vector.getElem_ofFn]

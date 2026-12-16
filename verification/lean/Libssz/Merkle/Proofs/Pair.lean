@@ -13,7 +13,7 @@ Rust code appears here.
 
 namespace Libssz.Merkle
 
-open EthLib.Cryptography.Hash.Sha256
+open EthLib.Cryptography.Hash EthLib.Cryptography.Hash.Sha256
 
 /-! ## Words and blocks over byte lists -/
 
@@ -71,7 +71,9 @@ def padTail : List UInt8 := 0x80 :: (List.replicate 55 0 ++ [0, 0, 0, 0, 0, 0, 2
 
 theorem pad_toList (m : ByteArray) (hm : m.size = 64) :
     (pad m).data.toList = m.data.toList ++ padTail := by
-  simp only [pad, hm, ByteArray.data_append, Array.toList_append, List.append_assoc]
+  rw [pad, Padding.pad, hm, lengthBytes_eq_ofFn]
+  simp only [ByteArray.data_append, ByteArray.data_push, Array.toList_append, Array.toList_push,
+    List.append_assoc]
   rfl
 
 /-- The second block: the padding block. -/
@@ -90,8 +92,8 @@ def padW : Nat → Window
 
 /-- The hash value of a 64-byte message, given the 16 words of its first block. -/
 def pairState (w : Window) : State :=
-  let h1 := feed initial (rounds (Kfrom 0) w initial)
-  feed h1 (rounds (Kfrom 0) (padW 0) h1)
+  let h1 := feed initial (roundsList (Kfrom 0) w initial)
+  feed h1 (roundsList (Kfrom 0) (padW 0) h1)
 
 theorem chain_two
     (step : State → (bytes : ByteArray) → (start : Nat) → start + 64 ≤ bytes.size → State)
@@ -105,10 +107,9 @@ theorem chain_two
 /-- **SHA-256 of 64 bytes**, block by block. -/
 theorem hash_block (m : ByteArray) (hm : m.size = 64) :
     EthLib.Cryptography.Hash.Sha256.hash m = digest (pairState (windowAt m.data.toList 0)) := by
-  have hsize : (pad m).size = 128 := by rw [pad_size, hm]; rfl
+  have hsize : (pad m).size = 128 := by rw [pad, Padding.pad_size lengthBytes_size, hm]; rfl
   have hlen : m.data.toList.length = 64 := by simpa using hm
-  show digest (chain compress (pad m) ((pad m).size / 64) 0 _ initial) = _
-  rw [chain_two compress (pad m) _ _ _ (by rw [hsize])]
+  refine (congrArg digest (chain_two compress (pad m) _ _ _ (by rw [hsize]; rfl))).trans ?_
   simp only [compress_eq, ofBlock_eq, pad_toList m hm]
   rw [windowAt_append_left _ _ (by omega)]
   have h2 : windowAt (m.data.toList ++ padTail) 64 = padW0 := by

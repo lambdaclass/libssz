@@ -23,7 +23,7 @@ open libssz_types
 namespace libssz_types
 
 /-- [alloc::vec::{alloc::vec::Vec<T>}::reserve]:
-    Source: '/rustc/library/alloc/src/vec/mod.rs', lines 1468:4-1468:48
+    Source: '/rustc/library/alloc/src/vec/mod.rs', lines 1383:4-1383:48
     Name pattern: [alloc::vec::{alloc::vec::Vec<@T>}::reserve]
     Visibility: public -/
 /- Link: the same Rust declaration as `alloc.vec.Vec.reserve`, from the codec extraction. -/
@@ -548,7 +548,7 @@ abbrev libssz.encode.ContainerEncoder.finalize
   _root_.libssz.encode.ContainerEncoder.finalize
 
 /-- [libssz_merkle::hash_nodes]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 169:0-169:73
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 226:0-226:73
     Name pattern: [libssz_merkle::hash_nodes]
     Visibility: public -/
 /- Link: the same Rust declaration as `libssz_merkle.hash_nodes`, from the tree extraction. -/
@@ -559,7 +559,7 @@ abbrev libssz_merkle.hash_nodes
   _root_.libssz_merkle.hash_nodes (T0 := T0) (Sha256HasherInst := Sha256HasherInst)
 
 /-- [libssz_merkle::pack]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 175:0-175:39
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 232:0-232:39
     Name pattern: [libssz_merkle::pack]
     Visibility: public -/
 /- Link: the same Rust declaration as `libssz_merkle.pack`, from the tree extraction. -/
@@ -568,7 +568,7 @@ abbrev libssz_merkle.pack
   _root_.libssz_merkle.pack
 
 /-- [libssz_merkle::pack_bits]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 206:0-206:59
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 263:0-263:59
     Name pattern: [libssz_merkle::pack_bits]
     Visibility: public -/
 /- Link: the same Rust declaration as `libssz_merkle.pack_bits`, from the tree extraction. -/
@@ -578,7 +578,7 @@ abbrev libssz_merkle.pack_bits
   _root_.libssz_merkle.pack_bits
 
 /-- [libssz_merkle::merkleize_in_place]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 245:0-249:9
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 302:0-306:9
     Name pattern: [libssz_merkle::merkleize_in_place]
     Visibility: public -/
 /- Link: the same Rust declaration as `libssz_merkle.merkleize_in_place`, from the tree extraction. -/
@@ -589,7 +589,7 @@ abbrev libssz_merkle.merkleize_in_place
   _root_.libssz_merkle.merkleize_in_place (T0 := T0) (Sha256HasherInst := Sha256HasherInst)
 
 /-- [libssz_merkle::merkleize_progressive]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 370:0-370:81
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 427:0-427:81
     Name pattern: [libssz_merkle::merkleize_progressive]
     Visibility: public -/
 /- Link: the same Rust declaration as `libssz_merkle.merkleize_progressive`, from the tree extraction. -/
@@ -599,7 +599,7 @@ abbrev libssz_merkle.merkleize_progressive
   _root_.libssz_merkle.merkleize_progressive (T0 := T0) (Sha256HasherInst := Sha256HasherInst)
 
 /-- [libssz_merkle::mix_in_length]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 429:0-429:84
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 486:0-486:84
     Name pattern: [libssz_merkle::mix_in_length]
     Visibility: public -/
 /- Link: the same Rust declaration as `libssz_merkle.mix_in_length`, from the tree extraction. -/
@@ -609,7 +609,7 @@ abbrev libssz_merkle.mix_in_length
   _root_.libssz_merkle.mix_in_length (T0 := T0) (Sha256HasherInst := Sha256HasherInst)
 
 /-- [libssz_merkle::HashTreeRoot::is_basic_type]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 451:4-453:20
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 508:4-510:20
     Name pattern: [libssz_merkle::HashTreeRoot::is_basic_type]
     Visibility: public -/
 /- Link: the same Rust declaration as `libssz_merkle.HashTreeRoot.is_basic_type.default`, from the tree extraction. -/
@@ -620,7 +620,7 @@ abbrev libssz_merkle.HashTreeRoot.is_basic_type.default
   _root_.libssz_merkle.HashTreeRoot.is_basic_type.default (Self := Self)
 
 /-- [libssz_merkle::HashTreeRoot::hash_tree_root_width]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 461:4-463:20
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 518:4-520:20
     Name pattern: [libssz_merkle::HashTreeRoot::hash_tree_root_width]
     Visibility: public -/
 /- Link: the same Rust declaration as `libssz_merkle.HashTreeRoot.hash_tree_root_width.default`, from the tree extraction. -/
@@ -631,7 +631,7 @@ abbrev libssz_merkle.HashTreeRoot.hash_tree_root_width.default
   _root_.libssz_merkle.HashTreeRoot.hash_tree_root_width.default (Self := Self)
 
 /-- [libssz_merkle::HashTreeRoot::hash_tree_root_row]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 478:4-478:78
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 535:4-535:78
     Name pattern: [libssz_merkle::HashTreeRoot::hash_tree_root_row]
     Visibility: public -/
 /- Link: the same Rust declaration as `libssz_merkle.HashTreeRoot.hash_tree_root_row.default`, from the tree extraction. -/
@@ -644,7 +644,7 @@ abbrev libssz_merkle.HashTreeRoot.hash_tree_root_row.default
   _root_.libssz_merkle.HashTreeRoot.hash_tree_root_row.default (Self := Self) (T1 := T1) (HashTreeRootInst := HashTreeRootInst) (Sha256HasherInst := Sha256HasherInst)
 
 /-- [libssz_merkle::hash_tree_roots]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 495:0-495:98
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 552:0-552:98
     Name pattern: [libssz_merkle::hash_tree_roots]
     Visibility: public -/
 /- Link: the same Rust declaration as `libssz_merkle.hash_tree_roots`, from the tree extraction. -/
@@ -656,7 +656,7 @@ abbrev libssz_merkle.hash_tree_roots
   _root_.libssz_merkle.hash_tree_roots (T := T) (T1 := T1) (HashTreeRootInst := HashTreeRootInst) (Sha256HasherInst := Sha256HasherInst)
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u8}::is_basic_type]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 546:4-546:30
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 603:4-603:30
     Name pattern: [libssz_merkle::{libssz_merkle::HashTreeRoot<u8>}::is_basic_type]
     Visibility: public -/
 /- Link: the same Rust declaration as `libssz_merkle.U8.Insts.Libssz_merkleHashTreeRoot.is_basic_type`, from the tree extraction. -/
@@ -664,7 +664,7 @@ abbrev U8.Insts.Libssz_merkleHashTreeRoot.is_basic_type : Result Bool :=
   _root_.libssz_merkle.U8.Insts.Libssz_merkleHashTreeRoot.is_basic_type
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u8}::hash_tree_root]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 539:4-539:65
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 596:4-596:65
     Name pattern: [libssz_merkle::{libssz_merkle::HashTreeRoot<u8>}::hash_tree_root]
     Visibility: public -/
 /- Link: the same Rust declaration as `libssz_merkle.U8.Insts.Libssz_merkleHashTreeRoot.hash_tree_root`, from the tree extraction. -/
@@ -674,7 +674,7 @@ abbrev U8.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   _root_.libssz_merkle.U8.Insts.Libssz_merkleHashTreeRoot.hash_tree_root (T0 := T0) (Sha256HasherInst := Sha256HasherInst)
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u64}::is_basic_type]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 588:4-588:30
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 645:4-645:30
     Name pattern: [libssz_merkle::{libssz_merkle::HashTreeRoot<u64>}::is_basic_type]
     Visibility: public -/
 /- Link: the same Rust declaration as `libssz_merkle.U64.Insts.Libssz_merkleHashTreeRoot.is_basic_type`, from the tree extraction. -/
@@ -682,7 +682,7 @@ abbrev U64.Insts.Libssz_merkleHashTreeRoot.is_basic_type : Result Bool :=
   _root_.libssz_merkle.U64.Insts.Libssz_merkleHashTreeRoot.is_basic_type
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u64}::hash_tree_root]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 581:4-581:65
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 638:4-638:65
     Name pattern: [libssz_merkle::{libssz_merkle::HashTreeRoot<u64>}::hash_tree_root]
     Visibility: public -/
 /- Link: the same Rust declaration as `libssz_merkle.U64.Insts.Libssz_merkleHashTreeRoot.hash_tree_root`, from the tree extraction. -/
@@ -692,7 +692,7 @@ abbrev U64.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   _root_.libssz_merkle.U64.Insts.Libssz_merkleHashTreeRoot.hash_tree_root (T0 := T0) (Sha256HasherInst := Sha256HasherInst)
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for [u8; N]}::is_basic_type]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 633:4-633:30
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 690:4-690:30
     Name pattern: [libssz_merkle::{libssz_merkle::HashTreeRoot<[u8; @N]>}::is_basic_type]
     Visibility: public -/
 /- Link: the same Rust declaration as `libssz_merkle.ArrayU8N.Insts.Libssz_merkleHashTreeRoot.is_basic_type`, from the tree extraction. -/
@@ -701,7 +701,7 @@ abbrev ArrayU8N.Insts.Libssz_merkleHashTreeRoot.is_basic_type
   _root_.libssz_merkle.ArrayU8N.Insts.Libssz_merkleHashTreeRoot.is_basic_type (N := N)
 
 /-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for [u8; N]}::hash_tree_root]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 614:4-614:64
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 671:4-671:64
     Name pattern: [libssz_merkle::{libssz_merkle::HashTreeRoot<[u8; @N]>}::hash_tree_root]
     Visibility: public -/
 /- Link: the same Rust declaration as `libssz_merkle.ArrayU8N.Insts.Libssz_merkleHashTreeRoot.hash_tree_root`, from the tree extraction. -/
@@ -743,17 +743,6 @@ abbrev libssz_merkle.verif_example.BeaconBlockHeader.Insts.Libssz_merkleHashTree
     32#usize) :=
   _root_.libssz_merkle.verif_example.BeaconBlockHeader.Insts.Libssz_merkleHashTreeRoot.hash_tree_root (T0 := T0) (Sha256HasherInst := Sha256HasherInst)
 
-/-- [libssz_merkle::verif_example::{impl libssz::encode::SszEncode for libssz_merkle::verif_example::BeaconBlockHeader}::ssz_append_fixed_slice]:
-    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 37:23-37:32
-    Name pattern: [libssz_merkle::verif_example::{libssz::encode::SszEncode<libssz_merkle::verif_example::BeaconBlockHeader>}::ssz_append_fixed_slice]
-    Visibility: public -/
-/- Link: the same Rust declaration as `libssz_merkle.verif_example.BeaconBlockHeader.Insts.LibsszEncodeSszEncode.ssz_append_fixed_slice`, from the tree extraction. -/
-abbrev libssz_merkle.verif_example.BeaconBlockHeader.Insts.LibsszEncodeSszEncode.ssz_append_fixed_slice
-  :
-  Slice _root_.libssz_merkle.verif_example.BeaconBlockHeader → alloc.vec.Vec Std.U8
-    → Result (alloc.vec.Vec Std.U8) :=
-  _root_.libssz_merkle.verif_example.BeaconBlockHeader.Insts.LibsszEncodeSszEncode.ssz_append_fixed_slice
-
 /-- [libssz_merkle::verif_example::{impl libssz::encode::SszEncode for libssz_merkle::verif_example::BeaconBlockHeader}::ssz_write_fixed]:
     Source: 'crates/ssz-merkle/src/verif_example.rs', lines 37:23-37:32
     Name pattern: [libssz_merkle::verif_example::{libssz::encode::SszEncode<libssz_merkle::verif_example::BeaconBlockHeader>}::ssz_write_fixed]
@@ -774,6 +763,17 @@ abbrev libssz_merkle.verif_example.BeaconBlockHeader.Insts.LibsszEncodeSszEncode
   : Result Bool :=
   _root_.libssz_merkle.verif_example.BeaconBlockHeader.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed
 
+/-- [libssz_merkle::verif_example::{impl libssz::encode::SszEncode for libssz_merkle::verif_example::BeaconBlockHeader}::ssz_append_fixed_slice]:
+    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 37:23-37:32
+    Name pattern: [libssz_merkle::verif_example::{libssz::encode::SszEncode<libssz_merkle::verif_example::BeaconBlockHeader>}::ssz_append_fixed_slice]
+    Visibility: public -/
+/- Link: the same Rust declaration as `libssz_merkle.verif_example.BeaconBlockHeader.Insts.LibsszEncodeSszEncode.ssz_append_fixed_slice`, from the tree extraction. -/
+abbrev libssz_merkle.verif_example.BeaconBlockHeader.Insts.LibsszEncodeSszEncode.ssz_append_fixed_slice
+  :
+  Slice _root_.libssz_merkle.verif_example.BeaconBlockHeader → alloc.vec.Vec Std.U8
+    → Result (alloc.vec.Vec Std.U8) :=
+  _root_.libssz_merkle.verif_example.BeaconBlockHeader.Insts.LibsszEncodeSszEncode.ssz_append_fixed_slice
+
 /-- [libssz_merkle::verif_example::{impl libssz::encode::SszEncode for libssz_merkle::verif_example::BeaconBlockHeader}::ssz_append]:
     Source: 'crates/ssz-merkle/src/verif_example.rs', lines 37:23-37:32
     Name pattern: [libssz_merkle::verif_example::{libssz::encode::SszEncode<libssz_merkle::verif_example::BeaconBlockHeader>}::ssz_append]
@@ -785,14 +785,14 @@ abbrev libssz_merkle.verif_example.BeaconBlockHeader.Insts.LibsszEncodeSszEncode
     Result (alloc.vec.Vec Std.U8) :=
   _root_.libssz_merkle.verif_example.BeaconBlockHeader.Insts.LibsszEncodeSszEncode.ssz_append
 
-/-- [libssz_merkle::verif_example::{impl libssz::encode::SszEncode for libssz_merkle::verif_example::BeaconBlockHeader}::encoded_len]:
+/-- [libssz_merkle::verif_example::{impl libssz::encode::SszEncode for libssz_merkle::verif_example::BeaconBlockHeader}::is_fixed_size]:
     Source: 'crates/ssz-merkle/src/verif_example.rs', lines 37:23-37:32
-    Name pattern: [libssz_merkle::verif_example::{libssz::encode::SszEncode<libssz_merkle::verif_example::BeaconBlockHeader>}::encoded_len]
+    Name pattern: [libssz_merkle::verif_example::{libssz::encode::SszEncode<libssz_merkle::verif_example::BeaconBlockHeader>}::is_fixed_size]
     Visibility: public -/
-/- Link: the same Rust declaration as `libssz_merkle.verif_example.BeaconBlockHeader.Insts.LibsszEncodeSszEncode.encoded_len`, from the tree extraction. -/
-abbrev libssz_merkle.verif_example.BeaconBlockHeader.Insts.LibsszEncodeSszEncode.encoded_len
-  : _root_.libssz_merkle.verif_example.BeaconBlockHeader → Result Std.Usize :=
-  _root_.libssz_merkle.verif_example.BeaconBlockHeader.Insts.LibsszEncodeSszEncode.encoded_len
+/- Link: the same Rust declaration as `libssz_merkle.verif_example.BeaconBlockHeader.Insts.LibsszEncodeSszEncode.is_fixed_size`, from the tree extraction. -/
+abbrev libssz_merkle.verif_example.BeaconBlockHeader.Insts.LibsszEncodeSszEncode.is_fixed_size
+  : Result Bool :=
+  _root_.libssz_merkle.verif_example.BeaconBlockHeader.Insts.LibsszEncodeSszEncode.is_fixed_size
 
 /-- [libssz_merkle::verif_example::{impl libssz::encode::SszEncode for libssz_merkle::verif_example::BeaconBlockHeader}::fixed_size]:
     Source: 'crates/ssz-merkle/src/verif_example.rs', lines 37:23-37:32
@@ -803,14 +803,23 @@ abbrev libssz_merkle.verif_example.BeaconBlockHeader.Insts.LibsszEncodeSszEncode
   : Result Std.Usize :=
   _root_.libssz_merkle.verif_example.BeaconBlockHeader.Insts.LibsszEncodeSszEncode.fixed_size
 
-/-- [libssz_merkle::verif_example::{impl libssz::encode::SszEncode for libssz_merkle::verif_example::BeaconBlockHeader}::is_fixed_size]:
+/-- [libssz_merkle::verif_example::{impl libssz::encode::SszEncode for libssz_merkle::verif_example::BeaconBlockHeader}::encoded_len]:
     Source: 'crates/ssz-merkle/src/verif_example.rs', lines 37:23-37:32
-    Name pattern: [libssz_merkle::verif_example::{libssz::encode::SszEncode<libssz_merkle::verif_example::BeaconBlockHeader>}::is_fixed_size]
+    Name pattern: [libssz_merkle::verif_example::{libssz::encode::SszEncode<libssz_merkle::verif_example::BeaconBlockHeader>}::encoded_len]
     Visibility: public -/
-/- Link: the same Rust declaration as `libssz_merkle.verif_example.BeaconBlockHeader.Insts.LibsszEncodeSszEncode.is_fixed_size`, from the tree extraction. -/
-abbrev libssz_merkle.verif_example.BeaconBlockHeader.Insts.LibsszEncodeSszEncode.is_fixed_size
-  : Result Bool :=
-  _root_.libssz_merkle.verif_example.BeaconBlockHeader.Insts.LibsszEncodeSszEncode.is_fixed_size
+/- Link: the same Rust declaration as `libssz_merkle.verif_example.BeaconBlockHeader.Insts.LibsszEncodeSszEncode.encoded_len`, from the tree extraction. -/
+abbrev libssz_merkle.verif_example.BeaconBlockHeader.Insts.LibsszEncodeSszEncode.encoded_len
+  : _root_.libssz_merkle.verif_example.BeaconBlockHeader → Result Std.Usize :=
+  _root_.libssz_merkle.verif_example.BeaconBlockHeader.Insts.LibsszEncodeSszEncode.encoded_len
+
+/-- [libssz_merkle::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_merkle::verif_example::Validator}::hash_tree_root_width]:
+    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 46:9-46:21
+    Name pattern: [libssz_merkle::verif_example::{libssz_merkle::HashTreeRoot<libssz_merkle::verif_example::Validator>}::hash_tree_root_width]
+    Visibility: public -/
+/- Link: the same Rust declaration as `libssz_merkle.verif_example.Validator.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_width`, from the tree extraction. -/
+abbrev libssz_merkle.verif_example.Validator.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_width
+  : Result Std.Usize :=
+  _root_.libssz_merkle.verif_example.Validator.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_width
 
 /-- [libssz_merkle::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_merkle::verif_example::Validator}::hash_tree_root_row]:
     Source: 'crates/ssz-merkle/src/verif_example.rs', lines 46:9-46:21
@@ -822,15 +831,6 @@ abbrev libssz_merkle.verif_example.Validator.Insts.Libssz_merkleHashTreeRoot.has
   _root_.libssz_merkle.verif_example.Validator → T0 → Slice (Array Std.U8
     32#usize) → Result (Slice (Array Std.U8 32#usize)) :=
   _root_.libssz_merkle.verif_example.Validator.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_row (T0 := T0) (Sha256HasherInst := Sha256HasherInst)
-
-/-- [libssz_merkle::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_merkle::verif_example::Validator}::hash_tree_root_width]:
-    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 46:9-46:21
-    Name pattern: [libssz_merkle::verif_example::{libssz_merkle::HashTreeRoot<libssz_merkle::verif_example::Validator>}::hash_tree_root_width]
-    Visibility: public -/
-/- Link: the same Rust declaration as `libssz_merkle.verif_example.Validator.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_width`, from the tree extraction. -/
-abbrev libssz_merkle.verif_example.Validator.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_width
-  : Result Std.Usize :=
-  _root_.libssz_merkle.verif_example.Validator.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_width
 
 /-- [libssz_merkle::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_merkle::verif_example::Validator}::hash_tree_root]:
     Source: 'crates/ssz-merkle/src/verif_example.rs', lines 46:9-46:21
@@ -885,14 +885,14 @@ abbrev libssz_merkle.verif_example.Validator.Insts.LibsszEncodeSszEncode.ssz_app
     (alloc.vec.Vec Std.U8) :=
   _root_.libssz_merkle.verif_example.Validator.Insts.LibsszEncodeSszEncode.ssz_append
 
-/-- [libssz_merkle::verif_example::{impl libssz::encode::SszEncode for libssz_merkle::verif_example::Validator}::encoded_len]:
+/-- [libssz_merkle::verif_example::{impl libssz::encode::SszEncode for libssz_merkle::verif_example::Validator}::is_fixed_size]:
     Source: 'crates/ssz-merkle/src/verif_example.rs', lines 46:23-46:32
-    Name pattern: [libssz_merkle::verif_example::{libssz::encode::SszEncode<libssz_merkle::verif_example::Validator>}::encoded_len]
+    Name pattern: [libssz_merkle::verif_example::{libssz::encode::SszEncode<libssz_merkle::verif_example::Validator>}::is_fixed_size]
     Visibility: public -/
-/- Link: the same Rust declaration as `libssz_merkle.verif_example.Validator.Insts.LibsszEncodeSszEncode.encoded_len`, from the tree extraction. -/
-abbrev libssz_merkle.verif_example.Validator.Insts.LibsszEncodeSszEncode.encoded_len
-  : _root_.libssz_merkle.verif_example.Validator → Result Std.Usize :=
-  _root_.libssz_merkle.verif_example.Validator.Insts.LibsszEncodeSszEncode.encoded_len
+/- Link: the same Rust declaration as `libssz_merkle.verif_example.Validator.Insts.LibsszEncodeSszEncode.is_fixed_size`, from the tree extraction. -/
+abbrev libssz_merkle.verif_example.Validator.Insts.LibsszEncodeSszEncode.is_fixed_size
+  : Result Bool :=
+  _root_.libssz_merkle.verif_example.Validator.Insts.LibsszEncodeSszEncode.is_fixed_size
 
 /-- [libssz_merkle::verif_example::{impl libssz::encode::SszEncode for libssz_merkle::verif_example::Validator}::fixed_size]:
     Source: 'crates/ssz-merkle/src/verif_example.rs', lines 46:23-46:32
@@ -903,14 +903,14 @@ abbrev libssz_merkle.verif_example.Validator.Insts.LibsszEncodeSszEncode.fixed_s
   : Result Std.Usize :=
   _root_.libssz_merkle.verif_example.Validator.Insts.LibsszEncodeSszEncode.fixed_size
 
-/-- [libssz_merkle::verif_example::{impl libssz::encode::SszEncode for libssz_merkle::verif_example::Validator}::is_fixed_size]:
+/-- [libssz_merkle::verif_example::{impl libssz::encode::SszEncode for libssz_merkle::verif_example::Validator}::encoded_len]:
     Source: 'crates/ssz-merkle/src/verif_example.rs', lines 46:23-46:32
-    Name pattern: [libssz_merkle::verif_example::{libssz::encode::SszEncode<libssz_merkle::verif_example::Validator>}::is_fixed_size]
+    Name pattern: [libssz_merkle::verif_example::{libssz::encode::SszEncode<libssz_merkle::verif_example::Validator>}::encoded_len]
     Visibility: public -/
-/- Link: the same Rust declaration as `libssz_merkle.verif_example.Validator.Insts.LibsszEncodeSszEncode.is_fixed_size`, from the tree extraction. -/
-abbrev libssz_merkle.verif_example.Validator.Insts.LibsszEncodeSszEncode.is_fixed_size
-  : Result Bool :=
-  _root_.libssz_merkle.verif_example.Validator.Insts.LibsszEncodeSszEncode.is_fixed_size
+/- Link: the same Rust declaration as `libssz_merkle.verif_example.Validator.Insts.LibsszEncodeSszEncode.encoded_len`, from the tree extraction. -/
+abbrev libssz_merkle.verif_example.Validator.Insts.LibsszEncodeSszEncode.encoded_len
+  : _root_.libssz_merkle.verif_example.Validator → Result Std.Usize :=
+  _root_.libssz_merkle.verif_example.Validator.Insts.LibsszEncodeSszEncode.encoded_len
 
 /-- [libssz_merkle::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_merkle::verif_example::AttestationData}::hash_tree_root]:
     Source: 'crates/ssz-merkle/src/verif_example.rs', lines 58:9-58:21
@@ -922,17 +922,6 @@ abbrev libssz_merkle.verif_example.AttestationData.Insts.Libssz_merkleHashTreeRo
   _root_.libssz_merkle.verif_example.AttestationData → T0 → Result (Array Std.U8
     32#usize) :=
   _root_.libssz_merkle.verif_example.AttestationData.Insts.Libssz_merkleHashTreeRoot.hash_tree_root (T0 := T0) (Sha256HasherInst := Sha256HasherInst)
-
-/-- [libssz_merkle::verif_example::{impl libssz::encode::SszEncode for libssz_merkle::verif_example::AttestationData}::ssz_append_fixed_slice]:
-    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 58:23-58:32
-    Name pattern: [libssz_merkle::verif_example::{libssz::encode::SszEncode<libssz_merkle::verif_example::AttestationData>}::ssz_append_fixed_slice]
-    Visibility: public -/
-/- Link: the same Rust declaration as `libssz_merkle.verif_example.AttestationData.Insts.LibsszEncodeSszEncode.ssz_append_fixed_slice`, from the tree extraction. -/
-abbrev libssz_merkle.verif_example.AttestationData.Insts.LibsszEncodeSszEncode.ssz_append_fixed_slice
-  :
-  Slice _root_.libssz_merkle.verif_example.AttestationData → alloc.vec.Vec Std.U8
-    → Result (alloc.vec.Vec Std.U8) :=
-  _root_.libssz_merkle.verif_example.AttestationData.Insts.LibsszEncodeSszEncode.ssz_append_fixed_slice
 
 /-- [libssz_merkle::verif_example::{impl libssz::encode::SszEncode for libssz_merkle::verif_example::AttestationData}::ssz_write_fixed]:
     Source: 'crates/ssz-merkle/src/verif_example.rs', lines 58:23-58:32
@@ -954,6 +943,17 @@ abbrev libssz_merkle.verif_example.AttestationData.Insts.LibsszEncodeSszEncode.s
   : Result Bool :=
   _root_.libssz_merkle.verif_example.AttestationData.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed
 
+/-- [libssz_merkle::verif_example::{impl libssz::encode::SszEncode for libssz_merkle::verif_example::AttestationData}::ssz_append_fixed_slice]:
+    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 58:23-58:32
+    Name pattern: [libssz_merkle::verif_example::{libssz::encode::SszEncode<libssz_merkle::verif_example::AttestationData>}::ssz_append_fixed_slice]
+    Visibility: public -/
+/- Link: the same Rust declaration as `libssz_merkle.verif_example.AttestationData.Insts.LibsszEncodeSszEncode.ssz_append_fixed_slice`, from the tree extraction. -/
+abbrev libssz_merkle.verif_example.AttestationData.Insts.LibsszEncodeSszEncode.ssz_append_fixed_slice
+  :
+  Slice _root_.libssz_merkle.verif_example.AttestationData → alloc.vec.Vec Std.U8
+    → Result (alloc.vec.Vec Std.U8) :=
+  _root_.libssz_merkle.verif_example.AttestationData.Insts.LibsszEncodeSszEncode.ssz_append_fixed_slice
+
 /-- [libssz_merkle::verif_example::{impl libssz::encode::SszEncode for libssz_merkle::verif_example::AttestationData}::ssz_append]:
     Source: 'crates/ssz-merkle/src/verif_example.rs', lines 58:23-58:32
     Name pattern: [libssz_merkle::verif_example::{libssz::encode::SszEncode<libssz_merkle::verif_example::AttestationData>}::ssz_append]
@@ -965,14 +965,14 @@ abbrev libssz_merkle.verif_example.AttestationData.Insts.LibsszEncodeSszEncode.s
     Result (alloc.vec.Vec Std.U8) :=
   _root_.libssz_merkle.verif_example.AttestationData.Insts.LibsszEncodeSszEncode.ssz_append
 
-/-- [libssz_merkle::verif_example::{impl libssz::encode::SszEncode for libssz_merkle::verif_example::AttestationData}::encoded_len]:
+/-- [libssz_merkle::verif_example::{impl libssz::encode::SszEncode for libssz_merkle::verif_example::AttestationData}::is_fixed_size]:
     Source: 'crates/ssz-merkle/src/verif_example.rs', lines 58:23-58:32
-    Name pattern: [libssz_merkle::verif_example::{libssz::encode::SszEncode<libssz_merkle::verif_example::AttestationData>}::encoded_len]
+    Name pattern: [libssz_merkle::verif_example::{libssz::encode::SszEncode<libssz_merkle::verif_example::AttestationData>}::is_fixed_size]
     Visibility: public -/
-/- Link: the same Rust declaration as `libssz_merkle.verif_example.AttestationData.Insts.LibsszEncodeSszEncode.encoded_len`, from the tree extraction. -/
-abbrev libssz_merkle.verif_example.AttestationData.Insts.LibsszEncodeSszEncode.encoded_len
-  : _root_.libssz_merkle.verif_example.AttestationData → Result Std.Usize :=
-  _root_.libssz_merkle.verif_example.AttestationData.Insts.LibsszEncodeSszEncode.encoded_len
+/- Link: the same Rust declaration as `libssz_merkle.verif_example.AttestationData.Insts.LibsszEncodeSszEncode.is_fixed_size`, from the tree extraction. -/
+abbrev libssz_merkle.verif_example.AttestationData.Insts.LibsszEncodeSszEncode.is_fixed_size
+  : Result Bool :=
+  _root_.libssz_merkle.verif_example.AttestationData.Insts.LibsszEncodeSszEncode.is_fixed_size
 
 /-- [libssz_merkle::verif_example::{impl libssz::encode::SszEncode for libssz_merkle::verif_example::AttestationData}::fixed_size]:
     Source: 'crates/ssz-merkle/src/verif_example.rs', lines 58:23-58:32
@@ -983,14 +983,14 @@ abbrev libssz_merkle.verif_example.AttestationData.Insts.LibsszEncodeSszEncode.f
   : Result Std.Usize :=
   _root_.libssz_merkle.verif_example.AttestationData.Insts.LibsszEncodeSszEncode.fixed_size
 
-/-- [libssz_merkle::verif_example::{impl libssz::encode::SszEncode for libssz_merkle::verif_example::AttestationData}::is_fixed_size]:
+/-- [libssz_merkle::verif_example::{impl libssz::encode::SszEncode for libssz_merkle::verif_example::AttestationData}::encoded_len]:
     Source: 'crates/ssz-merkle/src/verif_example.rs', lines 58:23-58:32
-    Name pattern: [libssz_merkle::verif_example::{libssz::encode::SszEncode<libssz_merkle::verif_example::AttestationData>}::is_fixed_size]
+    Name pattern: [libssz_merkle::verif_example::{libssz::encode::SszEncode<libssz_merkle::verif_example::AttestationData>}::encoded_len]
     Visibility: public -/
-/- Link: the same Rust declaration as `libssz_merkle.verif_example.AttestationData.Insts.LibsszEncodeSszEncode.is_fixed_size`, from the tree extraction. -/
-abbrev libssz_merkle.verif_example.AttestationData.Insts.LibsszEncodeSszEncode.is_fixed_size
-  : Result Bool :=
-  _root_.libssz_merkle.verif_example.AttestationData.Insts.LibsszEncodeSszEncode.is_fixed_size
+/- Link: the same Rust declaration as `libssz_merkle.verif_example.AttestationData.Insts.LibsszEncodeSszEncode.encoded_len`, from the tree extraction. -/
+abbrev libssz_merkle.verif_example.AttestationData.Insts.LibsszEncodeSszEncode.encoded_len
+  : _root_.libssz_merkle.verif_example.AttestationData → Result Std.Usize :=
+  _root_.libssz_merkle.verif_example.AttestationData.Insts.LibsszEncodeSszEncode.encoded_len
 
 /- Hand-written model: see `Libssz/SszTypes/SmallVecModel.lean`. -/
 /-- [smallvec::{smallvec::SmallVec<A, Clause0_Item>}::truncate]:

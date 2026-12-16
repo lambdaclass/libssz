@@ -47,14 +47,18 @@ theorem basic_items_bytes_u8.spec (items : Slice Std.U8) :
 the capacity of `N` bytes, and the length mixed in on the right. -/
 theorem hashTreeRoot_byteList (limit : Nat) (data : Bytes) (hl : data.size ≤ limit) :
     hashTreeRoot (.byteList limit) (.bytes data) =
-      (merkleizeBoundedUnchecked (packBytes data) (some (chunksForBytes limit))).map
-        (fun root => mixIn root (lengthWord data.size)) := by
+      (do
+        let word ← lengthWord data.size
+        (merkleizeBoundedUnchecked (packBytes data) (some (chunksForBytes limit))).map
+          fun root => mixIn root word) := by
   rw [hashTreeRoot_eq_nesting, show (Desc.byteList limit).nesting = 1 from rfl,
     hashTreeRootAt_succ]
+  cases hword : lengthWord data.size with
+  | error e => simp [merkleLayout, Nat.not_lt.mpr hl, hword, Bind.bind, Except.bind]
+  | ok word =>
   have hlay : merkleLayout (.byteList limit) (.bytes data) =
-      .ok (MerkleLayout.packing (packBytes data) (some (chunksForBytes limit))
-        (some (lengthWord data.size))) := by
-    simp [merkleLayout, Nat.not_lt.mpr hl, Pure.pure, Except.pure]
+      .ok (MerkleLayout.packing (packBytes data) (some (chunksForBytes limit)) (some word)) := by
+    simp [merkleLayout, hword, Nat.not_lt.mpr hl, Pure.pure, Except.pure, Bind.bind, Except.bind]
   simp only [hlay, Bind.bind, Except.bind]
   simp only [layoutChunksAt_eq, MerkleLayout.packing, Leaves.count, Option.getD_none,
     Array.extract_size]
@@ -162,7 +166,7 @@ theorem uintBytes_leValue (l : List Std.U8) : uintBytes l.length (leValue UScala
     have hv : leValue UScalar.val (b :: rest) = b.val + 256 * leValue UScalar.val rest := rfl
     rw [hv, show (b.val + 256 * leValue UScalar.val rest) / 256 = leValue UScalar.val rest by omega,
       ih, show (b.val + 256 * leValue UScalar.val rest) % 256 = b.val by omega]
-    congr 3
+    congr 4
     apply UInt8.toNat_inj.mp
     simp [Nat.mod_eq_of_lt hb]
 

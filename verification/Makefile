@@ -9,10 +9,15 @@
 #                        (../crates/ssz-merkle/src/neon.rs); compiled for
 #                        aarch64-unknown-linux-gnu, no ARM machine needed
 #   make extract-types   lean/Libssz/SszTypes/Code/    from ../crates/ssz-types
+#   make extract-eip8526 lean/Libssz/Eip8526/Code/     the EIP-8526 SHAKE256/320 code of
+#                        ../crates/ssz-merkle: the compression (src/keccak40.rs), the reference
+#                        tree, packing, mix-ins and proofs (src/merkle8526/) and the examples
+#                        (src/verif_example_8526.rs)
 #   make proofs          builds the proofs and prints the axioms of the main theorems
 #   make difftest        differential tests: the Lean model and EthLib against the Rust code,
 #                        and the CPU's SHA instructions and the SHA-NI kernel against their
-#                        Lean models
+#                        Lean models, and difftest-8526
+#   make difftest-8526   the EIP-8526 code against its Lean model and EthLib's EIP-8526
 #   make kraken-crosscheck
 #                        proves that the x86 instruction models agree with Kraken's x64
 #                        semantics, and prints the axioms of those theorems
@@ -37,18 +42,20 @@ LLBC_CODEC  := $(abspath libssz.llbc)
 LLBC_MERKLE := $(abspath libssz-merkle-shani.llbc)
 LLBC_NEON   := $(abspath libssz-merkle-neon.llbc)
 LLBC_TYPES  := $(abspath libssz-types.llbc)
+LLBC_8526   := $(abspath libssz-merkle-8526.llbc)
 
 CODE_CODEC  := lean/Libssz/Code
 CODE_MERKLE := lean/Libssz/Merkle/Code
 CODE_NEON   := lean/Libssz/MerkleNeon/Code
 CODE_TYPES  := lean/Libssz/SszTypes/Code
+CODE_8526   := lean/Libssz/Eip8526/Code
 
 AENEAS_FLAGS := -backend lean -dest lean -split-files -loops-to-rec -all-computable
 
-.PHONY: extract extract-codec extract-merkle extract-neon extract-types proofs difftest \
-        kraken-crosscheck clean
+.PHONY: extract extract-codec extract-merkle extract-neon extract-types extract-eip8526 proofs \
+        difftest difftest-8526 kraken-crosscheck clean
 
-extract: extract-codec extract-merkle extract-neon extract-types
+extract: extract-codec extract-merkle extract-neon extract-types extract-eip8526
 
 $(LLBC_CODEC): $(wildcard $(CRATE_CODEC)/src/*.rs) $(CRATE_CODEC)/Cargo.toml $(DERIVE) Makefile
 	cd $(CRATE_CODEC) && $(CHARON) cargo --preset=aeneas --dest-file=$(LLBC_CODEC) \
@@ -79,6 +86,30 @@ $(LLBC_NEON): $(wildcard $(CRATE_MERKLE)/src/*.rs) $(CRATE_MERKLE)/Cargo.toml Ma
 $(LLBC_TYPES): $(wildcard $(CRATE_TYPES)/src/*.rs) $(CRATE_TYPES)/Cargo.toml $(DERIVE) Makefile
 	cd $(CRATE_TYPES) && $(CHARON) cargo --preset=aeneas --start-from crate::verif_example \
 	  --dest-file=$(LLBC_TYPES) -- --features verif-example --target $(X86)
+
+# The EIP-8526 entry points are listed explicitly, by the paths where they are defined (a
+# re-export does not match). `Schema40::validate` stays opaque: its loops return early and
+# break out of nested loops, which Aeneas does not translate. The reference code only: the fast
+# paths (`eip8526_fast`) are off without `eip8526-simd` and with `verif-example`.
+$(LLBC_8526): $(wildcard $(CRATE_MERKLE)/src/*.rs) $(wildcard $(CRATE_MERKLE)/src/merkle8526/*.rs) \
+              $(CRATE_MERKLE)/Cargo.toml $(CRATE_MERKLE)/build.rs $(DERIVE) Makefile
+	cd $(CRATE_MERKLE) && $(CHARON) cargo --preset=aeneas \
+	  --start-from crate::keccak40::shake256_pair_40 \
+	  --start-from crate::merkle8526::pack_bytes_40 --start-from crate::merkle8526::pack_bits_40 \
+	  --start-from crate::merkle8526::merkleize_40 \
+	  --start-from crate::merkle8526::merkleize_in_place_40 \
+	  --start-from crate::merkle8526::merkleize_progressive_40 \
+	  --start-from crate::merkle8526::mix_in_length_40 \
+	  --start-from crate::merkle8526::mix_in_selector_40 \
+	  --start-from crate::merkle8526::mix_in_union_selector_40 \
+	  --start-from crate::merkle8526::mix_in_active_fields_40 \
+	  --start-from crate::merkle8526::proof::calculate_merkle_root_40 \
+	  --start-from crate::merkle8526::proof::verify_merkle_proof_40 \
+	  --start-from crate::merkle8526::gindex::gindex_depth_40 \
+	  --start-from crate::merkle8526::gindex::get_branch_indices \
+	  --start-from crate::verif_example_8526 \
+	  --opaque 'crate::merkle8526::schema::_::validate' \
+	  --dest-file=$(LLBC_8526) -- --features eip8526,verif-example --target $(X86)
 
 extract-codec: $(LLBC_CODEC)
 	$(AENEAS) $(AENEAS_FLAGS) $(LLBC_CODEC) -subdir /Libssz/Code -namespace libssz_codec \
@@ -111,6 +142,15 @@ extract-types: $(LLBC_TYPES)
 	  -namespace libssz_types -filter-trait-methods
 	python3 -I scripts/complete_externals_types.py $(CODE_TYPES)
 
+# Aeneas leaves `Vec::try_reserve_exact`, its error type and `Schema40::validate` external;
+# scripts/complete_externals_8526.py plugs in their models (the last one from
+# lean/Libssz/Eip8526/SchemaModel.lean) and fails if any other axiom, a `sorry` or a missing
+# entry point appears.
+extract-eip8526: $(LLBC_8526)
+	$(AENEAS) $(AENEAS_FLAGS) $(LLBC_8526) -subdir /Libssz/Eip8526/Code -namespace libssz_eip8526 \
+	  -filter-trait-methods
+	python3 -I scripts/complete_externals_8526.py $(CODE_8526)
+
 # Fails if any main theorem uses `sorry` or an axiom other than Lean's standard ones.
 proofs:
 	cd lean && lake build && lake env lean Axioms.lean 2>&1 | python3 -I ../scripts/check_axioms.py Axioms.lean
@@ -118,10 +158,17 @@ proofs:
 # difftest/ runs the Lean model of the codec and EthLib against the Rust code. difftest-merkle/
 # compares the CPU's real intrinsics with their Lean models, and the SHA-NI kernel with its
 # Aeneas model, with EthLib and with the `sha2` crate (x86-64 with the SHA extensions only).
-difftest:
+difftest: difftest-8526
 	cd lean && lake build difftest difftest-merkle
 	cd difftest && cargo test --release -- --nocapture --test-threads 1
 	cd difftest-merkle && cargo test --release -- --nocapture --test-threads 1
+
+# difftest-8526/ runs the EIP-8526 code (the compression, zero hashes, trees, packing, mix-ins,
+# proofs and the roots of every example) against its Aeneas model and EthLib's EIP-8526, and the
+# model of `Schema40::validate` and `is_compatible_with` against the Rust functions.
+difftest-8526:
+	cd lean && lake build difftest-8526
+	cd difftest-8526 && cargo test --release -- --nocapture --test-threads 1
 
 # kraken-crosscheck/ is a Lake package of its own, with the Lean toolchain that Kraken pins. It
 # compiles lean/Libssz/Merkle/Intrinsics.lean itself, not a copy, and proves that six of its
@@ -131,4 +178,4 @@ kraken-crosscheck:
 	cd kraken-crosscheck && lake build && lake env lean Axioms.lean 2>&1 | python3 -I ../scripts/check_axioms.py Axioms.lean
 
 clean:
-	rm -f $(LLBC_CODEC) $(LLBC_MERKLE) $(LLBC_NEON) $(LLBC_TYPES)
+	rm -f $(LLBC_CODEC) $(LLBC_MERKLE) $(LLBC_NEON) $(LLBC_TYPES) $(LLBC_8526)

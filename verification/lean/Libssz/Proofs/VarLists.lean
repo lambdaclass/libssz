@@ -388,10 +388,10 @@ theorem decode_var_items.spec {T : Type} (inst : decode.SszDecode T) (d : Desc) 
     simp only [hmr, ↓reduceIte, WP.spec_ok]
     by_cases hlow : F < 4
     · simp only [hlow, ↓reduceIte]
-      exact ErrMatch.firstOffset _ _ _ (Or.inl rfl)
+      exact ErrMatch.firstOffset _ _ _ (Or.inl ⟨_, rfl⟩)
     · have hmod : (F % 4 != 0) = true := by simp; omega
       simp only [hlow, hmod, ↓reduceIte]
-      exact ErrMatch.firstOffset _ _ _ (Or.inr rfl)
+      exact ErrMatch.firstOffset _ _ _ (Or.inr ⟨_, rfl⟩)
   have hmr : (m != 0#usize) = false := by simp; scalar_tac
   simp only [hmr, Bool.false_eq_true, ↓reduceIte]
   have hmod : (F % 4 != 0) = false := by simp [hma]
@@ -401,7 +401,7 @@ theorem decode_var_items.spec {T : Type} (inst : decode.SszDecode T) (d : Desc) 
     have hlow : ¬ F < 4 := by omega
     have hgt' : F > (↑s : List Std.U8).length := hgt
     simp only [hgtr, ↓reduceIte, WP.spec_ok, hlow, hmod, hgt', Bool.false_eq_true]
-    exact ErrMatch.offsetTable _ _ (Or.inr ⟨_, _, rfl⟩) (Or.inr rfl)
+    exact ErrMatch.offsetTable _ _ (Or.inr ⟨_, _, rfl⟩) (Or.inr ⟨_, _, rfl⟩)
   have hgtr : ¬ first > s.len := by scalar_tac
   have hgt' : ¬ F > (↑s : List Std.U8).length := hgt
   simp only [hgtr, ↓reduceIte, hgt']
@@ -411,7 +411,7 @@ theorem decode_var_items.spec {T : Type} (inst : decode.SszDecode T) (d : Desc) 
   · have hzr : num = 0#usize := by scalar_tac
     have hlow : F < 4 := by omega
     simp only [hzr, ↓reduceIte, WP.spec_ok, hlow]
-    exact ErrMatch.firstOffset _ _ _ (Or.inl rfl)
+    exact ErrMatch.firstOffset _ _ _ (Or.inl ⟨_, rfl⟩)
   have hzr : ¬ num = 0#usize := by intro h; rw [h] at hnumv; simp at hnumv; omega
   have hlow : ¬ F < 4 := by omega
   simp only [hzr, ↓reduceIte, hlow, hmod, Bool.false_eq_true]

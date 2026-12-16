@@ -23,6 +23,63 @@ extern crate self as libssz_merkle;
 #[cfg(feature = "verif-example")]
 pub mod verif_example;
 
+// EIP-8526: SHAKE256/320 Merkleization with 40-byte chunks and nodes.
+//
+// The fast paths are compiled under `eip8526_fast`, which `build.rs` sets exactly with
+// `eip8526-simd` and without `verif-example`, and never under `--cfg charon`: the verification
+// examples and their extraction always get the reference code.
+
+#[cfg(all(
+    eip8526_fast,
+    any(not(feature = "eip8526-simd"), feature = "verif-example")
+))]
+compile_error!("eip8526_fast must only be set with eip8526-simd and without verif-example");
+
+#[cfg(feature = "eip8526")]
+mod keccak40;
+
+#[cfg(all(eip8526_fast, not(charon)))]
+mod keccak40_fast;
+
+#[cfg(all(eip8526_fast, not(charon), target_arch = "x86_64"))]
+mod keccak40_simd;
+
+#[cfg(all(
+    eip8526_fast,
+    not(charon),
+    target_arch = "aarch64",
+    target_endian = "little",
+    target_feature = "neon"
+))]
+mod keccak40_neon;
+
+#[cfg(feature = "eip8526")]
+pub mod merkle8526;
+
+#[cfg(all(feature = "eip8526", feature = "verif-example"))]
+pub mod verif_example_8526;
+
+#[cfg(all(test, feature = "alloc"))]
+mod test_nodes;
+
+/// Whether the fast EIP-8526 paths are compiled in: with `eip8526-simd`, outside the
+/// verification examples.
+#[cfg(feature = "eip8526")]
+pub const EIP8526_FAST_PATHS: bool = cfg!(all(eip8526_fast, not(charon)));
+
+#[cfg(all(test, feature = "eip8526"))]
+mod eip8526_gate_tests {
+    #[test]
+    fn fast_paths_follow_the_features() {
+        let expected = cfg!(all(
+            feature = "eip8526-simd",
+            not(feature = "verif-example"),
+            not(charon)
+        ));
+        assert_eq!(super::EIP8526_FAST_PATHS, expected);
+    }
+}
+
 use libssz::SszEncode;
 
 /// A 32-byte Merkle tree node.

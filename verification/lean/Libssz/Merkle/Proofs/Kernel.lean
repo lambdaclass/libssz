@@ -214,8 +214,8 @@ theorem scheduled_quad.spec (s : State) (w : Window) (quad : Std.Usize) (h : qua
 @[step]
 theorem finish_block.spec (s : State) (w : Window) :
     shani.finish_block (streamOf s w) ⦃ r =>
-      r = (abef (feed initial (rounds (Kfrom 48) w s)),
-        cdgh (feed initial (rounds (Kfrom 48) w s))) ⦄ := by
+      r = (abef (feed initial (rounds s w 48 (by decide))),
+        cdgh (feed initial (rounds s w 48 (by decide)))) ⦄ := by
   have h12 := K_row 12 (by decide)
   have h13 := K_row 13 (by decide)
   have h14 := K_row 14 (by decide)
@@ -235,7 +235,7 @@ theorem finish_block.spec (s : State) (w : Window) :
   step as ⟨ mi4, hmi4 ⟩
   step as ⟨ a3, ha3 ⟩
   step as ⟨ mi6, hmi6 ⟩
-  rw [rounds_last, hmi, ha, hmi2, ha1, hmi4, ha2, hmi6, ha3, h12, h13, h14, h15]
+  rw [← roundsList_48, rounds_last, hmi, ha, hmi2, ha1, hmi4, ha2, hmi6, ha3, h12, h13, h14, h15]
   exact ⟨rfl, rfl⟩
 
 /-! ## The two loops of the single-pair hash -/
@@ -244,7 +244,7 @@ theorem finish_block.spec (s : State) (w : Window) :
 theorem hash_pair_loop0.spec (s : State) (w : Window) (quad : Std.Usize) (hq : quad.val ≤ 12) :
     shani.hash_pair_loop0 (streamOf s w) quad ⦃ r =>
       ∃ s' w', r = streamOf s' w' ∧
-        rounds (Kfrom (4 * quad.val)) w s = rounds (Kfrom 48) w' s' ⦄ := by
+        roundsList (Kfrom (4 * quad.val)) w s = roundsList (Kfrom 48) w' s' ⦄ := by
   unfold shani.hash_pair_loop0
   spec_split
   · step as ⟨ s1, hs1 ⟩
@@ -264,8 +264,8 @@ decreasing_by scalar_decr_tac
 /-- Four rounds of the padding block: the `PAD_WK` row already has the schedule words and the
 constants added. -/
 theorem pad_quad (q : Nat) (h : q < 16) (t : State) :
-    rounds (Kfrom (4 * q)) (padW q) t =
-      rounds (Kfrom (4 * (q + 1))) (padW (q + 1))
+    roundsList (Kfrom (4 * q)) (padW q) t =
+      roundsList (Kfrom (4 * (q + 1))) (padW (q + 1))
         (quadStep t (rowOf (shani.PAD_WK.val[q]!).val)) := by
   rw [rounds_Kfrom q h, PAD_WK_row q h]
   rfl
@@ -273,8 +273,8 @@ theorem pad_quad (q : Nat) (h : q < 16) (t : State) :
 /-- The 64 rounds of the padding block. -/
 theorem hash_pair_loop1.spec (t : State) (quad : Std.Usize) (hq : quad.val ≤ 16) :
     shani.hash_pair_loop1 (abef t) (cdgh t) quad ⦃ r =>
-      r = (abef (rounds (Kfrom (4 * quad.val)) (padW quad.val) t),
-        cdgh (rounds (Kfrom (4 * quad.val)) (padW quad.val) t)) ⦄ := by
+      r = (abef (roundsList (Kfrom (4 * quad.val)) (padW quad.val) t),
+        cdgh (roundsList (Kfrom (4 * quad.val)) (padW quad.val) t)) ⦄ := by
   unfold shani.hash_pair_loop1
   spec_split
   · step as ⟨ a, ha ⟩
@@ -353,7 +353,7 @@ theorem list4 {α : Type} (l : List α) (h : l.length = 4) : l = [l[0], l[1], l[
 
 theorem digest.spec (h t : State) :
     shani.digest (abef h) (cdgh h) (abef t) (cdgh t) ⦃ r =>
-      bytes r.val = (digest (feed h t)).data ⦄ := by
+      bytes r.val = digest (feed h t) ⦄ := by
   unfold shani.digest
   simp only [add_eq, add_abef, add_cdgh, extract_eq, lift, bind_ok, ← laneBytes_def]
   generalize hA : laneBytes (abef (feed h t)) 3#i32 = A
@@ -418,7 +418,7 @@ theorem digest.spec (h t : State) :
     rw [eA, eB, eC, eD, eE, eF, eG, eH]
     rfl
   subst hA hB hC hD hE hF hG hH
-  simp only [Array.make_val, hl, bytes, List.map_append, laneBytes_map]
+  simp only [Array.make_val, hl, bytes, List.map_append, laneBytes_map, digest_eq_bytes]
   rfl
 
 /-! ## A pair of nodes -/
@@ -427,13 +427,11 @@ theorem digest.spec (h t : State) :
 is, two blocks. -/
 theorem combine_eq (a b : Array Std.U8 32#usize) :
     EthLib.Serialization.Ssz.combine (bytes a.val) (bytes b.val)
-      = (digest (pairState (pairWindow a b))).data := by
-  have hsize : (ByteArray.mk (bytes a.val ++ bytes b.val)).size = 64 := by
-    simp [ByteArray.size]
-  have h := hash_block (ByteArray.mk (bytes a.val ++ bytes b.val)) hsize
-  show (EthLib.Cryptography.Hash.Sha256.hash (ByteArray.mk (bytes a.val ++ bytes b.val))).data = _
-  rw [h]
-  simp [pairWindow, bytes]
+      = digest (pairState (pairWindow a b)) := by
+  have hsize : (bytes a.val ++ bytes b.val).size = 64 := by simp
+  show EthLib.Cryptography.Hash.Sha256.hash (bytes a.val ++ bytes b.val) = _
+  rw [hash_block _ hsize]
+  simp [pairWindow]
 
 /-- **`hash_pair` is the specification's `combine`.** -/
 @[step]
@@ -447,6 +445,7 @@ theorem hash_pair.spec (a b : Array Std.U8 32#usize) :
   rw [hs1]
   step as ⟨ abef0, cdgh0, h0, h1 ⟩
   rw [h0, h1]
+  simp only [← roundsList_48]
   step with hash_pair_loop1.spec as ⟨ ab, cd, hab, hcd ⟩
   rw [hab, hcd]
   apply WP.spec_mono (digest.spec _ _)
@@ -460,10 +459,10 @@ theorem hash_pairs_x2_loop0.spec (scheduled : Std.Usize) (s0 s1 : State) (w0 w1 
     (turn : Std.Usize) (hs : scheduled.val ≤ 3) (ht : turn.val ≤ scheduled.val) :
     shani.hash_pairs_x2_loop0 scheduled (streamOf s0 w0) (streamOf s1 w1) turn ⦃ r =>
       ∃ s0' w0' s1' w1', r = (streamOf s0' w0', streamOf s1' w1') ∧
-        rounds (Kfrom (4 * (4 * turn.val))) w0 s0
-          = rounds (Kfrom (4 * (4 * scheduled.val))) w0' s0' ∧
-        rounds (Kfrom (4 * (4 * turn.val))) w1 s1
-          = rounds (Kfrom (4 * (4 * scheduled.val))) w1' s1' ⦄ := by
+        roundsList (Kfrom (4 * (4 * turn.val))) w0 s0
+          = roundsList (Kfrom (4 * (4 * scheduled.val))) w0' s0' ∧
+        roundsList (Kfrom (4 * (4 * turn.val))) w1 s1
+          = roundsList (Kfrom (4 * (4 * scheduled.val))) w1' s1' ⦄ := by
   unfold shani.hash_pairs_x2_loop0
   spec_split
   · step as ⟨ i, hi ⟩
@@ -508,8 +507,8 @@ decreasing_by scalar_decr_tac
 
 /-- Sixteen rounds of the padding block. -/
 theorem pad_turn (q : Nat) (h : q + 3 < 16) (t : State) :
-    rounds (Kfrom (4 * q)) (padW q) t =
-      rounds (Kfrom (4 * (q + 4))) (padW (q + 4))
+    roundsList (Kfrom (4 * q)) (padW q) t =
+      roundsList (Kfrom (4 * (q + 4))) (padW (q + 4))
         (quadStep (quadStep (quadStep (quadStep t
           (rowOf (shani.PAD_WK.val[q]!).val))
           (rowOf (shani.PAD_WK.val[q + 1]!).val))
@@ -523,10 +522,10 @@ theorem hash_pairs_x2_loop1.spec (padded : Std.Usize) (t0 t1 : State) (turn : St
     (hp : padded.val ≤ 4) (ht : turn.val ≤ padded.val) :
     shani.hash_pairs_x2_loop1 padded (abef t0) (cdgh t0) (abef t1) (cdgh t1) turn ⦃ r =>
       ∃ t0' t1', r = (abef t0', cdgh t0', abef t1', cdgh t1') ∧
-        rounds (Kfrom (4 * (4 * turn.val))) (padW (4 * turn.val)) t0
-          = rounds (Kfrom (4 * (4 * padded.val))) (padW (4 * padded.val)) t0' ∧
-        rounds (Kfrom (4 * (4 * turn.val))) (padW (4 * turn.val)) t1
-          = rounds (Kfrom (4 * (4 * padded.val))) (padW (4 * padded.val)) t1' ⦄ := by
+        roundsList (Kfrom (4 * (4 * turn.val))) (padW (4 * turn.val)) t0
+          = roundsList (Kfrom (4 * (4 * padded.val))) (padW (4 * padded.val)) t0' ∧
+        roundsList (Kfrom (4 * (4 * turn.val))) (padW (4 * turn.val)) t1
+          = roundsList (Kfrom (4 * (4 * padded.val))) (padW (4 * padded.val)) t1' ⦄ := by
   unfold shani.hash_pairs_x2_loop1
   spec_split
   · simp only [four_rounds_eq, bind_ok, uncurry_apply_pair]
@@ -582,9 +581,10 @@ theorem hash_pairs_x2.spec (a0 b0 a1 b1 : Array Std.U8 32#usize) :
   step as ⟨ abef00, cdgh00, h00, h01 ⟩
   step as ⟨ abef10, cdgh10, h10, h11 ⟩
   rw [h00, h01, h10, h11]
+  simp only [← roundsList_48]
   step with hash_pairs_x2_loop1.spec as
     ⟨ ab0, cd0, ab1, cd1, t0', t1', hab0, hcd0, hab1, hcd1, f0, f1 ⟩
-  simp only [Nat.reduceMul, Kfrom_end, rounds] at e0 e1 f0 f1
+  simp only [Nat.reduceMul, Kfrom_end, roundsList] at e0 e1 f0 f1
   subst f0 f1
   rw [hab0, hcd0, hab1, hcd1]
   step with digest.spec as ⟨ x, hx ⟩
@@ -602,14 +602,14 @@ theorem hash_pairs_x4_loop0.spec (scheduled : Std.Usize) (s0 s1 s2 s3 : State)
       (streamOf s3 w3) turn ⦃ r =>
       ∃ s0' w0' s1' w1' s2' w2' s3' w3',
         r = (streamOf s0' w0', streamOf s1' w1', streamOf s2' w2', streamOf s3' w3') ∧
-        rounds (Kfrom (4 * (4 * turn.val))) w0 s0
-          = rounds (Kfrom (4 * (4 * scheduled.val))) w0' s0' ∧
-        rounds (Kfrom (4 * (4 * turn.val))) w1 s1
-          = rounds (Kfrom (4 * (4 * scheduled.val))) w1' s1' ∧
-        rounds (Kfrom (4 * (4 * turn.val))) w2 s2
-          = rounds (Kfrom (4 * (4 * scheduled.val))) w2' s2' ∧
-        rounds (Kfrom (4 * (4 * turn.val))) w3 s3
-          = rounds (Kfrom (4 * (4 * scheduled.val))) w3' s3' ⦄ := by
+        roundsList (Kfrom (4 * (4 * turn.val))) w0 s0
+          = roundsList (Kfrom (4 * (4 * scheduled.val))) w0' s0' ∧
+        roundsList (Kfrom (4 * (4 * turn.val))) w1 s1
+          = roundsList (Kfrom (4 * (4 * scheduled.val))) w1' s1' ∧
+        roundsList (Kfrom (4 * (4 * turn.val))) w2 s2
+          = roundsList (Kfrom (4 * (4 * scheduled.val))) w2' s2' ∧
+        roundsList (Kfrom (4 * (4 * turn.val))) w3 s3
+          = roundsList (Kfrom (4 * (4 * scheduled.val))) w3' s3' ⦄ := by
   unfold shani.hash_pairs_x4_loop0
   spec_split
   · step as ⟨ i, hi ⟩
@@ -689,14 +689,14 @@ theorem hash_pairs_x4_loop1.spec (padded : Std.Usize) (t0 t1 t2 t3 : State) (tur
       (cdgh t2) (abef t3) (cdgh t3) turn ⦃ r =>
       ∃ t0' t1' t2' t3', r = (abef t0', cdgh t0', abef t1', cdgh t1', abef t2', cdgh t2',
           abef t3', cdgh t3') ∧
-        rounds (Kfrom (4 * (4 * turn.val))) (padW (4 * turn.val)) t0
-          = rounds (Kfrom (4 * (4 * padded.val))) (padW (4 * padded.val)) t0' ∧
-        rounds (Kfrom (4 * (4 * turn.val))) (padW (4 * turn.val)) t1
-          = rounds (Kfrom (4 * (4 * padded.val))) (padW (4 * padded.val)) t1' ∧
-        rounds (Kfrom (4 * (4 * turn.val))) (padW (4 * turn.val)) t2
-          = rounds (Kfrom (4 * (4 * padded.val))) (padW (4 * padded.val)) t2' ∧
-        rounds (Kfrom (4 * (4 * turn.val))) (padW (4 * turn.val)) t3
-          = rounds (Kfrom (4 * (4 * padded.val))) (padW (4 * padded.val)) t3' ⦄ := by
+        roundsList (Kfrom (4 * (4 * turn.val))) (padW (4 * turn.val)) t0
+          = roundsList (Kfrom (4 * (4 * padded.val))) (padW (4 * padded.val)) t0' ∧
+        roundsList (Kfrom (4 * (4 * turn.val))) (padW (4 * turn.val)) t1
+          = roundsList (Kfrom (4 * (4 * padded.val))) (padW (4 * padded.val)) t1' ∧
+        roundsList (Kfrom (4 * (4 * turn.val))) (padW (4 * turn.val)) t2
+          = roundsList (Kfrom (4 * (4 * padded.val))) (padW (4 * padded.val)) t2' ∧
+        roundsList (Kfrom (4 * (4 * turn.val))) (padW (4 * turn.val)) t3
+          = roundsList (Kfrom (4 * (4 * padded.val))) (padW (4 * padded.val)) t3' ⦄ := by
   unfold shani.hash_pairs_x4_loop1
   spec_split
   · simp only [four_rounds_eq, bind_ok, uncurry_apply_pair]
@@ -763,10 +763,11 @@ theorem hash_pairs_x4.spec (a0 b0 a1 b1 a2 b2 a3 b3 : Array Std.U8 32#usize) :
   step as ⟨ abef20, cdgh20, h20, h21 ⟩
   step as ⟨ abef30, cdgh30, h30, h31 ⟩
   rw [h00, h01, h10, h11, h20, h21, h30, h31]
+  simp only [← roundsList_48]
   step with hash_pairs_x4_loop1.spec as
     ⟨ ab0, cd0, ab1, cd1, ab2, cd2, ab3, cd3, t0', t1', t2', t3', hab0, hcd0, hab1, hcd1,
       hab2, hcd2, hab3, hcd3, f0, f1, f2, f3 ⟩
-  simp only [Nat.reduceMul, Kfrom_end, rounds] at e0 e1 e2 e3 f0 f1 f2 f3
+  simp only [Nat.reduceMul, Kfrom_end, roundsList] at e0 e1 e2 e3 f0 f1 f2 f3
   subst f0 f1 f2 f3
   rw [hab0, hcd0, hab1, hcd1, hab2, hcd2, hab3, hcd3]
   step with digest.spec as ⟨ x, hx ⟩

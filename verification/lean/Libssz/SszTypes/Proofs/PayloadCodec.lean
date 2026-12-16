@@ -38,7 +38,7 @@ private theorem serialize_list_fixed (d : Desc) (hd : d.isFixed = true) (limit :
     (vs : List Value) (P : List Bytes) (hP : serializeEach d vs = .ok P) (w : Nat)
     (hw : ∀ p ∈ P, p.size = w) (hl : vs.length ≤ limit) (hsz : w * P.length < 2 ^ 32) :
     serialize (.list d limit) (.seq vs) = .ok (concatParts P) := by
-  rw [serialize]
+  rw [serialize_list_seq]
   simp only [hl, ↓reduceIte, serializeSequence, hP]
   show assemble (P.map fun _ => d.isFixed) P = _
   rw [hd, assemble_inline_eq, concatParts_size w _ hw]
@@ -95,7 +95,7 @@ theorem Withdrawal.ethlib_encode (x : libssz_types.verif_example.Withdrawal) :
     serialize (.container wdNames wdFields) (wdV x) = .ok (wdEnc x) := by
   have hc : wdEnc x = concatParts [uintBytes 8 x.index.val, uintBytes 8 x.validator_index.val,
       bytes x.address.val, uintBytes 8 x.amount.val] := by
-    simp [wdEnc, concatParts, Array.append_assoc]
+    simp [wdEnc, concatParts, ByteArray.append_assoc]
   rw [wdV, wdFields, hc]
   apply eth_encode_fixed _ _ _ _ rfl
   · rw [serializeFields_cons, U64.ser x.index, ex_ok_bind, serializeFields_cons,
@@ -161,7 +161,7 @@ private theorem Withdrawal.ssz_write_fixed.bytes_spec (x : libssz_types.verif_ex
   have e2 := hback2 c2 (back3 (c3, c4)) (by scalar_tac) (by scalar_tac)
   have e1 := hback1 c1 (back2 (c2, back3 (c3, c4))) (by scalar_tac) (by scalar_tac)
   rw [e1.1, bytes_append, hc1, e2.1, bytes_append, hc2, e3.1, bytes_append, hc3, hc4, wdEnc]
-  simp only [Array.append_assoc]
+  simp only [ByteArray.append_assoc]
 
 /-- `Withdrawal::ssz_append` appends `wdEnc x`. -/
 theorem Withdrawal.ssz_append.bytes_spec (x : libssz_types.verif_example.Withdrawal)
@@ -194,7 +194,7 @@ private theorem wd_inner.spec (items : Slice libssz_types.verif_example.Withdraw
   unfold
     libssz_types.verif_example.Withdrawal.Insts.LibsszEncodeSszEncode.ssz_append_fixed_slice_loop0_loop0
   have hWl : W.length = 44 * j.val := by
-    have := congrArg Array.size hW
+    have := congrArg ByteArray.size hW
     rw [bytes_size, wdEnc_concat_size] at this
     rw [this]; simp only [Slice.length] at him; simp; omega
   have hbl : buf.length = start.val + 44 * m.val := by
@@ -222,7 +222,7 @@ private theorem wd_inner.spec (items : Slice libssz_types.verif_example.Withdraw
         simp only [List.length_drop]; simp only [Slice.length] at him; scalar_tac
       rw [bytes_append, hW, hs1, hj1, List.take_succ_eq_append_getElem hlt, List.map_append,
         concatParts_append]
-      simp only [List.getElem_drop, List.map_cons, List.map_nil, concatParts, Array.append_empty]
+      simp only [List.getElem_drop, List.map_cons, List.map_nil, concatParts, ByteArray.append_empty]
       rw [hw]
       congr 3
     · simp only [List.length_drop, hR]; scalar_tac
@@ -267,15 +267,15 @@ private theorem wd_outer.spec (items : Slice libssz_types.verif_example.Withdraw
       as ⟨ b2, hb2 ⟩
     step as ⟨ i5, hi5 ⟩
     have hb2l : b2.length = buf.length + 44 * m.val := by
-      have := congrArg Array.size hb2
-      rw [bytes_size, Array.size_append, bytes_size, wdEnc_concat_size] at this
+      have := congrArg ByteArray.size hb2
+      rw [bytes_size, ByteArray.size_append, bytes_size, wdEnc_concat_size] at this
       simp only [alloc.vec.Vec.length, this, List.length_take, List.length_drop]
       simp only [Slice.length] at hm1
       omega
     apply WP.spec_mono (wd_outer.spec items b2 per i5 hper (by scalar_tac) (by
       rw [hb2l]; simp only [Slice.length] at hm1 hb ⊢; scalar_tac))
     intro b' h
-    rw [h, hb2, Array.append_assoc, ← concatParts_append, ← List.map_append, hi5,
+    rw [h, hb2, ByteArray.append_assoc, ← concatParts_append, ← List.map_append, hi5,
       ← List.drop_drop, List.take_append_drop]
   · have hil : i.val = items.length := by scalar_tac
     rw [WP.spec_ok, hil, List.drop_eq_nil_of_le (by simp [Slice.length])]
@@ -351,7 +351,7 @@ theorem epEnc_size (x : libssz_types.verif_example.ExecutionPayload)
       (varLayout (x.transactions.val.map fun t => bytes t.val)).size +
       44 * x.withdrawals.length := by
   have hb : (bytes x.logs_bloom.val).size = 256 := by rw [bytes_size]; exact hlb
-  simp only [epEnc, Array.size_append, bytes_size, uintBytes_size, wdEnc_concat_size] at hb ⊢
+  simp only [epEnc, ByteArray.size_append, bytes_size, uintBytes_size, wdEnc_concat_size] at hb ⊢
   simp only [alloc.vec.Vec.length] at hlb ⊢
   simp [hlb]
 
@@ -359,7 +359,7 @@ theorem epEnc_size (x : libssz_types.verif_example.ExecutionPayload)
 
 private theorem U8.wr (x : Std.U8) (out : Slice Std.U8) (h : out.length = 1) :
     libssz_codec.U8.Insts.LibsszEncodeSszEncode.ssz_write_fixed x out ⦃ out' =>
-      bytes out'.val = #[byte x] ⦄ := by
+      bytes out'.val = ⟨#[byte x]⟩ ⦄ := by
   apply WP.spec_mono (U8.ssz_write_fixed.spec x out h)
   rintro out' ⟨enc, henc, hb⟩
   have : serialize Desc.uint8 (.uint x.val) = .ok (uintBytes 1 x.val) := by
@@ -389,7 +389,7 @@ private theorem SszVectorU8.write_loop {N : Std.Usize}
     step with U8.wr t s (by scalar_tac) as ⟨ s1, hencv ⟩
     step as ⟨ i3, hi3 ⟩
     have hs1v : s1.val.map byte = [byte t] := by
-      have := congrArg Array.toList hencv
+      have := congrArg (fun b : Bytes => b.data.toList) hencv
       simpa [bytes] using this
     have hs1l : s1.val.length = 1 := by
       have := congrArg List.length hs1v; simpa using this
@@ -500,7 +500,7 @@ private theorem txs_len_loop {M : Std.Usize}
   · have hlt : i.val < v.val.length := by scalar_tac
     have hd : v.val.drop i.val = v.val[i.val] :: v.val.drop (i.val + 1) :=
       List.drop_eq_getElem_cons hlt
-    rw [hd, List.map_cons, concatParts, Array.size_append, bytes_size] at h
+    rw [hd, List.map_cons, concatParts, ByteArray.size_append, bytes_size] at h
     step as ⟨ t, ht ⟩
     step with SszListU8.encoded_len t as ⟨ n, hn ⟩
     step as ⟨ d1, hd1 ⟩
@@ -508,7 +508,7 @@ private theorem txs_len_loop {M : Std.Usize}
     apply WP.spec_mono (txs_len_loop v d1 i3 (by scalar_tac) (by
       rw [hd1, hn, hi3, ht]; simp only [alloc.vec.Vec.length]; omega))
     intro r hr
-    rw [hr, hd, List.map_cons, concatParts, Array.size_append, bytes_size, hd1, hn, hi3, ht]
+    rw [hr, hd, List.map_cons, concatParts, ByteArray.size_append, bytes_size, hd1, hn, hi3, ht]
     simp only [alloc.vec.Vec.length]; omega
   · have hiv : i.val = v.length := by scalar_tac
     rw [WP.spec_ok, hiv, List.drop_eq_nil_of_le (by simp [alloc.vec.Vec.length])]
@@ -586,7 +586,7 @@ theorem ArrayU8N.append_fixed (N : Std.Usize) (hN : N.val < 2 ^ 32)
     (hfit : head.length + (bytes a.val).size ≤ F) :
     libssz_codec.encode.ContainerEncoder.append_fixed
       (libssz_types.ArrayU8N.Insts.LibsszEncodeSszEncode N) ce a ⦃ ce' back =>
-      EncInv ce' L0 F (head ++ (bytes a.val).toList) body ∧ ∀ c, (back c).buf = c.buf ⦄ :=
+      EncInv ce' L0 F (head ++ (bytes a.val).data.toList) body ∧ ∀ c, (back c).buf = c.buf ⦄ :=
   append_fixed.spec_write _ (fun a : Std.Array Std.U8 N => bytes a.val) N rfl rfl ce a L0 F head
     body (by simp) (fun out ho => ArrayU8N.wr N hN a out ho) hinv hfit
 
@@ -596,7 +596,7 @@ theorem U64.append_fixed (ce : libssz_codec.encode.ContainerEncoder) (a : Std.U6
     (hfit : head.length + (uintBytes 8 a.val).size ≤ F) :
     libssz_codec.encode.ContainerEncoder.append_fixed libssz_types.U64.Insts.LibsszEncodeSszEncode
       ce a ⦃ ce' back =>
-      EncInv ce' L0 F (head ++ (uintBytes 8 a.val).toList) body ∧
+      EncInv ce' L0 F (head ++ (uintBytes 8 a.val).data.toList) body ∧
         ∀ c, (back c).buf = c.buf ⦄ :=
   append_fixed.spec_write _ (fun a : Std.U64 => uintBytes 8 a.val) 8#usize rfl rfl ce a L0 F head
     body (uintBytes_size _ _) (fun out ho => U64.ssz_write_fixed.bytes_spec a out ho) hinv hfit
@@ -689,8 +689,9 @@ theorem ExecutionPayload.ssz_append.bytes_spec (x : libssz_types.verif_example.E
   step with finalize.spec _ _ 512 _ _ hinv15 (by simp [uintBytes_size, hlb]) as ⟨ ce, hce ⟩
   simp only [hback0, hbk1, hbk2, hbk3, hbk4, hbk5, hbk6, hbk7, hbk8, hbk9, hbk10, hbk11, hbk12,
     hbk13, hbk14, hbk15]
+  apply ByteArray.ext
   apply Array.toList_inj.mp
-  simp only [bytes, Array.toList_append, hce, epEnc, List.toList_toArray]
+  simp only [bytes, ByteArray.toList_data_append, hce, epEnc, List.toList_toArray]
   simp [Nat.add_assoc]
 
 private theorem byteList_ser (limit : Nat) (d : Bytes) (hl : d.size ≤ limit)
@@ -752,7 +753,7 @@ theorem ExecutionPayload.ethlib_encode (x : libssz_types.verif_example.Execution
     simp only [List.length_map]
     simp only [alloc.vec.Vec.length] at hwd
     omega
-  rw [epV, serialize]
+  rw [epV, serialize_container_seq]
   simp only [serializeStruct, epFields]
   rw [serializeFields_cons, hb32, ex_ok_bind, serializeFields_cons, hb20, ex_ok_bind,
     serializeFields_cons, hb32, ex_ok_bind, serializeFields_cons, hb32, ex_ok_bind,
@@ -770,8 +771,8 @@ theorem ExecutionPayload.ethlib_encode (x : libssz_types.verif_example.Execution
       [true, true, true, true, true, true, true, true, true, true, false, true, true, false,
         false] := by decide
   have hlb' : x.logs_bloom.val.length = 256 := hlb
-  rw [hf, assemble]
-  simp only [List.zipWith_cons_cons, List.zipWith_nil_right, headWidth, headWidthFrom, bodyWidth,
+  rw [assembleStruct, hf, assemble_eq]
+  simp only [List.zip_cons_cons, List.zip_nil_right, headWidth, headWidthFrom, bodyWidth,
     bodyWidthFrom, headOf, headOfFrom, bodiesOf, bodiesOfFrom, ↓reduceIte, bytesPerOffset,
     Bool.false_eq_true, bytes_size, uintBytes_size, hlb']
   split
@@ -780,7 +781,7 @@ theorem ExecutionPayload.ethlib_encode (x : libssz_types.verif_example.Execution
     simp [wdEnc_concat_size] at hc
     simp only [alloc.vec.Vec.length] at hsize
     omega
-  · simp [epEnc, pure, Except.pure]
+  · simp [epEnc, pure, Except.pure, ByteArray.append_assoc]
 
 /-- **`ExecutionPayload` encode ≡ EthLib** (total under 2³²). -/
 theorem ExecutionPayload.encode.agrees (x : libssz_types.verif_example.ExecutionPayload)
@@ -990,7 +991,7 @@ private theorem deserialize_list_fixed (d : Desc) (w cap : Nat) (hd : d.fixedSiz
       else Value.seq <$> deserializeEach d
         ((List.range (l.length / w)).map fun k => bytes ((l.drop (k * w)).take w)) := by
   rw [deserialize]
-  simp only [listSlices_eq, bytes_size, hd, bytesPerOffset]
+  simp only [listSlices, bytes_size, hd, bytesPerOffset]
   have h32 : ¬ l.length ≥ 2 ^ (8 * 4) := by norm_num; omega
   have hw0 : (w == 0) = false := by simp; omega
   simp only [h32, ↓reduceIte, hw0, Bool.false_eq_true]
@@ -1302,9 +1303,11 @@ private theorem eth_decode_ep (data : Bytes) (hsz : data.size < 2 ^ 32) :
     deserialize (.container epNames epFields) data =
       if data.size < 512 then .error (.scopeTooSmall 512 data.size) else
       if readUint data 436 4 ≠ 512 then .error (.firstOffset 512 (readUint data 436 4)) else
-      if readUint data 504 4 < 512 then .error .offsetUnordered else
-      if readUint data 508 4 < readUint data 504 4 then .error .offsetUnordered else
-      if data.size < readUint data 508 4 then .error .offsetPastScope else
+      if readUint data 504 4 < 512 then .error (.offsetUnordered 512 (readUint data 504 4)) else
+      if readUint data 508 4 < readUint data 504 4 then
+        .error (.offsetUnordered (readUint data 504 4) (readUint data 508 4)) else
+      if data.size < readUint data 508 4 then
+        .error (.offsetPastScope (readUint data 508 4) data.size) else
       (do
         let a0 ← deserialize (.byteVector 32) (data.extract 0 32)
         let a1 ← deserialize (.byteVector 20) (data.extract 32 52)
@@ -1356,7 +1359,7 @@ private theorem eth_decode_ep (data : Bytes) (hsz : data.size < 2 ^ 32) :
   simp only [h512, ↓reduceIte, hrs, ex_ok_bind, bodyStarts, List.isEmpty_cons, Bool.not_false]
   simp only [epFields]
   have hx : ∀ a b, b ≤ 512 → a ≤ b → (data.extract a b).size = b - a := by
-    intro a b hb hab; simp only [Array.size_extract]; omega
+    intro a b hb hab; simp only [ByteArray.size_extract]; omega
   have b0 := deserialize_byteVector_ok 32 _ (hx 0 32 (by omega) (by omega)) (by omega)
   have b1 := deserialize_byteVector_ok 20 _ (hx 32 52 (by omega) (by omega)) (by omega)
   have b2 := deserialize_byteVector_ok 32 _ (hx 52 84 (by omega) (by omega)) (by omega)
@@ -1375,7 +1378,7 @@ private theorem eth_decode_ep (data : Bytes) (hsz : data.size < 2 ^ 32) :
     deserialize_uint_ok 32 _ (hx 440 472 (by omega) (by omega))
   have b12 := deserialize_byteVector_ok 32 _ (hx 472 504 (by omega) (by omega)) (by omega)
   simp only [checkInline, b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b11, b12, ex_ok_bind,
-    structBodies, bodyStarts, List.isEmpty_cons, Bool.false_eq_true, ↓reduceIte,
+    structBodies_eq_takeSlots, bodyStarts, List.isEmpty_cons, Bool.false_eq_true, ↓reduceIte,
     List.headD_cons]
   by_cases ho1 : readUint data 436 4 = 512
   swap
@@ -1682,13 +1685,13 @@ theorem ExecutionPayload.from_ssz_bytes.spec (s : Slice Std.U8) (hs : s.length <
     simp only [ho1, ne_eq, not_true_eq_false, ↓reduceIte]
     rcases hr14 with ⟨hlt, rfl⟩ | ⟨hge, hgt, a', b', rfl⟩
     · simp only [hlt, ↓reduceIte, Agrees]
-      exact ErrMatch.offsetTable _ _ (Or.inl rfl) (Or.inl rfl)
+      exact ErrMatch.offsetTable _ _ (Or.inl rfl) (Or.inl ⟨_, _, rfl⟩)
     · simp only [show ¬ (readUint (bytes s.val) 504 4 < 512) by omega, ↓reduceIte]
       by_cases h3 : readUint (bytes s.val) 508 4 < readUint (bytes s.val) 504 4
       · simp only [h3, ↓reduceIte, Agrees]
-        exact ErrMatch.offsetTable _ _ (Or.inr ⟨_, _, rfl⟩) (Or.inl rfl)
+        exact ErrMatch.offsetTable _ _ (Or.inr ⟨_, _, rfl⟩) (Or.inl ⟨_, _, rfl⟩)
       · simp only [h3, show s.length < readUint (bytes s.val) 508 4 by omega, ↓reduceIte, Agrees]
-        exact ErrMatch.offsetTable _ _ (Or.inr ⟨_, _, rfl⟩) (Or.inr rfl)
+        exact ErrMatch.offsetTable _ _ (Or.inr ⟨_, _, rfl⟩) (Or.inr ⟨_, _, rfl⟩)
   obtain ⟨rfl, hmono2, hle2, hinv14⟩ := hr14
   simp only [bind_ok]
   -- field 14, `withdrawals`: the third offset
@@ -1707,10 +1710,10 @@ theorem ExecutionPayload.from_ssz_bytes.spec (s : Slice Std.U8) (hs : s.length <
       show ¬ (readUint (bytes s.val) 504 4 < 512) by omega]
     rcases hr15 with ⟨hlt, rfl⟩ | ⟨hge, hgt, a', b', rfl⟩
     · simp only [hlt, ↓reduceIte, Agrees]
-      exact ErrMatch.offsetTable _ _ (Or.inl rfl) (Or.inl rfl)
+      exact ErrMatch.offsetTable _ _ (Or.inl rfl) (Or.inl ⟨_, _, rfl⟩)
     · simp only [show ¬ (readUint (bytes s.val) 508 4 < readUint (bytes s.val) 504 4) by omega,
         hgt, ↓reduceIte, Agrees]
-      exact ErrMatch.offsetTable _ _ (Or.inr ⟨_, _, rfl⟩) (Or.inr rfl)
+      exact ErrMatch.offsetTable _ _ (Or.inr ⟨_, _, rfl⟩) (Or.inr ⟨_, _, rfl⟩)
   obtain ⟨rfl, hmono3, hle3, hinv15⟩ := hr15
   simp only [bind_ok]
   -- the fixed fields and the offsets on EthLib's side

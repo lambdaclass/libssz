@@ -71,7 +71,7 @@ def core.core_arch.x86.sse2._mm_add_epi32
   fun a b => ok (Libssz.Merkle._mm_add_epi32 a b)
 
 /-- [core::core_arch::x86::sse2::_mm_set_epi32]:
-    Source: '/rustc/library/core/src/../../stdarch/crates/core_arch/src/x86/sse2.rs', lines 1117:0-1117:73
+    Source: '/rustc/library/core/src/../../stdarch/crates/core_arch/src/x86/sse2.rs', lines 1093:0-1093:73
     Name pattern: [core::core_arch::x86::sse2::_mm_set_epi32]
     Visibility: public -/
 /- Hand-written model: see `Libssz/Merkle/Intrinsics.lean`. -/
@@ -84,7 +84,7 @@ def core.core_arch.x86.sse2._mm_set_epi32
     (Int32.ofBitVec e1.bv) (Int32.ofBitVec e0.bv))
 
 /-- [core::core_arch::x86::sse2::_mm_shuffle_epi32]:
-    Source: '/rustc/library/core/src/../../stdarch/crates/core_arch/src/x86/sse2.rs', lines 1583:0-1583:70
+    Source: '/rustc/library/core/src/../../stdarch/crates/core_arch/src/x86/sse2.rs', lines 1559:0-1559:70
     Name pattern: [core::core_arch::x86::sse2::_mm_shuffle_epi32]
     Visibility: public -/
 /- Hand-written model: see `Libssz/Merkle/Intrinsics.lean`. -/

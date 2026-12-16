@@ -21,7 +21,8 @@ def chunkVal (w : Nat) (l : List Std.U8) (k : Nat) : Nat :=
 
 theorem bytes_extract (l : List Std.U8) (a b : Nat) :
     (bytes l).extract a b = bytes ((l.drop a).take (b - a)) := by
-  simp [bytes, List.map_drop, List.map_take]
+  ext1
+  simp [List.map_drop, List.map_take]
 
 theorem readUint_bytes_of_length (c : List Std.U8) (w : Nat) (h : c.length = w) :
     readUint (bytes c) 0 w = leValue UScalar.val c := by
@@ -49,7 +50,7 @@ theorem deserialize_list_uint (w cap : Nat) (l : List Std.U8) (hw : 0 < w)
       else if l.length / w > cap then .error (.overLimit cap (l.length / w))
       else .ok (.seq ((List.range (l.length / w)).map fun k => .uint (chunkVal w l k))) := by
   rw [deserialize]
-  simp only [listSlices_eq, bytes_size, Desc.fixedSize, bytesPerOffset]
+  simp only [listSlices, bytes_size, Desc.fixedSize, bytesPerOffset]
   have h32 : ¬ l.length ≥ 2 ^ (8 * 4) := by norm_num; omega
   have hw0 : (w == 0) = false := by simp; omega
   simp only [h32, ↓reduceIte, hw0, Bool.false_eq_true]
@@ -66,7 +67,7 @@ theorem deserialize_list_uint (w cap : Nat) (l : List Std.U8) (hw : 0 < w)
   have hm' : (l.length % w != 0) = false := by simp [hm]
   simp only [h0', hm', hc, Bool.false_eq_true, ↓reduceIte, pure_bind]
   have hsz : ∀ x ∈ (List.range (l.length / w)).map
-      (fun i => Array.extract (bytes l) (i * w) ((i + 1) * w)), x.size = w := by
+      (fun i => ByteArray.extract (bytes l) (i * w) ((i + 1) * w)), x.size = w := by
     intro x hx
     simp only [List.mem_map, List.mem_range] at hx
     obtain ⟨i, hi, rfl⟩ := hx
@@ -74,7 +75,7 @@ theorem deserialize_list_uint (w cap : Nat) (l : List Std.U8) (hw : 0 < w)
       have := Nat.div_mul_cancel (Nat.dvd_of_mod_eq_zero hm)
       have : i + 1 ≤ l.length / w := hi
       nlinarith
-    rw [Array.size_extract, bytes_size, Nat.min_eq_left this, Nat.add_mul, Nat.one_mul]
+    rw [ByteArray.size_extract, bytes_size, Nat.min_eq_left this, Nat.add_mul, Nat.one_mul]
     omega
   rw [deserializeEach_uint w _ hsz, List.map_map]
   simp only [h0, hm, ne_eq, not_true_eq_false, ↓reduceIte]
@@ -110,7 +111,7 @@ theorem serialize_list_uint (w limit : Nat) (ns : List Nat) (hfit : ∀ n ∈ ns
     (hl : ns.length ≤ limit) (hsz : w * ns.length < 2 ^ 32) :
     serialize (.list (.uint w) limit) (.seq (ns.map .uint)) =
       .ok (concatParts (ns.map (uintBytes w))) := by
-  rw [serialize]
+  rw [serialize_list_seq]
   simp only [List.length_map, hl, ↓reduceIte, serializeSequence]
   rw [serializeEach_uint w ns hfit]
   show assemble ((ns.map (uintBytes w)).map fun _ => (Desc.uint w).isFixed) (ns.map (uintBytes w)) = _
@@ -144,7 +145,7 @@ theorem deserialize_list_byteVector (w cap : Nat) (l : List Std.U8) (hw : 0 < w)
       else if l.length / w > cap then .error (.overLimit cap (l.length / w))
       else .ok (.seq ((List.range (l.length / w)).map fun k => .bytes (bytes ((l.drop (k * w)).take w)))) := by
   rw [deserialize]
-  simp only [listSlices_eq, bytes_size, Desc.fixedSize, bytesPerOffset]
+  simp only [listSlices, bytes_size, Desc.fixedSize, bytesPerOffset]
   have h32 : ¬ l.length ≥ 2 ^ (8 * 4) := by norm_num; omega
   have hw0 : (w == 0) = false := by simp; omega
   simp only [h32, ↓reduceIte, hw0, Bool.false_eq_true]
@@ -161,7 +162,7 @@ theorem deserialize_list_byteVector (w cap : Nat) (l : List Std.U8) (hw : 0 < w)
   have hm' : (l.length % w != 0) = false := by simp [hm]
   simp only [h0', hm', hc, Bool.false_eq_true, ↓reduceIte, pure_bind]
   have hsz : ∀ x ∈ (List.range (l.length / w)).map
-      (fun i => Array.extract (bytes l) (i * w) ((i + 1) * w)), x.size = w := by
+      (fun i => ByteArray.extract (bytes l) (i * w) ((i + 1) * w)), x.size = w := by
     intro x hx
     simp only [List.mem_map, List.mem_range] at hx
     obtain ⟨i, hi, rfl⟩ := hx
@@ -169,7 +170,7 @@ theorem deserialize_list_byteVector (w cap : Nat) (l : List Std.U8) (hw : 0 < w)
       have := Nat.div_mul_cancel (Nat.dvd_of_mod_eq_zero hm)
       have : i + 1 ≤ l.length / w := hi
       nlinarith
-    rw [Array.size_extract, bytes_size, Nat.min_eq_left this, Nat.add_mul, Nat.one_mul]
+    rw [ByteArray.size_extract, bytes_size, Nat.min_eq_left this, Nat.add_mul, Nat.one_mul]
     omega
   have hw32 : w < 2 ^ 32 := by
     have := Nat.div_mul_cancel (Nat.dvd_of_mod_eq_zero hm)
@@ -206,7 +207,7 @@ theorem serializeEach_byteVector (w : Nat) (hw32 : w < 2 ^ 32) :
 theorem serialize_list_byteVector (w limit : Nat) (ds : List Bytes) (hd : ∀ d ∈ ds, d.size = w)
     (hw32 : w < 2 ^ 32) (hl : ds.length ≤ limit) (hsz : w * ds.length < 2 ^ 32) :
     serialize (.list (.byteVector w) limit) (.seq (ds.map .bytes)) = .ok (concatParts ds) := by
-  rw [serialize]
+  rw [serialize_list_seq]
   simp only [List.length_map, hl, ↓reduceIte, serializeSequence]
   rw [serializeEach_byteVector w hw32 ds hd]
   show assemble (ds.map fun _ => (Desc.byteVector w).isFixed) ds = _
@@ -239,7 +240,7 @@ theorem deserialize_list_bool (cap : Nat) (l : List Std.U8) (hs : l.length < 2 ^
       else if l.length > cap then .error (.overLimit cap l.length)
       else Value.seq <$> deserializeEach .bool (l.map fun b => bytes [b]) := by
   rw [deserialize]
-  simp only [listSlices_eq, bytes_size, Desc.fixedSize, bytesPerOffset]
+  simp only [listSlices, bytes_size, Desc.fixedSize, bytesPerOffset]
   have h32 : ¬ l.length ≥ 2 ^ (8 * 4) := by norm_num; omega
   simp only [h32, ↓reduceIte]
   by_cases h0 : l.length = 0
@@ -255,7 +256,7 @@ theorem deserialize_list_bool (cap : Nat) (l : List Std.U8) (hs : l.length < 2 ^
   rfl
 
 /-- The byte of a `bool` in SSZ. -/
-def boolByte (b : Bool) : Bytes := #[if b then 1 else 0]
+def boolByte (b : Bool) : Bytes := ⟨#[if b then 1 else 0]⟩
 
 theorem serializeEach_bool :
     ∀ bs : List Bool, serializeEach .bool (bs.map .bool) = .ok (bs.map boolByte) := by
@@ -271,7 +272,7 @@ theorem serializeEach_bool :
 theorem serialize_list_bool (limit : Nat) (bs : List Bool) (hl : bs.length ≤ limit)
     (hsz : bs.length < 2 ^ 32) :
     serialize (.list .bool limit) (.seq (bs.map .bool)) = .ok (concatParts (bs.map boolByte)) := by
-  rw [serialize]
+  rw [serialize_list_seq]
   simp only [List.length_map, hl, ↓reduceIte, serializeSequence]
   rw [serializeEach_bool bs]
   show assemble ((bs.map boolByte).map fun _ => Desc.bool.isFixed) (bs.map boolByte) = _

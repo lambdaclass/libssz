@@ -16,7 +16,7 @@ does with the x86 instructions; the architecture-independent definitions (`quadS
 namespace Libssz.MerkleNeon
 
 open EthLib.Cryptography.Hash.Sha256
-open Libssz.Merkle (laneRound quadStep quad0 quad1 quad2 quad3 next4 Kfrom Krow
+open Libssz.Merkle (laneRound quadStep quad0 quad1 quad2 quad3 next4 roundsList Kfrom Krow
   rounds_Kfrom rounds_last rounds_turn feed _mm_add_epi32)
 
 /-- The ABCD lanes of a state: A in lane 0. -/
@@ -69,13 +69,13 @@ lemmas of `Merkle/Proofs/Rounds.lean`, which use the x86 name, apply here. -/
 theorem vaddq_eq_add : vaddq_u32 = _mm_add_epi32 := rfl
 
 theorem rounds_Kfrom' (q : Nat) (h : q < 16) (w : Window) (s : State) :
-    rounds (Kfrom (4 * q)) w s
-      = rounds (Kfrom (4 * q + 4)) (next4 w) (quadStep s (vaddq_u32 (quad0 w) (Krow q))) := by
+    roundsList (Kfrom (4 * q)) w s
+      = roundsList (Kfrom (4 * q + 4)) (next4 w) (quadStep s (vaddq_u32 (quad0 w) (Krow q))) := by
   rw [vaddq_eq_add]
   exact rounds_Kfrom q h w s
 
 theorem rounds_last' (w : Window) (s : State) :
-    rounds (Kfrom 48) w s =
+    roundsList (Kfrom 48) w s =
       quadStep (quadStep (quadStep (quadStep s (vaddq_u32 (quad0 w) (Krow 12)))
         (vaddq_u32 (quad1 w) (Krow 13))) (vaddq_u32 (quad2 w) (Krow 14)))
         (vaddq_u32 (quad3 w) (Krow 15)) := by
@@ -83,8 +83,8 @@ theorem rounds_last' (w : Window) (s : State) :
   exact rounds_last w s
 
 theorem rounds_turn' (q : Nat) (h : q + 3 < 16) (w : Window) (s : State) :
-    rounds (Kfrom (4 * q)) w s =
-      rounds (Kfrom (4 * (q + 4))) (next4 (next4 (next4 (next4 w))))
+    roundsList (Kfrom (4 * q)) w s =
+      roundsList (Kfrom (4 * (q + 4))) (next4 (next4 (next4 (next4 w))))
         (quadStep (quadStep (quadStep (quadStep s
           (vaddq_u32 (quad0 w) (Krow q)))
           (vaddq_u32 (quad0 (next4 w)) (Krow (q + 1))))

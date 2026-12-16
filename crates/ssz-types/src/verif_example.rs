@@ -10,19 +10,19 @@
 //! lists (`transactions`) and bytes in `SszList<u8>` and `SszVector<u8>`.
 //! It derives `SszEncode` and `SszDecode` to prove both; `Withdrawal` needs them in a list.
 //!
-//! The progressive containers (EIP-7495) are two structs of the `ssz_generic` tests and heze's
-//! `ExecutionPayloadBid`, copied from `spec-tests`; the bid also derives the codec traits.
+//! The progressive containers (EIP-7495) are two structs of the `ssz_generic` tests, copied from
+//! `spec-tests`, and gloas' `ExecutionPayloadBid`, which also derives the codec traits.
 //!
 //! Only compiled with the `verif-example` feature. Not part of the API.
 
 use alloc::vec::Vec;
 
-use libssz::{SszDecode, SszEncode};
+use libssz::{decode_list_with_max, DecodeError, SszDecode, SszEncode};
 use libssz_derive::{HashTreeRoot, SszDecode, SszEncode};
 use libssz_merkle::verif_example::{
     AttestationData, BeaconBlockHeader, Checkpoint, Fork, Validator,
 };
-use libssz_merkle::{HashTreeRoot, Sha256Hasher};
+use libssz_merkle::{HashTreeRoot, Node, Sha256Hasher};
 
 use crate::{ProgressiveBitlist, ProgressiveList, SszBitlist, SszBitvector, SszList, SszVector};
 
@@ -146,12 +146,82 @@ pub struct ProgressiveSingleList {
     c: ProgressiveBitlist,
 }
 
-/// heze: the builder's bid, a progressive container.
+/// [`ProgressiveList`] with a limit: decoding refuses more than `N` items.
 ///
-/// The bitvector holds `INCLUSION_LIST_COMMITTEE_SIZE` (16) bits. These 13 fields, with
-/// `inclusion_list_bits` and the unbounded `ProgressiveList<[u8; 48]>` of KZG commitments, match
-/// EthLib's descriptor of the bid at the commit pinned in `verification/lean/lake-manifest.json`
-/// (`epb_desc` in `ProgressiveContainers.lean`).
+/// From gloas, the lists of the consensus containers are progressive and keep their limits. The
+/// limit bounds the number of items, but not the tree: the encoding and the root are those of
+/// the progressive list.
+pub struct LimitedProgressiveList<T, const N: usize>(ProgressiveList<T>);
+
+impl<T: SszEncode, const N: usize> SszEncode for LimitedProgressiveList<T, N> {
+    fn is_fixed_size() -> bool {
+        false
+    }
+
+    fn fixed_size() -> usize {
+        0
+    }
+
+    fn encoded_len(&self) -> usize {
+        self.0.encoded_len()
+    }
+
+    fn ssz_append(&self, buf: &mut Vec<u8>) {
+        self.0.ssz_append(buf);
+    }
+
+    // The trait's default method, written out as in `ProgressiveList`, for Aeneas.
+    fn ssz_append_fixed_slice(items: &[Self], buf: &mut Vec<u8>) {
+        buf.reserve(Self::fixed_size() * items.len());
+        let mut i = 0;
+        while i < items.len() {
+            items[i].ssz_append(buf);
+            i += 1;
+        }
+    }
+}
+
+impl<T: SszDecode, const N: usize> SszDecode for LimitedProgressiveList<T, N> {
+    fn is_fixed_size() -> bool {
+        false
+    }
+
+    fn fixed_size() -> usize {
+        0
+    }
+
+    fn from_ssz_bytes(bytes: &[u8]) -> Result<Self, DecodeError> {
+        let items = decode_list_with_max(bytes, N)?;
+        Ok(Self(ProgressiveList::from(items)))
+    }
+
+    // The trait's default method, written out (see `ssz_append_fixed_slice`).
+    fn ssz_decode_fixed_vec(bytes: &[u8]) -> Result<Vec<Self>, DecodeError> {
+        let item_size = <Self as SszDecode>::fixed_size();
+        assert!(item_size != 0, "chunk size must be non-zero");
+        let count = bytes.len() / item_size;
+        let mut result = Vec::with_capacity(count);
+        let mut i = 0;
+        while i < count {
+            let start = i * item_size;
+            result.push(Self::from_ssz_bytes(&bytes[start..start + item_size])?);
+            i += 1;
+        }
+        Ok(result)
+    }
+}
+
+impl<T: HashTreeRoot + SszEncode, const N: usize> HashTreeRoot for LimitedProgressiveList<T, N> {
+    fn hash_tree_root(&self, hasher: &impl Sha256Hasher) -> Node {
+        self.0.hash_tree_root(hasher)
+    }
+}
+
+/// gloas, with mainnet sizes: the builder's bid, a progressive container.
+///
+/// These 12 fields, with a limit of 4096 KZG commitments, match EthLib's descriptor of the bid at
+/// the commit pinned in `verification/lean/lake-manifest.json` (`epb_desc` in
+/// `ProgressiveContainers.lean`).
 #[derive(HashTreeRoot, SszEncode, SszDecode)]
 #[ssz(progressive_container)]
 pub struct ExecutionPayloadBid {
@@ -165,9 +235,8 @@ pub struct ExecutionPayloadBid {
     slot: u64,
     value: u64,
     execution_payment: u64,
-    blob_kzg_commitments: ProgressiveList<[u8; 48]>,
+    blob_kzg_commitments: LimitedProgressiveList<[u8; 48], 4096>,
     execution_requests_root: [u8; 32],
-    inclusion_list_bits: SszBitvector<16>,
 }
 
 /// The `SszEncode` and `SszDecode` methods of the two bitfields, so that the extraction

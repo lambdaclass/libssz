@@ -28,7 +28,7 @@ theorem Bool.ssz_append.spec (b : Bool) (buf : alloc.vec.Vec Std.U8)
   unfold Bool.Insts.LibsszEncodeSszEncode.ssz_append
   simp only [lift, bind_ok]
   step as ⟨ buf', hbuf' ⟩
-  refine ⟨#[if b then 1 else 0], by simp [serialize], ?_⟩
+  refine ⟨⟨#[if b then 1 else 0]⟩, by simp [serialize], ?_⟩
   rw [hbuf', bytes_append]
   cases b <;> rfl
 
@@ -40,7 +40,7 @@ theorem Bool.ssz_write_fixed.spec (b : Bool) (out : Slice Std.U8) (h : out.lengt
   unfold Bool.Insts.LibsszEncodeSszEncode.ssz_write_fixed
   simp only [lift, bind_ok, Array.to_slice]
   step as ⟨ out', hout' ⟩
-  have hs : serialize .bool (.bool b) = .ok #[if b then 1 else 0] := by simp [serialize]
+  have hs : serialize .bool (.bool b) = .ok ⟨#[if b then 1 else 0]⟩ := by simp [serialize]
   rw [hs, hout', Slice.from_val]
   cases b <;> rfl
 

@@ -43,7 +43,7 @@ def showList {α : Type} (f : α → String) (l : List α) : String :=
 partial def showValue : Value → String
   | .bool b => toString b
   | .uint n => toString n
-  | .bytes d => showList (fun b : UInt8 => toString b.toNat) d.toList
+  | .bytes d => showList (fun b : UInt8 => toString b.toNat) d.data.toList
   | .bits d => showList toString d.toList
   | .seq vs => showList showValue vs
   | .union s v => s!"Union({s}, {showValue v})"
@@ -230,10 +230,10 @@ def showEthErr : Err → String
   | e => s!"EthLib:{e.reason}"
 
 def spec (c : Codec) (input : List Nat) : String × String :=
-  match deserialize c.desc (input.map UInt8.ofNat).toArray with
+  match deserialize c.desc ⟨(input.map UInt8.ofNat).toArray⟩ with
   | .ok v =>
     let re := match serialize c.desc v with
-      | .ok b => toHex (b.toList.map (·.toNat))
+      | .ok b => toHex (b.data.toList.map (·.toNat))
       | .error e => s!"Err({showEthErr e})"
     (s!"Ok({(c.showV.getD showValue) v})", re)
   | .error e => (s!"Err({showEthErr e})", "-")

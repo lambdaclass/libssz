@@ -54,7 +54,7 @@ theorem fieldsFixedSize_of : ∀ (fields : List Desc) (ws : List Nat),
 theorem readSlots_fixed : ∀ (fields : List Desc) (ws : List Nat),
     fields.map Desc.fixedSize = ws.map some → ∀ (data : Bytes) (p : Nat),
     p + ws.sum ≤ data.size →
-    readSlots fields data p = .ok ((cuts data p ws).map Slot.inline, p + ws.sum)
+    readSlots fields data p = .ok ((cuts data p ws).map FixedPartSlot.inline, p + ws.sum)
   | [], [], _, _, p, _ => by simp [readSlots, cuts]
   | [], _ :: _, h, _, _, _ => by simp at h
   | _ :: _, [], h, _, _, _ => by simp at h
@@ -67,12 +67,12 @@ theorem readSlots_fixed : ∀ (fields : List Desc) (ws : List Nat),
     simp only [cuts, List.map_cons, List.sum_cons, Nat.add_assoc]
     rfl
 
-theorem bodyStarts_inline : ∀ (l : List Bytes), bodyStarts (l.map Slot.inline) = []
+theorem bodyStarts_inline : ∀ (l : List Bytes), bodyStarts (l.map FixedPartSlot.inline) = []
   | [] => rfl
   | _ :: l => by simp only [List.map_cons, bodyStarts]; exact bodyStarts_inline l
 
-theorem held_inline (l : List Bytes) : (l.map Slot.inline).map Slot.held = l := by
-  simp [Function.comp_def, Slot.held]
+theorem held_inline (l : List Bytes) : (l.map FixedPartSlot.inline).map FixedPartSlot.held = l := by
+  simp [Function.comp_def, FixedPartSlot.held]
 
 /-- **Decode of a fixed-size container in EthLib**: the length must be exactly the sum of the
 widths, and then each field is decoded in its chunk, in order. -/
@@ -94,7 +94,7 @@ theorem eth_decode_fixed (names : List String) (fields : List Desc) (ws : List N
     simp only [hne, ↓reduceIte, heq, bne_self_eq_false, Bool.false_eq_true, ex_ok_bind]
     rw [readSlots_fixed fields ws hw data 0 (by omega)]
     simp only [ex_ok_bind, bodyStarts_inline, List.isEmpty_nil, Bool.not_true,
-      Bool.false_eq_true, ↓reduceIte, structBodies, Nat.zero_add, heq, bne_self_eq_false,
+      Bool.false_eq_true, ↓reduceIte, structBodies_eq_takeSlots, Nat.zero_add, heq, bne_self_eq_false,
       held_inline]
     show (do let slices ← (pure (cuts data 0 ws) : Except Err (List Bytes))
              deserializeFields fields slices) >>= (fun vs => pure (Value.seq vs)) = _
@@ -107,9 +107,9 @@ theorem eth_encode_fixed (names : List String) (fields : List Desc) (vs : List V
     (parts : List Bytes) (hfix : fields.map Desc.isFixed = parts.map fun _ => true)
     (hser : serializeFields fields vs = .ok parts) (hsz : (concatParts parts).size < 2 ^ 32) :
     serialize (.container names fields) (.seq vs) = .ok (concatParts parts) := by
-  rw [serialize]
+  rw [serialize_container_seq]
   simp only [serializeStruct, hser, ex_ok_bind]
-  rw [hfix, assemble_inline_eq]
+  rw [assembleStruct, hfix, assemble_inline_eq]
   simp only [show ¬ ((concatParts parts).size ≥ 2 ^ (8 * bytesPerOffset)) by
     simp [bytesPerOffset]; omega, ↓reduceIte]
 
@@ -220,7 +220,7 @@ theorem concatParts_two (a b : Bytes) : concatParts [a, b] = a ++ b := by simp [
 
 theorem bytes_len {b b' : alloc.vec.Vec Std.U8} {e : Bytes} (h : bytes b'.val = bytes b.val ++ e) :
     b'.val.length = b.val.length + e.size := by
-  have := congrArg Array.size h; simpa [bytes] using this
+  have := congrArg ByteArray.size h; simpa [bytes] using this
 
 /-! ### The direct-write path (`ssz_write_fixed`) -/
 
@@ -238,7 +238,7 @@ theorem ArrayU8N.wr (N : Std.Usize) (hN : N.val < 2 ^ 32) (a : Array Std.U8 N)
 /-- The length of a slice whose bytes are `e`. -/
 theorem slice_len_of_bytes {s : Slice Std.U8} {e : Bytes} (h : bytes s.val = e) :
     s.length = e.size := by
-  have := congrArg Array.size h; simpa [bytes] using this
+  have := congrArg ByteArray.size h; simpa [bytes] using this
 
 /-- A computation satisfying `⦃ r => r = v ⦄` is `ok v`. -/
 theorem ok_of_spec {α : Type} {m : Result α} {v : α} (h : m ⦃ r => r = v ⦄) : m = ok v := by
@@ -484,7 +484,7 @@ theorem Fork.ssz_write_fixed.bytes_spec (x : verif_example.Fork) (out : Slice St
   have e2 := hback2 c2 (c3) (by scalar_tac) (by scalar_tac)
   have e1 := hback1 c1 (back2 (c2, c3)) (by scalar_tac) (by scalar_tac)
   rw [e1.1, bytes_append, hc1, e2.1, bytes_append, hc2, hc3, forkEnc]
-  simp only [Array.append_assoc]
+  simp only [ByteArray.append_assoc]
 
 theorem Fork.ssz_append.bytes_spec (x : verif_example.Fork) (buf : alloc.vec.Vec Std.U8)
     (h : buf.length + (forkEnc x).size ≤ Usize.max) :
@@ -499,7 +499,7 @@ theorem Fork.ssz_append.bytes_spec (x : verif_example.Fork) (buf : alloc.vec.Vec
 theorem Fork.ethlib_encode (x : verif_example.Fork) :
     serialize (.container forkNames forkFields) (forkToV x) = .ok (forkEnc x) := by
   have hc : forkEnc x = concatParts [bytes x.previous_version.val, bytes x.current_version.val, uintBytes 8 x.epoch.val] := by
-    simp [forkEnc, concatParts, Array.append_assoc]
+    simp [forkEnc, concatParts, ByteArray.append_assoc]
   rw [forkToV, forkFields, hc]
   apply eth_encode_fixed _ _ _ _ rfl
   · rw [serializeFields_cons, ArrayU8N.ser' 4 4#usize rfl (by decide) x.previous_version, ex_ok_bind, serializeFields_cons, ArrayU8N.ser' 4 4#usize rfl (by decide) x.current_version, ex_ok_bind, serializeFields_cons, U64.ser x.epoch, ex_ok_bind, serializeFields_nil]
@@ -618,7 +618,7 @@ theorem BeaconBlockHeader.ssz_write_fixed.bytes_spec (x : verif_example.BeaconBl
   have e2 := hback2 c2 (back3 (c3, back4 (c4, c5))) (by scalar_tac) (by scalar_tac)
   have e1 := hback1 c1 (back2 (c2, back3 (c3, back4 (c4, c5)))) (by scalar_tac) (by scalar_tac)
   rw [e1.1, bytes_append, hc1, e2.1, bytes_append, hc2, e3.1, bytes_append, hc3, e4.1, bytes_append, hc4, hc5, bbhEnc]
-  simp only [Array.append_assoc]
+  simp only [ByteArray.append_assoc]
 
 theorem BeaconBlockHeader.ssz_append.bytes_spec (x : verif_example.BeaconBlockHeader) (buf : alloc.vec.Vec Std.U8)
     (h : buf.length + (bbhEnc x).size ≤ Usize.max) :
@@ -633,7 +633,7 @@ theorem BeaconBlockHeader.ssz_append.bytes_spec (x : verif_example.BeaconBlockHe
 theorem BeaconBlockHeader.ethlib_encode (x : verif_example.BeaconBlockHeader) :
     serialize (.container bbhNames bbhFields) (bbhToV x) = .ok (bbhEnc x) := by
   have hc : bbhEnc x = concatParts [uintBytes 8 x.slot.val, uintBytes 8 x.proposer_index.val, bytes x.parent_root.val, bytes x.state_root.val, bytes x.body_root.val] := by
-    simp [bbhEnc, concatParts, Array.append_assoc]
+    simp [bbhEnc, concatParts, ByteArray.append_assoc]
   rw [bbhToV, bbhFields, hc]
   apply eth_encode_fixed _ _ _ _ rfl
   · rw [serializeFields_cons, U64.ser x.slot, ex_ok_bind, serializeFields_cons, U64.ser x.proposer_index, ex_ok_bind, serializeFields_cons, ArrayU8N.ser' 32 32#usize rfl (by decide) x.parent_root, ex_ok_bind, serializeFields_cons, ArrayU8N.ser' 32 32#usize rfl (by decide) x.state_root, ex_ok_bind, serializeFields_cons, ArrayU8N.ser' 32 32#usize rfl (by decide) x.body_root, ex_ok_bind, serializeFields_nil]
@@ -769,7 +769,7 @@ theorem Validator.ssz_write_fixed.bytes_spec (x : verif_example.Validator) (out 
   have e2 := hback2 c2 (back3 (c3, back4 (c4, back5 (c5, back6 (c6, back7 (c7, c8)))))) (by scalar_tac) (by scalar_tac)
   have e1 := hback1 c1 (back2 (c2, back3 (c3, back4 (c4, back5 (c5, back6 (c6, back7 (c7, c8))))))) (by scalar_tac) (by scalar_tac)
   rw [e1.1, bytes_append, hc1, e2.1, bytes_append, hc2, e3.1, bytes_append, hc3, e4.1, bytes_append, hc4, e5.1, bytes_append, hc5, e6.1, bytes_append, hc6, e7.1, bytes_append, hc7, hc8, valEnc]
-  simp only [Array.append_assoc]
+  simp only [ByteArray.append_assoc]
 
 theorem Validator.ssz_append.bytes_spec (x : verif_example.Validator) (buf : alloc.vec.Vec Std.U8)
     (h : buf.length + (valEnc x).size ≤ Usize.max) :
@@ -784,7 +784,7 @@ theorem Validator.ssz_append.bytes_spec (x : verif_example.Validator) (buf : all
 theorem Validator.ethlib_encode (x : verif_example.Validator) :
     serialize (.container valNames valFields) (valToV x) = .ok (valEnc x) := by
   have hc : valEnc x = concatParts [bytes x.pubkey.val, bytes x.withdrawal_credentials.val, uintBytes 8 x.effective_balance.val, boolByte x.slashed, uintBytes 8 x.activation_eligibility_epoch.val, uintBytes 8 x.activation_epoch.val, uintBytes 8 x.exit_epoch.val, uintBytes 8 x.withdrawable_epoch.val] := by
-    simp [valEnc, concatParts, Array.append_assoc]
+    simp [valEnc, concatParts, ByteArray.append_assoc]
   rw [valToV, valFields, hc]
   apply eth_encode_fixed _ _ _ _ rfl
   · rw [serializeFields_cons, ArrayU8N.ser' 48 48#usize rfl (by decide) x.pubkey, ex_ok_bind, serializeFields_cons, ArrayU8N.ser' 32 32#usize rfl (by decide) x.withdrawal_credentials, ex_ok_bind, serializeFields_cons, U64.ser x.effective_balance, ex_ok_bind, serializeFields_cons, Bool.ser x.slashed, ex_ok_bind, serializeFields_cons, U64.ser x.activation_eligibility_epoch, ex_ok_bind, serializeFields_cons, U64.ser x.activation_epoch, ex_ok_bind, serializeFields_cons, U64.ser x.exit_epoch, ex_ok_bind, serializeFields_cons, U64.ser x.withdrawable_epoch, ex_ok_bind, serializeFields_nil]
@@ -904,7 +904,7 @@ theorem AttestationData.ssz_write_fixed.bytes_spec (x : verif_example.Attestatio
   have e2 := hback2 c2 (back3 (c3, back4 (c4, c5))) (by scalar_tac) (by scalar_tac)
   have e1 := hback1 c1 (back2 (c2, back3 (c3, back4 (c4, c5)))) (by scalar_tac) (by scalar_tac)
   rw [e1.1, bytes_append, hc1, e2.1, bytes_append, hc2, e3.1, bytes_append, hc3, e4.1, bytes_append, hc4, hc5, adEnc]
-  simp only [Array.append_assoc]
+  simp only [ByteArray.append_assoc]
 
 theorem AttestationData.ssz_append.bytes_spec (x : verif_example.AttestationData) (buf : alloc.vec.Vec Std.U8)
     (h : buf.length + (adEnc x).size ≤ Usize.max) :
@@ -919,7 +919,7 @@ theorem AttestationData.ssz_append.bytes_spec (x : verif_example.AttestationData
 theorem AttestationData.ethlib_encode (x : verif_example.AttestationData) :
     serialize (.container adNames adFields) (adToV x) = .ok (adEnc x) := by
   have hc : adEnc x = concatParts [uintBytes 8 x.slot.val, uintBytes 8 x.index.val, bytes x.beacon_block_root.val, cpEnc x.source, cpEnc x.target] := by
-    simp [adEnc, concatParts, Array.append_assoc]
+    simp [adEnc, concatParts, ByteArray.append_assoc]
   rw [adToV, adFields, hc]
   apply eth_encode_fixed _ _ _ _ rfl
   · rw [serializeFields_cons, U64.ser x.slot, ex_ok_bind, serializeFields_cons, U64.ser x.index, ex_ok_bind, serializeFields_cons, ArrayU8N.ser' 32 32#usize rfl (by decide) x.beacon_block_root, ex_ok_bind, serializeFields_cons, Checkpoint.ethlib_encode x.source, ex_ok_bind, serializeFields_cons, Checkpoint.ethlib_encode x.target, ex_ok_bind, serializeFields_nil]

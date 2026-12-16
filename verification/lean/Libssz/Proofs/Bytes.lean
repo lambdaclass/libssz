@@ -12,7 +12,7 @@ Aeneas.
 | Rust (Aeneas model)                 | EthLib                 |
 |-------------------------------------|------------------------|
 | `Std.U8` (with `bv : BitVec 8`)     | `UInt8`                |
-| `List Std.U8` (from `Vec`/`Slice`)  | `Bytes = Array UInt8`  |
+| `List Std.U8` (from `Vec`/`Slice`)  | `Bytes = ByteArray`    |
 | `Std.U64`, …                        | `Value.uint (n : Nat)` |
 
 `byte` and `bytes` are part of the trusted base: they appear in the statements. The rest are
@@ -31,22 +31,29 @@ namespace Libssz.Proofs
 def byte (b : Std.U8) : UInt8 := UInt8.ofBitVec b.bv
 
 /-- Rust bytes (the contents of a `Vec<u8>` or `&[u8]`) as EthLib `Bytes`. -/
-def bytes (l : List Std.U8) : Bytes := (l.map byte).toArray
+def bytes (l : List Std.U8) : Bytes := ⟨(l.map byte).toArray⟩
 
 /-! ## Lemmas about the translations -/
 
 @[simp] theorem byte_toNat (b : Std.U8) : (byte b).toNat = b.val := rfl
 
+@[simp] theorem bytes_data (l : List Std.U8) : (bytes l).data = (l.map byte).toArray := rfl
+
+/-- The list view of `bytes`: `.data.toList`, not `ByteArray.toList`. -/
+theorem bytes_toList (l : List Std.U8) : (bytes l).data.toList = l.map byte := rfl
+
 @[simp] theorem bytes_size (l : List Std.U8) : (bytes l).size = l.length := by
-  simp [bytes]
+  simp [← ByteArray.size_data]
 
 @[simp] theorem bytes_append (l₁ l₂ : List Std.U8) :
     bytes (l₁ ++ l₂) = bytes l₁ ++ bytes l₂ := by
-  simp [bytes]
+  ext1
+  simp
 
 @[simp] theorem bytes_cons (b : Std.U8) (l : List Std.U8) :
-    bytes (b :: l) = #[byte b] ++ bytes l := by
-  simp [bytes]
+    bytes (b :: l) = ⟨#[byte b]⟩ ++ bytes l := by
+  ext1
+  simp
 
 /-! ## A spec missing from the Aeneas library -/
 
@@ -96,18 +103,20 @@ theorem toNat_fromLEBytes (l : List Byte) :
 
 /-- The EthLib reader (`readUint`), on exactly all the bytes, computes `leValue`. -/
 theorem readUint_eq_leValue (data : Bytes) :
-    readUint data 0 data.size = leValue UInt8.toNat data.toList := by
-  have hv : (Vector.ofFn fun i : Fin data.size => data[0 + i.val]?.getD 0).toArray = data := by
+    readUint data 0 data.size = leValue UInt8.toNat data.data.toList := by
+  have hv : (Vector.ofFn fun i : Fin data.size => data[0 + i.val]?.getD 0).toArray
+      = data.data := by
     apply Array.ext (by simp)
     intro i h₁ h₂
-    simp at h₁ ⊢
-  rw [readUint, EthLib.Base.bytesToUint, hv, leValue, Array.foldr_toList]
+    simp at h₁
+    simp [h₁, ByteArray.getElem_eq_getElem_data]
+  rw [readUint, EthLib.Base.ByteOrder.ofLE, hv, leValue, Array.foldr_toList]
 
 /-- The Aeneas encoder (`BitVec.toLEBytes`, used by `uN::to_le_bytes`) writes the same bytes
 as EthLib's `uintBytes`. -/
 theorem toLEBytes_eq_uintBytes (k : Nat) :
     ∀ {w : Nat} (b : BitVec w), w = 8 * k →
-      b.toLEBytes.map UInt8.ofBitVec = (uintBytes k b.toNat).toList := by
+      b.toLEBytes.map UInt8.ofBitVec = (uintBytes k b.toNat).data.toList := by
   induction k with
   | zero =>
     intro w b hw
@@ -119,7 +128,7 @@ theorem toLEBytes_eq_uintBytes (k : Nat) :
     -- Both write the low byte and continue with `b / 256`, one byte narrower.
     rw [BitVec.toLEBytes]
     simp only [show 8 * (k + 1) > 0 by omega, ↓reduceIte]
-    rw [List.map_cons, uintBytes_succ, Array.toList_append, ih _ (by omega)]
+    rw [List.map_cons, uintBytes_succ, ByteArray.toList_data_append, ih _ (by omega)]
     have hb := b.isLt
     congr 1
     · apply UInt8.toNat_inj.mp
@@ -140,13 +149,14 @@ theorem leValue_map {α β : Type} (g : β → Nat) (h : α → β) (l : List α
 /-- Rust bytes read by EthLib's `readUint`. -/
 theorem readUint_bytes (l : List Std.U8) :
     readUint (bytes l) 0 l.length = leValue UScalar.val l := by
-  rw [← bytes_size, readUint_eq_leValue, bytes, List.toList_toArray, leValue_map]
+  rw [← bytes_size, readUint_eq_leValue, bytes_data, List.toList_toArray, leValue_map]
   rfl
 
 /-- The bytes of `uN::to_le_bytes` as EthLib bytes. -/
 theorem bytes_toLEBytes {w : Nat} (k : Nat) (b : BitVec w) (hw : w = 8 * k) :
     bytes (b.toLEBytes.map (@UScalar.mk UScalarTy.U8)) = uintBytes k b.toNat := by
-  rw [bytes, List.map_map]
+  ext1
+  rw [bytes_data, List.map_map]
   have : (byte ∘ @UScalar.mk UScalarTy.U8) = UInt8.ofBitVec := rfl
   rw [this, toLEBytes_eq_uintBytes k b hw, Array.toArray_toList]
 

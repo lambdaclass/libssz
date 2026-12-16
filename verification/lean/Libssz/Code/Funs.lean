@@ -236,10 +236,10 @@ def U8.Insts.LibsszDecodeSszDecode : decode.SszDecode Std.U8 := {
   ssz_decode_fixed_vec := U8.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec
 }
 
-/-- [libssz::decode::u16s_from_le_chunks::{impl core::ops::function::FnMut<(&'_0 [u8; 2usize],), u16> for libssz::decode::u16s_from_le_chunks::{closure}<'_0>}::call_mut]:
+/-- [libssz::decode::u16s_from_le_chunks::{impl core::ops::function::FnMut<(&'_1 [u8; 2usize],), u16> for libssz::decode::u16s_from_le_chunks::{closure}<'_0, '_1>}::call_mut]:
     Source: 'crates/ssz/src/decode.rs', lines 267:44-267:70 -/
 def
-  decode.u16s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared0ArrayU82U16.call_mut
+  decode.u16s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared1ArrayU82U16.call_mut
   (c : decode.u16s_from_le_chunks.closure) (tupled_args : Array Std.U8 2#usize)
   :
   Result (Std.U16 × decode.u16s_from_le_chunks.closure)
@@ -247,40 +247,40 @@ def
   let i ← lift (core.num.U16.from_le_bytes tupled_args)
   ok (i, ())
 
-/-- [libssz::decode::u16s_from_le_chunks::{impl core::ops::function::FnOnce<(&'_0 [u8; 2usize],), u16> for libssz::decode::u16s_from_le_chunks::{closure}<'_0>}::call_once]:
+/-- [libssz::decode::u16s_from_le_chunks::{impl core::ops::function::FnOnce<(&'_1 [u8; 2usize],), u16> for libssz::decode::u16s_from_le_chunks::{closure}<'_0, '_1>}::call_once]:
     Source: 'crates/ssz/src/decode.rs', lines 267:44-267:70 -/
 def
-  decode.u16s_from_le_chunks.closure.Insts.CoreOpsFunctionFnOnceTupleShared0ArrayU82U16.call_once
+  decode.u16s_from_le_chunks.closure.Insts.CoreOpsFunctionFnOnceTupleShared1ArrayU82U16.call_once
   (c : decode.u16s_from_le_chunks.closure) (a : Array Std.U8 2#usize) :
   Result Std.U16
   := do
   let (i, _) ←
-    decode.u16s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared0ArrayU82U16.call_mut
+    decode.u16s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared1ArrayU82U16.call_mut
       () a
   ok i
 
-/-- Trait implementation: [libssz::decode::u16s_from_le_chunks::{impl core::ops::function::FnOnce<(&'_0 [u8; 2usize],), u16> for libssz::decode::u16s_from_le_chunks::{closure}<'_0>}]
+/-- Trait implementation: [libssz::decode::u16s_from_le_chunks::{impl core::ops::function::FnOnce<(&'_1 [u8; 2usize],), u16> for libssz::decode::u16s_from_le_chunks::{closure}<'_0, '_1>}]
     Source: 'crates/ssz/src/decode.rs', lines 267:44-267:70 -/
 @[reducible]
 def
-  decode.u16s_from_le_chunks.closure.Insts.CoreOpsFunctionFnOnceTupleShared0ArrayU82U16
+  decode.u16s_from_le_chunks.closure.Insts.CoreOpsFunctionFnOnceTupleShared1ArrayU82U16
   : core.ops.function.FnOnce decode.u16s_from_le_chunks.closure (Array Std.U8
   2#usize) Std.U16 := {
   call_once :=
-    decode.u16s_from_le_chunks.closure.Insts.CoreOpsFunctionFnOnceTupleShared0ArrayU82U16.call_once
+    decode.u16s_from_le_chunks.closure.Insts.CoreOpsFunctionFnOnceTupleShared1ArrayU82U16.call_once
 }
 
-/-- Trait implementation: [libssz::decode::u16s_from_le_chunks::{impl core::ops::function::FnMut<(&'_0 [u8; 2usize],), u16> for libssz::decode::u16s_from_le_chunks::{closure}<'_0>}]
+/-- Trait implementation: [libssz::decode::u16s_from_le_chunks::{impl core::ops::function::FnMut<(&'_1 [u8; 2usize],), u16> for libssz::decode::u16s_from_le_chunks::{closure}<'_0, '_1>}]
     Source: 'crates/ssz/src/decode.rs', lines 267:44-267:70 -/
 @[reducible]
 def
-  decode.u16s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared0ArrayU82U16
+  decode.u16s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared1ArrayU82U16
   : core.ops.function.FnMut decode.u16s_from_le_chunks.closure (Array Std.U8
   2#usize) Std.U16 := {
   FnOnceInst :=
-    decode.u16s_from_le_chunks.closure.Insts.CoreOpsFunctionFnOnceTupleShared0ArrayU82U16
+    decode.u16s_from_le_chunks.closure.Insts.CoreOpsFunctionFnOnceTupleShared1ArrayU82U16
   call_mut :=
-    decode.u16s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared0ArrayU82U16.call_mut
+    decode.u16s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared1ArrayU82U16.call_mut
 }
 
 /-- [libssz::decode::u16s_from_le_chunks]:
@@ -297,13 +297,13 @@ def decode.u16s_from_le_chunks
     let m ←
       core.iter.traits.iterator.Iterator.map.default
         (core.iter.traits.iterator.IteratorSliceIter (Array Std.U8 2#usize))
-        decode.u16s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared0ArrayU82U16
+        decode.u16s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared1ArrayU82U16
         i ()
     let items ←
       core.iter.traits.iterator.Iterator.collect.default
         (core.iter.adapters.map.Map.Insts.CoreIterTraitsIteratorIterator
         (core.iter.traits.iterator.IteratorSliceIter (Array Std.U8 2#usize))
-        decode.u16s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared0ArrayU82U16)
+        decode.u16s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared1ArrayU82U16)
         (core.iter.traits.collect.FromIteratorVec Std.U16) m
     alloc.vec.Vec.into_boxed_slice alloc.alloc.Global items
 
@@ -367,10 +367,10 @@ def U16.Insts.LibsszDecodeSszDecode : decode.SszDecode Std.U16 := {
   ssz_decode_fixed_vec := U16.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec
 }
 
-/-- [libssz::decode::u32s_from_le_chunks::{impl core::ops::function::FnMut<(&'_0 [u8; 4usize],), u32> for libssz::decode::u32s_from_le_chunks::{closure}<'_0>}::call_mut]:
+/-- [libssz::decode::u32s_from_le_chunks::{impl core::ops::function::FnMut<(&'_1 [u8; 4usize],), u32> for libssz::decode::u32s_from_le_chunks::{closure}<'_0, '_1>}::call_mut]:
     Source: 'crates/ssz/src/decode.rs', lines 277:44-277:70 -/
 def
-  decode.u32s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared0ArrayU84U32.call_mut
+  decode.u32s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared1ArrayU84U32.call_mut
   (c : decode.u32s_from_le_chunks.closure) (tupled_args : Array Std.U8 4#usize)
   :
   Result (Std.U32 × decode.u32s_from_le_chunks.closure)
@@ -378,40 +378,40 @@ def
   let i ← lift (core.num.U32.from_le_bytes tupled_args)
   ok (i, ())
 
-/-- [libssz::decode::u32s_from_le_chunks::{impl core::ops::function::FnOnce<(&'_0 [u8; 4usize],), u32> for libssz::decode::u32s_from_le_chunks::{closure}<'_0>}::call_once]:
+/-- [libssz::decode::u32s_from_le_chunks::{impl core::ops::function::FnOnce<(&'_1 [u8; 4usize],), u32> for libssz::decode::u32s_from_le_chunks::{closure}<'_0, '_1>}::call_once]:
     Source: 'crates/ssz/src/decode.rs', lines 277:44-277:70 -/
 def
-  decode.u32s_from_le_chunks.closure.Insts.CoreOpsFunctionFnOnceTupleShared0ArrayU84U32.call_once
+  decode.u32s_from_le_chunks.closure.Insts.CoreOpsFunctionFnOnceTupleShared1ArrayU84U32.call_once
   (c : decode.u32s_from_le_chunks.closure) (a : Array Std.U8 4#usize) :
   Result Std.U32
   := do
   let (i, _) ←
-    decode.u32s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared0ArrayU84U32.call_mut
+    decode.u32s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared1ArrayU84U32.call_mut
       () a
   ok i
 
-/-- Trait implementation: [libssz::decode::u32s_from_le_chunks::{impl core::ops::function::FnOnce<(&'_0 [u8; 4usize],), u32> for libssz::decode::u32s_from_le_chunks::{closure}<'_0>}]
+/-- Trait implementation: [libssz::decode::u32s_from_le_chunks::{impl core::ops::function::FnOnce<(&'_1 [u8; 4usize],), u32> for libssz::decode::u32s_from_le_chunks::{closure}<'_0, '_1>}]
     Source: 'crates/ssz/src/decode.rs', lines 277:44-277:70 -/
 @[reducible]
 def
-  decode.u32s_from_le_chunks.closure.Insts.CoreOpsFunctionFnOnceTupleShared0ArrayU84U32
+  decode.u32s_from_le_chunks.closure.Insts.CoreOpsFunctionFnOnceTupleShared1ArrayU84U32
   : core.ops.function.FnOnce decode.u32s_from_le_chunks.closure (Array Std.U8
   4#usize) Std.U32 := {
   call_once :=
-    decode.u32s_from_le_chunks.closure.Insts.CoreOpsFunctionFnOnceTupleShared0ArrayU84U32.call_once
+    decode.u32s_from_le_chunks.closure.Insts.CoreOpsFunctionFnOnceTupleShared1ArrayU84U32.call_once
 }
 
-/-- Trait implementation: [libssz::decode::u32s_from_le_chunks::{impl core::ops::function::FnMut<(&'_0 [u8; 4usize],), u32> for libssz::decode::u32s_from_le_chunks::{closure}<'_0>}]
+/-- Trait implementation: [libssz::decode::u32s_from_le_chunks::{impl core::ops::function::FnMut<(&'_1 [u8; 4usize],), u32> for libssz::decode::u32s_from_le_chunks::{closure}<'_0, '_1>}]
     Source: 'crates/ssz/src/decode.rs', lines 277:44-277:70 -/
 @[reducible]
 def
-  decode.u32s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared0ArrayU84U32
+  decode.u32s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared1ArrayU84U32
   : core.ops.function.FnMut decode.u32s_from_le_chunks.closure (Array Std.U8
   4#usize) Std.U32 := {
   FnOnceInst :=
-    decode.u32s_from_le_chunks.closure.Insts.CoreOpsFunctionFnOnceTupleShared0ArrayU84U32
+    decode.u32s_from_le_chunks.closure.Insts.CoreOpsFunctionFnOnceTupleShared1ArrayU84U32
   call_mut :=
-    decode.u32s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared0ArrayU84U32.call_mut
+    decode.u32s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared1ArrayU84U32.call_mut
 }
 
 /-- [libssz::decode::u32s_from_le_chunks]:
@@ -428,13 +428,13 @@ def decode.u32s_from_le_chunks
     let m ←
       core.iter.traits.iterator.Iterator.map.default
         (core.iter.traits.iterator.IteratorSliceIter (Array Std.U8 4#usize))
-        decode.u32s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared0ArrayU84U32
+        decode.u32s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared1ArrayU84U32
         i ()
     let items ←
       core.iter.traits.iterator.Iterator.collect.default
         (core.iter.adapters.map.Map.Insts.CoreIterTraitsIteratorIterator
         (core.iter.traits.iterator.IteratorSliceIter (Array Std.U8 4#usize))
-        decode.u32s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared0ArrayU84U32)
+        decode.u32s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared1ArrayU84U32)
         (core.iter.traits.collect.FromIteratorVec Std.U32) m
     alloc.vec.Vec.into_boxed_slice alloc.alloc.Global items
 
@@ -498,10 +498,10 @@ def U32.Insts.LibsszDecodeSszDecode : decode.SszDecode Std.U32 := {
   ssz_decode_fixed_vec := U32.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec
 }
 
-/-- [libssz::decode::u64s_from_le_chunks::{impl core::ops::function::FnMut<(&'_0 [u8; 8usize],), u64> for libssz::decode::u64s_from_le_chunks::{closure}<'_0>}::call_mut]:
+/-- [libssz::decode::u64s_from_le_chunks::{impl core::ops::function::FnMut<(&'_1 [u8; 8usize],), u64> for libssz::decode::u64s_from_le_chunks::{closure}<'_0, '_1>}::call_mut]:
     Source: 'crates/ssz/src/decode.rs', lines 287:44-287:70 -/
 def
-  decode.u64s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared0ArrayU88U64.call_mut
+  decode.u64s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared1ArrayU88U64.call_mut
   (c : decode.u64s_from_le_chunks.closure) (tupled_args : Array Std.U8 8#usize)
   :
   Result (Std.U64 × decode.u64s_from_le_chunks.closure)
@@ -509,40 +509,40 @@ def
   let i ← lift (core.num.U64.from_le_bytes tupled_args)
   ok (i, ())
 
-/-- [libssz::decode::u64s_from_le_chunks::{impl core::ops::function::FnOnce<(&'_0 [u8; 8usize],), u64> for libssz::decode::u64s_from_le_chunks::{closure}<'_0>}::call_once]:
+/-- [libssz::decode::u64s_from_le_chunks::{impl core::ops::function::FnOnce<(&'_1 [u8; 8usize],), u64> for libssz::decode::u64s_from_le_chunks::{closure}<'_0, '_1>}::call_once]:
     Source: 'crates/ssz/src/decode.rs', lines 287:44-287:70 -/
 def
-  decode.u64s_from_le_chunks.closure.Insts.CoreOpsFunctionFnOnceTupleShared0ArrayU88U64.call_once
+  decode.u64s_from_le_chunks.closure.Insts.CoreOpsFunctionFnOnceTupleShared1ArrayU88U64.call_once
   (c : decode.u64s_from_le_chunks.closure) (a : Array Std.U8 8#usize) :
   Result Std.U64
   := do
   let (i, _) ←
-    decode.u64s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared0ArrayU88U64.call_mut
+    decode.u64s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared1ArrayU88U64.call_mut
       () a
   ok i
 
-/-- Trait implementation: [libssz::decode::u64s_from_le_chunks::{impl core::ops::function::FnOnce<(&'_0 [u8; 8usize],), u64> for libssz::decode::u64s_from_le_chunks::{closure}<'_0>}]
+/-- Trait implementation: [libssz::decode::u64s_from_le_chunks::{impl core::ops::function::FnOnce<(&'_1 [u8; 8usize],), u64> for libssz::decode::u64s_from_le_chunks::{closure}<'_0, '_1>}]
     Source: 'crates/ssz/src/decode.rs', lines 287:44-287:70 -/
 @[reducible]
 def
-  decode.u64s_from_le_chunks.closure.Insts.CoreOpsFunctionFnOnceTupleShared0ArrayU88U64
+  decode.u64s_from_le_chunks.closure.Insts.CoreOpsFunctionFnOnceTupleShared1ArrayU88U64
   : core.ops.function.FnOnce decode.u64s_from_le_chunks.closure (Array Std.U8
   8#usize) Std.U64 := {
   call_once :=
-    decode.u64s_from_le_chunks.closure.Insts.CoreOpsFunctionFnOnceTupleShared0ArrayU88U64.call_once
+    decode.u64s_from_le_chunks.closure.Insts.CoreOpsFunctionFnOnceTupleShared1ArrayU88U64.call_once
 }
 
-/-- Trait implementation: [libssz::decode::u64s_from_le_chunks::{impl core::ops::function::FnMut<(&'_0 [u8; 8usize],), u64> for libssz::decode::u64s_from_le_chunks::{closure}<'_0>}]
+/-- Trait implementation: [libssz::decode::u64s_from_le_chunks::{impl core::ops::function::FnMut<(&'_1 [u8; 8usize],), u64> for libssz::decode::u64s_from_le_chunks::{closure}<'_0, '_1>}]
     Source: 'crates/ssz/src/decode.rs', lines 287:44-287:70 -/
 @[reducible]
 def
-  decode.u64s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared0ArrayU88U64
+  decode.u64s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared1ArrayU88U64
   : core.ops.function.FnMut decode.u64s_from_le_chunks.closure (Array Std.U8
   8#usize) Std.U64 := {
   FnOnceInst :=
-    decode.u64s_from_le_chunks.closure.Insts.CoreOpsFunctionFnOnceTupleShared0ArrayU88U64
+    decode.u64s_from_le_chunks.closure.Insts.CoreOpsFunctionFnOnceTupleShared1ArrayU88U64
   call_mut :=
-    decode.u64s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared0ArrayU88U64.call_mut
+    decode.u64s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared1ArrayU88U64.call_mut
 }
 
 /-- [libssz::decode::u64s_from_le_chunks]:
@@ -559,13 +559,13 @@ def decode.u64s_from_le_chunks
     let m ←
       core.iter.traits.iterator.Iterator.map.default
         (core.iter.traits.iterator.IteratorSliceIter (Array Std.U8 8#usize))
-        decode.u64s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared0ArrayU88U64
+        decode.u64s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared1ArrayU88U64
         i ()
     let items ←
       core.iter.traits.iterator.Iterator.collect.default
         (core.iter.adapters.map.Map.Insts.CoreIterTraitsIteratorIterator
         (core.iter.traits.iterator.IteratorSliceIter (Array Std.U8 8#usize))
-        decode.u64s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared0ArrayU88U64)
+        decode.u64s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared1ArrayU88U64)
         (core.iter.traits.collect.FromIteratorVec Std.U64) m
     alloc.vec.Vec.into_boxed_slice alloc.alloc.Global items
 
@@ -629,10 +629,10 @@ def U64.Insts.LibsszDecodeSszDecode : decode.SszDecode Std.U64 := {
   ssz_decode_fixed_vec := U64.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec
 }
 
-/-- [libssz::decode::u128s_from_le_chunks::{impl core::ops::function::FnMut<(&'_0 [u8; 16usize],), u128> for libssz::decode::u128s_from_le_chunks::{closure}<'_0>}::call_mut]:
+/-- [libssz::decode::u128s_from_le_chunks::{impl core::ops::function::FnMut<(&'_1 [u8; 16usize],), u128> for libssz::decode::u128s_from_le_chunks::{closure}<'_0, '_1>}::call_mut]:
     Source: 'crates/ssz/src/decode.rs', lines 297:45-297:72 -/
 def
-  decode.u128s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared0ArrayU816U128.call_mut
+  decode.u128s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared1ArrayU816U128.call_mut
   (c : decode.u128s_from_le_chunks.closure)
   (tupled_args : Array Std.U8 16#usize) :
   Result (Std.U128 × decode.u128s_from_le_chunks.closure)
@@ -640,40 +640,40 @@ def
   let i ← lift (core.num.U128.from_le_bytes tupled_args)
   ok (i, ())
 
-/-- [libssz::decode::u128s_from_le_chunks::{impl core::ops::function::FnOnce<(&'_0 [u8; 16usize],), u128> for libssz::decode::u128s_from_le_chunks::{closure}<'_0>}::call_once]:
+/-- [libssz::decode::u128s_from_le_chunks::{impl core::ops::function::FnOnce<(&'_1 [u8; 16usize],), u128> for libssz::decode::u128s_from_le_chunks::{closure}<'_0, '_1>}::call_once]:
     Source: 'crates/ssz/src/decode.rs', lines 297:45-297:72 -/
 def
-  decode.u128s_from_le_chunks.closure.Insts.CoreOpsFunctionFnOnceTupleShared0ArrayU816U128.call_once
+  decode.u128s_from_le_chunks.closure.Insts.CoreOpsFunctionFnOnceTupleShared1ArrayU816U128.call_once
   (c : decode.u128s_from_le_chunks.closure) (a : Array Std.U8 16#usize) :
   Result Std.U128
   := do
   let (i, _) ←
-    decode.u128s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared0ArrayU816U128.call_mut
+    decode.u128s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared1ArrayU816U128.call_mut
       () a
   ok i
 
-/-- Trait implementation: [libssz::decode::u128s_from_le_chunks::{impl core::ops::function::FnOnce<(&'_0 [u8; 16usize],), u128> for libssz::decode::u128s_from_le_chunks::{closure}<'_0>}]
+/-- Trait implementation: [libssz::decode::u128s_from_le_chunks::{impl core::ops::function::FnOnce<(&'_1 [u8; 16usize],), u128> for libssz::decode::u128s_from_le_chunks::{closure}<'_0, '_1>}]
     Source: 'crates/ssz/src/decode.rs', lines 297:45-297:72 -/
 @[reducible]
 def
-  decode.u128s_from_le_chunks.closure.Insts.CoreOpsFunctionFnOnceTupleShared0ArrayU816U128
+  decode.u128s_from_le_chunks.closure.Insts.CoreOpsFunctionFnOnceTupleShared1ArrayU816U128
   : core.ops.function.FnOnce decode.u128s_from_le_chunks.closure (Array Std.U8
   16#usize) Std.U128 := {
   call_once :=
-    decode.u128s_from_le_chunks.closure.Insts.CoreOpsFunctionFnOnceTupleShared0ArrayU816U128.call_once
+    decode.u128s_from_le_chunks.closure.Insts.CoreOpsFunctionFnOnceTupleShared1ArrayU816U128.call_once
 }
 
-/-- Trait implementation: [libssz::decode::u128s_from_le_chunks::{impl core::ops::function::FnMut<(&'_0 [u8; 16usize],), u128> for libssz::decode::u128s_from_le_chunks::{closure}<'_0>}]
+/-- Trait implementation: [libssz::decode::u128s_from_le_chunks::{impl core::ops::function::FnMut<(&'_1 [u8; 16usize],), u128> for libssz::decode::u128s_from_le_chunks::{closure}<'_0, '_1>}]
     Source: 'crates/ssz/src/decode.rs', lines 297:45-297:72 -/
 @[reducible]
 def
-  decode.u128s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared0ArrayU816U128
+  decode.u128s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared1ArrayU816U128
   : core.ops.function.FnMut decode.u128s_from_le_chunks.closure (Array Std.U8
   16#usize) Std.U128 := {
   FnOnceInst :=
-    decode.u128s_from_le_chunks.closure.Insts.CoreOpsFunctionFnOnceTupleShared0ArrayU816U128
+    decode.u128s_from_le_chunks.closure.Insts.CoreOpsFunctionFnOnceTupleShared1ArrayU816U128
   call_mut :=
-    decode.u128s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared0ArrayU816U128.call_mut
+    decode.u128s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared1ArrayU816U128.call_mut
 }
 
 /-- [libssz::decode::u128s_from_le_chunks]:
@@ -690,13 +690,13 @@ def decode.u128s_from_le_chunks
     let m ←
       core.iter.traits.iterator.Iterator.map.default
         (core.iter.traits.iterator.IteratorSliceIter (Array Std.U8 16#usize))
-        decode.u128s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared0ArrayU816U128
+        decode.u128s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared1ArrayU816U128
         i ()
     let items ←
       core.iter.traits.iterator.Iterator.collect.default
         (core.iter.adapters.map.Map.Insts.CoreIterTraitsIteratorIterator
         (core.iter.traits.iterator.IteratorSliceIter (Array Std.U8 16#usize))
-        decode.u128s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared0ArrayU816U128)
+        decode.u128s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared1ArrayU816U128)
         (core.iter.traits.collect.FromIteratorVec Std.U128) m
     alloc.vec.Vec.into_boxed_slice alloc.alloc.Global items
 
@@ -2301,10 +2301,10 @@ def U16.Insts.LibsszEncodeSszEncode.ssz_write_fixed
 def U16.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed : Result Bool := do
   ok true
 
-/-- [libssz::encode::{impl libssz::encode::SszEncode for u16}::ssz_fixed_slice_to_vec::{impl core::ops::function::FnMut<(&'_0 u16,), [u8; 2usize]> for libssz::encode::{impl libssz::encode::SszEncode for u16}::ssz_fixed_slice_to_vec::{closure}<'_0>}::call_mut]:
+/-- [libssz::encode::{impl libssz::encode::SszEncode for u16}::ssz_fixed_slice_to_vec::{impl core::ops::function::FnMut<(&'_1 u16,), [u8; 2usize]> for libssz::encode::{impl libssz::encode::SszEncode for u16}::ssz_fixed_slice_to_vec::{closure}<'_0, '_1>}::call_mut]:
     Source: 'crates/ssz/src/encode.rs', lines 319:17-319:36 -/
 def
-  encode.SszEncodeU16.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared0U16ArrayU82.call_mut
+  encode.SszEncodeU16.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared1U16ArrayU82.call_mut
   (c : encode.SszEncodeU16.ssz_fixed_slice_to_vec.closure)
   (tupled_args : Std.U16) :
   Result ((Array Std.U8 2#usize) ×
@@ -2313,40 +2313,40 @@ def
   let a ← lift (core.num.U16.to_le_bytes tupled_args)
   ok (a, ())
 
-/-- [libssz::encode::{impl libssz::encode::SszEncode for u16}::ssz_fixed_slice_to_vec::{impl core::ops::function::FnOnce<(&'_0 u16,), [u8; 2usize]> for libssz::encode::{impl libssz::encode::SszEncode for u16}::ssz_fixed_slice_to_vec::{closure}<'_0>}::call_once]:
+/-- [libssz::encode::{impl libssz::encode::SszEncode for u16}::ssz_fixed_slice_to_vec::{impl core::ops::function::FnOnce<(&'_1 u16,), [u8; 2usize]> for libssz::encode::{impl libssz::encode::SszEncode for u16}::ssz_fixed_slice_to_vec::{closure}<'_0, '_1>}::call_once]:
     Source: 'crates/ssz/src/encode.rs', lines 319:17-319:36 -/
 def
-  encode.SszEncodeU16.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnOnceTupleShared0U16ArrayU82.call_once
+  encode.SszEncodeU16.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnOnceTupleShared1U16ArrayU82.call_once
   (c : encode.SszEncodeU16.ssz_fixed_slice_to_vec.closure) (i : Std.U16) :
   Result (Array Std.U8 2#usize)
   := do
   let (a, _) ←
-    encode.SszEncodeU16.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared0U16ArrayU82.call_mut
+    encode.SszEncodeU16.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared1U16ArrayU82.call_mut
       () i
   ok a
 
-/-- Trait implementation: [libssz::encode::{impl libssz::encode::SszEncode for u16}::ssz_fixed_slice_to_vec::{impl core::ops::function::FnOnce<(&'_0 u16,), [u8; 2usize]> for libssz::encode::{impl libssz::encode::SszEncode for u16}::ssz_fixed_slice_to_vec::{closure}<'_0>}]
+/-- Trait implementation: [libssz::encode::{impl libssz::encode::SszEncode for u16}::ssz_fixed_slice_to_vec::{impl core::ops::function::FnOnce<(&'_1 u16,), [u8; 2usize]> for libssz::encode::{impl libssz::encode::SszEncode for u16}::ssz_fixed_slice_to_vec::{closure}<'_0, '_1>}]
     Source: 'crates/ssz/src/encode.rs', lines 319:17-319:36 -/
 @[reducible]
 def
-  encode.SszEncodeU16.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnOnceTupleShared0U16ArrayU82
+  encode.SszEncodeU16.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnOnceTupleShared1U16ArrayU82
   : core.ops.function.FnOnce encode.SszEncodeU16.ssz_fixed_slice_to_vec.closure
   Std.U16 (Array Std.U8 2#usize) := {
   call_once :=
-    encode.SszEncodeU16.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnOnceTupleShared0U16ArrayU82.call_once
+    encode.SszEncodeU16.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnOnceTupleShared1U16ArrayU82.call_once
 }
 
-/-- Trait implementation: [libssz::encode::{impl libssz::encode::SszEncode for u16}::ssz_fixed_slice_to_vec::{impl core::ops::function::FnMut<(&'_0 u16,), [u8; 2usize]> for libssz::encode::{impl libssz::encode::SszEncode for u16}::ssz_fixed_slice_to_vec::{closure}<'_0>}]
+/-- Trait implementation: [libssz::encode::{impl libssz::encode::SszEncode for u16}::ssz_fixed_slice_to_vec::{impl core::ops::function::FnMut<(&'_1 u16,), [u8; 2usize]> for libssz::encode::{impl libssz::encode::SszEncode for u16}::ssz_fixed_slice_to_vec::{closure}<'_0, '_1>}]
     Source: 'crates/ssz/src/encode.rs', lines 319:17-319:36 -/
 @[reducible]
 def
-  encode.SszEncodeU16.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared0U16ArrayU82
+  encode.SszEncodeU16.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared1U16ArrayU82
   : core.ops.function.FnMut encode.SszEncodeU16.ssz_fixed_slice_to_vec.closure
   Std.U16 (Array Std.U8 2#usize) := {
   FnOnceInst :=
-    encode.SszEncodeU16.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnOnceTupleShared0U16ArrayU82
+    encode.SszEncodeU16.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnOnceTupleShared1U16ArrayU82
   call_mut :=
-    encode.SszEncodeU16.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared0U16ArrayU82.call_mut
+    encode.SszEncodeU16.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared1U16ArrayU82.call_mut
 }
 
 /-- [libssz::encode::{impl libssz::encode::SszEncode for u16}::ssz_fixed_slice_to_vec]:
@@ -2358,13 +2358,13 @@ def U16.Insts.LibsszEncodeSszEncode.ssz_fixed_slice_to_vec
   let m ←
     core.iter.traits.iterator.Iterator.map.default
       (core.iter.traits.iterator.IteratorSliceIter Std.U16)
-      encode.SszEncodeU16.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared0U16ArrayU82
+      encode.SszEncodeU16.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared1U16ArrayU82
       i ()
   let v ←
     core.iter.traits.iterator.Iterator.collect.default
       (core.iter.adapters.map.Map.Insts.CoreIterTraitsIteratorIterator
       (core.iter.traits.iterator.IteratorSliceIter Std.U16)
-      encode.SszEncodeU16.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared0U16ArrayU82)
+      encode.SszEncodeU16.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared1U16ArrayU82)
       (core.iter.traits.collect.FromIteratorVec (Array Std.U8 2#usize)) m
   alloc.vec.VecArray.into_flattened alloc.alloc.Global v
 
@@ -2443,10 +2443,10 @@ def U32.Insts.LibsszEncodeSszEncode.ssz_write_fixed
 def U32.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed : Result Bool := do
   ok true
 
-/-- [libssz::encode::{impl libssz::encode::SszEncode for u32}::ssz_fixed_slice_to_vec::{impl core::ops::function::FnMut<(&'_0 u32,), [u8; 4usize]> for libssz::encode::{impl libssz::encode::SszEncode for u32}::ssz_fixed_slice_to_vec::{closure}<'_0>}::call_mut]:
+/-- [libssz::encode::{impl libssz::encode::SszEncode for u32}::ssz_fixed_slice_to_vec::{impl core::ops::function::FnMut<(&'_1 u32,), [u8; 4usize]> for libssz::encode::{impl libssz::encode::SszEncode for u32}::ssz_fixed_slice_to_vec::{closure}<'_0, '_1>}::call_mut]:
     Source: 'crates/ssz/src/encode.rs', lines 366:17-366:36 -/
 def
-  encode.SszEncodeU32.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared0U32ArrayU84.call_mut
+  encode.SszEncodeU32.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared1U32ArrayU84.call_mut
   (c : encode.SszEncodeU32.ssz_fixed_slice_to_vec.closure)
   (tupled_args : Std.U32) :
   Result ((Array Std.U8 4#usize) ×
@@ -2455,40 +2455,40 @@ def
   let a ← lift (core.num.U32.to_le_bytes tupled_args)
   ok (a, ())
 
-/-- [libssz::encode::{impl libssz::encode::SszEncode for u32}::ssz_fixed_slice_to_vec::{impl core::ops::function::FnOnce<(&'_0 u32,), [u8; 4usize]> for libssz::encode::{impl libssz::encode::SszEncode for u32}::ssz_fixed_slice_to_vec::{closure}<'_0>}::call_once]:
+/-- [libssz::encode::{impl libssz::encode::SszEncode for u32}::ssz_fixed_slice_to_vec::{impl core::ops::function::FnOnce<(&'_1 u32,), [u8; 4usize]> for libssz::encode::{impl libssz::encode::SszEncode for u32}::ssz_fixed_slice_to_vec::{closure}<'_0, '_1>}::call_once]:
     Source: 'crates/ssz/src/encode.rs', lines 366:17-366:36 -/
 def
-  encode.SszEncodeU32.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnOnceTupleShared0U32ArrayU84.call_once
+  encode.SszEncodeU32.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnOnceTupleShared1U32ArrayU84.call_once
   (c : encode.SszEncodeU32.ssz_fixed_slice_to_vec.closure) (i : Std.U32) :
   Result (Array Std.U8 4#usize)
   := do
   let (a, _) ←
-    encode.SszEncodeU32.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared0U32ArrayU84.call_mut
+    encode.SszEncodeU32.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared1U32ArrayU84.call_mut
       () i
   ok a
 
-/-- Trait implementation: [libssz::encode::{impl libssz::encode::SszEncode for u32}::ssz_fixed_slice_to_vec::{impl core::ops::function::FnOnce<(&'_0 u32,), [u8; 4usize]> for libssz::encode::{impl libssz::encode::SszEncode for u32}::ssz_fixed_slice_to_vec::{closure}<'_0>}]
+/-- Trait implementation: [libssz::encode::{impl libssz::encode::SszEncode for u32}::ssz_fixed_slice_to_vec::{impl core::ops::function::FnOnce<(&'_1 u32,), [u8; 4usize]> for libssz::encode::{impl libssz::encode::SszEncode for u32}::ssz_fixed_slice_to_vec::{closure}<'_0, '_1>}]
     Source: 'crates/ssz/src/encode.rs', lines 366:17-366:36 -/
 @[reducible]
 def
-  encode.SszEncodeU32.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnOnceTupleShared0U32ArrayU84
+  encode.SszEncodeU32.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnOnceTupleShared1U32ArrayU84
   : core.ops.function.FnOnce encode.SszEncodeU32.ssz_fixed_slice_to_vec.closure
   Std.U32 (Array Std.U8 4#usize) := {
   call_once :=
-    encode.SszEncodeU32.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnOnceTupleShared0U32ArrayU84.call_once
+    encode.SszEncodeU32.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnOnceTupleShared1U32ArrayU84.call_once
 }
 
-/-- Trait implementation: [libssz::encode::{impl libssz::encode::SszEncode for u32}::ssz_fixed_slice_to_vec::{impl core::ops::function::FnMut<(&'_0 u32,), [u8; 4usize]> for libssz::encode::{impl libssz::encode::SszEncode for u32}::ssz_fixed_slice_to_vec::{closure}<'_0>}]
+/-- Trait implementation: [libssz::encode::{impl libssz::encode::SszEncode for u32}::ssz_fixed_slice_to_vec::{impl core::ops::function::FnMut<(&'_1 u32,), [u8; 4usize]> for libssz::encode::{impl libssz::encode::SszEncode for u32}::ssz_fixed_slice_to_vec::{closure}<'_0, '_1>}]
     Source: 'crates/ssz/src/encode.rs', lines 366:17-366:36 -/
 @[reducible]
 def
-  encode.SszEncodeU32.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared0U32ArrayU84
+  encode.SszEncodeU32.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared1U32ArrayU84
   : core.ops.function.FnMut encode.SszEncodeU32.ssz_fixed_slice_to_vec.closure
   Std.U32 (Array Std.U8 4#usize) := {
   FnOnceInst :=
-    encode.SszEncodeU32.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnOnceTupleShared0U32ArrayU84
+    encode.SszEncodeU32.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnOnceTupleShared1U32ArrayU84
   call_mut :=
-    encode.SszEncodeU32.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared0U32ArrayU84.call_mut
+    encode.SszEncodeU32.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared1U32ArrayU84.call_mut
 }
 
 /-- [libssz::encode::{impl libssz::encode::SszEncode for u32}::ssz_fixed_slice_to_vec]:
@@ -2500,13 +2500,13 @@ def U32.Insts.LibsszEncodeSszEncode.ssz_fixed_slice_to_vec
   let m ←
     core.iter.traits.iterator.Iterator.map.default
       (core.iter.traits.iterator.IteratorSliceIter Std.U32)
-      encode.SszEncodeU32.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared0U32ArrayU84
+      encode.SszEncodeU32.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared1U32ArrayU84
       i ()
   let v ←
     core.iter.traits.iterator.Iterator.collect.default
       (core.iter.adapters.map.Map.Insts.CoreIterTraitsIteratorIterator
       (core.iter.traits.iterator.IteratorSliceIter Std.U32)
-      encode.SszEncodeU32.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared0U32ArrayU84)
+      encode.SszEncodeU32.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared1U32ArrayU84)
       (core.iter.traits.collect.FromIteratorVec (Array Std.U8 4#usize)) m
   alloc.vec.VecArray.into_flattened alloc.alloc.Global v
 
@@ -2585,10 +2585,10 @@ def U64.Insts.LibsszEncodeSszEncode.ssz_write_fixed
 def U64.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed : Result Bool := do
   ok true
 
-/-- [libssz::encode::{impl libssz::encode::SszEncode for u64}::ssz_fixed_slice_to_vec::{impl core::ops::function::FnMut<(&'_0 u64,), [u8; 8usize]> for libssz::encode::{impl libssz::encode::SszEncode for u64}::ssz_fixed_slice_to_vec::{closure}<'_0>}::call_mut]:
+/-- [libssz::encode::{impl libssz::encode::SszEncode for u64}::ssz_fixed_slice_to_vec::{impl core::ops::function::FnMut<(&'_1 u64,), [u8; 8usize]> for libssz::encode::{impl libssz::encode::SszEncode for u64}::ssz_fixed_slice_to_vec::{closure}<'_0, '_1>}::call_mut]:
     Source: 'crates/ssz/src/encode.rs', lines 413:17-413:36 -/
 def
-  encode.SszEncodeU64.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared0U64ArrayU88.call_mut
+  encode.SszEncodeU64.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared1U64ArrayU88.call_mut
   (c : encode.SszEncodeU64.ssz_fixed_slice_to_vec.closure)
   (tupled_args : Std.U64) :
   Result ((Array Std.U8 8#usize) ×
@@ -2597,40 +2597,40 @@ def
   let a ← lift (core.num.U64.to_le_bytes tupled_args)
   ok (a, ())
 
-/-- [libssz::encode::{impl libssz::encode::SszEncode for u64}::ssz_fixed_slice_to_vec::{impl core::ops::function::FnOnce<(&'_0 u64,), [u8; 8usize]> for libssz::encode::{impl libssz::encode::SszEncode for u64}::ssz_fixed_slice_to_vec::{closure}<'_0>}::call_once]:
+/-- [libssz::encode::{impl libssz::encode::SszEncode for u64}::ssz_fixed_slice_to_vec::{impl core::ops::function::FnOnce<(&'_1 u64,), [u8; 8usize]> for libssz::encode::{impl libssz::encode::SszEncode for u64}::ssz_fixed_slice_to_vec::{closure}<'_0, '_1>}::call_once]:
     Source: 'crates/ssz/src/encode.rs', lines 413:17-413:36 -/
 def
-  encode.SszEncodeU64.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnOnceTupleShared0U64ArrayU88.call_once
+  encode.SszEncodeU64.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnOnceTupleShared1U64ArrayU88.call_once
   (c : encode.SszEncodeU64.ssz_fixed_slice_to_vec.closure) (i : Std.U64) :
   Result (Array Std.U8 8#usize)
   := do
   let (a, _) ←
-    encode.SszEncodeU64.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared0U64ArrayU88.call_mut
+    encode.SszEncodeU64.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared1U64ArrayU88.call_mut
       () i
   ok a
 
-/-- Trait implementation: [libssz::encode::{impl libssz::encode::SszEncode for u64}::ssz_fixed_slice_to_vec::{impl core::ops::function::FnOnce<(&'_0 u64,), [u8; 8usize]> for libssz::encode::{impl libssz::encode::SszEncode for u64}::ssz_fixed_slice_to_vec::{closure}<'_0>}]
+/-- Trait implementation: [libssz::encode::{impl libssz::encode::SszEncode for u64}::ssz_fixed_slice_to_vec::{impl core::ops::function::FnOnce<(&'_1 u64,), [u8; 8usize]> for libssz::encode::{impl libssz::encode::SszEncode for u64}::ssz_fixed_slice_to_vec::{closure}<'_0, '_1>}]
     Source: 'crates/ssz/src/encode.rs', lines 413:17-413:36 -/
 @[reducible]
 def
-  encode.SszEncodeU64.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnOnceTupleShared0U64ArrayU88
+  encode.SszEncodeU64.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnOnceTupleShared1U64ArrayU88
   : core.ops.function.FnOnce encode.SszEncodeU64.ssz_fixed_slice_to_vec.closure
   Std.U64 (Array Std.U8 8#usize) := {
   call_once :=
-    encode.SszEncodeU64.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnOnceTupleShared0U64ArrayU88.call_once
+    encode.SszEncodeU64.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnOnceTupleShared1U64ArrayU88.call_once
 }
 
-/-- Trait implementation: [libssz::encode::{impl libssz::encode::SszEncode for u64}::ssz_fixed_slice_to_vec::{impl core::ops::function::FnMut<(&'_0 u64,), [u8; 8usize]> for libssz::encode::{impl libssz::encode::SszEncode for u64}::ssz_fixed_slice_to_vec::{closure}<'_0>}]
+/-- Trait implementation: [libssz::encode::{impl libssz::encode::SszEncode for u64}::ssz_fixed_slice_to_vec::{impl core::ops::function::FnMut<(&'_1 u64,), [u8; 8usize]> for libssz::encode::{impl libssz::encode::SszEncode for u64}::ssz_fixed_slice_to_vec::{closure}<'_0, '_1>}]
     Source: 'crates/ssz/src/encode.rs', lines 413:17-413:36 -/
 @[reducible]
 def
-  encode.SszEncodeU64.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared0U64ArrayU88
+  encode.SszEncodeU64.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared1U64ArrayU88
   : core.ops.function.FnMut encode.SszEncodeU64.ssz_fixed_slice_to_vec.closure
   Std.U64 (Array Std.U8 8#usize) := {
   FnOnceInst :=
-    encode.SszEncodeU64.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnOnceTupleShared0U64ArrayU88
+    encode.SszEncodeU64.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnOnceTupleShared1U64ArrayU88
   call_mut :=
-    encode.SszEncodeU64.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared0U64ArrayU88.call_mut
+    encode.SszEncodeU64.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared1U64ArrayU88.call_mut
 }
 
 /-- [libssz::encode::{impl libssz::encode::SszEncode for u64}::ssz_fixed_slice_to_vec]:
@@ -2642,13 +2642,13 @@ def U64.Insts.LibsszEncodeSszEncode.ssz_fixed_slice_to_vec
   let m ←
     core.iter.traits.iterator.Iterator.map.default
       (core.iter.traits.iterator.IteratorSliceIter Std.U64)
-      encode.SszEncodeU64.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared0U64ArrayU88
+      encode.SszEncodeU64.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared1U64ArrayU88
       i ()
   let v ←
     core.iter.traits.iterator.Iterator.collect.default
       (core.iter.adapters.map.Map.Insts.CoreIterTraitsIteratorIterator
       (core.iter.traits.iterator.IteratorSliceIter Std.U64)
-      encode.SszEncodeU64.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared0U64ArrayU88)
+      encode.SszEncodeU64.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared1U64ArrayU88)
       (core.iter.traits.collect.FromIteratorVec (Array Std.U8 8#usize)) m
   alloc.vec.VecArray.into_flattened alloc.alloc.Global v
 
@@ -2727,10 +2727,10 @@ def U128.Insts.LibsszEncodeSszEncode.ssz_write_fixed
 def U128.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed : Result Bool := do
   ok true
 
-/-- [libssz::encode::{impl libssz::encode::SszEncode for u128}::ssz_fixed_slice_to_vec::{impl core::ops::function::FnMut<(&'_0 u128,), [u8; 16usize]> for libssz::encode::{impl libssz::encode::SszEncode for u128}::ssz_fixed_slice_to_vec::{closure}<'_0>}::call_mut]:
+/-- [libssz::encode::{impl libssz::encode::SszEncode for u128}::ssz_fixed_slice_to_vec::{impl core::ops::function::FnMut<(&'_1 u128,), [u8; 16usize]> for libssz::encode::{impl libssz::encode::SszEncode for u128}::ssz_fixed_slice_to_vec::{closure}<'_0, '_1>}::call_mut]:
     Source: 'crates/ssz/src/encode.rs', lines 460:17-460:36 -/
 def
-  encode.SszEncodeU128.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared0U128ArrayU816.call_mut
+  encode.SszEncodeU128.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared1U128ArrayU816.call_mut
   (c : encode.SszEncodeU128.ssz_fixed_slice_to_vec.closure)
   (tupled_args : Std.U128) :
   Result ((Array Std.U8 16#usize) ×
@@ -2739,41 +2739,41 @@ def
   let a ← lift (core.num.U128.to_le_bytes tupled_args)
   ok (a, ())
 
-/-- [libssz::encode::{impl libssz::encode::SszEncode for u128}::ssz_fixed_slice_to_vec::{impl core::ops::function::FnOnce<(&'_0 u128,), [u8; 16usize]> for libssz::encode::{impl libssz::encode::SszEncode for u128}::ssz_fixed_slice_to_vec::{closure}<'_0>}::call_once]:
+/-- [libssz::encode::{impl libssz::encode::SszEncode for u128}::ssz_fixed_slice_to_vec::{impl core::ops::function::FnOnce<(&'_1 u128,), [u8; 16usize]> for libssz::encode::{impl libssz::encode::SszEncode for u128}::ssz_fixed_slice_to_vec::{closure}<'_0, '_1>}::call_once]:
     Source: 'crates/ssz/src/encode.rs', lines 460:17-460:36 -/
 def
-  encode.SszEncodeU128.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnOnceTupleShared0U128ArrayU816.call_once
+  encode.SszEncodeU128.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnOnceTupleShared1U128ArrayU816.call_once
   (c : encode.SszEncodeU128.ssz_fixed_slice_to_vec.closure) (i : Std.U128) :
   Result (Array Std.U8 16#usize)
   := do
   let (a, _) ←
-    encode.SszEncodeU128.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared0U128ArrayU816.call_mut
+    encode.SszEncodeU128.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared1U128ArrayU816.call_mut
       () i
   ok a
 
-/-- Trait implementation: [libssz::encode::{impl libssz::encode::SszEncode for u128}::ssz_fixed_slice_to_vec::{impl core::ops::function::FnOnce<(&'_0 u128,), [u8; 16usize]> for libssz::encode::{impl libssz::encode::SszEncode for u128}::ssz_fixed_slice_to_vec::{closure}<'_0>}]
+/-- Trait implementation: [libssz::encode::{impl libssz::encode::SszEncode for u128}::ssz_fixed_slice_to_vec::{impl core::ops::function::FnOnce<(&'_1 u128,), [u8; 16usize]> for libssz::encode::{impl libssz::encode::SszEncode for u128}::ssz_fixed_slice_to_vec::{closure}<'_0, '_1>}]
     Source: 'crates/ssz/src/encode.rs', lines 460:17-460:36 -/
 @[reducible]
 def
-  encode.SszEncodeU128.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnOnceTupleShared0U128ArrayU816
+  encode.SszEncodeU128.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnOnceTupleShared1U128ArrayU816
   : core.ops.function.FnOnce
   encode.SszEncodeU128.ssz_fixed_slice_to_vec.closure Std.U128 (Array Std.U8
   16#usize) := {
   call_once :=
-    encode.SszEncodeU128.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnOnceTupleShared0U128ArrayU816.call_once
+    encode.SszEncodeU128.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnOnceTupleShared1U128ArrayU816.call_once
 }
 
-/-- Trait implementation: [libssz::encode::{impl libssz::encode::SszEncode for u128}::ssz_fixed_slice_to_vec::{impl core::ops::function::FnMut<(&'_0 u128,), [u8; 16usize]> for libssz::encode::{impl libssz::encode::SszEncode for u128}::ssz_fixed_slice_to_vec::{closure}<'_0>}]
+/-- Trait implementation: [libssz::encode::{impl libssz::encode::SszEncode for u128}::ssz_fixed_slice_to_vec::{impl core::ops::function::FnMut<(&'_1 u128,), [u8; 16usize]> for libssz::encode::{impl libssz::encode::SszEncode for u128}::ssz_fixed_slice_to_vec::{closure}<'_0, '_1>}]
     Source: 'crates/ssz/src/encode.rs', lines 460:17-460:36 -/
 @[reducible]
 def
-  encode.SszEncodeU128.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared0U128ArrayU816
+  encode.SszEncodeU128.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared1U128ArrayU816
   : core.ops.function.FnMut encode.SszEncodeU128.ssz_fixed_slice_to_vec.closure
   Std.U128 (Array Std.U8 16#usize) := {
   FnOnceInst :=
-    encode.SszEncodeU128.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnOnceTupleShared0U128ArrayU816
+    encode.SszEncodeU128.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnOnceTupleShared1U128ArrayU816
   call_mut :=
-    encode.SszEncodeU128.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared0U128ArrayU816.call_mut
+    encode.SszEncodeU128.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared1U128ArrayU816.call_mut
 }
 
 /-- [libssz::encode::{impl libssz::encode::SszEncode for u128}::ssz_fixed_slice_to_vec]:
@@ -2785,13 +2785,13 @@ def U128.Insts.LibsszEncodeSszEncode.ssz_fixed_slice_to_vec
   let m ←
     core.iter.traits.iterator.Iterator.map.default
       (core.iter.traits.iterator.IteratorSliceIter Std.U128)
-      encode.SszEncodeU128.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared0U128ArrayU816
+      encode.SszEncodeU128.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared1U128ArrayU816
       i ()
   let v ←
     core.iter.traits.iterator.Iterator.collect.default
       (core.iter.adapters.map.Map.Insts.CoreIterTraitsIteratorIterator
       (core.iter.traits.iterator.IteratorSliceIter Std.U128)
-      encode.SszEncodeU128.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared0U128ArrayU816)
+      encode.SszEncodeU128.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared1U128ArrayU816)
       (core.iter.traits.collect.FromIteratorVec (Array Std.U8 16#usize)) m
   alloc.vec.VecArray.into_flattened alloc.alloc.Global v
 
@@ -3373,21 +3373,20 @@ def error.DecodeError.Insts.CoreFmtDebug.fmt
     let __self_01 := Dyn.mk _ core.fmt.DebugUsize __self_0
     let __self_11 :=
       Dyn.mk _ (core.fmt.DebugShared core.fmt.DebugUsize) __self_1
-    core.fmt.Formatter.debug_struct_field2_finish f (toStr "InvalidByteLength")
-      (toStr "expected") __self_01 (toStr "got") __self_11
+    core.fmt.Formatter.debug_struct_field2_finish f (toStr
+      "InvalidByteLength expected got") __self_01 __self_11
   | error.DecodeError.InvalidFixedLength __self_0 __self_1 =>
     let __self_01 := Dyn.mk _ core.fmt.DebugUsize __self_0
     let __self_11 :=
       Dyn.mk _ (core.fmt.DebugShared core.fmt.DebugUsize) __self_1
     core.fmt.Formatter.debug_struct_field2_finish f (toStr
-      "InvalidFixedLength") (toStr "expected") __self_01 (toStr "got")
-      __self_11
+      "InvalidFixedLength expected got") __self_01 __self_11
   | error.DecodeError.OffsetOutOfBounds __self_0 __self_1 =>
     let __self_01 := Dyn.mk _ core.fmt.DebugUsize __self_0
     let __self_11 :=
       Dyn.mk _ (core.fmt.DebugShared core.fmt.DebugUsize) __self_1
-    core.fmt.Formatter.debug_struct_field2_finish f (toStr "OffsetOutOfBounds")
-      (toStr "offset") __self_01 (toStr "length") __self_11
+    core.fmt.Formatter.debug_struct_field2_finish f (toStr
+      "OffsetOutOfBounds offset length") __self_01 __self_11
   | error.DecodeError.OffsetsAreNotMonotonicallyIncreasing =>
     core.fmt.Formatter.write_str f (toStr
       "OffsetsAreNotMonotonicallyIncreasing")
@@ -3396,22 +3395,21 @@ def error.DecodeError.Insts.CoreFmtDebug.fmt
     let __self_11 :=
       Dyn.mk _ (core.fmt.DebugShared core.fmt.DebugUsize) __self_1
     core.fmt.Formatter.debug_struct_field2_finish f (toStr
-      "InvalidFirstOffset") (toStr "expected") __self_01 (toStr "got")
-      __self_11
+      "InvalidFirstOffset expected got") __self_01 __self_11
   | error.DecodeError.InvalidBooleanByte __self_0 =>
     let __self_01 := Dyn.mk _ (core.fmt.DebugShared core.fmt.DebugU8) __self_0
-    core.fmt.Formatter.debug_tuple_field1_finish f (toStr "InvalidBooleanByte")
-      __self_01
+    core.fmt.Formatter.debug_struct_field1_finish f (toStr
+      "InvalidBooleanByte") __self_01
   | error.DecodeError.ExtraBytesRemaining __self_0 =>
     let __self_01 :=
       Dyn.mk _ (core.fmt.DebugShared core.fmt.DebugUsize) __self_0
-    core.fmt.Formatter.debug_tuple_field1_finish f (toStr
+    core.fmt.Formatter.debug_struct_field1_finish f (toStr
       "ExtraBytesRemaining") __self_01
   | error.DecodeError.EmptyInput =>
     core.fmt.Formatter.write_str f (toStr "EmptyInput")
   | error.DecodeError.InvalidUnionSelector __self_0 =>
     let __self_01 := Dyn.mk _ (core.fmt.DebugShared core.fmt.DebugU8) __self_0
-    core.fmt.Formatter.debug_tuple_field1_finish f (toStr
+    core.fmt.Formatter.debug_struct_field1_finish f (toStr
       "InvalidUnionSelector") __self_01
   | error.DecodeError.ExcessBitsNotZero =>
     core.fmt.Formatter.write_str f (toStr "ExcessBitsNotZero")
@@ -3421,8 +3419,8 @@ def error.DecodeError.Insts.CoreFmtDebug.fmt
     let __self_01 := Dyn.mk _ core.fmt.DebugUsize __self_0
     let __self_11 :=
       Dyn.mk _ (core.fmt.DebugShared core.fmt.DebugUsize) __self_1
-    core.fmt.Formatter.debug_struct_field2_finish f (toStr "AdditionalBytes")
-      (toStr "expected") __self_01 (toStr "got") __self_11
+    core.fmt.Formatter.debug_struct_field2_finish f (toStr
+      "AdditionalBytes expected got") __self_01 __self_11
 
 /-- Trait implementation: [libssz::error::{impl core::fmt::Debug for libssz::error::DecodeError}]
     Source: 'crates/ssz/src/error.rs', lines 1:9-1:14 -/
@@ -3481,13 +3479,6 @@ def error.DecodeError.Insts.CoreCloneClone.clone
 def error.DecodeError.Insts.CoreCloneClone : core.clone.Clone error.DecodeError
   := {
   clone := error.DecodeError.Insts.CoreCloneClone.clone
-}
-
-/-- Trait implementation: [libssz::error::{impl core::marker::StructuralPartialEq for libssz::error::DecodeError}]
-    Source: 'crates/ssz/src/error.rs', lines 1:23-1:32 -/
-@[reducible]
-def error.DecodeError.Insts.CoreMarkerStructuralPartialEq :
-  core.marker.StructuralPartialEq error.DecodeError := {
 }
 
 /-- [libssz::error::{impl core::cmp::PartialEq<libssz::error::DecodeError> for libssz::error::DecodeError}::eq]:
@@ -3649,6 +3640,13 @@ def error.DecodeError.Insts.CoreCmpPartialEqDecodeError : core.cmp.PartialEq
   eq := error.DecodeError.Insts.CoreCmpPartialEqDecodeError.eq
 }
 
+/-- Trait implementation: [libssz::error::{impl core::marker::StructuralPartialEq for libssz::error::DecodeError}]
+    Source: 'crates/ssz/src/error.rs', lines 1:23-1:32 -/
+@[reducible]
+def error.DecodeError.Insts.CoreMarkerStructuralPartialEq :
+  core.marker.StructuralPartialEq error.DecodeError := {
+}
+
 /-- [libssz::error::{impl core::cmp::Eq for libssz::error::DecodeError}::assert_fields_are_eq]:
     Source: 'crates/ssz/src/error.rs', lines 1:34-1:36
     Visibility: public -/
@@ -3721,6 +3719,50 @@ def verif_example.Example.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed
     else ok false
   else ok false
 
+/-- [libssz::verif_example::{impl libssz::encode::SszEncode for libssz::verif_example::Example}::is_fixed_size]:
+    Source: 'crates/ssz/src/verif_example.rs', lines 17:9-17:18
+    Visibility: public -/
+def verif_example.Example.Insts.LibsszEncodeSszEncode.is_fixed_size
+  : Result Bool := do
+  let b ← U64.Insts.LibsszEncodeSszEncode.is_fixed_size
+  if b
+  then
+    let b1 ←
+      alloc.vec.Vec.Insts.LibsszEncodeSszEncode.is_fixed_size
+        U8.Insts.LibsszEncodeSszEncode
+    if b1
+    then
+      let b2 ← Bool.Insts.LibsszEncodeSszEncode.is_fixed_size
+      if b2
+      then
+        alloc.vec.Vec.Insts.LibsszEncodeSszEncode.is_fixed_size
+          U16.Insts.LibsszEncodeSszEncode
+      else ok false
+    else ok false
+  else ok false
+
+/-- [libssz::verif_example::{impl libssz::encode::SszEncode for libssz::verif_example::Example}::fixed_size]:
+    Source: 'crates/ssz/src/verif_example.rs', lines 17:9-17:18
+    Visibility: public -/
+def verif_example.Example.Insts.LibsszEncodeSszEncode.fixed_size
+  : Result Std.Usize := do
+  let b ← verif_example.Example.Insts.LibsszEncodeSszEncode.is_fixed_size
+  if b
+  then
+    let i ← U64.Insts.LibsszEncodeSszEncode.fixed_size
+    let i1 ← 0#usize + i
+    let i2 ←
+      alloc.vec.Vec.Insts.LibsszEncodeSszEncode.fixed_size
+        U8.Insts.LibsszEncodeSszEncode
+    let i3 ← i1 + i2
+    let i4 ← Bool.Insts.LibsszEncodeSszEncode.fixed_size
+    let i5 ← i3 + i4
+    let i6 ←
+      alloc.vec.Vec.Insts.LibsszEncodeSszEncode.fixed_size
+        U16.Insts.LibsszEncodeSszEncode
+    i5 + i6
+  else ok 0#usize
+
 /-- [libssz::verif_example::{impl libssz::encode::SszEncode for libssz::verif_example::Example}::encoded_len]:
     Source: 'crates/ssz/src/verif_example.rs', lines 17:9-17:18
     Visibility: public -/
@@ -3785,50 +3827,6 @@ def verif_example.Example.Insts.LibsszEncodeSszEncode.encoded_len
           U16.Insts.LibsszEncodeSszEncode self3.d
       4#usize + i7
   i5 + i6
-
-/-- [libssz::verif_example::{impl libssz::encode::SszEncode for libssz::verif_example::Example}::is_fixed_size]:
-    Source: 'crates/ssz/src/verif_example.rs', lines 17:9-17:18
-    Visibility: public -/
-def verif_example.Example.Insts.LibsszEncodeSszEncode.is_fixed_size
-  : Result Bool := do
-  let b ← U64.Insts.LibsszEncodeSszEncode.is_fixed_size
-  if b
-  then
-    let b1 ←
-      alloc.vec.Vec.Insts.LibsszEncodeSszEncode.is_fixed_size
-        U8.Insts.LibsszEncodeSszEncode
-    if b1
-    then
-      let b2 ← Bool.Insts.LibsszEncodeSszEncode.is_fixed_size
-      if b2
-      then
-        alloc.vec.Vec.Insts.LibsszEncodeSszEncode.is_fixed_size
-          U16.Insts.LibsszEncodeSszEncode
-      else ok false
-    else ok false
-  else ok false
-
-/-- [libssz::verif_example::{impl libssz::encode::SszEncode for libssz::verif_example::Example}::fixed_size]:
-    Source: 'crates/ssz/src/verif_example.rs', lines 17:9-17:18
-    Visibility: public -/
-def verif_example.Example.Insts.LibsszEncodeSszEncode.fixed_size
-  : Result Std.Usize := do
-  let b ← verif_example.Example.Insts.LibsszEncodeSszEncode.is_fixed_size
-  if b
-  then
-    let i ← U64.Insts.LibsszEncodeSszEncode.fixed_size
-    let i1 ← 0#usize + i
-    let i2 ←
-      alloc.vec.Vec.Insts.LibsszEncodeSszEncode.fixed_size
-        U8.Insts.LibsszEncodeSszEncode
-    let i3 ← i1 + i2
-    let i4 ← Bool.Insts.LibsszEncodeSszEncode.fixed_size
-    let i5 ← i3 + i4
-    let i6 ←
-      alloc.vec.Vec.Insts.LibsszEncodeSszEncode.fixed_size
-        U16.Insts.LibsszEncodeSszEncode
-    i5 + i6
-  else ok 0#usize
 
 mutual
 
@@ -4701,6 +4699,30 @@ def verif_example.Checkpoint.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed
   then ArrayU8N.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed 32#usize
   else ok false
 
+/-- [libssz::verif_example::{impl libssz::encode::SszEncode for libssz::verif_example::Checkpoint}::is_fixed_size]:
+    Source: 'crates/ssz/src/verif_example.rs', lines 25:9-25:18
+    Visibility: public -/
+def verif_example.Checkpoint.Insts.LibsszEncodeSszEncode.is_fixed_size
+  : Result Bool := do
+  let b ← U64.Insts.LibsszEncodeSszEncode.is_fixed_size
+  if b
+  then ArrayU8N.Insts.LibsszEncodeSszEncode.is_fixed_size 32#usize
+  else ok false
+
+/-- [libssz::verif_example::{impl libssz::encode::SszEncode for libssz::verif_example::Checkpoint}::fixed_size]:
+    Source: 'crates/ssz/src/verif_example.rs', lines 25:9-25:18
+    Visibility: public -/
+def verif_example.Checkpoint.Insts.LibsszEncodeSszEncode.fixed_size
+  : Result Std.Usize := do
+  let b ← verif_example.Checkpoint.Insts.LibsszEncodeSszEncode.is_fixed_size
+  if b
+  then
+    let i ← U64.Insts.LibsszEncodeSszEncode.fixed_size
+    let i1 ← 0#usize + i
+    let i2 ← ArrayU8N.Insts.LibsszEncodeSszEncode.fixed_size 32#usize
+    i1 + i2
+  else ok 0#usize
+
 /-- [libssz::verif_example::{impl libssz::encode::SszEncode for libssz::verif_example::Checkpoint}::encoded_len]:
     Source: 'crates/ssz/src/verif_example.rs', lines 25:9-25:18
     Visibility: public -/
@@ -4727,30 +4749,6 @@ def verif_example.Checkpoint.Insts.LibsszEncodeSszEncode.encoded_len
       let i3 ← ArrayU8N.Insts.LibsszEncodeSszEncode.encoded_len self1.root
       4#usize + i3
   i1 + i2
-
-/-- [libssz::verif_example::{impl libssz::encode::SszEncode for libssz::verif_example::Checkpoint}::is_fixed_size]:
-    Source: 'crates/ssz/src/verif_example.rs', lines 25:9-25:18
-    Visibility: public -/
-def verif_example.Checkpoint.Insts.LibsszEncodeSszEncode.is_fixed_size
-  : Result Bool := do
-  let b ← U64.Insts.LibsszEncodeSszEncode.is_fixed_size
-  if b
-  then ArrayU8N.Insts.LibsszEncodeSszEncode.is_fixed_size 32#usize
-  else ok false
-
-/-- [libssz::verif_example::{impl libssz::encode::SszEncode for libssz::verif_example::Checkpoint}::fixed_size]:
-    Source: 'crates/ssz/src/verif_example.rs', lines 25:9-25:18
-    Visibility: public -/
-def verif_example.Checkpoint.Insts.LibsszEncodeSszEncode.fixed_size
-  : Result Std.Usize := do
-  let b ← verif_example.Checkpoint.Insts.LibsszEncodeSszEncode.is_fixed_size
-  if b
-  then
-    let i ← U64.Insts.LibsszEncodeSszEncode.fixed_size
-    let i1 ← 0#usize + i
-    let i2 ← ArrayU8N.Insts.LibsszEncodeSszEncode.fixed_size 32#usize
-    i1 + i2
-  else ok 0#usize
 
 mutual
 
@@ -5353,6 +5351,33 @@ def verif_example.Fork.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed
     else ok false
   else ok false
 
+/-- [libssz::verif_example::{impl libssz::encode::SszEncode for libssz::verif_example::Fork}::is_fixed_size]:
+    Source: 'crates/ssz/src/verif_example.rs', lines 31:9-31:18
+    Visibility: public -/
+def verif_example.Fork.Insts.LibsszEncodeSszEncode.is_fixed_size
+  : Result Bool := do
+  let b ← ArrayU8N.Insts.LibsszEncodeSszEncode.is_fixed_size 4#usize
+  if b
+  then if b
+       then U64.Insts.LibsszEncodeSszEncode.is_fixed_size
+       else ok false
+  else ok false
+
+/-- [libssz::verif_example::{impl libssz::encode::SszEncode for libssz::verif_example::Fork}::fixed_size]:
+    Source: 'crates/ssz/src/verif_example.rs', lines 31:9-31:18
+    Visibility: public -/
+def verif_example.Fork.Insts.LibsszEncodeSszEncode.fixed_size
+  : Result Std.Usize := do
+  let b ← verif_example.Fork.Insts.LibsszEncodeSszEncode.is_fixed_size
+  if b
+  then
+    let i ← ArrayU8N.Insts.LibsszEncodeSszEncode.fixed_size 4#usize
+    let i1 ← 0#usize + i
+    let i2 ← i1 + i
+    let i3 ← U64.Insts.LibsszEncodeSszEncode.fixed_size
+    i2 + i3
+  else ok 0#usize
+
 /-- [libssz::verif_example::{impl libssz::encode::SszEncode for libssz::verif_example::Fork}::encoded_len]:
     Source: 'crates/ssz/src/verif_example.rs', lines 31:9-31:18
     Visibility: public -/
@@ -5394,33 +5419,6 @@ def verif_example.Fork.Insts.LibsszEncodeSszEncode.encoded_len
       let i5 ← U64.Insts.LibsszEncodeSszEncode.encoded_len self2.epoch
       4#usize + i5
   i3 + i4
-
-/-- [libssz::verif_example::{impl libssz::encode::SszEncode for libssz::verif_example::Fork}::is_fixed_size]:
-    Source: 'crates/ssz/src/verif_example.rs', lines 31:9-31:18
-    Visibility: public -/
-def verif_example.Fork.Insts.LibsszEncodeSszEncode.is_fixed_size
-  : Result Bool := do
-  let b ← ArrayU8N.Insts.LibsszEncodeSszEncode.is_fixed_size 4#usize
-  if b
-  then if b
-       then U64.Insts.LibsszEncodeSszEncode.is_fixed_size
-       else ok false
-  else ok false
-
-/-- [libssz::verif_example::{impl libssz::encode::SszEncode for libssz::verif_example::Fork}::fixed_size]:
-    Source: 'crates/ssz/src/verif_example.rs', lines 31:9-31:18
-    Visibility: public -/
-def verif_example.Fork.Insts.LibsszEncodeSszEncode.fixed_size
-  : Result Std.Usize := do
-  let b ← verif_example.Fork.Insts.LibsszEncodeSszEncode.is_fixed_size
-  if b
-  then
-    let i ← ArrayU8N.Insts.LibsszEncodeSszEncode.fixed_size 4#usize
-    let i1 ← 0#usize + i
-    let i2 ← i1 + i
-    let i3 ← U64.Insts.LibsszEncodeSszEncode.fixed_size
-    i2 + i3
-  else ok 0#usize
 
 mutual
 
@@ -6130,6 +6128,43 @@ def
     else ok false
   else ok false
 
+/-- [libssz::verif_example::{impl libssz::encode::SszEncode for libssz::verif_example::BeaconBlockHeader}::is_fixed_size]:
+    Source: 'crates/ssz/src/verif_example.rs', lines 38:9-38:18
+    Visibility: public -/
+def verif_example.BeaconBlockHeader.Insts.LibsszEncodeSszEncode.is_fixed_size
+  : Result Bool := do
+  let b ← U64.Insts.LibsszEncodeSszEncode.is_fixed_size
+  if b
+  then
+    if b
+    then
+      let b1 ← ArrayU8N.Insts.LibsszEncodeSszEncode.is_fixed_size 32#usize
+      if b1
+      then if b1
+           then ok b1
+           else ok false
+      else ok false
+    else ok false
+  else ok false
+
+/-- [libssz::verif_example::{impl libssz::encode::SszEncode for libssz::verif_example::BeaconBlockHeader}::fixed_size]:
+    Source: 'crates/ssz/src/verif_example.rs', lines 38:9-38:18
+    Visibility: public -/
+def verif_example.BeaconBlockHeader.Insts.LibsszEncodeSszEncode.fixed_size
+  : Result Std.Usize := do
+  let b ←
+    verif_example.BeaconBlockHeader.Insts.LibsszEncodeSszEncode.is_fixed_size
+  if b
+  then
+    let i ← U64.Insts.LibsszEncodeSszEncode.fixed_size
+    let i1 ← 0#usize + i
+    let i2 ← i1 + i
+    let i3 ← ArrayU8N.Insts.LibsszEncodeSszEncode.fixed_size 32#usize
+    let i4 ← i2 + i3
+    let i5 ← i4 + i3
+    i5 + i3
+  else ok 0#usize
+
 /-- [libssz::verif_example::{impl libssz::encode::SszEncode for libssz::verif_example::BeaconBlockHeader}::encoded_len]:
     Source: 'crates/ssz/src/verif_example.rs', lines 38:9-38:18
     Visibility: public -/
@@ -6196,43 +6231,6 @@ def verif_example.BeaconBlockHeader.Insts.LibsszEncodeSszEncode.encoded_len
         ArrayU8N.Insts.LibsszEncodeSszEncode.encoded_len self4.body_root
       4#usize + i9
   i7 + i8
-
-/-- [libssz::verif_example::{impl libssz::encode::SszEncode for libssz::verif_example::BeaconBlockHeader}::is_fixed_size]:
-    Source: 'crates/ssz/src/verif_example.rs', lines 38:9-38:18
-    Visibility: public -/
-def verif_example.BeaconBlockHeader.Insts.LibsszEncodeSszEncode.is_fixed_size
-  : Result Bool := do
-  let b ← U64.Insts.LibsszEncodeSszEncode.is_fixed_size
-  if b
-  then
-    if b
-    then
-      let b1 ← ArrayU8N.Insts.LibsszEncodeSszEncode.is_fixed_size 32#usize
-      if b1
-      then if b1
-           then ok b1
-           else ok false
-      else ok false
-    else ok false
-  else ok false
-
-/-- [libssz::verif_example::{impl libssz::encode::SszEncode for libssz::verif_example::BeaconBlockHeader}::fixed_size]:
-    Source: 'crates/ssz/src/verif_example.rs', lines 38:9-38:18
-    Visibility: public -/
-def verif_example.BeaconBlockHeader.Insts.LibsszEncodeSszEncode.fixed_size
-  : Result Std.Usize := do
-  let b ←
-    verif_example.BeaconBlockHeader.Insts.LibsszEncodeSszEncode.is_fixed_size
-  if b
-  then
-    let i ← U64.Insts.LibsszEncodeSszEncode.fixed_size
-    let i1 ← 0#usize + i
-    let i2 ← i1 + i
-    let i3 ← ArrayU8N.Insts.LibsszEncodeSszEncode.fixed_size 32#usize
-    let i4 ← i2 + i3
-    let i5 ← i4 + i3
-    i5 + i3
-  else ok 0#usize
 
 mutual
 
@@ -7219,6 +7217,57 @@ def verif_example.Validator.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed
     else ok false
   else ok false
 
+/-- [libssz::verif_example::{impl libssz::encode::SszEncode for libssz::verif_example::Validator}::is_fixed_size]:
+    Source: 'crates/ssz/src/verif_example.rs', lines 47:9-47:18
+    Visibility: public -/
+def verif_example.Validator.Insts.LibsszEncodeSszEncode.is_fixed_size
+  : Result Bool := do
+  let b ← ArrayU8N.Insts.LibsszEncodeSszEncode.is_fixed_size 48#usize
+  if b
+  then
+    let b1 ← ArrayU8N.Insts.LibsszEncodeSszEncode.is_fixed_size 32#usize
+    if b1
+    then
+      let b2 ← U64.Insts.LibsszEncodeSszEncode.is_fixed_size
+      if b2
+      then
+        let b3 ← Bool.Insts.LibsszEncodeSszEncode.is_fixed_size
+        if b3
+        then
+          if b2
+          then if b2
+               then if b2
+                    then ok b2
+                    else ok false
+               else ok false
+          else ok false
+        else ok false
+      else ok false
+    else ok false
+  else ok false
+
+/-- [libssz::verif_example::{impl libssz::encode::SszEncode for libssz::verif_example::Validator}::fixed_size]:
+    Source: 'crates/ssz/src/verif_example.rs', lines 47:9-47:18
+    Visibility: public -/
+def verif_example.Validator.Insts.LibsszEncodeSszEncode.fixed_size
+  : Result Std.Usize := do
+  let b ← verif_example.Validator.Insts.LibsszEncodeSszEncode.is_fixed_size
+  if b
+  then
+    let i ← ArrayU8N.Insts.LibsszEncodeSszEncode.fixed_size 48#usize
+    let i1 ← 0#usize + i
+    let i2 ← ArrayU8N.Insts.LibsszEncodeSszEncode.fixed_size 32#usize
+    let i3 ← i1 + i2
+    let i4 ← U64.Insts.LibsszEncodeSszEncode.fixed_size
+    let i5 ← i3 + i4
+    let i6 ← Bool.Insts.LibsszEncodeSszEncode.fixed_size
+    let i7 ← i5 + i6
+    let i8 ← i7 + i4
+    let i9 ← i8 + i4
+    let i10 ← i9 + i4
+    i10 + i4
+  else ok 0#usize
+
 /-- [libssz::verif_example::{impl libssz::encode::SszEncode for libssz::verif_example::Validator}::encoded_len]:
     Source: 'crates/ssz/src/verif_example.rs', lines 47:9-47:18
     Visibility: public -/
@@ -7327,57 +7376,6 @@ def verif_example.Validator.Insts.LibsszEncodeSszEncode.encoded_len
         U64.Insts.LibsszEncodeSszEncode.encoded_len self7.withdrawable_epoch
       4#usize + i15
   i13 + i14
-
-/-- [libssz::verif_example::{impl libssz::encode::SszEncode for libssz::verif_example::Validator}::is_fixed_size]:
-    Source: 'crates/ssz/src/verif_example.rs', lines 47:9-47:18
-    Visibility: public -/
-def verif_example.Validator.Insts.LibsszEncodeSszEncode.is_fixed_size
-  : Result Bool := do
-  let b ← ArrayU8N.Insts.LibsszEncodeSszEncode.is_fixed_size 48#usize
-  if b
-  then
-    let b1 ← ArrayU8N.Insts.LibsszEncodeSszEncode.is_fixed_size 32#usize
-    if b1
-    then
-      let b2 ← U64.Insts.LibsszEncodeSszEncode.is_fixed_size
-      if b2
-      then
-        let b3 ← Bool.Insts.LibsszEncodeSszEncode.is_fixed_size
-        if b3
-        then
-          if b2
-          then if b2
-               then if b2
-                    then ok b2
-                    else ok false
-               else ok false
-          else ok false
-        else ok false
-      else ok false
-    else ok false
-  else ok false
-
-/-- [libssz::verif_example::{impl libssz::encode::SszEncode for libssz::verif_example::Validator}::fixed_size]:
-    Source: 'crates/ssz/src/verif_example.rs', lines 47:9-47:18
-    Visibility: public -/
-def verif_example.Validator.Insts.LibsszEncodeSszEncode.fixed_size
-  : Result Std.Usize := do
-  let b ← verif_example.Validator.Insts.LibsszEncodeSszEncode.is_fixed_size
-  if b
-  then
-    let i ← ArrayU8N.Insts.LibsszEncodeSszEncode.fixed_size 48#usize
-    let i1 ← 0#usize + i
-    let i2 ← ArrayU8N.Insts.LibsszEncodeSszEncode.fixed_size 32#usize
-    let i3 ← i1 + i2
-    let i4 ← U64.Insts.LibsszEncodeSszEncode.fixed_size
-    let i5 ← i3 + i4
-    let i6 ← Bool.Insts.LibsszEncodeSszEncode.fixed_size
-    let i7 ← i5 + i6
-    let i8 ← i7 + i4
-    let i9 ← i8 + i4
-    let i10 ← i9 + i4
-    i10 + i4
-  else ok 0#usize
 
 mutual
 
@@ -8696,6 +8694,47 @@ def
     else ok false
   else ok false
 
+/-- [libssz::verif_example::{impl libssz::encode::SszEncode for libssz::verif_example::AttestationData}::is_fixed_size]:
+    Source: 'crates/ssz/src/verif_example.rs', lines 59:9-59:18
+    Visibility: public -/
+def verif_example.AttestationData.Insts.LibsszEncodeSszEncode.is_fixed_size
+  : Result Bool := do
+  let b ← U64.Insts.LibsszEncodeSszEncode.is_fixed_size
+  if b
+  then
+    if b
+    then
+      let b1 ← ArrayU8N.Insts.LibsszEncodeSszEncode.is_fixed_size 32#usize
+      if b1
+      then
+        let b2 ←
+          verif_example.Checkpoint.Insts.LibsszEncodeSszEncode.is_fixed_size
+        if b2
+        then ok b2
+        else ok false
+      else ok false
+    else ok false
+  else ok false
+
+/-- [libssz::verif_example::{impl libssz::encode::SszEncode for libssz::verif_example::AttestationData}::fixed_size]:
+    Source: 'crates/ssz/src/verif_example.rs', lines 59:9-59:18
+    Visibility: public -/
+def verif_example.AttestationData.Insts.LibsszEncodeSszEncode.fixed_size
+  : Result Std.Usize := do
+  let b ←
+    verif_example.AttestationData.Insts.LibsszEncodeSszEncode.is_fixed_size
+  if b
+  then
+    let i ← U64.Insts.LibsszEncodeSszEncode.fixed_size
+    let i1 ← 0#usize + i
+    let i2 ← i1 + i
+    let i3 ← ArrayU8N.Insts.LibsszEncodeSszEncode.fixed_size 32#usize
+    let i4 ← i2 + i3
+    let i5 ← verif_example.Checkpoint.Insts.LibsszEncodeSszEncode.fixed_size
+    let i6 ← i4 + i5
+    i6 + i5
+  else ok 0#usize
+
 /-- [libssz::verif_example::{impl libssz::encode::SszEncode for libssz::verif_example::AttestationData}::encoded_len]:
     Source: 'crates/ssz/src/verif_example.rs', lines 59:9-59:18
     Visibility: public -/
@@ -8766,47 +8805,6 @@ def verif_example.AttestationData.Insts.LibsszEncodeSszEncode.encoded_len
           self4.target
       4#usize + i9
   i7 + i8
-
-/-- [libssz::verif_example::{impl libssz::encode::SszEncode for libssz::verif_example::AttestationData}::is_fixed_size]:
-    Source: 'crates/ssz/src/verif_example.rs', lines 59:9-59:18
-    Visibility: public -/
-def verif_example.AttestationData.Insts.LibsszEncodeSszEncode.is_fixed_size
-  : Result Bool := do
-  let b ← U64.Insts.LibsszEncodeSszEncode.is_fixed_size
-  if b
-  then
-    if b
-    then
-      let b1 ← ArrayU8N.Insts.LibsszEncodeSszEncode.is_fixed_size 32#usize
-      if b1
-      then
-        let b2 ←
-          verif_example.Checkpoint.Insts.LibsszEncodeSszEncode.is_fixed_size
-        if b2
-        then ok b2
-        else ok false
-      else ok false
-    else ok false
-  else ok false
-
-/-- [libssz::verif_example::{impl libssz::encode::SszEncode for libssz::verif_example::AttestationData}::fixed_size]:
-    Source: 'crates/ssz/src/verif_example.rs', lines 59:9-59:18
-    Visibility: public -/
-def verif_example.AttestationData.Insts.LibsszEncodeSszEncode.fixed_size
-  : Result Std.Usize := do
-  let b ←
-    verif_example.AttestationData.Insts.LibsszEncodeSszEncode.is_fixed_size
-  if b
-  then
-    let i ← U64.Insts.LibsszEncodeSszEncode.fixed_size
-    let i1 ← 0#usize + i
-    let i2 ← i1 + i
-    let i3 ← ArrayU8N.Insts.LibsszEncodeSszEncode.fixed_size 32#usize
-    let i4 ← i2 + i3
-    let i5 ← verif_example.Checkpoint.Insts.LibsszEncodeSszEncode.fixed_size
-    let i6 ← i4 + i5
-    i6 + i5
-  else ok 0#usize
 
 mutual
 

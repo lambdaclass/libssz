@@ -48,18 +48,24 @@ theorem deserialize_progressiveBitList (D : Bytes) :
 the progressive tree of those bytes, and the bit count mixed in on the right. -/
 theorem hashTreeRoot_progressiveBitList (B : Bytes) (n : Nat) (hc : Canon B n) :
     hashTreeRoot (.progressiveBitList none) (.bits (unpackBits B n)) =
-      .ok (mixIn (merkleizeProgressiveUnchecked (packBytes B).toList) (lengthWord n)) := by
+      (lengthWord n).map
+        fun word => mixIn (merkleizeProgressiveUnchecked (packBytes B).toList) word := by
   rw [hashTreeRoot_eq_nesting, show (Desc.progressiveBitList none).nesting = 1 from rfl,
     hashTreeRootAt_succ]
   have hp : packedBits (unpackBits B n) = packBytes B := by
     simp only [packedBits, unpackBits_size]; rw [hc]
+  cases hword : lengthWord n with
+  | error e =>
+    simp [merkleLayout, boundCheck, hword, Except.map, Pure.pure, Except.pure, Bind.bind,
+      Except.bind]
+  | ok word =>
   have hlay : merkleLayout (.progressiveBitList none) (.bits (unpackBits B n)) =
-      .ok (MerkleLayout.packing (packBytes B) none (some (lengthWord n))) := by
-    simp [merkleLayout, hp, boundCheck, Pure.pure, Except.pure, Bind.bind, Except.bind]
+      .ok (MerkleLayout.packing (packBytes B) none (some word)) := by
+    simp [merkleLayout, hp, hword, boundCheck, Pure.pure, Except.pure, Bind.bind, Except.bind]
   simp only [hlay, Bind.bind, Except.bind]
   simp only [layoutChunksAt_eq, MerkleLayout.packing, Leaves.count, Option.getD_none,
     Array.extract_size]
-  simp [Pure.pure, Except.pure]
+  simp [Pure.pure, Except.pure, Except.map]
 
 /-! ## `hash_tree_root` -/
 
@@ -96,9 +102,10 @@ theorem ProgressiveBitlist.hash_tree_root.spec (x : libssz_types.progressive_bit
       rw [hch] at h1
       omega)
     as ⟨ root, hroot ⟩
-  step with mix_in_length.spec inst h hl root x.len as ⟨ r, hr ⟩
+  step with mix_in_length.spec inst h hl root x.len as ⟨ r, word, hword, hr ⟩
   rw [hcd, hch] at hroot
-  rw [hashTreeRoot_progressiveBitList _ _ hc, hr, hroot]
+  rw [hashTreeRoot_progressiveBitList _ _ hc, hr, hroot, hword]
+  rfl
 
 end Roots
 
@@ -232,7 +239,7 @@ accepts has canonical bytes. It requires that a delimiter, if there is one, give
 that fits in a `usize`: past `usize::MAX` the Rust refuses the input, which EthLib accepts
 (`ProgressiveBitlist.decode_diverges`). -/
 theorem ProgressiveBitlist.from_ssz_bytes.spec (s : Slice Std.U8)
-    (hfit : ∀ b, (bytes s.val).back? = some b → b ≠ 0 →
+    (hfit : ∀ b, (bytes s.val).data.back? = some b → b ≠ 0 →
       8 * (s.length - 1) + highestBit b ≤ Usize.max) :
     libssz_types.progressive_bitlist.ProgressiveBitlist.Insts.LibsszDecodeSszDecode.from_ssz_bytes
       s ⦃ r =>
@@ -272,14 +279,14 @@ theorem ProgressiveBitlist.from_ssz_bytes.spec (s : Slice Std.U8)
       rw [WP.spec_ok]
       have hz' : byte last = 0 := by rw [hz]; rfl
       refine ⟨?_, fun x hx => by cases hx⟩
-      cases hall : Array.all (bytes s.val) (fun a => a == 0) 0 s.val.length
+      cases hall : Array.all (bytes s.val).data (fun a => a == 0) 0 s.val.length
       · have hu : unpackDelimited none (bytes s.val) = .error .trailingZeros := by
-          simp [unpackDelimited, hne, hfin, hz', hall, throw, throwThe, MonadExceptOf.throw,
+          simp [unpackDelimited, hne, hfin, hz', hall, -Libssz.Proofs.bytes_data, throw, throwThe, MonadExceptOf.throw,
             Bind.bind, Except.bind]
         rw [hu]
         exact Libssz.Proofs.ErrMatch.noDelimiter _ (Or.inr (Or.inr rfl))
       · have hu : unpackDelimited none (bytes s.val) = .error .noDelimiter := by
-          simp [unpackDelimited, hne, hfin, hz', hall, throw, throwThe, MonadExceptOf.throw,
+          simp [unpackDelimited, hne, hfin, hz', hall, -Libssz.Proofs.bytes_data, throw, throwThe, MonadExceptOf.throw,
             Bind.bind, Except.bind]
         rw [hu]
         exact Libssz.Proofs.ErrMatch.noDelimiter _ (Or.inr (Or.inl rfl))
@@ -417,10 +424,10 @@ theorem ProgressiveBitlist.from_ssz_bytes.spec (s : Slice Std.U8)
           · rw [testBit_above_log _ _ hlt]; rfl
       | Err e =>
         exfalso
-        have hbk : (bytes s.val).back? = some (byte last) := by
+        have hbk : (bytes s.val).data.back? = some (byte last) := by
           rw [← hfin]
-          simp only [Array.back?, hsz]
-          rw [Array.getElem?_eq_getElem (by rw [hsz]; exact Nat.sub_lt hlen Nat.one_pos)]
+          simp only [Array.back?, ByteArray.size_data, hsz, ← EthLib.Base.byteArray_getElem?_eq_data]
+          rw [getElem?_pos (bytes s.val) _ (by rw [hsz]; exact Nat.sub_lt hlen Nat.one_pos)]
           rfl
         have := hfit _ hbk (by intro e; apply hlnz; have := congrArg UInt8.toNat e; simpa using this)
         rw [hhB] at this
@@ -506,7 +513,7 @@ theorem ProgressiveBitlist.from_ssz_bytes.cap (s : Slice Std.U8) :
 `usize`, the Rust refuses the input with `InvalidByteLength { expected: usize::MAX, got:
 usize::MAX }`, while EthLib, which has no bound, accepts it. -/
 theorem ProgressiveBitlist.decode_diverges (s : Slice Std.U8) (b : UInt8)
-    (hlast : (bytes s.val).back? = some b) (hb : b ≠ 0)
+    (hlast : (bytes s.val).data.back? = some b) (hb : b ≠ 0)
     (hbig : Usize.max < 8 * (s.length - 1) + highestBit b) :
     libssz_types.progressive_bitlist.ProgressiveBitlist.Insts.LibsszDecodeSszDecode.from_ssz_bytes
       s ⦃ r =>
@@ -519,10 +526,12 @@ theorem ProgressiveBitlist.decode_diverges (s : Slice Std.U8) (b : UInt8)
   have hlen : 0 < s.length := by
     rw [← hsz]
     rcases Nat.eq_zero_or_pos (bytes s.val).size with h0 | h0
-    · simp [Array.back?, h0] at hlast
+    · have hnil : s.val = [] := List.eq_nil_of_length_eq_zero (by simpa using h0)
+      simp [Array.back?, hnil] at hlast
     · exact h0
   have hback : (bytes s.val)[s.val.length - 1]?.getD 0 = b := by
-    have : (bytes s.val)[(bytes s.val).size - 1]? = some b := hlast
+    have : (bytes s.val)[(bytes s.val).size - 1]? = some b := by
+      rw [EthLib.Base.byteArray_getElem?_eq_data]; exact hlast
     rw [hsz] at this
     rw [show s.val.length = s.length from rfl, this]; rfl
   rw [deserialize_progressiveBitList]

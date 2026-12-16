@@ -75,8 +75,18 @@ def quad1 (w : Window) : M128 := #v[w.w4, w.w5, w.w6, w.w7]
 def quad2 (w : Window) : M128 := #v[w.w8, w.w9, w.w10, w.w11]
 def quad3 (w : Window) : M128 := #v[w.w12, w.w13, w.w14, w.w15]
 
+/-- The schedule one word further ahead, FIPS 180-4 §6.2.2, step 1: the new last word is
+`W_(t+16) = W_t + σ0(W_(t+1)) + W_(t+9) + σ1(W_(t+14))`. EthLib's `Window.next` moves sixteen
+words at once (`next4_four`); the kernels move four. -/
+def shift (w : Window) : Window :=
+  ⟨w.w1, w.w2, w.w3, w.w4, w.w5, w.w6, w.w7, w.w8, w.w9, w.w10, w.w11, w.w12, w.w13, w.w14, w.w15,
+    w.w0 + smallSigma0 w.w1 + w.w9 + smallSigma1 w.w14⟩
+
 /-- The schedule four words further ahead. -/
-def next4 (w : Window) : Window := w.next.next.next.next
+def next4 (w : Window) : Window := shift (shift (shift (shift w)))
+
+/-- **Four times four words are EthLib's step of the schedule**, `Window.next`. -/
+theorem next4_four (w : Window) : next4 (next4 (next4 (next4 w))) = w.next := rfl
 
 theorem quad0_next4 (w : Window) : quad0 (next4 w) = quad1 w := rfl
 theorem quad1_next4 (w : Window) : quad1 (next4 w) = quad2 w := rfl
@@ -107,12 +117,18 @@ theorem four_rounds_lanes (s : State) (wk : M128) :
   rw [shuffle_0e, rnds2_laneRound, ← cdgh_laneRound2 s wk[0] wk[1], rnds2_laneRound]
   exact ⟨rfl, rfl⟩
 
+/-- One round of the specification per constant, each with the first word of the schedule, which
+then moves on one word. EthLib's `rounds` does sixteen at once (`roundsList_sixteen`). -/
+def roundsList : List UInt32 → Window → State → State
+  | [], _, s => s
+  | k :: rest, w, s => roundsList rest (shift w) (round s k w.w0)
+
 /-- Four rounds of the specification are one `quadStep`. -/
 theorem rounds_quad (k0 k1 k2 k3 : UInt32) (rest : List UInt32) (w : Window) (s : State) :
-    rounds (k0 :: k1 :: k2 :: k3 :: rest) w s
-      = rounds rest (next4 w) (quadStep s (_mm_add_epi32 (quad0 w) #v[k0, k1, k2, k3])) := by
+    roundsList (k0 :: k1 :: k2 :: k3 :: rest) w s
+      = roundsList rest (next4 w) (quadStep s (_mm_add_epi32 (quad0 w) #v[k0, k1, k2, k3])) := by
   rw [add_lanes]
-  simp only [rounds, quadStep, quad0, next4, Vector.getElem_mk, List.getElem_toArray,
+  simp only [roundsList, quadStep, quad0, next4, Vector.getElem_mk, List.getElem_toArray,
     List.getElem_cons_zero, List.getElem_cons_succ, laneRound_eq_round]
   rfl
 
@@ -132,16 +148,35 @@ theorem Kfrom_quad (q : Nat) (h : q < 16) :
     Kfrom (4 * q) = (Krow q)[0] :: (Krow q)[1] :: (Krow q)[2] :: (Krow q)[3] :: Kfrom (4 * q + 4) := by
   interval_cases q <;> rfl
 
+/-- **Sixteen rounds, one word at a time, are EthLib's `rounds`**, and they leave the schedule at
+EthLib's next window. -/
+theorem roundsList_sixteen (t : Nat) (inside : t + 16 ≤ 64) (w : Window) (s : State) :
+    roundsList (Kfrom t) w s = roundsList (Kfrom (t + 16)) w.next (rounds s w t inside) := by
+  have hK : ∀ i, (h : i < 64) → Kfrom i = K[i] :: Kfrom (i + 1) := fun i h => by
+    rw [Kfrom, List.drop_eq_getElem_cons (by simpa using h), Vector.getElem_toList]
+    rfl
+  rw [hK t (by omega), hK (t + 1) (by omega), hK (t + 2) (by omega), hK (t + 3) (by omega),
+    hK (t + 4) (by omega), hK (t + 5) (by omega), hK (t + 6) (by omega), hK (t + 7) (by omega),
+    hK (t + 8) (by omega), hK (t + 9) (by omega), hK (t + 10) (by omega), hK (t + 11) (by omega),
+    hK (t + 12) (by omega), hK (t + 13) (by omega), hK (t + 14) (by omega), hK (t + 15) (by omega)]
+  rfl
+
+/-- The last sixteen rounds, after which no constant is left. -/
+theorem roundsList_48 (w : Window) (s : State) :
+    roundsList (Kfrom 48) w s = rounds s w 48 (by decide) := by
+  rw [roundsList_sixteen 48 (by decide), Kfrom_end]
+  rfl
+
 /-- Four rounds of the specification, starting at quartet `q`. -/
 theorem rounds_Kfrom (q : Nat) (h : q < 16) (w : Window) (s : State) :
-    rounds (Kfrom (4 * q)) w s
-      = rounds (Kfrom (4 * q + 4)) (next4 w) (quadStep s (_mm_add_epi32 (quad0 w) (Krow q))) := by
+    roundsList (Kfrom (4 * q)) w s
+      = roundsList (Kfrom (4 * q + 4)) (next4 w) (quadStep s (_mm_add_epi32 (quad0 w) (Krow q))) := by
   rw [Kfrom_quad q h, rounds_quad]
   rfl
 
 /-- The last 16 rounds of a block: no more schedule needs to be computed. -/
 theorem rounds_last (w : Window) (s : State) :
-    rounds (Kfrom 48) w s =
+    roundsList (Kfrom 48) w s =
       quadStep (quadStep (quadStep (quadStep s (_mm_add_epi32 (quad0 w) (Krow 12)))
         (_mm_add_epi32 (quad1 w) (Krow 13))) (_mm_add_epi32 (quad2 w) (Krow 14)))
         (_mm_add_epi32 (quad3 w) (Krow 15)) := by
@@ -160,8 +195,8 @@ theorem rounds_last (w : Window) (s : State) :
 
 /-- Sixteen consecutive rounds: four steps of four. -/
 theorem rounds_turn (q : Nat) (h : q + 3 < 16) (w : Window) (s : State) :
-    rounds (Kfrom (4 * q)) w s =
-      rounds (Kfrom (4 * (q + 4))) (next4 (next4 (next4 (next4 w))))
+    roundsList (Kfrom (4 * q)) w s =
+      roundsList (Kfrom (4 * (q + 4))) (next4 (next4 (next4 (next4 w))))
         (quadStep (quadStep (quadStep (quadStep s
           (_mm_add_epi32 (quad0 w) (Krow q)))
           (_mm_add_epi32 (quad0 (next4 w)) (Krow (q + 1))))
@@ -178,9 +213,13 @@ theorem rounds_turn (q : Nat) (h : q + 3 < 16) (w : Window) (s : State) :
 def feed (s r : State) : State :=
   ⟨s.a + r.a, s.b + r.b, s.c + r.c, s.d + r.d, s.e + r.e, s.f + r.f, s.g + r.g, s.h + r.h⟩
 
+/-- EthLib's compression of a block: the 64 rounds, then the final addition. -/
 theorem compress_eq (s : State) (bytes : ByteArray) (start : Nat) (whole : start + 64 ≤ bytes.size) :
-    compress s bytes start whole = feed s (rounds (Kfrom 0) (Window.ofBlock bytes start whole) s) :=
-  rfl
+    compress s bytes start whole =
+      feed s (roundsList (Kfrom 0) (Window.ofBlock bytes start whole) s) := by
+  rw [roundsList_sixteen 0 (by decide), roundsList_sixteen 16 (by decide),
+    roundsList_sixteen 32 (by decide), roundsList_48]
+  simp only [compress, feed, UInt32.add_comm]
 
 theorem add_abef (r s : State) : _mm_add_epi32 (abef r) (abef s) = abef (feed s r) := by
   rw [add_lanes]

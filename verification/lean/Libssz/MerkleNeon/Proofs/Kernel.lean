@@ -22,7 +22,8 @@ open Libssz.Proofs (byte bytes)
 open Libssz.Merkle (u32 rowOf quadAt wordAt pairWindow pairWindow_quads combine_eq
   wordBytes to_be_bytes_bytes list4 from_be_bytes_eq getD_map_byte Node sourceOf sourceOf_length
   sourceOf_getElem? parentOf parentOf_eq set2_other set2_first set2_second set4_getElem?
-  getElem?_of_eq src_node black_box_eq quadStep quad0 quad1 quad2 quad3 next4 Kfrom Kfrom_end
+  getElem?_of_eq src_node black_box_eq quadStep quad0 quad1 quad2 quad3 next4 roundsList
+  roundsList_48 Kfrom Kfrom_end
   Krow feed padW pairState)
 
 namespace Libssz.MerkleNeon
@@ -176,8 +177,8 @@ theorem scheduled_quad.spec (s : State) (w : Window) (quad : Std.Usize) (h : qua
 @[step]
 theorem finish_block.spec (s : State) (w : Window) :
     neon.finish_block (streamOf s w) ⦃ r =>
-      r = (abcd (feed initial (rounds (Kfrom 48) w s)),
-        efgh (feed initial (rounds (Kfrom 48) w s))) ⦄ := by
+      r = (abcd (feed initial (rounds s w 48 (by decide))),
+        efgh (feed initial (rounds s w 48 (by decide)))) ⦄ := by
   have h12 := K_row 12 (by decide)
   have h13 := K_row 13 (by decide)
   have h14 := K_row 14 (by decide)
@@ -197,7 +198,7 @@ theorem finish_block.spec (s : State) (w : Window) :
   step as ⟨ mi4, hmi4 ⟩
   step as ⟨ a3, ha3 ⟩
   step as ⟨ mi6, hmi6 ⟩
-  rw [rounds_last', hmi, ha, hmi2, ha1, hmi4, ha2, hmi6, ha3, h12, h13, h14, h15]
+  rw [← roundsList_48, rounds_last', hmi, ha, hmi2, ha1, hmi4, ha2, hmi6, ha3, h12, h13, h14, h15]
   exact ⟨rfl, rfl⟩
 
 /-! ## The two loops of the single-pair hash -/
@@ -206,7 +207,7 @@ theorem finish_block.spec (s : State) (w : Window) :
 theorem hash_pair_loop0.spec (s : State) (w : Window) (quad : Std.Usize) (hq : quad.val ≤ 12) :
     neon.hash_pair_loop0 (streamOf s w) quad ⦃ r =>
       ∃ s' w', r = streamOf s' w' ∧
-        rounds (Kfrom (4 * quad.val)) w s = rounds (Kfrom 48) w' s' ⦄ := by
+        roundsList (Kfrom (4 * quad.val)) w s = roundsList (Kfrom 48) w' s' ⦄ := by
   unfold neon.hash_pair_loop0
   spec_split
   · step as ⟨ s1, hs1 ⟩
@@ -226,8 +227,8 @@ decreasing_by scalar_decr_tac
 /-- Four rounds of the padding block: the `PAD_WK` row already has the schedule words and the
 constants added. -/
 theorem pad_quad (q : Nat) (h : q < 16) (t : State) :
-    rounds (Kfrom (4 * q)) (padW q) t =
-      rounds (Kfrom (4 * (q + 1))) (padW (q + 1))
+    roundsList (Kfrom (4 * q)) (padW q) t =
+      roundsList (Kfrom (4 * (q + 1))) (padW (q + 1))
         (quadStep t (rowOf (neon.PAD_WK.val[q]!).val)) := by
   rw [rounds_Kfrom' q h, PAD_WK_row q h]
   rfl
@@ -235,8 +236,8 @@ theorem pad_quad (q : Nat) (h : q < 16) (t : State) :
 /-- The 64 rounds of the padding block. -/
 theorem hash_pair_loop1.spec (t : State) (quad : Std.Usize) (hq : quad.val ≤ 16) :
     neon.hash_pair_loop1 (abcd t) (efgh t) quad ⦃ r =>
-      r = (abcd (rounds (Kfrom (4 * quad.val)) (padW quad.val) t),
-        efgh (rounds (Kfrom (4 * quad.val)) (padW quad.val) t)) ⦄ := by
+      r = (abcd (roundsList (Kfrom (4 * quad.val)) (padW quad.val) t),
+        efgh (roundsList (Kfrom (4 * quad.val)) (padW quad.val) t)) ⦄ := by
   unfold neon.hash_pair_loop1
   spec_split
   · step as ⟨ a, ha ⟩
@@ -271,7 +272,7 @@ theorem laneBytes_map (v : U32x4) (imm : Std.I32) :
 
 theorem digest.spec (h t : State) :
     neon.digest (abcd h) (efgh h) (abcd t) (efgh t) ⦃ r =>
-      bytes r.val = (digest (feed h t)).data ⦄ := by
+      bytes r.val = digest (feed h t) ⦄ := by
   unfold neon.digest
   simp only [vaddq_eq, add_abcd, add_efgh, vgetq_eq, lift, bind_ok, ← laneBytes_def]
   generalize hA : laneBytes (abcd (feed h t)) 0#i32 = A
@@ -336,7 +337,7 @@ theorem digest.spec (h t : State) :
     rw [eA, eB, eC, eD, eE, eF, eG, eH]
     rfl
   subst hA hB hC hD hE hF hG hH
-  simp only [Array.make_val, hl, bytes, List.map_append, laneBytes_map]
+  simp only [Array.make_val, hl, bytes, List.map_append, laneBytes_map, digest_eq_bytes]
   rfl
 
 /-! ## A pair of nodes -/
@@ -353,6 +354,7 @@ theorem hash_pair.spec (a b : Array Std.U8 32#usize) :
   rw [hs1]
   step as ⟨ abcd0, efgh0, h0, h1 ⟩
   rw [h0, h1]
+  simp only [← roundsList_48]
   step with hash_pair_loop1.spec as ⟨ ab, cd, hab, hcd ⟩
   rw [hab, hcd]
   apply WP.spec_mono (digest.spec _ _)
@@ -366,10 +368,10 @@ theorem hash_pairs_x2_loop0.spec (scheduled : Std.Usize) (s0 s1 : State) (w0 w1 
     (turn : Std.Usize) (hs : scheduled.val ≤ 3) (ht : turn.val ≤ scheduled.val) :
     neon.hash_pairs_x2_loop0 scheduled (streamOf s0 w0) (streamOf s1 w1) turn ⦃ r =>
       ∃ s0' w0' s1' w1', r = (streamOf s0' w0', streamOf s1' w1') ∧
-        rounds (Kfrom (4 * (4 * turn.val))) w0 s0
-          = rounds (Kfrom (4 * (4 * scheduled.val))) w0' s0' ∧
-        rounds (Kfrom (4 * (4 * turn.val))) w1 s1
-          = rounds (Kfrom (4 * (4 * scheduled.val))) w1' s1' ⦄ := by
+        roundsList (Kfrom (4 * (4 * turn.val))) w0 s0
+          = roundsList (Kfrom (4 * (4 * scheduled.val))) w0' s0' ∧
+        roundsList (Kfrom (4 * (4 * turn.val))) w1 s1
+          = roundsList (Kfrom (4 * (4 * scheduled.val))) w1' s1' ⦄ := by
   unfold neon.hash_pairs_x2_loop0
   spec_split
   · step as ⟨ i, hi ⟩
@@ -414,8 +416,8 @@ decreasing_by scalar_decr_tac
 
 /-- Sixteen rounds of the padding block. -/
 theorem pad_turn (q : Nat) (h : q + 3 < 16) (t : State) :
-    rounds (Kfrom (4 * q)) (padW q) t =
-      rounds (Kfrom (4 * (q + 4))) (padW (q + 4))
+    roundsList (Kfrom (4 * q)) (padW q) t =
+      roundsList (Kfrom (4 * (q + 4))) (padW (q + 4))
         (quadStep (quadStep (quadStep (quadStep t
           (rowOf (neon.PAD_WK.val[q]!).val))
           (rowOf (neon.PAD_WK.val[q + 1]!).val))
@@ -429,10 +431,10 @@ theorem hash_pairs_x2_loop1.spec (padded : Std.Usize) (t0 t1 : State) (turn : St
     (hp : padded.val ≤ 4) (ht : turn.val ≤ padded.val) :
     neon.hash_pairs_x2_loop1 padded (abcd t0) (efgh t0) (abcd t1) (efgh t1) turn ⦃ r =>
       ∃ t0' t1', r = (abcd t0', efgh t0', abcd t1', efgh t1') ∧
-        rounds (Kfrom (4 * (4 * turn.val))) (padW (4 * turn.val)) t0
-          = rounds (Kfrom (4 * (4 * padded.val))) (padW (4 * padded.val)) t0' ∧
-        rounds (Kfrom (4 * (4 * turn.val))) (padW (4 * turn.val)) t1
-          = rounds (Kfrom (4 * (4 * padded.val))) (padW (4 * padded.val)) t1' ⦄ := by
+        roundsList (Kfrom (4 * (4 * turn.val))) (padW (4 * turn.val)) t0
+          = roundsList (Kfrom (4 * (4 * padded.val))) (padW (4 * padded.val)) t0' ∧
+        roundsList (Kfrom (4 * (4 * turn.val))) (padW (4 * turn.val)) t1
+          = roundsList (Kfrom (4 * (4 * padded.val))) (padW (4 * padded.val)) t1' ⦄ := by
   unfold neon.hash_pairs_x2_loop1
   spec_split
   · simp only [four_rounds_eq, bind_ok, uncurry_apply_pair]
@@ -488,9 +490,10 @@ theorem hash_pairs_x2.spec (a0 b0 a1 b1 : Array Std.U8 32#usize) :
   step as ⟨ abcd00, efgh00, h00, h01 ⟩
   step as ⟨ abcd10, efgh10, h10, h11 ⟩
   rw [h00, h01, h10, h11]
+  simp only [← roundsList_48]
   step with hash_pairs_x2_loop1.spec as
     ⟨ ab0, cd0, ab1, cd1, t0', t1', hab0, hcd0, hab1, hcd1, f0, f1 ⟩
-  simp only [Nat.reduceMul, Kfrom_end, rounds] at e0 e1 f0 f1
+  simp only [Nat.reduceMul, Kfrom_end, roundsList] at e0 e1 f0 f1
   subst f0 f1
   rw [hab0, hcd0, hab1, hcd1]
   step with digest.spec as ⟨ x, hx ⟩
@@ -508,14 +511,14 @@ theorem hash_pairs_x4_loop0.spec (scheduled : Std.Usize) (s0 s1 s2 s3 : State)
       (streamOf s3 w3) turn ⦃ r =>
       ∃ s0' w0' s1' w1' s2' w2' s3' w3',
         r = (streamOf s0' w0', streamOf s1' w1', streamOf s2' w2', streamOf s3' w3') ∧
-        rounds (Kfrom (4 * (4 * turn.val))) w0 s0
-          = rounds (Kfrom (4 * (4 * scheduled.val))) w0' s0' ∧
-        rounds (Kfrom (4 * (4 * turn.val))) w1 s1
-          = rounds (Kfrom (4 * (4 * scheduled.val))) w1' s1' ∧
-        rounds (Kfrom (4 * (4 * turn.val))) w2 s2
-          = rounds (Kfrom (4 * (4 * scheduled.val))) w2' s2' ∧
-        rounds (Kfrom (4 * (4 * turn.val))) w3 s3
-          = rounds (Kfrom (4 * (4 * scheduled.val))) w3' s3' ⦄ := by
+        roundsList (Kfrom (4 * (4 * turn.val))) w0 s0
+          = roundsList (Kfrom (4 * (4 * scheduled.val))) w0' s0' ∧
+        roundsList (Kfrom (4 * (4 * turn.val))) w1 s1
+          = roundsList (Kfrom (4 * (4 * scheduled.val))) w1' s1' ∧
+        roundsList (Kfrom (4 * (4 * turn.val))) w2 s2
+          = roundsList (Kfrom (4 * (4 * scheduled.val))) w2' s2' ∧
+        roundsList (Kfrom (4 * (4 * turn.val))) w3 s3
+          = roundsList (Kfrom (4 * (4 * scheduled.val))) w3' s3' ⦄ := by
   unfold neon.hash_pairs_x4_loop0
   spec_split
   · step as ⟨ i, hi ⟩
@@ -595,14 +598,14 @@ theorem hash_pairs_x4_loop1.spec (padded : Std.Usize) (t0 t1 t2 t3 : State) (tur
       (efgh t2) (abcd t3) (efgh t3) turn ⦃ r =>
       ∃ t0' t1' t2' t3', r = (abcd t0', efgh t0', abcd t1', efgh t1', abcd t2', efgh t2',
           abcd t3', efgh t3') ∧
-        rounds (Kfrom (4 * (4 * turn.val))) (padW (4 * turn.val)) t0
-          = rounds (Kfrom (4 * (4 * padded.val))) (padW (4 * padded.val)) t0' ∧
-        rounds (Kfrom (4 * (4 * turn.val))) (padW (4 * turn.val)) t1
-          = rounds (Kfrom (4 * (4 * padded.val))) (padW (4 * padded.val)) t1' ∧
-        rounds (Kfrom (4 * (4 * turn.val))) (padW (4 * turn.val)) t2
-          = rounds (Kfrom (4 * (4 * padded.val))) (padW (4 * padded.val)) t2' ∧
-        rounds (Kfrom (4 * (4 * turn.val))) (padW (4 * turn.val)) t3
-          = rounds (Kfrom (4 * (4 * padded.val))) (padW (4 * padded.val)) t3' ⦄ := by
+        roundsList (Kfrom (4 * (4 * turn.val))) (padW (4 * turn.val)) t0
+          = roundsList (Kfrom (4 * (4 * padded.val))) (padW (4 * padded.val)) t0' ∧
+        roundsList (Kfrom (4 * (4 * turn.val))) (padW (4 * turn.val)) t1
+          = roundsList (Kfrom (4 * (4 * padded.val))) (padW (4 * padded.val)) t1' ∧
+        roundsList (Kfrom (4 * (4 * turn.val))) (padW (4 * turn.val)) t2
+          = roundsList (Kfrom (4 * (4 * padded.val))) (padW (4 * padded.val)) t2' ∧
+        roundsList (Kfrom (4 * (4 * turn.val))) (padW (4 * turn.val)) t3
+          = roundsList (Kfrom (4 * (4 * padded.val))) (padW (4 * padded.val)) t3' ⦄ := by
   unfold neon.hash_pairs_x4_loop1
   spec_split
   · simp only [four_rounds_eq, bind_ok, uncurry_apply_pair]
@@ -669,10 +672,11 @@ theorem hash_pairs_x4.spec (a0 b0 a1 b1 a2 b2 a3 b3 : Array Std.U8 32#usize) :
   step as ⟨ abcd20, efgh20, h20, h21 ⟩
   step as ⟨ abcd30, efgh30, h30, h31 ⟩
   rw [h00, h01, h10, h11, h20, h21, h30, h31]
+  simp only [← roundsList_48]
   step with hash_pairs_x4_loop1.spec as
     ⟨ ab0, cd0, ab1, cd1, ab2, cd2, ab3, cd3, t0', t1', t2', t3', hab0, hcd0, hab1, hcd1,
       hab2, hcd2, hab3, hcd3, f0, f1, f2, f3 ⟩
-  simp only [Nat.reduceMul, Kfrom_end, rounds] at e0 e1 e2 e3 f0 f1 f2 f3
+  simp only [Nat.reduceMul, Kfrom_end, roundsList] at e0 e1 e2 e3 f0 f1 f2 f3
   subst f0 f1 f2 f3
   rw [hab0, hcd0, hab1, hcd1, hab2, hcd2, hab3, hcd3]
   step with digest.spec as ⟨ x, hx ⟩

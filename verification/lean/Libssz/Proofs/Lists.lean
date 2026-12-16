@@ -99,10 +99,10 @@ theorem U16.from_le_chunks.spec (chunks : Slice (Array Std.U8 2#usize)) :
   · simp only [h0, decide_false, Bool.false_eq_true, ↓reduceIte, core.slice.Slice.iter,
       core.iter.traits.iterator.Iterator.map.default, StdModel.iter_map, bind_ok]
     step with collect_map_slice
-      decode.u16s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared0ArrayU82U16
+      decode.u16s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared1ArrayU82U16
       core.num.U16.from_le_bytes ()
       (fun _ => by
-        simp only [decode.u16s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared0ArrayU82U16.call_mut,
+        simp only [decode.u16s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared1ArrayU82U16.call_mut,
           lift, bind_ok])
       chunks as ⟨ items, hitems ⟩
     simp only [alloc.vec.Vec.into_boxed_slice, StdModel.into_boxed_slice, WP.spec_ok]
@@ -317,7 +317,7 @@ theorem U16.blocks_outer.spec (buf : alloc.vec.Vec Std.U8)
     simp only [WP.uncurry'_pair] at h ⊢
     obtain ⟨h, hl'⟩ := h
     constructor
-    · rw [h, hbuf1, bytes_append, hs1b, hi2, Array.append_assoc, ← concatParts_append,
+    · rw [h, hbuf1, bytes_append, hs1b, hi2, ByteArray.append_assoc, ← concatParts_append,
         ← List.map_append]
       congr 3
       rw [List.drop_eq_getElem_cons hlt, List.map_cons, List.flatten_cons, hblock]
@@ -395,7 +395,7 @@ theorem U16.append_le_blocks.spec (items : Slice Std.U16) (buf : alloc.vec.Vec S
       bytes buf2.val ++ tail = bytes buf.val ++
         concatParts (items.val.map fun x => uintBytes 2 x.val) := by
     intro tail ht
-    rw [hbuf2, ht, Array.append_assoc, ← concatParts_append, ← List.map_append, ← hsplit]
+    rw [hbuf2, ht, ByteArray.append_assoc, ← concatParts_append, ← List.map_append, ← hsplit]
   have hrlt : rest.length < 4096 := by rw [hrl]; exact Nat.mod_lt _ (by norm_num)
   spec_split
   · step as ⟨ out, back, hout, houtl, hback ⟩
@@ -414,8 +414,8 @@ theorem U16.append_le_blocks.spec (items : Slice Std.U16) (buf : alloc.vec.Vec S
       clear hfin hsplit hbuf2 hbuf2l
       scalar_tac
     simp only [WP.spec_ok]
-    have := hfin #[] (by rw [hnil]; rfl)
-    rw [Array.append_empty] at this
+    have := hfin .empty (by rw [hnil]; rfl)
+    rw [ByteArray.append_empty] at this
     exact this
 
 /-- `<u16 as SszEncode>::ssz_append_fixed_slice`: chooses the path according to the length. -/
@@ -474,10 +474,10 @@ theorem U16.fixed_slice_to_vec.spec (items : Slice Std.U16)
   simp only [core.slice.Slice.iter, core.iter.traits.iterator.Iterator.map.default,
     StdModel.iter_map, bind_ok]
   step with collect_map_slice
-    encode.SszEncodeU16.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared0U16ArrayU82
+    encode.SszEncodeU16.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared1U16ArrayU82
     core.num.U16.to_le_bytes ()
     (fun _ => by
-      simp only [encode.SszEncodeU16.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared0U16ArrayU82.call_mut,
+      simp only [encode.SszEncodeU16.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared1U16ArrayU82.call_mut,
         lift, bind_ok])
     items as ⟨ v, hv ⟩
   have hvl : v.length = items.length := by simp [hv]
@@ -539,10 +539,10 @@ theorem U32.from_le_chunks.spec (chunks : Slice (Array Std.U8 4#usize)) :
   · simp only [h0, decide_false, Bool.false_eq_true, ↓reduceIte, core.slice.Slice.iter,
       core.iter.traits.iterator.Iterator.map.default, StdModel.iter_map, bind_ok]
     step with collect_map_slice
-      decode.u32s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared0ArrayU84U32
+      decode.u32s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared1ArrayU84U32
       core.num.U32.from_le_bytes ()
       (fun _ => by
-        simp only [decode.u32s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared0ArrayU84U32.call_mut,
+        simp only [decode.u32s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared1ArrayU84U32.call_mut,
           lift, bind_ok])
       chunks as ⟨ items, hitems ⟩
     simp only [alloc.vec.Vec.into_boxed_slice, StdModel.into_boxed_slice, WP.spec_ok]
@@ -757,7 +757,7 @@ theorem U32.blocks_outer.spec (buf : alloc.vec.Vec Std.U8)
     simp only [WP.uncurry'_pair] at h ⊢
     obtain ⟨h, hl'⟩ := h
     constructor
-    · rw [h, hbuf1, bytes_append, hs1b, hi2, Array.append_assoc, ← concatParts_append,
+    · rw [h, hbuf1, bytes_append, hs1b, hi2, ByteArray.append_assoc, ← concatParts_append,
         ← List.map_append]
       congr 3
       rw [List.drop_eq_getElem_cons hlt, List.map_cons, List.flatten_cons, hblock]
@@ -835,7 +835,7 @@ theorem U32.append_le_blocks.spec (items : Slice Std.U32) (buf : alloc.vec.Vec S
       bytes buf2.val ++ tail = bytes buf.val ++
         concatParts (items.val.map fun x => uintBytes 4 x.val) := by
     intro tail ht
-    rw [hbuf2, ht, Array.append_assoc, ← concatParts_append, ← List.map_append, ← hsplit]
+    rw [hbuf2, ht, ByteArray.append_assoc, ← concatParts_append, ← List.map_append, ← hsplit]
   have hrlt : rest.length < 2048 := by rw [hrl]; exact Nat.mod_lt _ (by norm_num)
   spec_split
   · step as ⟨ out, back, hout, houtl, hback ⟩
@@ -854,8 +854,8 @@ theorem U32.append_le_blocks.spec (items : Slice Std.U32) (buf : alloc.vec.Vec S
       clear hfin hsplit hbuf2 hbuf2l
       scalar_tac
     simp only [WP.spec_ok]
-    have := hfin #[] (by rw [hnil]; rfl)
-    rw [Array.append_empty] at this
+    have := hfin .empty (by rw [hnil]; rfl)
+    rw [ByteArray.append_empty] at this
     exact this
 
 /-- `<u32 as SszEncode>::ssz_append_fixed_slice`: chooses the path according to the length. -/
@@ -914,10 +914,10 @@ theorem U32.fixed_slice_to_vec.spec (items : Slice Std.U32)
   simp only [core.slice.Slice.iter, core.iter.traits.iterator.Iterator.map.default,
     StdModel.iter_map, bind_ok]
   step with collect_map_slice
-    encode.SszEncodeU32.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared0U32ArrayU84
+    encode.SszEncodeU32.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared1U32ArrayU84
     core.num.U32.to_le_bytes ()
     (fun _ => by
-      simp only [encode.SszEncodeU32.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared0U32ArrayU84.call_mut,
+      simp only [encode.SszEncodeU32.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared1U32ArrayU84.call_mut,
         lift, bind_ok])
     items as ⟨ v, hv ⟩
   have hvl : v.length = items.length := by simp [hv]
@@ -979,10 +979,10 @@ theorem U64.from_le_chunks.spec (chunks : Slice (Array Std.U8 8#usize)) :
   · simp only [h0, decide_false, Bool.false_eq_true, ↓reduceIte, core.slice.Slice.iter,
       core.iter.traits.iterator.Iterator.map.default, StdModel.iter_map, bind_ok]
     step with collect_map_slice
-      decode.u64s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared0ArrayU88U64
+      decode.u64s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared1ArrayU88U64
       core.num.U64.from_le_bytes ()
       (fun _ => by
-        simp only [decode.u64s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared0ArrayU88U64.call_mut,
+        simp only [decode.u64s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared1ArrayU88U64.call_mut,
           lift, bind_ok])
       chunks as ⟨ items, hitems ⟩
     simp only [alloc.vec.Vec.into_boxed_slice, StdModel.into_boxed_slice, WP.spec_ok]
@@ -1197,7 +1197,7 @@ theorem U64.blocks_outer.spec (buf : alloc.vec.Vec Std.U8)
     simp only [WP.uncurry'_pair] at h ⊢
     obtain ⟨h, hl'⟩ := h
     constructor
-    · rw [h, hbuf1, bytes_append, hs1b, hi2, Array.append_assoc, ← concatParts_append,
+    · rw [h, hbuf1, bytes_append, hs1b, hi2, ByteArray.append_assoc, ← concatParts_append,
         ← List.map_append]
       congr 3
       rw [List.drop_eq_getElem_cons hlt, List.map_cons, List.flatten_cons, hblock]
@@ -1275,7 +1275,7 @@ theorem U64.append_le_blocks.spec (items : Slice Std.U64) (buf : alloc.vec.Vec S
       bytes buf2.val ++ tail = bytes buf.val ++
         concatParts (items.val.map fun x => uintBytes 8 x.val) := by
     intro tail ht
-    rw [hbuf2, ht, Array.append_assoc, ← concatParts_append, ← List.map_append, ← hsplit]
+    rw [hbuf2, ht, ByteArray.append_assoc, ← concatParts_append, ← List.map_append, ← hsplit]
   have hrlt : rest.length < 1024 := by rw [hrl]; exact Nat.mod_lt _ (by norm_num)
   spec_split
   · step as ⟨ out, back, hout, houtl, hback ⟩
@@ -1294,8 +1294,8 @@ theorem U64.append_le_blocks.spec (items : Slice Std.U64) (buf : alloc.vec.Vec S
       clear hfin hsplit hbuf2 hbuf2l
       scalar_tac
     simp only [WP.spec_ok]
-    have := hfin #[] (by rw [hnil]; rfl)
-    rw [Array.append_empty] at this
+    have := hfin .empty (by rw [hnil]; rfl)
+    rw [ByteArray.append_empty] at this
     exact this
 
 /-- `<u64 as SszEncode>::ssz_append_fixed_slice`: chooses the path according to the length. -/
@@ -1354,10 +1354,10 @@ theorem U64.fixed_slice_to_vec.spec (items : Slice Std.U64)
   simp only [core.slice.Slice.iter, core.iter.traits.iterator.Iterator.map.default,
     StdModel.iter_map, bind_ok]
   step with collect_map_slice
-    encode.SszEncodeU64.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared0U64ArrayU88
+    encode.SszEncodeU64.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared1U64ArrayU88
     core.num.U64.to_le_bytes ()
     (fun _ => by
-      simp only [encode.SszEncodeU64.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared0U64ArrayU88.call_mut,
+      simp only [encode.SszEncodeU64.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared1U64ArrayU88.call_mut,
         lift, bind_ok])
     items as ⟨ v, hv ⟩
   have hvl : v.length = items.length := by simp [hv]
@@ -1419,10 +1419,10 @@ theorem U128.from_le_chunks.spec (chunks : Slice (Array Std.U8 16#usize)) :
   · simp only [h0, decide_false, Bool.false_eq_true, ↓reduceIte, core.slice.Slice.iter,
       core.iter.traits.iterator.Iterator.map.default, StdModel.iter_map, bind_ok]
     step with collect_map_slice
-      decode.u128s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared0ArrayU816U128
+      decode.u128s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared1ArrayU816U128
       core.num.U128.from_le_bytes ()
       (fun _ => by
-        simp only [decode.u128s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared0ArrayU816U128.call_mut,
+        simp only [decode.u128s_from_le_chunks.closure.Insts.CoreOpsFunctionFnMutTupleShared1ArrayU816U128.call_mut,
           lift, bind_ok])
       chunks as ⟨ items, hitems ⟩
     simp only [alloc.vec.Vec.into_boxed_slice, StdModel.into_boxed_slice, WP.spec_ok]
@@ -1637,7 +1637,7 @@ theorem U128.blocks_outer.spec (buf : alloc.vec.Vec Std.U8)
     simp only [WP.uncurry'_pair] at h ⊢
     obtain ⟨h, hl'⟩ := h
     constructor
-    · rw [h, hbuf1, bytes_append, hs1b, hi2, Array.append_assoc, ← concatParts_append,
+    · rw [h, hbuf1, bytes_append, hs1b, hi2, ByteArray.append_assoc, ← concatParts_append,
         ← List.map_append]
       congr 3
       rw [List.drop_eq_getElem_cons hlt, List.map_cons, List.flatten_cons, hblock]
@@ -1715,7 +1715,7 @@ theorem U128.append_le_blocks.spec (items : Slice Std.U128) (buf : alloc.vec.Vec
       bytes buf2.val ++ tail = bytes buf.val ++
         concatParts (items.val.map fun x => uintBytes 16 x.val) := by
     intro tail ht
-    rw [hbuf2, ht, Array.append_assoc, ← concatParts_append, ← List.map_append, ← hsplit]
+    rw [hbuf2, ht, ByteArray.append_assoc, ← concatParts_append, ← List.map_append, ← hsplit]
   have hrlt : rest.length < 512 := by rw [hrl]; exact Nat.mod_lt _ (by norm_num)
   spec_split
   · step as ⟨ out, back, hout, houtl, hback ⟩
@@ -1734,8 +1734,8 @@ theorem U128.append_le_blocks.spec (items : Slice Std.U128) (buf : alloc.vec.Vec
       clear hfin hsplit hbuf2 hbuf2l
       scalar_tac
     simp only [WP.spec_ok]
-    have := hfin #[] (by rw [hnil]; rfl)
-    rw [Array.append_empty] at this
+    have := hfin .empty (by rw [hnil]; rfl)
+    rw [ByteArray.append_empty] at this
     exact this
 
 /-- `<u128 as SszEncode>::ssz_append_fixed_slice`: chooses the path according to the length. -/
@@ -1794,10 +1794,10 @@ theorem U128.fixed_slice_to_vec.spec (items : Slice Std.U128)
   simp only [core.slice.Slice.iter, core.iter.traits.iterator.Iterator.map.default,
     StdModel.iter_map, bind_ok]
   step with collect_map_slice
-    encode.SszEncodeU128.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared0U128ArrayU816
+    encode.SszEncodeU128.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared1U128ArrayU816
     core.num.U128.to_le_bytes ()
     (fun _ => by
-      simp only [encode.SszEncodeU128.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared0U128ArrayU816.call_mut,
+      simp only [encode.SszEncodeU128.ssz_fixed_slice_to_vec.closure.Insts.CoreOpsFunctionFnMutTupleShared1U128ArrayU816.call_mut,
         lift, bind_ok])
     items as ⟨ v, hv ⟩
   have hvl : v.length = items.length := by simp [hv]
@@ -1911,7 +1911,7 @@ theorem U8.decode_list.spec (s : Slice Std.U8) (max : Std.Usize) (hs : s.length 
     exact this
 
 /-- An encoded `u8` is itself. -/
-theorem uintBytes_one (x : Std.U8) : uintBytes 1 x.val = #[byte x] := by
+theorem uintBytes_one (x : Std.U8) : uintBytes 1 x.val = ⟨#[byte x]⟩ := by
   have := bytes_toLEBytes 1 x.bv (by rfl)
   rw [← UScalar.bv_toNat] at *
   rw [← this]
@@ -2293,11 +2293,11 @@ theorem Bool.encode_loop.spec (items : Slice Bool) (buf : alloc.vec.Vec Std.U8) 
     step with Bool.ssz_append.bytes_spec x buf (by scalar_tac) as ⟨ buf1, hbuf1 ⟩
     step as ⟨ i2, hi2 ⟩
     have hl1 : buf1.length = buf.length + 1 := by
-      have := congrArg Array.size hbuf1
+      have := congrArg ByteArray.size hbuf1
       simp [boolByte] at this; simpa using this
     apply WP.spec_mono (Bool.encode_loop.spec items buf1 i2 (by scalar_tac) (by scalar_tac))
     intro buf' h
-    rw [h, hbuf1, hi2, Array.append_assoc]
+    rw [h, hbuf1, hi2, ByteArray.append_assoc]
     congr 1
     rw [List.drop_eq_getElem_cons hlt, List.map_cons, concatParts, ← hx]
   · simp only [WP.spec_ok]
@@ -2352,7 +2352,7 @@ theorem U64.decode_list_diverges (s : Slice Std.U8) (max : Std.Usize) (hs : 2 ^ 
       deserialize (.list Desc.uint64 max.val) (bytes s.val) = .error (.offsetOverflow s.length) ⦄ := by
   have hd : deserialize (.list Desc.uint64 max.val) (bytes s.val) = .error (.offsetOverflow s.length) := by
     rw [deserialize]
-    simp only [listSlices_eq, bytes_size]
+    simp only [listSlices, bytes_size]
     have : (↑s : List Std.U8).length ≥ 2 ^ (8 * bytesPerOffset) := by norm_num [bytesPerOffset]; exact hs
     simp only [this, ↓reduceIte]
     rfl

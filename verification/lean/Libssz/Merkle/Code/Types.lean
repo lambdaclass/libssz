@@ -29,7 +29,7 @@ namespace libssz_merkle
 /- Link: this is `_root_.libssz_codec.encode.SszEncode`, from the codec extraction; the code below names it that way. -/
 
 /-- Trait declaration: [libssz_merkle::Sha256Hasher]
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 41:0-72:1
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 98:0-129:1
     Visibility: public -/
 structure Sha256Hasher (Self : Type _) where
   hash : Self → Slice Std.U8 → Result (Array Std.U8 32#usize)
@@ -42,7 +42,7 @@ structure Sha256Hasher (Self : Type _) where
     32#usize → Result (Slice (Array Std.U8 32#usize))
 
 /-- Trait declaration: [libssz_merkle::HashTreeRoot]
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 444:0-481:1
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 501:0-538:1
     Visibility: public -/
 structure HashTreeRoot (Self : Type _) where
   hash_tree_root : forall {T1 : Type} (Sha256HasherInst : Sha256Hasher T1),
