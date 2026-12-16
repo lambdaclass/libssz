@@ -14,6 +14,13 @@ not `axiom`s: the type `__m128i`, eight intrinsics from `core::arch::x86_64` (th
 `Libssz/Merkle/Intrinsics.lean`) and `black_box` (the identity). They are also part of the
 trusted base: one has to trust that each model says what the processor instruction does.
 
+The tree (`mix_in_active_fields`) adds three more models of `core`, also not `axiom`s:
+`<[T]>::first` and `<[T]>::last` (the first and the last item, if any) and `Option<&T>::copied`
+(the identity). Aeneas translates that function from an LLBC that
+`scripts/patch_active_fields.py` rewrote: its check `active_fields.last() == Some(&true)`
+becomes the match that the comparison computes. One has to trust that rewrite too; the script
+explains why it keeps the meaning.
+
 The AArch64 core (`Libssz/MerkleNeon/`) adds nine more, also not `axiom`s: the type
 `uint32x4_t` and eight intrinsics from `core::arch::aarch64` (the models in
 `Libssz/MerkleNeon/Intrinsics.lean`). `black_box` is the same as in the x86 extraction.
@@ -373,6 +380,12 @@ open Libssz.Merkle in
 #print axioms mix_in_length.spec
 open Libssz.Merkle in
 #print axioms mix_in_selector.spec
+open Libssz.Merkle in
+#print axioms mix_in_active_fields.spec
+open Libssz.Merkle in
+#print axioms mix_in_active_fields.panics_of_long
+open Libssz.Merkle in
+#print axioms mix_in_active_fields.fails_of_last
 open Libssz.Merkle in
 #print axioms pack.spec
 open Libssz.Merkle in

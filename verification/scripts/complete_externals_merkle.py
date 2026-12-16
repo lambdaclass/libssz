@@ -7,8 +7,9 @@ Usage: python3 complete_externals_merkle.py DIR
      shape of the `ZERO_HASHES` table in Funs.lean: see below)
 
 `crates/ssz-merkle/src/shani.rs` uses eight intrinsics from `core::arch::x86_64`, the type
-`__m128i` and `core::hint::black_box`. None of them has a Rust body Aeneas can translate, so it
-leaves them as `axiom`. Here each one is replaced by a hand-written definition:
+`__m128i` and `core::hint::black_box`, and `src/lib.rs` uses three slice and `Option` functions.
+None of them has a Rust body Aeneas can translate, so it leaves them as `axiom`. Here each one
+is replaced by a hand-written definition:
 
 * `__m128i`: four 32-bit lanes (`Libssz.Merkle.M128`);
 * the eight intrinsics: the models in `Libssz/Merkle/Intrinsics.lean`. None of them fails.
@@ -16,6 +17,10 @@ leaves them as `axiom`. Here each one is replaced by a hand-written definition:
   passed to the model as a natural number;
 * `black_box`: the identity. Rust documents it that way: it only hides the value from the
   optimizer;
+* `<[T]>::first`, `<[T]>::last` and `Option<&T>::copied`, which `mix_in_active_fields` uses:
+  the first item of the slice, its last item (`none` when it is empty), and the `Option`
+  unchanged. Aeneas represents a shared reference by the value it points to, so `copied` has
+  nothing to copy;
 * **What the codec already defines.** `as_chunks`, `Iterator::map`, the `next` of `Map` and
   `Vec::reserve` are the same standard-library functions the codec uses, and
   `Libssz/Code/FunsExternal.lean` already defines them with their models. Defining them twice
@@ -124,7 +129,32 @@ axiom core.core_arch.x86.ssse3._mm_alignr_epi8
 axiom core.hint.black_box {T : Type _} : T → Result T
 """,
      "fun x => ok x"),
+    ("first",
+     """@[rust_fun "core::slice::{[@T]}::first"]
+axiom core.slice.Slice.first {T : Type _} : Slice T → Result (Option T)
+""",
+     "fun s => ok s.val.head?"),
+    ("last",
+     """@[rust_fun "core::slice::{[@T]}::last"]
+axiom core.slice.Slice.last {T : Type _} : Slice T → Result (Option T)
+""",
+     "fun s => ok s.val.getLast?"),
+    ("copied",
+     """@[rust_fun "core::option::{core::option::Option<&'0 @T>}::copied"]
+axiom core.option.OptionShared0T.copied
+  {T : Type _} (markerCopyInst : core.marker.Copy T) :
+  Option T → Result (Option T)
+""",
+     "fun o => ok o"),
 ]
+
+# What each hand-written definition says, in a comment above it.
+COMMENTS = {
+    "black_box": "the identity (`black_box` only hides the value from the\noptimizer)",
+    "first": "the first item, if the slice has one",
+    "last": "the last item, if the slice has one",
+    "copied": "the identity (a shared reference is the value it points to)",
+}
 
 CODEC = None  # (origin, index) of the codec extraction: set by main()
 AT_ROOT = None  # the names that Libssz/Code/FunsExternal.lean defines
@@ -150,10 +180,8 @@ def complete_functions(src):
     for name, signature, body in FUNCTIONS:
         assert src.count(signature) == 1, f"the signature of {name} changed in the template"
         definition = signature.replace("\naxiom ", "\ndef ", 1).rstrip("\n")
-        comment = (
-            "/- Hand-written model: the identity (`black_box` only hides the value from the\n"
-            "optimizer). -/\n" if name == "black_box" else
-            "/- Hand-written model: see `Libssz/Merkle/Intrinsics.lean`. -/\n")
+        comment = (f"/- Hand-written model: {COMMENTS[name]}. -/\n" if name in COMMENTS else
+                   "/- Hand-written model: see `Libssz/Merkle/Intrinsics.lean`. -/\n")
         src = src.replace(signature, comment + definition + " :=\n  " + body + "\n")
     assert "axiom" not in src, "an axiom was left without a model in FunsExternal"
     return src
