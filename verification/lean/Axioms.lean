@@ -16,7 +16,13 @@ trusted base: one has to trust that each model says what the processor instructi
 
 The AArch64 core (`Libssz/MerkleNeon/`) adds nine more, also not `axiom`s: the type
 `uint32x4_t` and eight intrinsics from `core::arch::aarch64` (the models in
-`Libssz/MerkleNeon/Intrinsics.lean`). `black_box` is the same as in the x86 extraction. -/
+`Libssz/MerkleNeon/Intrinsics.lean`). `black_box` is the same as in the x86 extraction.
+
+The types (`Libssz/SszTypes/`) add six more, also not `axiom`s: the type `SmallVec` of the
+`smallvec` crate, its `from_slice`, `deref`, `truncate` and `index_mut`, and the `size` of
+`[T; 64]` as a `smallvec::Array` (64). `index_mut` is that of `Vec`; the others are the models in
+`Libssz/SszTypes/SmallVecModel.lean`. They are part of the trusted base too: one has to trust
+that a `SmallVec` holds and changes its items as a `Vec` does. -/
 
 open Libssz.Proofs
 
