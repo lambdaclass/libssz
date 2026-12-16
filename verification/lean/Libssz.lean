@@ -37,5 +37,6 @@ public import Libssz.SszTypes.Proofs.Progressive
 public import Libssz.SszTypes.Proofs.ProgressiveBits
 public import Libssz.SszTypes.Proofs.ProgressiveContainers
 public import Libssz.SszTypes.Proofs.PayloadCodec
+public import Libssz.SszTypes.Proofs.BidCodec
 public import Libssz.SszTypes.Proofs.Blocks
 public import Libssz.MerkleNeon.Proofs.Hasher
