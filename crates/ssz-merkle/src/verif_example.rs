@@ -12,16 +12,17 @@
 //!
 //! The five consensus-layer containers also derive `SszEncode`, so they can be items of an
 //! `SszList` (see `ssz-types`' `verif_example`): in Rust, the `hash_tree_root` of a list
-//! requires the item to implement `SszEncode`.
+//! requires the item to implement `SszEncode`. `Checkpoint` and `AttestationData` also derive
+//! `SszDecode`, so the containers of `ssz-types` that hold them can be decoded.
 //!
 //! Only compiled with the `verif-example` feature. Not part of the API.
 
 use alloc::vec::Vec;
 
 use libssz::SszEncode;
-use libssz_derive::{HashTreeRoot, SszEncode};
+use libssz_derive::{HashTreeRoot, SszDecode, SszEncode};
 
-#[derive(HashTreeRoot, SszEncode)]
+#[derive(HashTreeRoot, SszEncode, SszDecode)]
 pub struct Checkpoint {
     pub epoch: u64,
     pub root: [u8; 32],
@@ -55,7 +56,7 @@ pub struct Validator {
     pub withdrawable_epoch: u64,
 }
 
-#[derive(HashTreeRoot, SszEncode)]
+#[derive(HashTreeRoot, SszEncode, SszDecode)]
 pub struct AttestationData {
     pub slot: u64,
     pub index: u64,

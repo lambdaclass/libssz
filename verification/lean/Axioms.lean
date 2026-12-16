@@ -152,6 +152,7 @@ open Libssz.Proofs
 #print axioms read_first_offset.spec
 #print axioms read_next_offset.spec
 #print axioms decode_variable.spec
+#print axioms decode_variable.spec_le
 #print axioms eth_decode
 #print axioms eth_encode
 #print axioms Example.ssz_append.bytes_spec
@@ -168,6 +169,7 @@ open Libssz.Proofs
 #print axioms decode_fixed_part.next_spec
 #print axioms decode_variable_part.fixed_spec
 #print axioms decode_variable_part.var_spec
+#print axioms decode_variable_part.var_spec_le
 
 /-! Fixed-size consensus-layer containers (phase0). -/
 
@@ -718,6 +720,66 @@ open Libssz.SszTypes in
 #print axioms BeaconBlock.hash_tree_root.spec
 open Libssz.SszTypes in
 #print axioms BeaconState.hash_tree_root.spec
+open Libssz.SszTypes in
+#print axioms DepositData.dec_is_fixed_size
+open Libssz.SszTypes in
+#print axioms DepositData.dec_fixed_size
+open Libssz.SszTypes in
+#print axioms DepositData.from_ssz_bytes.spec
+open Libssz.SszTypes in
+#print axioms Deposit.dec_is_fixed_size
+open Libssz.SszTypes in
+#print axioms SszVectorRoot.dec_fixed_size
+open Libssz.SszTypes in
+#print axioms Deposit.dec_fixed_size
+open Libssz.SszTypes in
+#print axioms Deposit.from_ssz_bytes.spec
+open Libssz.SszTypes in
+#print axioms mCheckpoint.dec_is_fixed_size
+open Libssz.SszTypes in
+#print axioms mCheckpoint.dec_fixed_size
+open Libssz.SszTypes in
+#print axioms mCheckpoint.from_ssz_bytes.spec
+open Libssz.SszTypes in
+#print axioms mAD.dec_is_fixed_size
+open Libssz.SszTypes in
+#print axioms mAD.dec_fixed_size
+open Libssz.SszTypes in
+#print axioms mAD.from_ssz_bytes.spec
+open Libssz.SszTypes in
+#print axioms cp_deser_ok
+open Libssz.SszTypes in
+#print axioms ad_deser_ok
+open Libssz.SszTypes in
+#print axioms eth_decode_var_ad_sig
+open Libssz.SszTypes in
+#print axioms mAD.dec_ok
+open Libssz.SszTypes in
+#print axioms IA.dec_is_fixed_size
+open Libssz.SszTypes in
+#print axioms SszListU64_2048.dec
+open Libssz.SszTypes in
+#print axioms IndexedAttestation.from_ssz_bytes.spec
+open Libssz.SszTypes in
+#print axioms Bitlist2048.dec
+open Libssz.SszTypes in
+#print axioms Att.dec_is_fixed_size
+open Libssz.SszTypes in
+#print axioms Attestation.from_ssz_bytes.spec
+open Libssz.SszTypes in
+#print axioms eth_decode_pa
+open Libssz.SszTypes in
+#print axioms PA.dec_is_fixed_size
+open Libssz.SszTypes in
+#print axioms PendingAttestation.from_ssz_bytes.spec
+open Libssz.SszTypes in
+#print axioms eth_decode_two_var
+open Libssz.SszTypes in
+#print axioms AS.dec_is_fixed_size
+open Libssz.SszTypes in
+#print axioms IA.dec
+open Libssz.SszTypes in
+#print axioms AttesterSlashing.from_ssz_bytes.spec
 
 /-! The AArch64 core (`ssz-merkle/src/neon.rs`): the Arm instructions are EthLib's rounds and
 schedule (`MerkleNeon/Proofs/Rounds.lean`); one pair, two, four and a whole layer give the same
