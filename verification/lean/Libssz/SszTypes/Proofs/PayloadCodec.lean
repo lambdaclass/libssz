@@ -1211,16 +1211,17 @@ theorem _root_.Libssz.Proofs.add_eq_ok (x y z : Std.Usize) (h : x.val + y.val = 
 
 /-! ### `ContainerDecoder` on fields that cannot fail -/
 
-/-- `decode_fixed` on a field whose decode of `w` bytes always succeeds. -/
+/-- `decode_fixed` on a field whose decode of `w` bytes always succeeds, with a value that
+satisfies `P`. -/
 private theorem decode_fixed_ok {T : Type} (inst : libssz_codec.decode.SszDecode T) (dsc : Desc)
-    (toV : T → Value) (w : Std.Usize) (hw : inst.fixed_size = ok w)
+    (toV : T → Value) (P : T → Prop) (w : Std.Usize) (hw : inst.fixed_size = ok w)
     (hdec : ∀ s' : Slice Std.U8, s'.length = w.val → inst.from_ssz_bytes s' ⦃ r =>
-      ∃ v, r = .Ok v ∧ deserialize dsc (bytes s'.val) = .ok (toV v) ⦄)
+      ∃ v, r = .Ok v ∧ deserialize dsc (bytes s'.val) = .ok (toV v) ∧ P v ⦄)
     (dc : libssz_codec.decode.ContainerDecoder) (s : Slice Std.U8) (F cur : Nat)
     (offs : List Nat) (vi : Nat) (hinv : DecInv dc s F cur offs vi)
     (hfit : cur + w.val ≤ s.length) :
     libssz_codec.decode.ContainerDecoder.decode_fixed inst dc ⦃ r dc' => ∃ v, r = .Ok v ∧
-      deserialize dsc ((bytes s.val).extract cur (cur + w.val)) = .ok (toV v) ∧
+      deserialize dsc ((bytes s.val).extract cur (cur + w.val)) = .ok (toV v) ∧ P v ∧
       DecInv dc' s F (cur + w.val) offs vi ⦄ := by
   obtain ⟨hb, hF, hc, ho, hn, hv⟩ := hinv
   subst hb
@@ -1234,12 +1235,33 @@ private theorem decode_fixed_ok {T : Type} (inst : libssz_codec.decode.SszDecode
     simp only [Slice.length, hs1, List.slice, List.length_take, List.length_drop]
     simp only [Slice.length] at hfit
     omega
-  step with hdec s1 hs1l as ⟨ r, v, hr, hv' ⟩
+  step with hdec s1 hs1l as ⟨ r, v, hr, hv', hp ⟩
   have hext : bytes s1.val = (bytes dc.bytes.val).extract cur (cur + w.val) := by
     rw [hs1, bytes_slice, he, hc]
   rw [hext] at hv'
   simp only [hr, core.result.Result.Insts.CoreOpsTry.branch, bind_ok, WP.spec_ok]
-  exact ⟨v, rfl, hv', rfl, hF, by rw [he, hc], ho, hn, hv⟩
+  exact ⟨v, rfl, hv', hp, rfl, hF, by rw [he, hc], ho, hn, hv⟩
+
+/-- `decode_fixed_part` on a fixed-size field whose decode of `w` bytes always succeeds, with a
+value that satisfies `P`: the decoded field satisfies `P` too. -/
+theorem fixed_part_ok_with {T : Type} (inst : libssz_codec.decode.SszDecode T) (dsc : Desc)
+    (toV : T → Value) (P : T → Prop) (w : Std.Usize) (hfix : inst.is_fixed_size = ok true)
+    (hw : inst.fixed_size = ok w)
+    (hdec : ∀ s' : Slice Std.U8, s'.length = w.val → inst.from_ssz_bytes s' ⦃ r =>
+      ∃ v, r = .Ok v ∧ deserialize dsc (bytes s'.val) = .ok (toV v) ∧ P v ⦄)
+    (dc : libssz_codec.decode.ContainerDecoder) (s : Slice Std.U8) (F cur : Nat)
+    (offs : List Nat) (vi : Nat) (hinv : DecInv dc s F cur offs vi)
+    (hfit : cur + w.val ≤ s.length) :
+    libssz_codec.decode.ContainerDecoder.decode_fixed_part inst dc ⦃ r dc' => ∃ v,
+      r = .Ok (some v) ∧
+      deserialize dsc ((bytes s.val).extract cur (cur + w.val)) = .ok (toV v) ∧ P v ∧
+      DecInv dc' s F (cur + w.val) offs vi ⦄ := by
+  unfold libssz_codec.decode.ContainerDecoder.decode_fixed_part
+  simp only [hfix, bind_ok, ↓reduceIte]
+  step with decode_fixed_ok inst dsc toV P w hw hdec dc s F cur offs vi hinv hfit
+    as ⟨ r, dc1, v, hr, hv, hp, hinv1 ⟩
+  simp only [hr, core.result.Result.Insts.CoreOpsTry.branch, bind_ok, WP.spec_ok]
+  exact ⟨v, rfl, hv, hp, hinv1⟩
 
 /-- `decode_fixed_part` on a fixed-size field whose decode of `w` bytes always succeeds. -/
 theorem fixed_part_ok {T : Type} (inst : libssz_codec.decode.SszDecode T) (dsc : Desc)
@@ -1254,12 +1276,11 @@ theorem fixed_part_ok {T : Type} (inst : libssz_codec.decode.SszDecode T) (dsc :
       r = .Ok (some v) ∧
       deserialize dsc ((bytes s.val).extract cur (cur + w.val)) = .ok (toV v) ∧
       DecInv dc' s F (cur + w.val) offs vi ⦄ := by
-  unfold libssz_codec.decode.ContainerDecoder.decode_fixed_part
-  simp only [hfix, bind_ok, ↓reduceIte]
-  step with decode_fixed_ok inst dsc toV w hw hdec dc s F cur offs vi hinv hfit
-    as ⟨ r, dc1, v, hr, hv, hinv1 ⟩
-  simp only [hr, core.result.Result.Insts.CoreOpsTry.branch, bind_ok, WP.spec_ok]
-  exact ⟨v, rfl, hv, hinv1⟩
+  apply WP.spec_mono (fixed_part_ok_with inst dsc toV (fun _ => True) w hfix hw
+    (fun s' h => WP.spec_mono (hdec s' h) fun _ ⟨v, hr, hv⟩ => ⟨v, hr, hv, trivial⟩)
+    dc s F cur offs vi hinv hfit)
+  rintro ⟨r, dc'⟩ ⟨v, hr, hv, -, hinv'⟩
+  exact ⟨v, hr, hv, hinv'⟩
 
 /-! ### EthLib on `ExecutionPayload` -/
 

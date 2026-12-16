@@ -13,7 +13,8 @@ read the same bytes as for a container: the 226-byte fixed part, with the offset
 `blob_kzg_commitments`, then the commitments.
 
 The encode needs a 2-byte bitvector and a total under 2³² bytes.
-`from_ssz_bytes` agrees with EthLib on every input under 4 GiB (`ErrMatch`).
+`from_ssz_bytes` agrees with EthLib on every input under 4 GiB (`ErrMatch`), and what it accepts
+has canonical bitvector bytes, so it can be encoded back.
 -/
 
 open Aeneas Aeneas.Std Result
@@ -240,14 +241,17 @@ private theorem ExecutionPayloadBid.dec_is_fixed_size :
     libssz_codec.U64.Insts.LibsszDecodeSszDecode.is_fixed_size,
     libssz_types.progressive_list.ProgressiveList.Insts.LibsszDecodeSszDecode.is_fixed_size]
 
-/-- `SszBitvector<16>` on 2 bytes: it succeeds, with EthLib's value. -/
+/-- `SszBitvector<16>` on 2 bytes: it succeeds, with EthLib's value and canonical bytes. -/
 private theorem SszBitvector16.dec_ok (s : Slice Std.U8) (h : s.length = 2) :
     libssz_types.bitvector.SszBitvector.Insts.LibsszDecodeSszDecode.from_ssz_bytes 16#usize s
       ⦃ r => ∃ v, r = .Ok v ∧
-        deserialize (.bitVector 16) (bytes s.val) = .ok (bvV v) ⦄ := by
+        deserialize (.bitVector 16) (bytes s.val) = .ok (bvV v) ∧
+        Canon (bytes v.bytes.val) 16 ⦄ := by
   apply WP.spec_mono (SszBitvector.from_ssz_bytes.spec (N := 16#usize) s)
-  rintro r ⟨hr, -⟩
-  exact Agrees.ok_of hr ⟨_, deserialize_bitVector16_ok _ (by rw [bytes_size]; exact h)⟩
+  rintro r ⟨hr, hc⟩
+  obtain ⟨v, rfl, hv⟩ :=
+    Agrees.ok_of hr ⟨_, deserialize_bitVector16_ok _ (by rw [bytes_size]; exact h)⟩
+  exact ⟨v, rfl, hv, hc v rfl⟩
 
 /-- What libssz writes for a bid: the 226-byte fixed part (when the bitvector has 2 bytes), with
 the offset of `blob_kzg_commitments`, then the 48-byte commitments. -/
@@ -417,11 +421,14 @@ theorem ExecutionPayloadBid.encode.agrees (x : libssz_types.verif_example.Execut
 /-- **`ExecutionPayloadBid` decode ≡ EthLib.** For every input shorter than 2³² bytes,
 `ExecutionPayloadBid::from_ssz_bytes` and EthLib accept the same inputs, with the same value,
 and reject the same ones, with corresponding errors (`ErrMatch`; offset errors correspond only
-in kind). -/
+in kind). What it accepts has canonical `inclusion_list_bits` bytes, as
+`ExecutionPayloadBid.encode.agrees` requires: `epbV` reads only the 16 bits, so `Agrees` alone
+does not fix the bytes. -/
 theorem ExecutionPayloadBid.from_ssz_bytes.spec (s : Slice Std.U8) (hs : s.length < 2 ^ 32) :
     libssz_types.verif_example.ExecutionPayloadBid.Insts.LibsszDecodeSszDecode.from_ssz_bytes s
       ⦃ r => Agrees epbV r
-        (deserialize (.progressiveContainer epbActive epbNames epbFields) (bytes s.val)) ⦄ := by
+        (deserialize (.progressiveContainer epbActive epbNames epbFields) (bytes s.val)) ∧
+        ∀ x, r = .Ok x → Canon (bytes x.inclusion_list_bits.bytes.val) 16 ⦄ := by
   rw [deserialize_progressiveContainer, eth_decode_epb (bytes s.val) (by rw [bytes_size]; exact hs)]
   simp only [bytes_size]
   unfold
@@ -515,7 +522,9 @@ theorem ExecutionPayloadBid.from_ssz_bytes.spec (s : Slice Std.U8) (hs : s.lengt
     obtain ⟨hlt, rfl⟩ := hr0
     simp only [core.result.Result.Insts.CoreOpsTry.branch, bind_ok,
       core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
-      core.convert.FromSame.from, bind_tc_ok, WP.spec_ok, hlt, ↓reduceIte, Agrees]
+      core.convert.FromSame.from, bind_tc_ok, WP.spec_ok, hlt, ↓reduceIte]
+    refine ⟨?_, fun _ h => by cases h⟩
+    simp only [Agrees]
     have := ErrMatch.fixedPart 226#usize s.len
     rw [hl] at this
     exact this
@@ -584,6 +593,7 @@ theorem ExecutionPayloadBid.from_ssz_bytes.spec (s : Slice Std.U8) (hs : s.lengt
   · obtain ⟨hne, g, hg, rfl⟩ := hr11
     simp only [core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
       core.convert.FromSame.from, bind_tc_ok, bind_ok, WP.spec_ok]
+    refine ⟨?_, fun _ h => by cases h⟩
     simp only [hne, ne_eq, not_false_eq_true, ↓reduceIte, Agrees]
     have := ErrMatch.firstOffsetAt d10.fixed_part_len g
     rw [hfp10, hg] at this
@@ -596,11 +606,14 @@ theorem ExecutionPayloadBid.from_ssz_bytes.spec (s : Slice Std.U8) (hs : s.lengt
     32#usize rfl rfl (fun s' h => ArrayU8N.dec_ok 32#usize (by decide) s' h)
     d11 s 226 192 [226] 0 hinv11 (by scalar_tac) as ⟨ r12, d12, v11, hr12, hv11, hinv12 ⟩
   simp only [hr12, bind_ok]
-  -- field 12, `inclusion_list_bits`: 2 bytes with no padding bits, which always decode
-  step with fixed_part_ok (libssz_types.bitvector.SszBitvector.Insts.LibsszDecodeSszDecode 16#usize)
+  -- field 12, `inclusion_list_bits`: 2 bytes with no padding bits, which always decode, to
+  -- canonical bytes
+  step with fixed_part_ok_with
+    (libssz_types.bitvector.SszBitvector.Insts.LibsszDecodeSszDecode 16#usize)
     (.bitVector 16) (fun v : libssz_types.bitvector.SszBitvector 16#usize => bvV v)
+    (fun v => Canon (bytes v.bytes.val) 16)
     2#usize rfl SszBitvector16.byte_len (fun s' h => SszBitvector16.dec_ok s' h)
-    d12 s 226 224 [226] 0 hinv12 (by scalar_tac) as ⟨ r13, d13, v12, hr13, hv12, hinv13 ⟩
+    d12 s 226 224 [226] 0 hinv12 (by scalar_tac) as ⟨ r13, d13, v12, hr13, hv12, hc12, hinv13 ⟩
   simp only [hr13, bind_ok]
   -- the fixed fields on EthLib's side, and the offset
   simp only [ho1, ne_eq, not_true_eq_false, ↓reduceIte, hv0, hv1, hv2, hv3, hv4, hv5, hv6, hv7,
@@ -662,6 +675,7 @@ theorem ExecutionPayloadBid.from_ssz_bytes.spec (s : Slice Std.U8) (hs : s.lengt
   · obtain ⟨e', he', hm⟩ := Agrees.err_eq hq
     simp only [core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
       core.convert.FromSame.from, bind_tc_ok, bind_ok, WP.spec_ok]
+    refine ⟨?_, fun _ h => by cases h⟩
     simp only [he', ex_error_bind, Agrees]
     exact hm
   simp only [Agrees.ok_eq hq, ex_ok_bind, bind_ok]
@@ -675,6 +689,9 @@ theorem ExecutionPayloadBid.from_ssz_bytes.spec (s : Slice Std.U8) (hs : s.lengt
     (libssz_types.bitvector.SszBitvector.Insts.LibsszDecodeSszDecode 16#usize) rfl _ v12
     as ⟨ q, dq, hq, hdq ⟩
   subst hq hdq
-  simp only [bind_ok, WP.spec_ok, Agrees, Except.pure, epbV]
+  simp only [bind_ok, WP.spec_ok]
+  refine ⟨by simp only [Agrees, Except.pure, epbV], ?_⟩
+  rintro x ⟨⟩
+  exact hc12
 
 end Libssz.SszTypes
