@@ -32,7 +32,7 @@ terminates without panicking and its result `r` satisfies `P`. `P` compares `r` 
 | `ExecutionPayload` (capella) encode and decode, with lists of byte lists and of `Withdrawal`; encode of a `Vec` of any fixed-size item, given the encode of a slice of items | `ExecutionPayload.encode.agrees`, `ExecutionPayload.from_ssz_bytes.spec`, `encode_fixed_list.spec`, … | `Libssz/SszTypes/Proofs/PayloadCodec.lean` |
 | decode of the attestation and deposit containers (phase0): `DepositData`, `Deposit`, `IndexedAttestation`, `Attestation`, `PendingAttestation`, `AttesterSlashing` | `IndexedAttestation.from_ssz_bytes.spec`, `AttesterSlashing.from_ssz_bytes.spec`, … | `Libssz/SszTypes/Proofs/AttDecode.lean` |
 
-`Axioms.lean` lists the main theorems (439) and prints their axioms: only Lean's standard ones
+`Axioms.lean` lists the main theorems (441) and prints their axioms: only Lean's standard ones
 (`propext`, `Classical.choice`, `Quot.sound`), no `sorry`. `make proofs` runs it and fails if
 any theorem is missing or uses another axiom (`scripts/check_axioms.py`).
 

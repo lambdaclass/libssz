@@ -767,11 +767,15 @@ open Libssz.SszTypes in
 open Libssz.SszTypes in
 #print axioms Attestation.from_ssz_bytes.spec
 open Libssz.SszTypes in
+#print axioms Attestation.from_ssz_bytes.spec64
+open Libssz.SszTypes in
 #print axioms eth_decode_pa
 open Libssz.SszTypes in
 #print axioms PA.dec_is_fixed_size
 open Libssz.SszTypes in
 #print axioms PendingAttestation.from_ssz_bytes.spec
+open Libssz.SszTypes in
+#print axioms PendingAttestation.from_ssz_bytes.spec64
 open Libssz.SszTypes in
 #print axioms eth_decode_two_var
 open Libssz.SszTypes in

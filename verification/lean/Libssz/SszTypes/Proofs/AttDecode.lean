@@ -15,6 +15,8 @@ and rejects the rest with a matching error (`ErrMatch`).
 
 `Attestation` and `PendingAttestation` also need `8 · len` within `usize`, where `len` is the
 input length: past that the bitlist decode reports `usize::MAX` in place of its bit count.
+On 64-bit platforms the bound under 4 GiB implies it (`spec64`); on 32-bit it only excludes
+inputs of 512 MiB and more, far above the 257 bytes of a full bitlist.
 
 libssz reads the first offset before the fixed fields that follow it, while EthLib reads every
 fixed field first.
@@ -265,8 +267,8 @@ theorem ad_deser_ok (c : Bytes) (hc : c.size = 128) :
   exact ⟨_, rfl⟩
 
 /-- `deserialize` in EthLib of a container of a variable-size field, an `AttestationData` and
-96 bytes: the fixed part, the one offset, then the fields in order. Its fixed fields cannot
-fail. -/
+96 bytes: the fixed part, the one offset, then the fields in order. Its fixed fields always
+decode (`ad_deser_ok`). -/
 theorem eth_decode_var_ad_sig (names : List String) (d0 : Desc) (hd0 : d0.fixedSize = none)
     (data : Bytes) (hsz : data.size < 2 ^ 32) :
     deserialize (.container names [d0, .container adNames adFields, .byteVector 96]) data =
@@ -458,7 +460,8 @@ theorem Att.dec_is_fixed_size :
   simp [libssz_types.verif_example.Attestation.Insts.LibsszDecodeSszDecode.is_fixed_size,
     libssz_types.bitlist.SszBitlist.Insts.LibsszDecodeSszDecode.is_fixed_size]
 
-/-- **`Attestation` decode ≡ EthLib**, for every input shorter than 2³² bytes. -/
+/-- **`Attestation` decode ≡ EthLib**, for every input shorter than 2³² bytes whose bit count
+`8 · len` fits in `usize`. -/
 theorem Attestation.from_ssz_bytes.spec (s : Slice Std.U8) (hs : s.length < 2 ^ 32)
     (hs8 : 8 * s.length ≤ Usize.max) :
     libssz_types.verif_example.Attestation.Insts.LibsszDecodeSszDecode.from_ssz_bytes s
@@ -553,10 +556,19 @@ theorem Attestation.from_ssz_bytes.spec (s : Slice Std.U8) (hs : s.length < 2 ^ 
   subst hq hdq
   simp only [bind_ok, WP.spec_ok, Agrees, Except.pure, attV, blV]
 
+/-- **`Attestation` decode ≡ EthLib** on a 64-bit platform, for every input shorter than 2³²
+bytes. -/
+theorem Attestation.from_ssz_bytes.spec64 (s : Slice Std.U8) (hs : s.length < 2 ^ 32)
+    (h64 : System.Platform.numBits = 64) :
+    libssz_types.verif_example.Attestation.Insts.LibsszDecodeSszDecode.from_ssz_bytes s
+      ⦃ r => Agrees attV r (deserialize (.container attNames attFields) (bytes s.val)) ⦄ :=
+  Attestation.from_ssz_bytes.spec s hs
+    (by rw [Usize.max_def, Usize.numBits_def, UScalarTy.Usize_numBits_eq, h64]; omega)
+
 /-! ## `PendingAttestation` -/
 
 /-- `deserialize` of a `PendingAttestation` in EthLib: the fixed part, the one offset, then
-the fields in order. Its fixed fields cannot fail. -/
+the fields in order. Its fixed fields always decode (`ad_deser_ok`). -/
 theorem eth_decode_pa (data : Bytes) (hsz : data.size < 2 ^ 32) :
     deserialize (.container paNames paFields) data =
       if data.size < 148 then .error (.scopeTooSmall 148 data.size) else
@@ -616,7 +628,8 @@ theorem PA.dec_is_fixed_size :
   simp [libssz_types.verif_example.PendingAttestation.Insts.LibsszDecodeSszDecode.is_fixed_size,
     libssz_types.bitlist.SszBitlist.Insts.LibsszDecodeSszDecode.is_fixed_size]
 
-/-- **`PendingAttestation` decode ≡ EthLib**, for every input shorter than 2³² bytes. -/
+/-- **`PendingAttestation` decode ≡ EthLib**, for every input shorter than 2³² bytes whose bit
+count `8 · len` fits in `usize`. -/
 theorem PendingAttestation.from_ssz_bytes.spec (s : Slice Std.U8) (hs : s.length < 2 ^ 32)
     (hs8 : 8 * s.length ≤ Usize.max) :
     libssz_types.verif_example.PendingAttestation.Insts.LibsszDecodeSszDecode.from_ssz_bytes s
@@ -719,6 +732,15 @@ theorem PendingAttestation.from_ssz_bytes.spec (s : Slice Std.U8) (hs : s.length
     libssz_codec.U64.Insts.LibsszDecodeSszDecode rfl _ v3 as ⟨ q, dq''', hq, hdq ⟩
   subst hq hdq
   simp only [bind_ok, WP.spec_ok, Agrees, Except.pure, paV, blV]
+
+/-- **`PendingAttestation` decode ≡ EthLib** on a 64-bit platform, for every input shorter
+than 2³² bytes. -/
+theorem PendingAttestation.from_ssz_bytes.spec64 (s : Slice Std.U8) (hs : s.length < 2 ^ 32)
+    (h64 : System.Platform.numBits = 64) :
+    libssz_types.verif_example.PendingAttestation.Insts.LibsszDecodeSszDecode.from_ssz_bytes s
+      ⦃ r => Agrees paV r (deserialize (.container paNames paFields) (bytes s.val)) ⦄ :=
+  PendingAttestation.from_ssz_bytes.spec s hs
+    (by rw [Usize.max_def, Usize.numBits_def, UScalarTy.Usize_numBits_eq, h64]; omega)
 
 /-! ## `AttesterSlashing` -/
 
