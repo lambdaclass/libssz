@@ -110,7 +110,9 @@ theorem SszListWithdrawal.ssz_append.spec {N : Std.Usize}
 /-! ## Encode of `SszVector` -/
 
 /-- `SszVector<bool, N>::ssz_append` appends the EthLib encoding of a vector that holds its
-`N` items. -/
+`N` items.
+SSZ requires `N > 0`; at `N = 0` the type is illegal, and the result is EthLib's value for
+its `Desc`. -/
 theorem SszVectorBool.ssz_append.spec {N : Std.Usize} (v : libssz_types.vector.SszVector Bool N)
     (buf : alloc.vec.Vec Std.U8) (hl : v.length = N.val) (hsz : v.length < 2 ^ 32)
     (hb : buf.length + v.length ≤ Usize.max) :
@@ -124,7 +126,9 @@ theorem SszVectorBool.ssz_append.spec {N : Std.Usize} (v : libssz_types.vector.S
   exact ⟨enc, by rw [serialize_vector_eq_list _ _ _ (by simpa using hl)]; exact he, hb'⟩
 
 /-- `SszVector<u16, N>::ssz_append` appends the EthLib encoding of a vector that holds its
-`N` items. -/
+`N` items.
+SSZ requires `N > 0`; at `N = 0` the type is illegal, and the result is EthLib's value for
+its `Desc`. -/
 theorem SszVectorU16.ssz_append.spec {N : Std.Usize} (v : libssz_types.vector.SszVector Std.U16 N)
     (buf : alloc.vec.Vec Std.U8) (hl : v.length = N.val) (hsz : 2 * v.length < 2 ^ 32)
     (hb : buf.length + 2 * v.length ≤ Usize.max) :
@@ -139,7 +143,9 @@ theorem SszVectorU16.ssz_append.spec {N : Std.Usize} (v : libssz_types.vector.Ss
   exact ⟨enc, by rw [serialize_vector_eq_list _ _ _ (by simpa using hl)]; exact he, hb'⟩
 
 /-- `SszVector<u32, N>::ssz_append` appends the EthLib encoding of a vector that holds its
-`N` items. -/
+`N` items.
+SSZ requires `N > 0`; at `N = 0` the type is illegal, and the result is EthLib's value for
+its `Desc`. -/
 theorem SszVectorU32.ssz_append.spec {N : Std.Usize} (v : libssz_types.vector.SszVector Std.U32 N)
     (buf : alloc.vec.Vec Std.U8) (hl : v.length = N.val) (hsz : 4 * v.length < 2 ^ 32)
     (hb : buf.length + 4 * v.length ≤ Usize.max) :
@@ -154,7 +160,9 @@ theorem SszVectorU32.ssz_append.spec {N : Std.Usize} (v : libssz_types.vector.Ss
   exact ⟨enc, by rw [serialize_vector_eq_list _ _ _ (by simpa using hl)]; exact he, hb'⟩
 
 /-- `SszVector<u128, N>::ssz_append` appends the EthLib encoding of a vector that holds its
-`N` items. -/
+`N` items.
+SSZ requires `N > 0`; at `N = 0` the type is illegal, and the result is EthLib's value for
+its `Desc`. -/
 theorem SszVectorU128.ssz_append.spec {N : Std.Usize}
     (v : libssz_types.vector.SszVector Std.U128 N)
     (buf : alloc.vec.Vec Std.U8) (hl : v.length = N.val) (hsz : 16 * v.length < 2 ^ 32)
@@ -171,7 +179,9 @@ theorem SszVectorU128.ssz_append.spec {N : Std.Usize}
 
 /-- `SszVector<T, N>::ssz_append` appends the EthLib encoding of a vector that holds its `N`
 items, for any fixed-size `T` whose slice encode appends the `w`-byte EthLib encodings of the
-items. -/
+items.
+SSZ requires `N > 0`; at `N = 0` the type is illegal, and the result is EthLib's value for
+its `Desc`. -/
 theorem SszVector.ssz_append_fixed.spec {T : Type} {N : Std.Usize}
     (inst : libssz_codec.encode.SszEncode T)
     (encOf : T → Bytes) (d : Desc) (toV : T → Value) (w : Nat) (hd : d.isFixed = true)
@@ -276,6 +286,9 @@ theorem ProgressiveList.ssz_append_fixed.spec {T : Type}
 /-! ## Roots -/
 
 section Roots
+
+/-! The root theorems below assume a lawful hasher: `Lawful inst h` says that its pair and
+layer methods compute EthLib's `combine`. -/
 
 variable {H : Type} (inst : libssz_merkle.Sha256Hasher H) (h : H) (hl : Lawful inst h)
 
@@ -465,7 +478,9 @@ theorem SszListU128.hash_tree_root.spec {N : Std.Usize} (l : libssz_types.list.S
 
 include hl in
 /-- **`SszVector<bool, N>`**: EthLib's root for `Vector[boolean, N]`, if the vector holds its
-`N` items (the type guarantees it). -/
+`N` items (the type guarantees it).
+SSZ requires `N > 0`; at `N = 0` the type is illegal, and the result is EthLib's value for
+its `Desc`. -/
 theorem SszVectorBool.hash_tree_root.spec {N : Std.Usize}
     (v : libssz_types.vector.SszVector Bool N) (hlen : v.length = N.val) :
     libssz_types.vector.SszVector.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
@@ -479,7 +494,9 @@ theorem SszVectorBool.hash_tree_root.spec {N : Std.Usize}
 include hl in
 /-- **`SszVector<u16, N>`**: EthLib's root for `Vector[uint16, N]`. It requires that the
 vector holds its `N` items (the type guarantees it) and that its `2 · length` bytes fit in a
-`usize`, as they do for any vector in memory. -/
+`usize`, as they do for any vector in memory.
+SSZ requires `N > 0`; at `N = 0` the type is illegal, and the result is EthLib's value for
+its `Desc`. -/
 theorem SszVectorU16.hash_tree_root.spec {N : Std.Usize}
     (v : libssz_types.vector.SszVector Std.U16 N)
     (hlen : v.length = N.val) (hmem : 2 * v.length ≤ Usize.max) :
@@ -502,7 +519,9 @@ theorem SszVectorU16.hash_tree_root.spec {N : Std.Usize}
 include hl in
 /-- **`SszVector<u32, N>`**: EthLib's root for `Vector[uint32, N]`. It requires that the
 vector holds its `N` items (the type guarantees it) and that its `4 · length` bytes fit in a
-`usize`, as they do for any vector in memory. -/
+`usize`, as they do for any vector in memory.
+SSZ requires `N > 0`; at `N = 0` the type is illegal, and the result is EthLib's value for
+its `Desc`. -/
 theorem SszVectorU32.hash_tree_root.spec {N : Std.Usize}
     (v : libssz_types.vector.SszVector Std.U32 N)
     (hlen : v.length = N.val) (hmem : 4 * v.length ≤ Usize.max) :
@@ -525,7 +544,9 @@ theorem SszVectorU32.hash_tree_root.spec {N : Std.Usize}
 include hl in
 /-- **`SszVector<u128, N>`**: EthLib's root for `Vector[uint128, N]`. It requires that the
 vector holds its `N` items (the type guarantees it) and that its `16 · length` bytes fit in a
-`usize`, as they do for any vector in memory. -/
+`usize`, as they do for any vector in memory.
+SSZ requires `N > 0`; at `N = 0` the type is illegal, and the result is EthLib's value for
+its `Desc`. -/
 theorem SszVectorU128.hash_tree_root.spec {N : Std.Usize}
     (v : libssz_types.vector.SszVector Std.U128 N)
     (hlen : v.length = N.val) (hmem : 16 * v.length ≤ Usize.max) :
@@ -579,7 +600,9 @@ private theorem Vec.basic_root {T : Type}
   rw [hr]
 
 include hl in
-/-- **`Vec<bool>`**: the `hash_tree_root` is EthLib's for `List[boolean, len]`. -/
+/-- **`Vec<bool>`**: the `hash_tree_root` is EthLib's for `List[boolean, len]`, the list whose
+limit is its own length (a `Vec` has no limit in its type). A field with a declared limit
+needs `SszList`. -/
 theorem VecBool.hash_tree_root.spec (v : alloc.vec.Vec Bool) :
     libssz_merkle.alloc.vec.Vec.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
       libssz_merkle.Bool.Insts.Libssz_merkleHashTreeRoot
@@ -591,7 +614,9 @@ theorem VecBool.hash_tree_root.spec (v : alloc.vec.Vec Bool) :
     (fun b => by cases b <;> rfl) v (serializeEach_bool v.val) hb
 
 include hl in
-/-- **`Vec<u8>`**: the `hash_tree_root` is EthLib's for `List[uint8, len]`. -/
+/-- **`Vec<u8>`**: the `hash_tree_root` is EthLib's for `List[uint8, len]`, the list whose
+limit is its own length (a `Vec` has no limit in its type). A field with a declared limit
+needs `SszList`. -/
 theorem VecU8.hash_tree_root.spec (v : alloc.vec.Vec Std.U8) :
     libssz_merkle.alloc.vec.Vec.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
       libssz_merkle.U8.Insts.Libssz_merkleHashTreeRoot
@@ -610,9 +635,10 @@ theorem VecU8.hash_tree_root.spec (v : alloc.vec.Vec Std.U8) :
     (serializeEach_uintOf 1 (fun x : Std.U8 => x.val) (fun x => by scalar_tac) v.val) hb
 
 include hl in
-/-- **`Vec<u16>`**: the `hash_tree_root` is EthLib's for `List[uint16, len]`. It requires
-that the `2 · length` bytes of the items fit in a `usize`, as they do for any `Vec` in
-memory. -/
+/-- **`Vec<u16>`**: the `hash_tree_root` is EthLib's for `List[uint16, len]`, the list whose
+limit is its own length (a `Vec` has no limit in its type). A field with a declared limit
+needs `SszList`. It requires that the `2 · length` bytes of the items fit in a `usize`, as they
+do for any `Vec` in memory. -/
 theorem VecU16.hash_tree_root.spec (v : alloc.vec.Vec Std.U16) (hsz : 2 * v.length ≤ Usize.max) :
     libssz_merkle.alloc.vec.Vec.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
       libssz_merkle.U16.Insts.Libssz_merkleHashTreeRoot
@@ -629,9 +655,10 @@ theorem VecU16.hash_tree_root.spec (v : alloc.vec.Vec Std.U16) (hsz : 2 * v.leng
     (serializeEach_uintOf 2 (fun x : Std.U16 => x.val) (fun x => by scalar_tac) v.val) hb
 
 include hl in
-/-- **`Vec<u32>`**: the `hash_tree_root` is EthLib's for `List[uint32, len]`. It requires
-that the `4 · length` bytes of the items fit in a `usize`, as they do for any `Vec` in
-memory. -/
+/-- **`Vec<u32>`**: the `hash_tree_root` is EthLib's for `List[uint32, len]`, the list whose
+limit is its own length (a `Vec` has no limit in its type). A field with a declared limit
+needs `SszList`. It requires that the `4 · length` bytes of the items fit in a `usize`, as they
+do for any `Vec` in memory. -/
 theorem VecU32.hash_tree_root.spec (v : alloc.vec.Vec Std.U32) (hsz : 4 * v.length ≤ Usize.max) :
     libssz_merkle.alloc.vec.Vec.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
       libssz_merkle.U32.Insts.Libssz_merkleHashTreeRoot
@@ -648,9 +675,10 @@ theorem VecU32.hash_tree_root.spec (v : alloc.vec.Vec Std.U32) (hsz : 4 * v.leng
     (serializeEach_uintOf 4 (fun x : Std.U32 => x.val) (fun x => by scalar_tac) v.val) hb
 
 include hl in
-/-- **`Vec<u128>`**: the `hash_tree_root` is EthLib's for `List[uint128, len]`. It requires
-that the `16 · length` bytes of the items fit in a `usize`, as they do for any `Vec` in
-memory. -/
+/-- **`Vec<u128>`**: the `hash_tree_root` is EthLib's for `List[uint128, len]`, the list whose
+limit is its own length (a `Vec` has no limit in its type). A field with a declared limit
+needs `SszList`. It requires that the `16 · length` bytes of the items fit in a `usize`, as they
+do for any `Vec` in memory. -/
 theorem VecU128.hash_tree_root.spec (v : alloc.vec.Vec Std.U128)
     (hsz : 16 * v.length ≤ Usize.max) :
     libssz_merkle.alloc.vec.Vec.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
