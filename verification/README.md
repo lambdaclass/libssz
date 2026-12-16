@@ -27,8 +27,8 @@ terminates without panicking and its result `r` satisfies `P`. `P` compares `r` 
 | `SszList` and `SszVector`: decode generic in the item; encode of `u8`, `u64` and `[u8; M]` items | `SszList.from_ssz_bytes.spec`, `SszVector.from_ssz_bytes.spec`, `SszVectorU64.ssz_append.spec`, … | `Libssz/SszTypes/Proofs/Codec.lean` |
 | `ProgressiveList` (EIP-7916), without a limit: decode generic in the item; encode of `u8`, `u64` and `[u8; M]` items; `hash_tree_root` of `bool` and `u8`…`u128` items, and generic in composite items | `ProgressiveList.from_ssz_bytes.spec`, `ProgressiveListU64.hash_tree_root.spec`, `ProgressiveList.composite_root`, … | `Libssz/SszTypes/Proofs/Progressive.lean` |
 | `ProgressiveBitlist` (EIP-7916): encode, decode and `hash_tree_root` | `ProgressiveBitlist.from_ssz_bytes.spec`, `ProgressiveBitlist.ssz_append.spec`, `ProgressiveBitlist.hash_tree_root.spec` | `Libssz/SszTypes/Proofs/ProgressiveBits.lean` |
-| progressive containers (EIP-7495), on the code `#[derive]` generates: one field, gaps, and `ExecutionPayloadBid` (heze) | `ExecutionPayloadBid.hash_tree_root.spec`, `ProgressiveSingleList.hash_tree_root.spec`, … | `Libssz/SszTypes/Proofs/ProgressiveContainers.lean` |
-| `ExecutionPayloadBid` (heze) encode and decode: a progressive container encodes as a container (EIP-7495) | `ExecutionPayloadBid.encode.agrees`, `ExecutionPayloadBid.from_ssz_bytes.spec`, … | `Libssz/SszTypes/Proofs/BidCodec.lean` |
+| progressive containers (EIP-7495), on the code `#[derive]` generates: one field, gaps, and `ExecutionPayloadBid` (gloas) | `ExecutionPayloadBid.hash_tree_root.spec`, `ProgressiveSingleList.hash_tree_root.spec`, … | `Libssz/SszTypes/Proofs/ProgressiveContainers.lean` |
+| `ExecutionPayloadBid` (gloas) encode and decode: a progressive container encodes as a container (EIP-7495) | `ExecutionPayloadBid.encode.agrees`, `ExecutionPayloadBid.from_ssz_bytes.spec`, … | `Libssz/SszTypes/Proofs/BidCodec.lean` |
 | `ExecutionPayload` (capella) encode and decode, with lists of byte lists and of `Withdrawal`; encode of a `Vec` of any fixed-size item, given the encode of a slice of items | `ExecutionPayload.encode.agrees`, `ExecutionPayload.from_ssz_bytes.spec`, `encode_fixed_list.spec`, … | `Libssz/SszTypes/Proofs/PayloadCodec.lean` |
 
 `Axioms.lean` lists the main theorems (407) and prints their axioms: only Lean's standard ones
@@ -291,10 +291,10 @@ Not covered:
 
 ## Versions
 
-* EthLib `cdd16763847e2a6cf52f01128cc1ce618a8c516c`.
-* Aeneas `5a392f4b80a4d0d05abc240eb2a7fa70622a9a35` (Lean library and binary), with the Charon
+* EthLib `ae3feef8c7356882a6cc3bf28d9d81e06381aca1`.
+* Aeneas `b89ab1eb38812ae8d668fae9974bbb92ca3eb37f` (Lean library and binary), with the Charon
   commit pinned in Aeneas' `charon-pin`.
-* Lean `v4.35.0`, Mathlib `56a0058` (resolved through Aeneas and EthLib; see
+* Lean `v4.36.0`, Mathlib `fc4f59e` (resolved through Aeneas and EthLib; see
   `lean/lake-manifest.json`).
 * For `kraken-crosscheck/` only: Kraken `566929d10a5870f9d43d64e86701542faef2adb4` and the Lean
   toolchain it pins, `nightly-2026-09-21`.

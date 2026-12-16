@@ -22,7 +22,7 @@ set_option maxHeartbeats 1000000
 set_option maxRecDepth 2048
 
 /-- [core::core_arch::x86::__m128i]
-    Source: '/rustc/library/core/src/../../stdarch/crates/core_arch/src/macros.rs', lines 106:8-106:48; this code is generated from a macro invocation at: '/rustc/library/core/src/../../stdarch/crates/core_arch/src/x86/mod.rs', lines 8:0-285:1
+    Source: '/rustc/library/core/src/../../stdarch/crates/core_arch/src/macros.rs', lines 106:8-106:48; this code is generated from a macro invocation at: '/rustc/library/core/src/../../stdarch/crates/core_arch/src/x86/mod.rs', lines 81:0-358:1
     Name pattern: [core::core_arch::x86::__m128i]
     Visibility: public -/
 /- Hand-written model: see `Libssz/Merkle/Intrinsics.lean`. -/

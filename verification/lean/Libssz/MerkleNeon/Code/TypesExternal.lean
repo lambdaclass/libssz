@@ -21,7 +21,7 @@ set_option maxHeartbeats 1000000
 set_option maxRecDepth 2048
 
 /-- [core::core_arch::arm_shared::neon::uint32x4_t]
-    Source: '/rustc/library/core/src/../../stdarch/crates/core_arch/src/macros.rs', lines 106:8-106:48; this code is generated from a macro invocation at: '/rustc/library/core/src/../../stdarch/crates/core_arch/src/arm_shared/neon/mod.rs', lines 51:0-104:1
+    Source: '/rustc/library/core/src/../../stdarch/crates/core_arch/src/macros.rs', lines 106:8-106:48; this code is generated from a macro invocation at: '/rustc/library/core/src/../../stdarch/crates/core_arch/src/arm_shared/neon/mod.rs', lines 57:0-110:1
     Name pattern: [core::core_arch::arm_shared::neon::uint32x4_t]
     Visibility: public -/
 /- Hand-written model: see `Libssz/MerkleNeon/Intrinsics.lean`. -/

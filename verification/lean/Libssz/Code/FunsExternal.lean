@@ -23,7 +23,7 @@ set_option maxRecDepth 2048
 open libssz_codec
 
 /-- [core::iter::traits::iterator::Iterator::map]:
-    Source: '/rustc/library/core/src/iter/traits/iterator.rs', lines 845:4-848:34
+    Source: '/rustc/library/core/src/iter/traits/iterator.rs', lines 835:4-838:34
     Name pattern: [core::iter::traits::iterator::Iterator::map]
     Visibility: public -/
 /- Hand-written model: see `Libssz/StdModel.lean`. -/
@@ -54,7 +54,7 @@ def core.iter.adapters.map.Map.Insts.CoreIterTraitsIteratorIterator.next
     opsfunctionFnMutFTupleClause0_ItemBInst
 
 /-- [core::slice::{[T]}::as_chunks]:
-    Source: '/rustc/library/core/src/slice/mod.rs', lines 1399:4-1399:96
+    Source: '/rustc/library/core/src/slice/mod.rs', lines 1419:4-1419:96
     Name pattern: [core::slice::{[@T]}::as_chunks]
     Visibility: public -/
 /- Hand-written model: see `Libssz/StdModel.lean`. -/
@@ -65,7 +65,7 @@ def core.slice.Slice.as_chunks
   Libssz.StdModel.as_chunks N
 
 /-- [core::slice::{[[T; N]]}::as_flattened]:
-    Source: '/rustc/library/core/src/slice/mod.rs', lines 5468:4-5468:44
+    Source: '/rustc/library/core/src/slice/mod.rs', lines 5508:4-5508:44
     Name pattern: [core::slice::{[[@T; @N]]}::as_flattened]
     Visibility: public -/
 /- Hand-written model: see `Libssz/StdModel.lean`. -/
@@ -75,7 +75,7 @@ def core.slice.SliceArray.as_flattened
   Libssz.StdModel.as_flattened
 
 /-- [alloc::vec::{alloc::vec::Vec<T>}::reserve]:
-    Source: '/rustc/library/alloc/src/vec/mod.rs', lines 1468:4-1468:48
+    Source: '/rustc/library/alloc/src/vec/mod.rs', lines 1383:4-1383:48
     Name pattern: [alloc::vec::{alloc::vec::Vec<@T>}::reserve]
     Visibility: public -/
 /- `Vec::reserve` only changes the *capacity* of the vector, which the Aeneas model does
@@ -89,7 +89,7 @@ def alloc.vec.Vec.reserve
   fun v _ => ok v
 
 /-- [alloc::vec::{alloc::vec::Vec<T>}::into_boxed_slice]:
-    Source: '/rustc/library/alloc/src/vec/mod.rs', lines 1731:4-1731:52
+    Source: '/rustc/library/alloc/src/vec/mod.rs', lines 1651:4-1651:52
     Name pattern: [alloc::vec::{alloc::vec::Vec<@T>}::into_boxed_slice]
     Visibility: public -/
 /- Hand-written model: see `Libssz/StdModel.lean`. -/
@@ -99,7 +99,7 @@ def alloc.vec.Vec.into_boxed_slice
   Libssz.StdModel.into_boxed_slice
 
 /-- [alloc::vec::{alloc::vec::Vec<[T; N]>}::into_flattened]:
-    Source: '/rustc/library/alloc/src/vec/mod.rs', lines 3727:4-3727:44
+    Source: '/rustc/library/alloc/src/vec/mod.rs', lines 3813:4-3813:44
     Name pattern: [alloc::vec::{alloc::vec::Vec<[@T; @N]>}::into_flattened]
     Visibility: public -/
 /- Hand-written model: see `Libssz/StdModel.lean`. -/

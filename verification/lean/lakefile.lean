@@ -4,11 +4,11 @@ open Lake DSL
 -- Aeneas' Lean library: the model of Rust (`Result`, `U64`, `Slice`, `Vec`, the `step` tactics).
 -- Pinned to the Aeneas commit that generated the model in `Libssz/**/Code/`.
 require aeneas from git "https://github.com/AeneasVerif/aeneas.git" @
-  "5a392f4b80a4d0d05abc240eb2a7fa70622a9a35" / "backends/lean"
+  "b89ab1eb38812ae8d668fae9974bbb92ca3eb37f" / "backends/lean"
 
 -- The specification: EthLib's SSZ serialization and Merkleization.
 require EthLib from git "https://github.com/ethereum/EthLib.git" @
-  "cdd16763847e2a6cf52f01128cc1ce618a8c516c"
+  "ae3feef8c7356882a6cc3bf28d9d81e06381aca1"
 
 package «libssz-verification» where
   leanOptions := #[⟨`maxHeartbeats, (1000000 : Nat)⟩]

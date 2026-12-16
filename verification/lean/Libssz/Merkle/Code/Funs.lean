@@ -23,7 +23,7 @@ set_option maxRecDepth 2048
 namespace libssz_merkle
 
 /-- Trait implementation: [core::fmt::num::imp::{impl core::fmt::Display for usize}]
-    Source: '/rustc/library/core/src/fmt/num.rs', lines 134:8-134:39; this code is generated from a macro invocation at: '/rustc/library/core/src/fmt/num.rs', lines 606:4-606:94
+    Source: '/rustc/library/core/src/fmt/num.rs', lines 134:8-134:39; this code is generated from a macro invocation at: '/rustc/library/core/src/fmt/num.rs', lines 622:4-622:94
     Name pattern: [core::fmt::Display<usize>] -/
 @[reducible, rust_trait_impl "core::fmt::Display<usize>"]
 def Usize.Insts.CoreFmtDisplay : core.fmt.Display Std.Usize := {
@@ -883,7 +883,7 @@ def ZERO_HASHES.row64 : Array Std.U8 32#usize :=
   ]
 
 /-- [libssz_merkle::ZERO_HASHES]
-    Source: 'target/x86_64-unknown-linux-gnu/debug/build/libssz-merkle/6d4589deb9d1ca89/out/zero_hashes.rs', lines 3:0-69:2
+    Source: 'target/x86_64-unknown-linux-gnu/debug/build/libssz-merkle/7d76b7c35be25bda/out/zero_hashes.rs', lines 3:0-69:2
     Visibility: public -/
 @[global_simps, irreducible]
 def ZERO_HASHES : Array (Array Std.U8 32#usize) 65#usize :=
@@ -1707,8 +1707,8 @@ def alloc.vec.Vec.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
       let a := Array.repeat 32#usize 0#u8
       let i := alloc.vec.Vec.len self
       let roots ←
-        alloc.vec.from_elem (core.clone.CloneArray 32#usize core.clone.CloneU8)
-          a i
+        alloc.vec.from_elem_global (core.clone.CloneArray 32#usize
+          core.clone.CloneU8) a i
       let s := alloc.vec.Vec.deref self
       let (s1, deref_mut_back) ← lift (alloc.vec.Vec.deref_mut roots)
       let s2 ← hash_tree_roots HashTreeRootInst Sha256HasherInst s hasher s1
@@ -2401,6 +2401,14 @@ def shani.hash_layer
     Slice.update level2 k1 x
   else ok level2
 
+/-- [libssz_merkle::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_merkle::verif_example::Checkpoint}::hash_tree_root_width]:
+    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 24:9-24:21
+    Visibility: public -/
+def
+  verif_example.Checkpoint.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_width
+  : Result Std.Usize := do
+  ok 2#usize
+
 /-- [libssz_merkle::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_merkle::verif_example::Checkpoint}::hash_tree_root_row]:
     Source: 'crates/ssz-merkle/src/verif_example.rs', lines 24:9-24:21
     Visibility: public -/
@@ -2418,14 +2426,6 @@ def verif_example.Checkpoint.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_row
     ArrayU8N.Insts.Libssz_merkleHashTreeRoot.hash_tree_root Sha256HasherInst
       self.root hasher
   Slice.update row1 1#usize a1
-
-/-- [libssz_merkle::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_merkle::verif_example::Checkpoint}::hash_tree_root_width]:
-    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 24:9-24:21
-    Visibility: public -/
-def
-  verif_example.Checkpoint.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_width
-  : Result Std.Usize := do
-  ok 2#usize
 
 /-- [libssz_merkle::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_merkle::verif_example::Checkpoint}::hash_tree_root]:
     Source: 'crates/ssz-merkle/src/verif_example.rs', lines 24:9-24:21
@@ -2471,6 +2471,30 @@ def verif_example.Checkpoint.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed
   then ArrayU8N.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed 32#usize
   else ok false
 
+/-- [libssz_merkle::verif_example::{impl libssz::encode::SszEncode for libssz_merkle::verif_example::Checkpoint}::is_fixed_size]:
+    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 24:23-24:32
+    Visibility: public -/
+def verif_example.Checkpoint.Insts.LibsszEncodeSszEncode.is_fixed_size
+  : Result Bool := do
+  let b ← U64.Insts.LibsszEncodeSszEncode.is_fixed_size
+  if b
+  then ArrayU8N.Insts.LibsszEncodeSszEncode.is_fixed_size 32#usize
+  else ok false
+
+/-- [libssz_merkle::verif_example::{impl libssz::encode::SszEncode for libssz_merkle::verif_example::Checkpoint}::fixed_size]:
+    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 24:23-24:32
+    Visibility: public -/
+def verif_example.Checkpoint.Insts.LibsszEncodeSszEncode.fixed_size
+  : Result Std.Usize := do
+  let b ← verif_example.Checkpoint.Insts.LibsszEncodeSszEncode.is_fixed_size
+  if b
+  then
+    let i ← U64.Insts.LibsszEncodeSszEncode.fixed_size
+    let i1 ← 0#usize + i
+    let i2 ← ArrayU8N.Insts.LibsszEncodeSszEncode.fixed_size 32#usize
+    i1 + i2
+  else ok 0#usize
+
 /-- [libssz_merkle::verif_example::{impl libssz::encode::SszEncode for libssz_merkle::verif_example::Checkpoint}::encoded_len]:
     Source: 'crates/ssz-merkle/src/verif_example.rs', lines 24:23-24:32
     Visibility: public -/
@@ -2497,30 +2521,6 @@ def verif_example.Checkpoint.Insts.LibsszEncodeSszEncode.encoded_len
       let i3 ← ArrayU8N.Insts.LibsszEncodeSszEncode.encoded_len self1.root
       4#usize + i3
   i1 + i2
-
-/-- [libssz_merkle::verif_example::{impl libssz::encode::SszEncode for libssz_merkle::verif_example::Checkpoint}::is_fixed_size]:
-    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 24:23-24:32
-    Visibility: public -/
-def verif_example.Checkpoint.Insts.LibsszEncodeSszEncode.is_fixed_size
-  : Result Bool := do
-  let b ← U64.Insts.LibsszEncodeSszEncode.is_fixed_size
-  if b
-  then ArrayU8N.Insts.LibsszEncodeSszEncode.is_fixed_size 32#usize
-  else ok false
-
-/-- [libssz_merkle::verif_example::{impl libssz::encode::SszEncode for libssz_merkle::verif_example::Checkpoint}::fixed_size]:
-    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 24:23-24:32
-    Visibility: public -/
-def verif_example.Checkpoint.Insts.LibsszEncodeSszEncode.fixed_size
-  : Result Std.Usize := do
-  let b ← verif_example.Checkpoint.Insts.LibsszEncodeSszEncode.is_fixed_size
-  if b
-  then
-    let i ← U64.Insts.LibsszEncodeSszEncode.fixed_size
-    let i1 ← 0#usize + i
-    let i2 ← ArrayU8N.Insts.LibsszEncodeSszEncode.fixed_size 32#usize
-    i1 + i2
-  else ok 0#usize
 
 mutual
 
@@ -2763,6 +2763,13 @@ impl_def verif_example.Checkpoint.Insts.LibsszEncodeSszEncode :
     verif_example.Checkpoint.Insts.LibsszEncodeSszEncode
 }
 
+/-- [libssz_merkle::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_merkle::verif_example::Fork}::hash_tree_root_width]:
+    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 30:9-30:21
+    Visibility: public -/
+def verif_example.Fork.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_width
+  : Result Std.Usize := do
+  ok 4#usize
+
 /-- [libssz_merkle::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_merkle::verif_example::Fork}::hash_tree_root_row]:
     Source: 'crates/ssz-merkle/src/verif_example.rs', lines 30:9-30:21
     Visibility: public -/
@@ -2786,13 +2793,6 @@ def verif_example.Fork.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_row
   let row3 ← Slice.update row2 2#usize a2
   let a3 := Array.repeat 32#usize 0#u8
   Slice.update row3 3#usize a3
-
-/-- [libssz_merkle::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_merkle::verif_example::Fork}::hash_tree_root_width]:
-    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 30:9-30:21
-    Visibility: public -/
-def verif_example.Fork.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_width
-  : Result Std.Usize := do
-  ok 4#usize
 
 /-- [libssz_merkle::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_merkle::verif_example::Fork}::hash_tree_root]:
     Source: 'crates/ssz-merkle/src/verif_example.rs', lines 30:9-30:21
@@ -2844,6 +2844,33 @@ def verif_example.Fork.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed
     else ok false
   else ok false
 
+/-- [libssz_merkle::verif_example::{impl libssz::encode::SszEncode for libssz_merkle::verif_example::Fork}::is_fixed_size]:
+    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 30:23-30:32
+    Visibility: public -/
+def verif_example.Fork.Insts.LibsszEncodeSszEncode.is_fixed_size
+  : Result Bool := do
+  let b ← ArrayU8N.Insts.LibsszEncodeSszEncode.is_fixed_size 4#usize
+  if b
+  then if b
+       then U64.Insts.LibsszEncodeSszEncode.is_fixed_size
+       else ok false
+  else ok false
+
+/-- [libssz_merkle::verif_example::{impl libssz::encode::SszEncode for libssz_merkle::verif_example::Fork}::fixed_size]:
+    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 30:23-30:32
+    Visibility: public -/
+def verif_example.Fork.Insts.LibsszEncodeSszEncode.fixed_size
+  : Result Std.Usize := do
+  let b ← verif_example.Fork.Insts.LibsszEncodeSszEncode.is_fixed_size
+  if b
+  then
+    let i ← ArrayU8N.Insts.LibsszEncodeSszEncode.fixed_size 4#usize
+    let i1 ← 0#usize + i
+    let i2 ← i1 + i
+    let i3 ← U64.Insts.LibsszEncodeSszEncode.fixed_size
+    i2 + i3
+  else ok 0#usize
+
 /-- [libssz_merkle::verif_example::{impl libssz::encode::SszEncode for libssz_merkle::verif_example::Fork}::encoded_len]:
     Source: 'crates/ssz-merkle/src/verif_example.rs', lines 30:23-30:32
     Visibility: public -/
@@ -2885,33 +2912,6 @@ def verif_example.Fork.Insts.LibsszEncodeSszEncode.encoded_len
       let i5 ← U64.Insts.LibsszEncodeSszEncode.encoded_len self2.epoch
       4#usize + i5
   i3 + i4
-
-/-- [libssz_merkle::verif_example::{impl libssz::encode::SszEncode for libssz_merkle::verif_example::Fork}::is_fixed_size]:
-    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 30:23-30:32
-    Visibility: public -/
-def verif_example.Fork.Insts.LibsszEncodeSszEncode.is_fixed_size
-  : Result Bool := do
-  let b ← ArrayU8N.Insts.LibsszEncodeSszEncode.is_fixed_size 4#usize
-  if b
-  then if b
-       then U64.Insts.LibsszEncodeSszEncode.is_fixed_size
-       else ok false
-  else ok false
-
-/-- [libssz_merkle::verif_example::{impl libssz::encode::SszEncode for libssz_merkle::verif_example::Fork}::fixed_size]:
-    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 30:23-30:32
-    Visibility: public -/
-def verif_example.Fork.Insts.LibsszEncodeSszEncode.fixed_size
-  : Result Std.Usize := do
-  let b ← verif_example.Fork.Insts.LibsszEncodeSszEncode.is_fixed_size
-  if b
-  then
-    let i ← ArrayU8N.Insts.LibsszEncodeSszEncode.fixed_size 4#usize
-    let i1 ← 0#usize + i
-    let i2 ← i1 + i
-    let i3 ← U64.Insts.LibsszEncodeSszEncode.fixed_size
-    i2 + i3
-  else ok 0#usize
 
 mutual
 
@@ -3171,6 +3171,14 @@ impl_def verif_example.Fork.Insts.LibsszEncodeSszEncode :
     verif_example.Fork.Insts.LibsszEncodeSszEncode
 }
 
+/-- [libssz_merkle::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_merkle::verif_example::BeaconBlockHeader}::hash_tree_root_width]:
+    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 37:9-37:21
+    Visibility: public -/
+def
+  verif_example.BeaconBlockHeader.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_width
+  : Result Std.Usize := do
+  ok 8#usize
+
 /-- [libssz_merkle::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_merkle::verif_example::BeaconBlockHeader}::hash_tree_root_row]:
     Source: 'crates/ssz-merkle/src/verif_example.rs', lines 37:9-37:21
     Visibility: public -/
@@ -3207,14 +3215,6 @@ def
   let row7 ← Slice.update row6 6#usize a6
   let a7 := Array.repeat 32#usize 0#u8
   Slice.update row7 7#usize a7
-
-/-- [libssz_merkle::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_merkle::verif_example::BeaconBlockHeader}::hash_tree_root_width]:
-    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 37:9-37:21
-    Visibility: public -/
-def
-  verif_example.BeaconBlockHeader.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_width
-  : Result Std.Usize := do
-  ok 8#usize
 
 /-- [libssz_merkle::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_merkle::verif_example::BeaconBlockHeader}::hash_tree_root]:
     Source: 'crates/ssz-merkle/src/verif_example.rs', lines 37:9-37:21
@@ -3283,6 +3283,43 @@ def
     else ok false
   else ok false
 
+/-- [libssz_merkle::verif_example::{impl libssz::encode::SszEncode for libssz_merkle::verif_example::BeaconBlockHeader}::is_fixed_size]:
+    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 37:23-37:32
+    Visibility: public -/
+def verif_example.BeaconBlockHeader.Insts.LibsszEncodeSszEncode.is_fixed_size
+  : Result Bool := do
+  let b ← U64.Insts.LibsszEncodeSszEncode.is_fixed_size
+  if b
+  then
+    if b
+    then
+      let b1 ← ArrayU8N.Insts.LibsszEncodeSszEncode.is_fixed_size 32#usize
+      if b1
+      then if b1
+           then ok b1
+           else ok false
+      else ok false
+    else ok false
+  else ok false
+
+/-- [libssz_merkle::verif_example::{impl libssz::encode::SszEncode for libssz_merkle::verif_example::BeaconBlockHeader}::fixed_size]:
+    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 37:23-37:32
+    Visibility: public -/
+def verif_example.BeaconBlockHeader.Insts.LibsszEncodeSszEncode.fixed_size
+  : Result Std.Usize := do
+  let b ←
+    verif_example.BeaconBlockHeader.Insts.LibsszEncodeSszEncode.is_fixed_size
+  if b
+  then
+    let i ← U64.Insts.LibsszEncodeSszEncode.fixed_size
+    let i1 ← 0#usize + i
+    let i2 ← i1 + i
+    let i3 ← ArrayU8N.Insts.LibsszEncodeSszEncode.fixed_size 32#usize
+    let i4 ← i2 + i3
+    let i5 ← i4 + i3
+    i5 + i3
+  else ok 0#usize
+
 /-- [libssz_merkle::verif_example::{impl libssz::encode::SszEncode for libssz_merkle::verif_example::BeaconBlockHeader}::encoded_len]:
     Source: 'crates/ssz-merkle/src/verif_example.rs', lines 37:23-37:32
     Visibility: public -/
@@ -3349,43 +3386,6 @@ def verif_example.BeaconBlockHeader.Insts.LibsszEncodeSszEncode.encoded_len
         ArrayU8N.Insts.LibsszEncodeSszEncode.encoded_len self4.body_root
       4#usize + i9
   i7 + i8
-
-/-- [libssz_merkle::verif_example::{impl libssz::encode::SszEncode for libssz_merkle::verif_example::BeaconBlockHeader}::is_fixed_size]:
-    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 37:23-37:32
-    Visibility: public -/
-def verif_example.BeaconBlockHeader.Insts.LibsszEncodeSszEncode.is_fixed_size
-  : Result Bool := do
-  let b ← U64.Insts.LibsszEncodeSszEncode.is_fixed_size
-  if b
-  then
-    if b
-    then
-      let b1 ← ArrayU8N.Insts.LibsszEncodeSszEncode.is_fixed_size 32#usize
-      if b1
-      then if b1
-           then ok b1
-           else ok false
-      else ok false
-    else ok false
-  else ok false
-
-/-- [libssz_merkle::verif_example::{impl libssz::encode::SszEncode for libssz_merkle::verif_example::BeaconBlockHeader}::fixed_size]:
-    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 37:23-37:32
-    Visibility: public -/
-def verif_example.BeaconBlockHeader.Insts.LibsszEncodeSszEncode.fixed_size
-  : Result Std.Usize := do
-  let b ←
-    verif_example.BeaconBlockHeader.Insts.LibsszEncodeSszEncode.is_fixed_size
-  if b
-  then
-    let i ← U64.Insts.LibsszEncodeSszEncode.fixed_size
-    let i1 ← 0#usize + i
-    let i2 ← i1 + i
-    let i3 ← ArrayU8N.Insts.LibsszEncodeSszEncode.fixed_size 32#usize
-    let i4 ← i2 + i3
-    let i5 ← i4 + i3
-    i5 + i3
-  else ok 0#usize
 
 mutual
 
@@ -3708,6 +3708,14 @@ impl_def verif_example.BeaconBlockHeader.Insts.LibsszEncodeSszEncode :
     verif_example.BeaconBlockHeader.Insts.LibsszEncodeSszEncode
 }
 
+/-- [libssz_merkle::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_merkle::verif_example::Validator}::hash_tree_root_width]:
+    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 46:9-46:21
+    Visibility: public -/
+def
+  verif_example.Validator.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_width
+  : Result Std.Usize := do
+  ok 8#usize
+
 /-- [libssz_merkle::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_merkle::verif_example::Validator}::hash_tree_root_row]:
     Source: 'crates/ssz-merkle/src/verif_example.rs', lines 46:9-46:21
     Visibility: public -/
@@ -3749,14 +3757,6 @@ def verif_example.Validator.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_row
     U64.Insts.Libssz_merkleHashTreeRoot.hash_tree_root Sha256HasherInst
       self.withdrawable_epoch hasher
   Slice.update row7 7#usize a7
-
-/-- [libssz_merkle::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_merkle::verif_example::Validator}::hash_tree_root_width]:
-    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 46:9-46:21
-    Visibility: public -/
-def
-  verif_example.Validator.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_width
-  : Result Std.Usize := do
-  ok 8#usize
 
 /-- [libssz_merkle::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_merkle::verif_example::Validator}::hash_tree_root]:
     Source: 'crates/ssz-merkle/src/verif_example.rs', lines 46:9-46:21
@@ -3841,6 +3841,57 @@ def verif_example.Validator.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed
       else ok false
     else ok false
   else ok false
+
+/-- [libssz_merkle::verif_example::{impl libssz::encode::SszEncode for libssz_merkle::verif_example::Validator}::is_fixed_size]:
+    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 46:23-46:32
+    Visibility: public -/
+def verif_example.Validator.Insts.LibsszEncodeSszEncode.is_fixed_size
+  : Result Bool := do
+  let b ← ArrayU8N.Insts.LibsszEncodeSszEncode.is_fixed_size 48#usize
+  if b
+  then
+    let b1 ← ArrayU8N.Insts.LibsszEncodeSszEncode.is_fixed_size 32#usize
+    if b1
+    then
+      let b2 ← U64.Insts.LibsszEncodeSszEncode.is_fixed_size
+      if b2
+      then
+        let b3 ← Bool.Insts.LibsszEncodeSszEncode.is_fixed_size
+        if b3
+        then
+          if b2
+          then if b2
+               then if b2
+                    then ok b2
+                    else ok false
+               else ok false
+          else ok false
+        else ok false
+      else ok false
+    else ok false
+  else ok false
+
+/-- [libssz_merkle::verif_example::{impl libssz::encode::SszEncode for libssz_merkle::verif_example::Validator}::fixed_size]:
+    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 46:23-46:32
+    Visibility: public -/
+def verif_example.Validator.Insts.LibsszEncodeSszEncode.fixed_size
+  : Result Std.Usize := do
+  let b ← verif_example.Validator.Insts.LibsszEncodeSszEncode.is_fixed_size
+  if b
+  then
+    let i ← ArrayU8N.Insts.LibsszEncodeSszEncode.fixed_size 48#usize
+    let i1 ← 0#usize + i
+    let i2 ← ArrayU8N.Insts.LibsszEncodeSszEncode.fixed_size 32#usize
+    let i3 ← i1 + i2
+    let i4 ← U64.Insts.LibsszEncodeSszEncode.fixed_size
+    let i5 ← i3 + i4
+    let i6 ← Bool.Insts.LibsszEncodeSszEncode.fixed_size
+    let i7 ← i5 + i6
+    let i8 ← i7 + i4
+    let i9 ← i8 + i4
+    let i10 ← i9 + i4
+    i10 + i4
+  else ok 0#usize
 
 /-- [libssz_merkle::verif_example::{impl libssz::encode::SszEncode for libssz_merkle::verif_example::Validator}::encoded_len]:
     Source: 'crates/ssz-merkle/src/verif_example.rs', lines 46:23-46:32
@@ -3950,57 +4001,6 @@ def verif_example.Validator.Insts.LibsszEncodeSszEncode.encoded_len
         U64.Insts.LibsszEncodeSszEncode.encoded_len self7.withdrawable_epoch
       4#usize + i15
   i13 + i14
-
-/-- [libssz_merkle::verif_example::{impl libssz::encode::SszEncode for libssz_merkle::verif_example::Validator}::is_fixed_size]:
-    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 46:23-46:32
-    Visibility: public -/
-def verif_example.Validator.Insts.LibsszEncodeSszEncode.is_fixed_size
-  : Result Bool := do
-  let b ← ArrayU8N.Insts.LibsszEncodeSszEncode.is_fixed_size 48#usize
-  if b
-  then
-    let b1 ← ArrayU8N.Insts.LibsszEncodeSszEncode.is_fixed_size 32#usize
-    if b1
-    then
-      let b2 ← U64.Insts.LibsszEncodeSszEncode.is_fixed_size
-      if b2
-      then
-        let b3 ← Bool.Insts.LibsszEncodeSszEncode.is_fixed_size
-        if b3
-        then
-          if b2
-          then if b2
-               then if b2
-                    then ok b2
-                    else ok false
-               else ok false
-          else ok false
-        else ok false
-      else ok false
-    else ok false
-  else ok false
-
-/-- [libssz_merkle::verif_example::{impl libssz::encode::SszEncode for libssz_merkle::verif_example::Validator}::fixed_size]:
-    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 46:23-46:32
-    Visibility: public -/
-def verif_example.Validator.Insts.LibsszEncodeSszEncode.fixed_size
-  : Result Std.Usize := do
-  let b ← verif_example.Validator.Insts.LibsszEncodeSszEncode.is_fixed_size
-  if b
-  then
-    let i ← ArrayU8N.Insts.LibsszEncodeSszEncode.fixed_size 48#usize
-    let i1 ← 0#usize + i
-    let i2 ← ArrayU8N.Insts.LibsszEncodeSszEncode.fixed_size 32#usize
-    let i3 ← i1 + i2
-    let i4 ← U64.Insts.LibsszEncodeSszEncode.fixed_size
-    let i5 ← i3 + i4
-    let i6 ← Bool.Insts.LibsszEncodeSszEncode.fixed_size
-    let i7 ← i5 + i6
-    let i8 ← i7 + i4
-    let i9 ← i8 + i4
-    let i10 ← i9 + i4
-    i10 + i4
-  else ok 0#usize
 
 mutual
 
@@ -4382,6 +4382,14 @@ impl_def verif_example.Validator.Insts.LibsszEncodeSszEncode :
     verif_example.Validator.Insts.LibsszEncodeSszEncode
 }
 
+/-- [libssz_merkle::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_merkle::verif_example::AttestationData}::hash_tree_root_width]:
+    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 58:9-58:21
+    Visibility: public -/
+def
+  verif_example.AttestationData.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_width
+  : Result Std.Usize := do
+  ok 8#usize
+
 /-- [libssz_merkle::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_merkle::verif_example::AttestationData}::hash_tree_root_row]:
     Source: 'crates/ssz-merkle/src/verif_example.rs', lines 58:9-58:21
     Visibility: public -/
@@ -4418,14 +4426,6 @@ def
   let row7 ← Slice.update row6 6#usize a6
   let a7 := Array.repeat 32#usize 0#u8
   Slice.update row7 7#usize a7
-
-/-- [libssz_merkle::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_merkle::verif_example::AttestationData}::hash_tree_root_width]:
-    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 58:9-58:21
-    Visibility: public -/
-def
-  verif_example.AttestationData.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_width
-  : Result Std.Usize := do
-  ok 8#usize
 
 /-- [libssz_merkle::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_merkle::verif_example::AttestationData}::hash_tree_root]:
     Source: 'crates/ssz-merkle/src/verif_example.rs', lines 58:9-58:21
@@ -4497,6 +4497,47 @@ def
     else ok false
   else ok false
 
+/-- [libssz_merkle::verif_example::{impl libssz::encode::SszEncode for libssz_merkle::verif_example::AttestationData}::is_fixed_size]:
+    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 58:23-58:32
+    Visibility: public -/
+def verif_example.AttestationData.Insts.LibsszEncodeSszEncode.is_fixed_size
+  : Result Bool := do
+  let b ← U64.Insts.LibsszEncodeSszEncode.is_fixed_size
+  if b
+  then
+    if b
+    then
+      let b1 ← ArrayU8N.Insts.LibsszEncodeSszEncode.is_fixed_size 32#usize
+      if b1
+      then
+        let b2 ←
+          verif_example.Checkpoint.Insts.LibsszEncodeSszEncode.is_fixed_size
+        if b2
+        then ok b2
+        else ok false
+      else ok false
+    else ok false
+  else ok false
+
+/-- [libssz_merkle::verif_example::{impl libssz::encode::SszEncode for libssz_merkle::verif_example::AttestationData}::fixed_size]:
+    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 58:23-58:32
+    Visibility: public -/
+def verif_example.AttestationData.Insts.LibsszEncodeSszEncode.fixed_size
+  : Result Std.Usize := do
+  let b ←
+    verif_example.AttestationData.Insts.LibsszEncodeSszEncode.is_fixed_size
+  if b
+  then
+    let i ← U64.Insts.LibsszEncodeSszEncode.fixed_size
+    let i1 ← 0#usize + i
+    let i2 ← i1 + i
+    let i3 ← ArrayU8N.Insts.LibsszEncodeSszEncode.fixed_size 32#usize
+    let i4 ← i2 + i3
+    let i5 ← verif_example.Checkpoint.Insts.LibsszEncodeSszEncode.fixed_size
+    let i6 ← i4 + i5
+    i6 + i5
+  else ok 0#usize
+
 /-- [libssz_merkle::verif_example::{impl libssz::encode::SszEncode for libssz_merkle::verif_example::AttestationData}::encoded_len]:
     Source: 'crates/ssz-merkle/src/verif_example.rs', lines 58:23-58:32
     Visibility: public -/
@@ -4567,47 +4608,6 @@ def verif_example.AttestationData.Insts.LibsszEncodeSszEncode.encoded_len
           self4.target
       4#usize + i9
   i7 + i8
-
-/-- [libssz_merkle::verif_example::{impl libssz::encode::SszEncode for libssz_merkle::verif_example::AttestationData}::is_fixed_size]:
-    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 58:23-58:32
-    Visibility: public -/
-def verif_example.AttestationData.Insts.LibsszEncodeSszEncode.is_fixed_size
-  : Result Bool := do
-  let b ← U64.Insts.LibsszEncodeSszEncode.is_fixed_size
-  if b
-  then
-    if b
-    then
-      let b1 ← ArrayU8N.Insts.LibsszEncodeSszEncode.is_fixed_size 32#usize
-      if b1
-      then
-        let b2 ←
-          verif_example.Checkpoint.Insts.LibsszEncodeSszEncode.is_fixed_size
-        if b2
-        then ok b2
-        else ok false
-      else ok false
-    else ok false
-  else ok false
-
-/-- [libssz_merkle::verif_example::{impl libssz::encode::SszEncode for libssz_merkle::verif_example::AttestationData}::fixed_size]:
-    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 58:23-58:32
-    Visibility: public -/
-def verif_example.AttestationData.Insts.LibsszEncodeSszEncode.fixed_size
-  : Result Std.Usize := do
-  let b ←
-    verif_example.AttestationData.Insts.LibsszEncodeSszEncode.is_fixed_size
-  if b
-  then
-    let i ← U64.Insts.LibsszEncodeSszEncode.fixed_size
-    let i1 ← 0#usize + i
-    let i2 ← i1 + i
-    let i3 ← ArrayU8N.Insts.LibsszEncodeSszEncode.fixed_size 32#usize
-    let i4 ← i2 + i3
-    let i5 ← verif_example.Checkpoint.Insts.LibsszEncodeSszEncode.fixed_size
-    let i6 ← i4 + i5
-    i6 + i5
-  else ok 0#usize
 
 mutual
 
@@ -4933,6 +4933,13 @@ impl_def verif_example.AttestationData.Insts.LibsszEncodeSszEncode :
     verif_example.AttestationData.Insts.LibsszEncodeSszEncode
 }
 
+/-- [libssz_merkle::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_merkle::verif_example::Uints}::hash_tree_root_width]:
+    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 69:9-69:21
+    Visibility: public -/
+def verif_example.Uints.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_width
+  : Result Std.Usize := do
+  ok 4#usize
+
 /-- [libssz_merkle::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_merkle::verif_example::Uints}::hash_tree_root_row]:
     Source: 'crates/ssz-merkle/src/verif_example.rs', lines 69:9-69:21
     Visibility: public -/
@@ -4958,13 +4965,6 @@ def verif_example.Uints.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_row
     U128.Insts.Libssz_merkleHashTreeRoot.hash_tree_root Sha256HasherInst 
       self.d hasher
   Slice.update row3 3#usize a3
-
-/-- [libssz_merkle::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_merkle::verif_example::Uints}::hash_tree_root_width]:
-    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 69:9-69:21
-    Visibility: public -/
-def verif_example.Uints.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_width
-  : Result Std.Usize := do
-  ok 4#usize
 
 /-- [libssz_merkle::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_merkle::verif_example::Uints}::hash_tree_root]:
     Source: 'crates/ssz-merkle/src/verif_example.rs', lines 69:9-69:21
@@ -5007,6 +5007,13 @@ def verif_example.Uints.Insts.Libssz_merkleHashTreeRoot : HashTreeRoot
     Sha256HasherInst
 }
 
+/-- [libssz_merkle::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_merkle::verif_example::Lists}::hash_tree_root_width]:
+    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 78:9-78:21
+    Visibility: public -/
+def verif_example.Lists.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_width
+  : Result Std.Usize := do
+  ok 4#usize
+
 /-- [libssz_merkle::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_merkle::verif_example::Lists}::hash_tree_root_row]:
     Source: 'crates/ssz-merkle/src/verif_example.rs', lines 78:9-78:21
     Visibility: public -/
@@ -5035,13 +5042,6 @@ def verif_example.Lists.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_row
   let row3 ← Slice.update row2 2#usize a2
   let a3 := Array.repeat 32#usize 0#u8
   Slice.update row3 3#usize a3
-
-/-- [libssz_merkle::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_merkle::verif_example::Lists}::hash_tree_root_width]:
-    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 78:9-78:21
-    Visibility: public -/
-def verif_example.Lists.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_width
-  : Result Std.Usize := do
-  ok 4#usize
 
 /-- [libssz_merkle::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_merkle::verif_example::Lists}::hash_tree_root]:
     Source: 'crates/ssz-merkle/src/verif_example.rs', lines 78:9-78:21
@@ -5084,6 +5084,14 @@ def verif_example.Lists.Insts.Libssz_merkleHashTreeRoot : HashTreeRoot
     verif_example.Lists.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_row
     Sha256HasherInst
 }
+
+/-- [libssz_merkle::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_merkle::verif_example::BasicLists}::hash_tree_root_width]:
+    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 88:9-88:21
+    Visibility: public -/
+def
+  verif_example.BasicLists.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_width
+  : Result Std.Usize := do
+  ok 8#usize
 
 /-- [libssz_merkle::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_merkle::verif_example::BasicLists}::hash_tree_root_row]:
     Source: 'crates/ssz-merkle/src/verif_example.rs', lines 88:9-88:21
@@ -5128,14 +5136,6 @@ def verif_example.BasicLists.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_row
   let row7 ← Slice.update row6 6#usize a6
   let a7 := Array.repeat 32#usize 0#u8
   Slice.update row7 7#usize a7
-
-/-- [libssz_merkle::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_merkle::verif_example::BasicLists}::hash_tree_root_width]:
-    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 88:9-88:21
-    Visibility: public -/
-def
-  verif_example.BasicLists.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_width
-  : Result Std.Usize := do
-  ok 8#usize
 
 /-- [libssz_merkle::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_merkle::verif_example::BasicLists}::hash_tree_root]:
     Source: 'crates/ssz-merkle/src/verif_example.rs', lines 88:9-88:21

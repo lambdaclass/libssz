@@ -13,7 +13,7 @@ progressively, and mixes in the `active_fields` node, which the macro computes a
 
 Its EthLib type is `.progressiveContainer active names fields`. The theorems below cover three
 containers of `verif_example.rs`: one field, one field after four gaps, and the builder's bid of
-heze, with thirteen fields.
+gloas, with twelve fields.
 -/
 
 open Aeneas Aeneas.Std Result
@@ -80,18 +80,23 @@ theorem hashTreeRoot_progressiveContainer (active : List Bool) (names : List Str
     (hlen : fields.length = values.length) (hcount : active.countP id = fields.length)
     (hroots : (fields.zip values).mapM (fun p => hashTreeRoot p.1 p.2) = .ok roots) :
     hashTreeRoot (.progressiveContainer active names fields) (.seq values) =
-      .ok (mixIn (merkleizeProgressiveUnchecked (slotRoots active roots))
-        (activeFieldsWord active)) := by
+      (activeFieldsWord active).map
+        fun word => mixIn (merkleizeProgressiveUnchecked (slotRoots active roots)) word := by
   rw [hashTreeRoot_eq_nesting, show (Desc.progressiveContainer active names fields).nesting =
     Desc.deepestNesting fields + 1 from rfl, hashTreeRootAt_succ]
   obtain ⟨slots, hp, hm⟩ := placeSlots_roots active (fields.zip values) roots
     (by simp [hcount, hlen]) hroots
+  cases hword : activeFieldsWord active with
+  | error e =>
+    simp [merkleLayout, layoutSlots, hlen, hcount, hp, hword, Except.map, Pure.pure, Except.pure,
+      Bind.bind, Except.bind]
+  | ok word =>
   have hlay : merkleLayout (.progressiveContainer active names fields) (.seq values) =
-      .ok (MerkleLayout.nesting slots none (some (activeFieldsWord active))) := by
-    simp [merkleLayout, layoutSlots, hlen, hcount, hp, Pure.pure, Except.pure, Bind.bind,
+      .ok (MerkleLayout.nesting slots none (some word)) := by
+    simp [merkleLayout, layoutSlots, hlen, hcount, hp, hword, Pure.pure, Except.pure, Bind.bind,
       Except.bind]
   have hchunks : layoutChunksAt (Desc.deepestNesting fields)
-      (MerkleLayout.nesting slots none (some (activeFieldsWord active))) =
+      (MerkleLayout.nesting slots none (some word)) =
       .ok (slotRoots active roots).toArray := by
     simp only [layoutChunksAt_eq, MerkleLayout.nesting, Leaves.count, Option.getD_none,
       List.drop_zero, Nat.sub_zero, List.take_length]
@@ -112,21 +117,25 @@ def pslActive : List Bool := [false, false, false, false, true]
 def pslNames : List String := ["c"]
 def pslFields : List Desc := [.progressiveBitList none]
 
-def epbActive : List Bool := List.replicate 13 true
+def epbActive : List Bool := List.replicate 12 true
 def epbNames : List String :=
   ["parent_block_hash", "parent_block_root", "block_hash", "prev_randao", "fee_recipient",
     "gas_limit", "builder_index", "slot", "value", "execution_payment", "blob_kzg_commitments",
-    "execution_requests_root", "inclusion_list_bits"]
+    "execution_requests_root"]
 def epbFields : List Desc :=
   [.byteVector 32, .byteVector 32, .byteVector 32, .byteVector 32, .byteVector 20, Desc.uint64,
-    Desc.uint64, Desc.uint64, Desc.uint64, Desc.uint64, .progressiveList (.byteVector 48) none,
-    .byteVector 32, .bitVector 16]
-/-- The descriptor above is EthLib's own for the bid of heze (mainnet), at the EthLib commit
-pinned in `lake-manifest.json`: 13 fields, with `inclusion_list_bits` (a `Bitvector[16]`) and
-`blob_kzg_commitments` as a `ProgressiveList` of 48-byte vectors without a limit. -/
-theorem epb_desc : SszType.desc (EthLib.Consensus.ExecutionPayloadBid
-    EthLib.Consensus.Preset.mainnet .hegota) = .progressiveContainer epbActive epbNames epbFields :=
-  rfl
+    Desc.uint64, Desc.uint64, Desc.uint64, Desc.uint64,
+    .progressiveList (.byteVector 48) (some 4096), .byteVector 32]
+
+/-- The descriptor above is EthLib's own for the bid (mainnet), at the EthLib commit pinned in
+`lake-manifest.json`, in both forks that have one: 12 fields, with `blob_kzg_commitments` as a
+progressive list of at most 4096 vectors of 48 bytes. -/
+theorem epb_desc :
+    SszType.desc (EthLib.Consensus.ExecutionPayloadBid EthLib.Consensus.Preset.mainnet
+      .glamsterdam) = .progressiveContainer epbActive epbNames epbFields ∧
+    SszType.desc (EthLib.Consensus.ExecutionPayloadBid EthLib.Consensus.Preset.mainnet
+      .hegota) = .progressiveContainer epbActive epbNames epbFields :=
+  ⟨rfl, rfl⟩
 
 def epbV (x : libssz_types.verif_example.ExecutionPayloadBid) : Value :=
   .seq [.bytes (bytes x.parent_block_hash.val), .bytes (bytes x.parent_block_root.val),
@@ -134,7 +143,7 @@ def epbV (x : libssz_types.verif_example.ExecutionPayloadBid) : Value :=
     .bytes (bytes x.fee_recipient.val), .uint x.gas_limit.val, .uint x.builder_index.val,
     .uint x.slot.val, .uint x.value.val, .uint x.execution_payment.val,
     .seq (x.blob_kzg_commitments.val.map fun a => .bytes (bytes a.val)),
-    .bytes (bytes x.execution_requests_root.val), bvV x.inclusion_list_bits]
+    .bytes (bytes x.execution_requests_root.val)]
 
 section Roots
 
@@ -160,8 +169,8 @@ theorem ProgressiveSingleField.hash_tree_root.spec
     ← mixIn_eq]
   have hc : chunksOf (Array.make 1#usize [a0] (by simp)).to_slice.val = #[bytes a0.val] := by
     simp [chunksOf, Array.to_slice]
-  have hw : activeFieldsWord psfActive = bytes
-      libssz_types.verif_example.HashTreeRootProgressiveSingleField.hash_tree_root.ACTIVE_FIELDS.val := by
+  have hw : activeFieldsWord psfActive = .ok (bytes
+      libssz_types.verif_example.HashTreeRootProgressiveSingleField.hash_tree_root.ACTIVE_FIELDS.val) := by
     unfold libssz_types.verif_example.HashTreeRootProgressiveSingleField.hash_tree_root.ACTIVE_FIELDS
     rfl
   rw [hc, hw]
@@ -191,25 +200,43 @@ theorem ProgressiveSingleList.hash_tree_root.spec
       (by simp)).to_slice.val = #[bytes zeroNode.val, bytes zeroNode.val, bytes zeroNode.val,
         bytes zeroNode.val, bytes a4.val] := by
     simp [chunksOf, Array.to_slice]
-  have hw : activeFieldsWord pslActive = bytes
-      libssz_types.verif_example.HashTreeRootProgressiveSingleList.hash_tree_root.ACTIVE_FIELDS.val := by
+  have hw : activeFieldsWord pslActive = .ok (bytes
+      libssz_types.verif_example.HashTreeRootProgressiveSingleList.hash_tree_root.ACTIVE_FIELDS.val) := by
     unfold libssz_types.verif_example.HashTreeRootProgressiveSingleList.hash_tree_root.ACTIVE_FIELDS
     rfl
   rw [hc, bytes_zeroNode, hw]
   rfl
 
 include hl in
-/-- **`ExecutionPayloadBid`** (heze): the `hash_tree_root` that the macro generates is EthLib's,
-if the bitvector's bytes are canonical. It requires that `12` times the number of KZG
-commitments fits in a `usize`, the bound under which the progressive tree cannot overflow. -/
+/-- **`LimitedProgressiveList<[u8; M], N>`**: the `hash_tree_root` is EthLib's for a
+`ProgressiveList[ByteVector[M]]` with the limit `N`, if the list keeps that limit. It requires
+that `12` times the length fits in a `usize`, as `ProgressiveList` does. -/
+theorem LimitedProgressiveListU8N.hash_tree_root.spec {M N : Std.Usize}
+    (l : libssz_types.verif_example.LimitedProgressiveList (Std.Array Std.U8 M) N)
+    (hN : l.length ≤ N.val) (hcap : 12 * l.length ≤ Usize.max) :
+    libssz_types.verif_example.LimitedProgressiveList.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
+      (libssz_types.ArrayU8N.Insts.Libssz_merkleHashTreeRoot M)
+      (libssz_types.ArrayU8N.Insts.LibsszEncodeSszEncode M) inst l h ⦃ r =>
+      hashTreeRoot (.progressiveList (.byteVector M.val) (some N.val))
+        (.seq (l.val.map fun a => .bytes (bytes a.val))) = .ok (bytes r.val) ⦄ := by
+  unfold
+    libssz_types.verif_example.LimitedProgressiveList.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
+  rw [hashTreeRoot_progressiveList_limit _ _ _ (by simpa using hN)]
+  exact ProgressiveListU8N.hash_tree_root.spec inst h hl l hcap
+
+include hl in
+/-- **`ExecutionPayloadBid`** (gloas): the `hash_tree_root` that the macro generates is EthLib's,
+if the bid has at most 4096 KZG commitments, the limit of their list. -/
 theorem ExecutionPayloadBid.hash_tree_root.spec
     (x : libssz_types.verif_example.ExecutionPayloadBid)
-    (hk : 12 * x.blob_kzg_commitments.length ≤ Usize.max)
-    (hc : Canon (bytes x.inclusion_list_bits.bytes.val) 16) :
+    (hk : x.blob_kzg_commitments.length ≤ 4096) :
     libssz_types.verif_example.ExecutionPayloadBid.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
       inst x h ⦃ r =>
       hashTreeRoot (.progressiveContainer epbActive epbNames epbFields) (epbV x) =
         .ok (bytes r.val) ⦄ := by
+  have hcap : 12 * x.blob_kzg_commitments.length ≤ Usize.max := by
+    have : 2 ^ 32 - 1 ≤ Usize.max := usize_max_ge
+    omega
   unfold libssz_types.verif_example.ExecutionPayloadBid.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   step with ArrayU8N.hash_tree_root.spec inst h hl x.parent_block_hash as ⟨ a0, h0 ⟩
   step with ArrayU8N.hash_tree_root.spec inst h hl x.parent_block_root as ⟨ a1, h1 ⟩
@@ -221,32 +248,31 @@ theorem ExecutionPayloadBid.hash_tree_root.spec
   step with U64.hash_tree_root.spec inst h x.slot as ⟨ a7, h7 ⟩
   step with U64.hash_tree_root.spec inst h x.value as ⟨ a8, h8 ⟩
   step with U64.hash_tree_root.spec inst h x.execution_payment as ⟨ a9, h9 ⟩
-  step with ProgressiveListU8N.hash_tree_root.spec inst h hl x.blob_kzg_commitments hk
+  step with LimitedProgressiveListU8N.hash_tree_root.spec inst h hl x.blob_kzg_commitments hk hcap
     as ⟨ a10, h10 ⟩
   step with ArrayU8N.hash_tree_root.spec inst h hl x.execution_requests_root as ⟨ a11, h11 ⟩
-  step with SszBitvector.hash_tree_root.spec inst h hl x.inclusion_list_bits hc as ⟨ a12, h12 ⟩
   simp only [lift, bind_ok]
   step with merkleize_progressive.spec inst h hl
-    (Array.make 13#usize [a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12]
+    (Array.make 12#usize [a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11]
       (by simp)).to_slice (by simp [Array.to_slice]; scalar_tac) as ⟨ r0, hr0 ⟩
   step with hash_nodes.spec inst h hl r0 _ as ⟨ r, hr ⟩
   unfold epbV
   rw [hashTreeRoot_progressiveContainer epbActive epbNames epbFields _
     [bytes a0.val, bytes a1.val, bytes a2.val, bytes a3.val, bytes a4.val, bytes a5.val,
-      bytes a6.val, bytes a7.val, bytes a8.val, bytes a9.val, bytes a10.val, bytes a11.val,
-      bytes a12.val] rfl rfl
+      bytes a6.val, bytes a7.val, bytes a8.val, bytes a9.val, bytes a10.val, bytes a11.val]
+    rfl rfl
     (by
-      simp only [epbFields, bvV] at *
-      simp [h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, Pure.pure, Except.pure,
+      simp only [epbFields] at *
+      simp [h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, Pure.pure, Except.pure,
         Bind.bind, Except.bind]), hr, hr0, ← mixIn_eq]
-  have hc : chunksOf (Array.make 13#usize [a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12]
+  have hc : chunksOf (Array.make 12#usize [a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11]
       (by simp)).to_slice.val =
       #[bytes a0.val, bytes a1.val, bytes a2.val, bytes a3.val, bytes a4.val, bytes a5.val,
-        bytes a6.val, bytes a7.val, bytes a8.val, bytes a9.val, bytes a10.val, bytes a11.val,
-        bytes a12.val] := by
+        bytes a6.val, bytes a7.val, bytes a8.val, bytes a9.val, bytes a10.val,
+        bytes a11.val] := by
     simp [chunksOf, Array.to_slice]
-  have hw : activeFieldsWord epbActive = bytes
-      libssz_types.verif_example.HashTreeRootExecutionPayloadBid.hash_tree_root.ACTIVE_FIELDS.val := by
+  have hw : activeFieldsWord epbActive = .ok (bytes
+      libssz_types.verif_example.HashTreeRootExecutionPayloadBid.hash_tree_root.ACTIVE_FIELDS.val) := by
     unfold libssz_types.verif_example.HashTreeRootExecutionPayloadBid.hash_tree_root.ACTIVE_FIELDS
     rfl
   rw [hc, hw]

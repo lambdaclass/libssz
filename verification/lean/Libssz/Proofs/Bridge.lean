@@ -48,7 +48,8 @@ inductive ErrMatch : libssz_codec.error.DecodeError → Err → Prop
       ErrMatch (.InvalidFirstOffset e g) (.firstOffset e.val g.val)
   /-- **The first offset is invalid** (not a multiple of 4, or less than 4). The two sides
   check in a different order, so we only require that both reject because of the first offset. -/
-  | firstOffset (e g : Std.Usize) (e' : Err) (h : e' = .offsetBelowTable ∨ e' = .offsetUnaligned) :
+  | firstOffset (e g : Std.Usize) (e' : Err)
+      (h : (∃ o, e' = .offsetBelowTable o) ∨ ∃ o, e' = .offsetUnaligned o) :
       ErrMatch (.InvalidFirstOffset e g) e'
   /-- **The offset table is invalid** (not increasing, or past the length). libssz checks
   each offset against the length as it reads it; EthLib only checks that they increase and
@@ -56,10 +57,10 @@ inductive ErrMatch : libssz_codec.error.DecodeError → Err → Prop
   reject with different errors, so we only require that both reject because of the table. -/
   | offsetTable (e : libssz_codec.error.DecodeError) (e' : Err)
       (he : e = .OffsetsAreNotMonotonicallyIncreasing ∨ ∃ o l, e = .OffsetOutOfBounds o l)
-      (he' : e' = .offsetUnordered ∨ e' = .offsetPastScope) :
+      (he' : (∃ o n, e' = .offsetUnordered o n) ∨ ∃ o s, e' = .offsetPastScope o s) :
       ErrMatch e e'
   /-- A bitvector with a padding bit set (`SszBitvector`). -/
-  | paddingBits : ErrMatch .ExcessBitsNotZero .paddingBits
+  | paddingBits (b : UInt8) : ErrMatch .ExcessBitsNotZero (.paddingBits b)
   /-- A bitlist without a delimiter: empty, or with the last byte zero (`SszBitlist`). EthLib
   distinguishes three cases (empty, all zero, trailing zeros); libssz merges them into one.
   Only those three EthLib errors are about bitlists, so the other types are unchanged. -/

@@ -56,16 +56,21 @@ theorem hashTreeRoot_bitVector (B : Bytes) (n : Nat) (hc : Canon B n) :
 capacity of `limit` bits, and the number of bits mixed in on the right. -/
 theorem hashTreeRoot_bitList (B : Bytes) (n limit : Nat) (hc : Canon B n) (hl : n ≤ limit) :
     hashTreeRoot (.bitList limit) (.bits (unpackBits B n)) =
-      (merkleizeBoundedUnchecked (packBytes B) (some (chunksForBits limit))).map
-        (fun root => mixIn root (lengthWord n)) := by
+      (do
+        let word ← lengthWord n
+        (merkleizeBoundedUnchecked (packBytes B) (some (chunksForBits limit))).map
+          fun root => mixIn root word) := by
   rw [hashTreeRoot_eq_nesting, show (Desc.bitList limit).nesting = 1 from rfl,
     hashTreeRootAt_succ]
   have hp : packedBits (unpackBits B n) = packBytes B := by
     simp only [packedBits, unpackBits_size]; rw [hc]
+  cases hword : lengthWord n with
+  | error e => simp [merkleLayout, Nat.not_lt.mpr hl, hword, Bind.bind, Except.bind]
+  | ok word =>
   have hlay : merkleLayout (.bitList limit) (.bits (unpackBits B n)) =
-      .ok (MerkleLayout.packing (packBytes B) (some (chunksForBits limit))
-        (some (lengthWord n))) := by
-    simp [merkleLayout, hp, Nat.not_lt.mpr hl, Pure.pure, Except.pure]
+      .ok (MerkleLayout.packing (packBytes B) (some (chunksForBits limit)) (some word)) := by
+    simp [merkleLayout, hp, hword, Nat.not_lt.mpr hl, Pure.pure, Except.pure, Bind.bind,
+      Except.bind]
   simp only [hlay, Bind.bind, Except.bind]
   simp only [layoutChunksAt_eq, MerkleLayout.packing, Leaves.count, Option.getD_none,
     Array.extract_size]
@@ -157,12 +162,12 @@ theorem SszBitlist.hash_tree_root.spec {N : Std.Usize} (x : libssz_types.bitlist
       have := chunks_bits_le _ x.len.val hc.size
       simp only [chunksForBits, bytesPerChunk]; omega)
     as ⟨ root, rest, hroot, _ ⟩
-  step with mix_in_length.spec inst h hl root x.len as ⟨ r, hr ⟩
+  step with mix_in_length.spec inst h hl root x.len as ⟨ r, word, hword, hr ⟩
   have hvs : (chunks.slice).val = chunks.val := rfl
   rw [hvs, hch] at hroot
   simp only [Option.map_some, hcap'] at hroot
-  rw [hashTreeRoot_bitList _ _ _ hc hlen, hroot]
-  simp [Except.map, hr]
+  rw [hashTreeRoot_bitList _ _ _ hc hlen, hroot, hword]
+  simp [Bind.bind, Except.bind, Except.map, hr]
 
 end Roots
 
@@ -359,7 +364,8 @@ theorem SszBitvector.from_ssz_bytes.spec {N : Std.Usize} (s : Slice Std.U8) :
         core.convert.FromSame.from, bind_tc_ok]
       rw [WP.spec_ok]
       have hsz' : (bytes s.val).size = (N.val + 7) / 8 := by rw [hsz, heq']
-      have hd : deserialize (.bitVector N.val) (bytes s.val) = .error .paddingBits := by
+      have hd : deserialize (.bitVector N.val) (bytes s.val) =
+          .error (.paddingBits ((bytes s.val)[(N.val + 7) / 8 - 1]?.getD 0)) := by
         simp only [deserialize, hsz', bne_self_eq_false, Bool.false_eq_true, ↓reduceIte]
         have hc : (N.val % 8 != 0 && decide ((N.val + 7) / 8 > 0)) = true := by
           simp only [Bool.and_eq_true, bne_iff_ne, ne_eq, decide_eq_true_eq]
@@ -372,7 +378,7 @@ theorem SszBitvector.from_ssz_bytes.spec {N : Std.Usize} (s : Slice Std.U8) :
         rfl
       refine ⟨?_, fun x hx => by cases hx⟩
       rw [hd, Libssz.Proofs.Agrees]
-      exact Libssz.Proofs.ErrMatch.paddingBits
+      exact Libssz.Proofs.ErrMatch.paddingBits _
 
 /-! ## Bits of a byte -/
 
@@ -412,7 +418,7 @@ theorem packBits_testBit (bits : Array Bool) (k i o : Nat) (hi : i < k) (ho : o 
     ((packBits bits k)[i]'(by simpa [packBits] using hi)).toNat.testBit o =
       bits[i * 8 + o]?.getD false := by
   rw [← bit_testBit _ _ ho]
-  simp only [packBits, Array.getElem_ofFn]
+  simp only [packBits, EthLib.Base.byteArray_getElem_mk, Array.getElem_ofFn]
   exact packByte_bit bits i o ho
 
 /-- In canonical bytes, the bits from `n` on are zero. -/
@@ -421,7 +427,7 @@ theorem Canon.high {B : Bytes} {n : Nat} (hc : Canon B n) (i o : Nat) (hi : i < 
   have hs := hc.size
   have e := congrArg (fun C : Bytes => (C[i]?.getD 0).toNat.testBit o) hc
   have hk : i < (packBits (unpackBits B n) ((n + 7) / 8)).size := by simp [packBits]; omega
-  simp only [Array.getElem?_eq_getElem hi, Array.getElem?_eq_getElem hk, Option.getD_some] at e
+  simp only [getElem?_pos B i hi, getElem?_pos (packBits _ _) i hk, Option.getD_some] at e
   rw [← e, packBits_testBit _ _ _ _ (by omega) ho, Array.getElem?_eq_none (by simp; omega)]
   rfl
 
@@ -433,7 +439,7 @@ theorem packBitsDelimited_eq (B : Bytes) (L : Nat) (hc : Canon B L) (D : Bytes)
       (D[i]'hi).toNat.testBit o = ((B[i]?.getD 0).toNat.testBit o || (i * 8 + o == L))) :
     packBitsDelimited (unpackBits B L) = D := by
   have hs := hc.size
-  apply Array.ext
+  apply ByteArray.ext_getElem
   · simp [packBitsDelimited, packBits, hD]
   · intro i h1 h2
     apply byte_eq_of_testBit
@@ -453,8 +459,8 @@ theorem packBitsDelimited_eq (B : Bytes) (L : Nat) (hc : Canon B L) (D : Bytes)
       simp only [Option.getD_none, show (i * 8 + o == L) = false by simpa using Nat.ne_of_gt hgt,
         Bool.or_false]
       by_cases hi : i < B.size
-      · rw [Array.getElem?_eq_getElem hi, Option.getD_some, hc.high i o hi ho (by omega)]
-      · rw [Array.getElem?_eq_none (by omega)]; simp
+      · rw [getElem?_pos B i hi, Option.getD_some, hc.high i o hi ho (by omega)]
+      · rw [getElem?_neg B i hi]; simp
 
 theorem one_shl_u8 (k : Nat) (hk : k < 8) : 1 <<< k % U8.size = 2 ^ k := by
   rw [Nat.one_shiftLeft]; apply Nat.mod_eq_of_lt
@@ -474,10 +480,10 @@ theorem pad_get (Bl : List Std.U8) (k j : Nat) (hj : j < Bl.length + k) :
     ((Bl ++ List.replicate k 0#u8)[j]'(by simpa using hj)).val =
       ((bytes Bl)[j]?.getD 0).toNat := by
   by_cases h : j < Bl.length
-  · rw [List.getElem_append_left h, Array.getElem?_eq_getElem (by simpa using h)]
+  · rw [List.getElem_append_left h, getElem?_pos (bytes Bl) j (by simpa using h)]
     simp [bytes]
   · rw [List.getElem_append_right (by omega)]
-    rw [Array.getElem?_eq_none (by simp; omega)]
+    rw [getElem?_neg (bytes Bl) j (by simp; omega)]
     simp
 
 /-- **Encode `SszBitlist<N>`**: appends to `buf` exactly the EthLib encoding (the bits and the
@@ -727,14 +733,14 @@ theorem SszBitlist.from_ssz_bytes.spec {N : Std.Usize} (s : Slice Std.U8)
       rw [WP.spec_ok]
       have hz' : byte last = 0 := by rw [hz]; rfl
       refine ⟨?_, fun x hx => by cases hx⟩
-      cases hall : Array.all (bytes s.val) (fun a => a == 0) 0 s.val.length
+      cases hall : Array.all (bytes s.val).data (fun a => a == 0) 0 s.val.length
       · have hu : unpackDelimited (some N.val) (bytes s.val) = .error .trailingZeros := by
-          simp [unpackDelimited, hne, hfin, hz', hall, throw, throwThe, MonadExceptOf.throw,
+          simp [unpackDelimited, hne, hfin, hz', hall, -Libssz.Proofs.bytes_data, throw, throwThe, MonadExceptOf.throw,
             Bind.bind, Except.bind]
         rw [hu]
         exact Libssz.Proofs.ErrMatch.noDelimiter _ (Or.inr (Or.inr rfl))
       · have hu : unpackDelimited (some N.val) (bytes s.val) = .error .noDelimiter := by
-          simp [unpackDelimited, hne, hfin, hz', hall, throw, throwThe, MonadExceptOf.throw,
+          simp [unpackDelimited, hne, hfin, hz', hall, -Libssz.Proofs.bytes_data, throw, throwThe, MonadExceptOf.throw,
             Bind.bind, Except.bind]
         rw [hu]
         exact Libssz.Proofs.ErrMatch.noDelimiter _ (Or.inr (Or.inl rfl))

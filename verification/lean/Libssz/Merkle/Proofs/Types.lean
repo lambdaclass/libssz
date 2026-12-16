@@ -25,15 +25,16 @@ namespace Libssz.Merkle
 
 /-- `packBytes` of between 1 and 32 bytes: a single node, padded with zeros. -/
 theorem packBytes_one (data : Bytes) (h1 : 0 < data.size) (h2 : data.size ≤ 32) :
-    packBytes data = #[data ++ Array.replicate (32 - data.size) 0] := by
+    packBytes data = #[data ++ ⟨Array.replicate (32 - data.size) 0⟩] := by
   apply Array.ext
   · simp [packBytes, bytesPerChunk]; omega
   · intro i hi1 hi2
     have hi : i = 0 := by simp at hi2; omega
     subst hi
     have he : data.extract 0 32 = data := by
-      apply Array.toList_inj.mp
-      simp [List.take_of_length_le (show data.toList.length ≤ 32 by simpa using h2)]
+      apply ByteArray.ext_getElem (by simpa using h2)
+      intro i _ _
+      simp [ByteArray.getElem_extract]
     simp [packBytes, bytesPerChunk, he, Nat.min_eq_right h2]
 
 /-- **The root of a single-leaf value** (`bool` and the integers): its encoding, padded with
@@ -42,7 +43,7 @@ theorem hashTreeRoot_leaf (shape : Desc) (value : Value) (enc : Bytes)
     (hnest : shape.nesting = 1)
     (hlayout : merkleLayout shape value = fixedLeaf shape value)
     (hser : serialize shape value = .ok enc) (h1 : 0 < enc.size) (h2 : enc.size ≤ 32) :
-    hashTreeRoot shape value = .ok (enc ++ Array.replicate (32 - enc.size) 0) := by
+    hashTreeRoot shape value = .ok (enc ++ ⟨Array.replicate (32 - enc.size) 0⟩) := by
   rw [hashTreeRoot_eq_nesting, hnest, hashTreeRootAt_succ, hlayout]
   simp [fixedLeaf, hser, packBytes_one enc h1 h2, layoutChunksAt_eq, MerkleLayout.packing,
     Leaves.count, merkleizeBoundedUnchecked_eq, depthFor_one, subtreeAt_leaf, Bind.bind,
@@ -54,7 +55,7 @@ theorem hashTreeRoot_leaf (shape : Desc) (value : Value) (enc : Bytes)
 theorem prefix_node (l : List Std.U8) (back : Slice Std.U8 → Std.Array Std.U8 32#usize)
     (hback : ∀ s', (back s').val = (List.replicate 32 0#u8).setSlice! 0 s'.val)
     (s : Slice Std.U8) (hs : s.val = l) (hl : l.length ≤ 32) :
-    bytes (back s).val = bytes l ++ Array.replicate (32 - l.length) 0 := by
+    bytes (back s).val = bytes l ++ ⟨Array.replicate (32 - l.length) 0⟩ := by
   rw [hback s, hs, setSlice!_zero_replicate _ _ _ hl, Libssz.Proofs.bytes_append]
   congr 1
   simp [bytes]
@@ -185,7 +186,7 @@ theorem Bool.hash_tree_root.spec {H : Type} (inst : Sha256Hasher H) (h : H) (b :
   unfold Bool.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   simp only [lift, bind_ok]
   step as ⟨ r, hr ⟩
-  rw [hashTreeRoot_leaf .bool (.bool b) #[if b then 1 else 0] rfl rfl (by simp [serialize])
+  rw [hashTreeRoot_leaf .bool (.bool b) ⟨#[if b then 1 else 0]⟩ rfl rfl (by simp [serialize])
     (by simp) (by simp), hr]
   cases b <;> rfl
 
@@ -268,7 +269,7 @@ theorem ArrayU8N.hash_tree_root.spec {N : Std.Usize} (x : Std.Array Std.U8 N) :
       have hp : packBytes (bytes x.val) = #[] := by
         apply Array.ext <;> simp [packBytes, hnil, bytes, bytesPerChunk]
       rw [hp, subtreeAt_past _ _ _ (by simp), zeroSubtree_eq, Array.size_empty, depthFor_zero]
-      simp [hnil, bytes, zeroRoot, zeroChunk, bytesPerChunk]
+      simp [hnil, bytes, zeroRoot, zeroRootM, zeroChunk, bytesPerChunk]
     · rw [packBytes_one _ (by simp; omega) (by simp; omega)]
       simp [depthFor_one, subtreeAt_leaf]
   · spec_split

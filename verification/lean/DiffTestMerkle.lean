@@ -105,8 +105,8 @@ def run {α : Type} (r : Result α) (f : α → String) : String :=
 /-- EthLib's `combine` on two nodes. -/
 def spec (a b : Node) : String :=
   let bytes (n : Node) : EthLib.Serialization.Ssz.Bytes :=
-    (n.val.map fun x => UInt8.ofNat x.val).toArray
-  toHex ((EthLib.Serialization.Ssz.combine (bytes a) (bytes b)).toList.map (·.toNat))
+    ⟨(n.val.map fun x => UInt8.ofNat x.val).toArray⟩
+  toHex ((EthLib.Serialization.Ssz.combine (bytes a) (bytes b)).data.toList.map (·.toNat))
 
 def answer (line : String) : Option String :=
   match line.splitOn " " with

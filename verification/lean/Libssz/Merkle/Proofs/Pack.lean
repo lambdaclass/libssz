@@ -1,5 +1,6 @@
 module
 public import Libssz.Merkle.Proofs.Tree
+public import EthLib.Serialization.Proofs.Ssz.Merkle.Widths
 @[expose] public section
 
 /-!
@@ -21,7 +22,7 @@ namespace Libssz.Merkle
 
 /-- An integer that fits in `k` bytes, written in `k + m`: the `k` bytes and `m` zeros. -/
 theorem uintBytes_add_zeros (k m v : Nat) (hv : v < 256 ^ k) :
-    uintBytes (k + m) v = uintBytes k v ++ Array.replicate m 0 := by
+    uintBytes (k + m) v = uintBytes k v ++ ⟨Array.replicate m 0⟩ := by
   induction k generalizing v with
   | zero =>
     have : v = 0 := by simpa using hv
@@ -34,7 +35,7 @@ theorem uintBytes_add_zeros (k m v : Nat) (hv : v < 256 ^ k) :
       simp [Array.replicate_succ']
   | succ k ih =>
     rw [Nat.add_right_comm, uintBytes_succ, uintBytes_succ, ih (v / 256) (by
-      rw [Nat.pow_succ] at hv; omega), Array.append_assoc]
+      rw [Nat.pow_succ] at hv; omega), ByteArray.append_assoc]
 
 /-- Writing `l` at the start of `n` copies of `x`: `l` and what remains of the copies. -/
 theorem setSlice!_zero_replicate {α : Type} (x : α) (l : List α) (n : Nat) (h : l.length ≤ n) :
@@ -54,16 +55,19 @@ section Hashed
 variable {H : Type} (inst : Sha256Hasher H) (h : H) (hl : Lawful inst h)
 
 include hl in
-/-- **`mix_in_length` is the specification's `mixIn` with `lengthWord`.** -/
+/-- **`mix_in_length` is the specification's `mixIn` with `lengthWord`**, which accepts every
+`usize`. -/
 theorem mix_in_length.spec (root : Node) (length : Std.Usize) :
     mix_in_length inst h root length ⦃ r =>
-      bytes r.val = mixIn (bytes root.val) (lengthWord length.val) ⦄ := by
+      ∃ word, lengthWord length.val = .ok word ∧
+        bytes r.val = mixIn (bytes root.val) word ⦄ := by
   unfold mix_in_length
   step as ⟨ s, back, hs, hslen, hback ⟩
   simp only [lift, bind_ok]
   step as ⟨ s2, hs2 ⟩
   step with hash_nodes.spec inst h hl root (back s2) as ⟨ r, hr ⟩
-  have hw : bytes (back s2).val = lengthWord length.val := by
+  have hlt : length.val < 2 ^ 64 := by have := usize_lt length; omega
+  have hw : bytes (back s2).val = uintBytes bytesPerChunk length.val := by
     have hcast : (UScalar.cast UScalarTy.U64 length).val = length.val := by
       rw [UScalar.cast_val_eq]
       exact Nat.mod_eq_of_lt (by have := usize_lt length; simp [UScalarTy.numBits]; omega)
@@ -74,29 +78,31 @@ theorem mix_in_length.spec (root : Node) (length : Std.Usize) :
       rw [hback s2, hs2v, Array.repeat_val, setSlice!_zero_replicate _ _ _ (by simp; omega),
         hlen]
       rfl
-    rw [hset, Libssz.Proofs.bytes_append, hl8, U64.bytes_to_le, hcast, lengthWord,
+    rw [hset, Libssz.Proofs.bytes_append, hl8, U64.bytes_to_le, hcast,
       show bytesPerChunk = 8 + 24 from rfl,
       uintBytes_add_zeros 8 24 _ (by have := usize_lt length; omega)]
     congr 1
-  rw [hr, mixIn_eq, hw]
+  exact ⟨ _, lengthWord_of_lt (by omega), by rw [hr, mixIn_eq, hw] ⟩
 
 include hl in
 /-- **`mix_in_selector` is the specification's `mixIn` with the selector in a node**
 (`lengthWord`, which is what EthLib mixes into a union: `selectorWord`). -/
 theorem mix_in_selector.spec (root : Node) (selector : Std.U8) :
     mix_in_selector inst h root selector ⦃ r =>
-      bytes r.val = mixIn (bytes root.val) (lengthWord selector.val) ⦄ := by
+      ∃ word, lengthWord selector.val = .ok word ∧
+        bytes r.val = mixIn (bytes root.val) word ⦄ := by
   unfold mix_in_selector
   step as ⟨ n1, hn1 ⟩
   step with hash_nodes.spec inst h hl root n1 as ⟨ r, hr ⟩
-  have hw : bytes n1.val = lengthWord selector.val := by
-    rw [lengthWord, show bytesPerChunk = 1 + 31 from rfl,
+  have hw : bytes n1.val = uintBytes bytesPerChunk selector.val := by
+    rw [show bytesPerChunk = 1 + 31 from rfl,
       uintBytes_add_zeros 1 31 _ (by have := selector.hBounds; simp at this ⊢; omega),
       uintBytes_succ, uintBytes_zero, hn1, Array.set_val_eq, Array.repeat_val]
     simp [bytes, Libssz.Proofs.byte, Nat.mod_eq_of_lt (show selector.val < 256 by scalar_tac)]
     have e : (selector.val : Nat) = (UInt8.ofBitVec selector.bv).toNat := rfl
     rw [e, UInt8.ofNat_toNat]
-  rw [hr, mixIn_eq, hw]
+  exact ⟨ _, lengthWord_of_lt (by have := selector.hBounds; simp at this; omega),
+    by rw [hr, mixIn_eq, hw] ⟩
 
 end Hashed
 
@@ -138,7 +144,7 @@ theorem packBytes_eq (values : List Std.U8) (whole : List Node) (last : List Nod
   · intro i h1 h2
     have hi : i < (whole ++ last).length := by simpa using h1
     have hsz := packBytes_chunk_size (bytes values) i h2
-    apply Array.ext
+    apply ByteArray.ext_getElem
     · rw [hsz, chunksOf_getElem]; simp [bytesPerChunk]
     · intro j hj1 hj2
       have hj : j < 32 := by rw [hsz] at hj2; exact hj2

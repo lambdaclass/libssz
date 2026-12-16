@@ -135,7 +135,7 @@ def gen_encode_opt(w, S, p, ve, fields, W):
     rws += [f"hc{n}", f"{p}Enc"]
     w(f"  rw [{', '.join(rws)}]")
     if n > 2:
-        w("  simp only [Array.append_assoc]")
+        w("  simp only [ByteArray.append_assoc]")
     w("")
     w(f"theorem {S}.ssz_append.bytes_spec (x : {ve}) (buf : alloc.vec.Vec Std.U8)")
     w(f"    (h : buf.length + ({p}Enc x).size ≤ Usize.max) :")
@@ -224,7 +224,7 @@ def gen(S, p, fields):
     w(f"theorem {S}.ethlib_encode (x : {ve}) :")
     w(f"    serialize (.container {p}Names {p}Fields) ({p}ToV x) = .ok ({p}Enc x) := by")
     w(f"  have hc : {p}Enc x = concatParts [{parts}] := by")
-    w(f"    simp [{p}Enc, concatParts, Array.append_assoc]")
+    w(f"    simp [{p}Enc, concatParts, ByteArray.append_assoc]")
     w(f"  rw [{p}ToV, {p}Fields, hc]")
     w("  apply eth_encode_fixed _ _ _ _ rfl")
     sers = []

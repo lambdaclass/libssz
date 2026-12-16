@@ -31,16 +31,21 @@ theorem hashTreeRoot_list_basic (elem : Desc) (hb : elem.isBasic = true)
     (hn : elem.nesting = 1) (limit : Nat) (values : List Value) (parts : List Bytes)
     (hl : values.length ≤ limit) (hser : serializeEach elem values = .ok parts) :
     hashTreeRoot (.list elem limit) (.seq values) =
-      (merkleizeBoundedUnchecked (packElements parts)
-        (some (chunksForBytes (limit * elem.itemLength)))).map
-        (fun root => mixIn root (lengthWord values.length)) := by
+      (do
+        let word ← lengthWord values.length
+        (merkleizeBoundedUnchecked (packElements parts)
+          (some (chunksForBytes (limit * elem.itemLength)))).map fun root => mixIn root word) := by
   rw [hashTreeRoot_eq_nesting, show (Desc.list elem limit).nesting = 1 + 1 by
     simp [Desc.nesting, hn], hashTreeRootAt_succ]
+  cases hword : lengthWord values.length with
+  | error e =>
+    simp [merkleLayout, Nat.not_lt.mpr hl, hword, Bind.bind, Except.bind]
+  | ok word =>
   have hlay : merkleLayout (.list elem limit) (.seq values) =
       .ok (MerkleLayout.packing (packElements parts)
-        (some (chunksForBytes (limit * elem.itemLength))) (some (lengthWord values.length))) := by
-    simp [merkleLayout, sequenceLayout, hb, hser, Nat.not_lt.mpr hl, Pure.pure, Except.pure,
-      Bind.bind, Except.bind]
+        (some (chunksForBytes (limit * elem.itemLength))) (some word)) := by
+    simp [merkleLayout, sequenceLayout, hb, hser, hword, Nat.not_lt.mpr hl, Pure.pure,
+      Except.pure, Bind.bind, Except.bind]
   simp only [hlay, Bind.bind, Except.bind]
   simp only [layoutChunksAt_eq, MerkleLayout.packing, Leaves.count, Option.getD_none,
     Array.extract_size]
@@ -54,18 +59,23 @@ theorem hashTreeRoot_list_composite (elem : Desc) (hb : elem.isBasic = false) (l
     (values : List Value) (roots : List Bytes) (hl : values.length ≤ limit)
     (hroots : values.mapM (hashTreeRoot elem) = .ok roots) :
     hashTreeRoot (.list elem limit) (.seq values) =
-      (merkleizeBoundedUnchecked roots.toArray (some limit)).map
-        (fun root => mixIn root (lengthWord values.length)) := by
+      (do
+        let word ← lengthWord values.length
+        (merkleizeBoundedUnchecked roots.toArray (some limit)).map fun root => mixIn root word) := by
   rw [hashTreeRoot_eq_nesting, show (Desc.list elem limit).nesting = elem.nesting + 1 from rfl,
     hashTreeRootAt_succ]
+  cases hword : lengthWord values.length with
+  | error e =>
+    simp [merkleLayout, Nat.not_lt.mpr hl, hword, Bind.bind, Except.bind]
+  | ok word =>
   have hlay : merkleLayout (.list elem limit) (.seq values) =
       .ok (MerkleLayout.nesting (values.map fun v => some (elem, v)) (some limit)
-        (some (lengthWord values.length))) := by
-    simp [merkleLayout, sequenceLayout, hb, Nat.not_lt.mpr hl, Pure.pure, Except.pure,
+        (some word)) := by
+    simp [merkleLayout, sequenceLayout, hb, hword, Nat.not_lt.mpr hl, Pure.pure, Except.pure,
       Bind.bind, Except.bind]
   have hchunks : layoutChunksAt elem.nesting
       (MerkleLayout.nesting (values.map fun v => some (elem, v)) (some limit)
-        (some (lengthWord values.length))) = .ok roots.toArray := by
+        (some word)) = .ok roots.toArray := by
     simp only [layoutChunksAt_eq, MerkleLayout.nesting, Leaves.count, Option.getD_none,
       List.drop_zero, Nat.sub_zero, List.take_length]
     rw [List.mapM_map]
@@ -97,7 +107,7 @@ theorem foldl_append (acc : Bytes) (parts : List Bytes) :
     parts.foldl (fun total part => total ++ part) acc = acc ++ concatParts parts := by
   induction parts generalizing acc with
   | nil => simp [concatParts]
-  | cons p rest ih => simp [concatParts, ih, Array.append_assoc]
+  | cons p rest ih => simp [concatParts, ih, ByteArray.append_assoc]
 
 theorem packElements_concat (parts : List Bytes) :
     packElements parts = packBytes (concatParts parts) := by
@@ -181,10 +191,10 @@ theorem VecU64.hash_tree_root.spec (v : alloc.vec.Vec Std.U64) (hsz : 8 * v.leng
         simp only [Except.ok.injEq] at hroot
         exact hroot.symm
     · intro root hroot
-      step with mix_in_length.spec inst h hl root v.len as ⟨ r, hr ⟩
+      step with mix_in_length.spec inst h hl root v.len as ⟨ r, word, hword, hr ⟩
       have hser : serializeEach Desc.uint64 (v.val.map fun x => Value.uint x.val) =
           .ok (v.val.map fun x => uintBytes 8 x.val) := by
-        rw [serializeEach_map _ _ (fun val => match val with | .uint n => uintBytes 8 n | _ => #[])
+        rw [serializeEach_map _ _ (fun val => match val with | .uint n => uintBytes 8 n | _ => .empty)
           (by
             intro val hval
             obtain ⟨ x, _, rfl ⟩ := List.mem_map.mp hval
@@ -195,10 +205,10 @@ theorem VecU64.hash_tree_root.spec (v : alloc.vec.Vec Std.U64) (hsz : 8 * v.leng
       have hcap : chunksForBytes (v.length * Desc.uint64.itemLength) = (packBytes C).size := by
         simp [chunksForBytes, packBytes, hCs, Desc.uint64, Desc.itemLength, bytesPerChunk]
         ring_nf
-      rw [hcap, merkleizeBounded_some_self, merkleizeBounded_none]
-      simp only [Except.map, List.length_map]
+      have hword' : lengthWord v.val.length = .ok word := by simpa using hword
+      rw [hcap, merkleizeBounded_some_self, merkleizeBounded_none, List.length_map, hword']
+      simp only [Bind.bind, Except.bind, Except.map]
       rw [hr, hroot]
-      simp
 
 /-! ## The basic-item path -/
 include hl in
@@ -209,8 +219,8 @@ theorem vec_basic_root {T : Type} (HI : HashTreeRoot T) (EI : libssz_codec.encod
     (hbasic : HI.is_basic_type = ok true) (v : alloc.vec.Vec T) (C : Bytes)
     (hbytes : basic_items_bytes EI v.deref ⦃ out => bytes out.val = C ⦄) :
     alloc.vec.Vec.Insts.Libssz_merkleHashTreeRoot.hash_tree_root HI EI inst v h ⦃ r =>
-      bytes r.val = mixIn (subtreeAt (packBytes C) (depthFor (packBytes C).size) 0)
-        (lengthWord v.length) ⦄ := by
+      ∃ word, lengthWord v.length = .ok word ∧
+        bytes r.val = mixIn (subtreeAt (packBytes C) (depthFor (packBytes C).size) 0) word ⦄ := by
   unfold alloc.vec.Vec.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   simp only [hbasic, bind_ok, ↓reduceIte]
   apply WP.spec_bind (Pₘ := fun chunks : alloc.vec.Vec Node => chunksOf chunks.val = packBytes C)
@@ -252,9 +262,8 @@ theorem vec_basic_root {T : Type} (HI : HashTreeRoot T) (EI : libssz_codec.encod
         simp only [Except.ok.injEq] at hroot
         exact hroot.symm
     · intro root hroot
-      step with mix_in_length.spec inst h hl root v.len as ⟨ r, hr ⟩
-      rw [hr, hroot]
-      simp
+      step with mix_in_length.spec inst h hl root v.len as ⟨ r, word, hword, hr ⟩
+      exact ⟨ word, by simpa using hword, by rw [hr, hroot] ⟩
 end Vec
 
 end Libssz.Merkle

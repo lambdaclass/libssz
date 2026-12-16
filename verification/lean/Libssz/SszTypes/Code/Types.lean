@@ -241,8 +241,15 @@ structure verif_example.ProgressiveSingleField where
 structure verif_example.ProgressiveSingleList where
   c : progressive_bitlist.ProgressiveBitlist
 
+/-- [libssz_types::verif_example::LimitedProgressiveList]
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 154:0-154:73
+    Visibility: public -/
+@[reducible]
+def verif_example.LimitedProgressiveList (T : Type) (N : Std.Usize) :=
+  progressive_list.ProgressiveList T
+
 /-- [libssz_types::verif_example::ExecutionPayloadBid]
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 157:0-171:1
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 227:0-240:1
     Visibility: public -/
 structure verif_example.ExecutionPayloadBid where
   parent_block_hash : Array Std.U8 32#usize
@@ -255,13 +262,12 @@ structure verif_example.ExecutionPayloadBid where
   slot : Std.U64
   value : Std.U64
   execution_payment : Std.U64
-  blob_kzg_commitments : progressive_list.ProgressiveList (Array Std.U8
-    48#usize)
+  blob_kzg_commitments : verif_example.LimitedProgressiveList (Array Std.U8
+    48#usize) 4096#usize
   execution_requests_root : Array Std.U8 32#usize
-  inclusion_list_bits : bitvector.SszBitvector 16#usize
 
 /-- [libssz_types::verif_example::Eth1Data]
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 252:0-256:1
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 321:0-325:1
     Visibility: public -/
 structure verif_example.Eth1Data where
   deposit_root : Array Std.U8 32#usize
@@ -269,42 +275,42 @@ structure verif_example.Eth1Data where
   block_hash : Array Std.U8 32#usize
 
 /-- [libssz_types::verif_example::SignedBeaconBlockHeader]
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 260:0-263:1
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 329:0-332:1
     Visibility: public -/
 structure verif_example.SignedBeaconBlockHeader where
   message : _root_.libssz_merkle.verif_example.BeaconBlockHeader
   signature : Array Std.U8 96#usize
 
 /-- [libssz_types::verif_example::ProposerSlashing]
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 267:0-270:1
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 336:0-339:1
     Visibility: public -/
 structure verif_example.ProposerSlashing where
   signed_header_1 : verif_example.SignedBeaconBlockHeader
   signed_header_2 : verif_example.SignedBeaconBlockHeader
 
 /-- [libssz_types::verif_example::AttesterSlashing]
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 274:0-277:1
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 343:0-346:1
     Visibility: public -/
 structure verif_example.AttesterSlashing where
   attestation_1 : verif_example.IndexedAttestation
   attestation_2 : verif_example.IndexedAttestation
 
 /-- [libssz_types::verif_example::VoluntaryExit]
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 281:0-284:1
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 350:0-353:1
     Visibility: public -/
 structure verif_example.VoluntaryExit where
   epoch : Std.U64
   validator_index : Std.U64
 
 /-- [libssz_types::verif_example::SignedVoluntaryExit]
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 288:0-291:1
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 357:0-360:1
     Visibility: public -/
 structure verif_example.SignedVoluntaryExit where
   message : verif_example.VoluntaryExit
   signature : Array Std.U8 96#usize
 
 /-- [libssz_types::verif_example::BeaconBlockBody]
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 295:0-304:1
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 364:0-373:1
     Visibility: public -/
 structure verif_example.BeaconBlockBody where
   randao_reveal : Array Std.U8 96#usize
@@ -317,7 +323,7 @@ structure verif_example.BeaconBlockBody where
   voluntary_exits : list.SszList verif_example.SignedVoluntaryExit 16#usize
 
 /-- [libssz_types::verif_example::BeaconBlock]
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 308:0-314:1
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 377:0-383:1
     Visibility: public -/
 structure verif_example.BeaconBlock where
   slot : Std.U64
@@ -327,7 +333,7 @@ structure verif_example.BeaconBlock where
   body : verif_example.BeaconBlockBody
 
 /-- [libssz_types::verif_example::BeaconState]
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 321:0-343:1
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 390:0-412:1
     Visibility: public -/
 structure verif_example.BeaconState (VRL : Std.Usize) where
   genesis_time : Std.U64

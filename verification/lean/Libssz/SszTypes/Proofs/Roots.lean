@@ -84,7 +84,7 @@ theorem concatParts_size32 (xs : List Bytes) (hx : ∀ x ∈ xs, x.size = 32) :
   induction xs with
   | nil => rfl
   | cons x r ih =>
-    simp only [concatParts, Array.size_append, hx x (by simp),
+    simp only [concatParts, ByteArray.size_append, hx x (by simp),
       ih (fun y hy => hx y (by simp [hy])), List.length_cons]
     omega
 
@@ -149,7 +149,7 @@ theorem SszList.composite_root {T : Type} {N : Std.Usize} (HI : libssz_merkle.Ha
     libssz_types.list.SszList.Insts.CoreOpsDerefDerefSlice.deref, lift, alloc.vec.Vec.deref_mut,
     libssz_types.libssz_merkle.merkleize_in_place, libssz_types.libssz_merkle.mix_in_length,
     libssz_types.libssz_merkle.hash_tree_roots]
-  step with alloc.vec.from_elem_spec _ _ _ (clone_node _) as ⟨ roots, hrv, hrl ⟩
+  step with alloc.vec.from_elem_global_spec _ _ _ (clone_node _) as ⟨ roots, hrv, hrl ⟩
   have hd : (alloc.vec.Vec.deref l).val = l.val := by simp [alloc.vec.Vec.deref]
   have hrl' : roots.slice.length = l.slice.length := by
     have e2 : roots.slice.length = roots.length := rfl
@@ -171,16 +171,15 @@ theorem SszList.composite_root {T : Type} {N : Std.Usize} (HI : libssz_merkle.Ha
       intro n hn; simp only [Option.some.injEq] at hn; subst hn
       show chunks.val.length ≤ _; rw [hlen']; exact hlen)
     as ⟨ root, rest, hroot, _ ⟩
-  step with mix_in_length.spec inst h hl root (alloc.vec.Vec.len l) as ⟨ r, hr ⟩
+  step with mix_in_length.spec inst h hl root (alloc.vec.Vec.len l) as ⟨ r, word, hword, hr ⟩
   rw [hashTreeRoot_list_composite elem helem N.val _ _ (by simpa using hlen) hroots]
   have hvs : (chunks.slice).val = chunks.val := rfl
   rw [hvs] at hroot
   simp only [Option.map_some] at hroot
   have hXe : (chunks.val.map fun r => bytes r.val).toArray = chunksOf chunks.val := rfl
-  rw [hXe, hroot]
-  simp only [Except.map, List.length_map, hr]
-  have e1 : (alloc.vec.Vec.len l).val = l.val.length := by simp
-  rw [e1]
+  have hword' : lengthWord l.val.length = .ok word := by simpa using hword
+  rw [hXe, hroot, List.length_map, hword']
+  simp only [Bind.bind, Except.bind, Except.map, hr]
 
 include hl in
 /-- **The `hash_tree_root` of `SszVector<T, N>` for composite items**: the EthLib root for
@@ -199,7 +198,7 @@ theorem SszVector.composite_root {T : Type} {N : Std.Usize} (HI : libssz_merkle.
     libssz_types.vector.SszVector.Insts.CoreOpsDerefDerefSlice.deref, lift,
     alloc.vec.Vec.deref_mut, libssz_types.libssz_merkle.merkleize_in_place,
     libssz_types.libssz_merkle.hash_tree_roots, libssz_types.vector.SszVector.len]
-  step with alloc.vec.from_elem_spec _ _ _ (clone_node _) as ⟨ roots, hrv, hrl ⟩
+  step with alloc.vec.from_elem_global_spec _ _ _ (clone_node _) as ⟨ roots, hrv, hrl ⟩
   have hd : (alloc.vec.Vec.deref v).val = v.val := by simp [alloc.vec.Vec.deref]
   have hrl' : roots.slice.length = v.slice.length := by
     have e2 : roots.slice.length = roots.length := rfl
@@ -291,8 +290,10 @@ theorem SszList.basic_rust {T : Type} {N : Std.Usize} (HI : libssz_merkle.HashTr
       ⦃ out => bytes out.val = C ⦄)
     (hk32 : k.val ≤ 32) (hC : C.size ≤ N.val * k.val) :
     libssz_types.list.SszList.Insts.Libssz_merkleHashTreeRoot.hash_tree_root HI EI inst l h ⦃ r =>
-      (merkleizeBoundedUnchecked (packBytes C) (some (chunksForBytes (N.val * k.val)))).map
-        (fun root => mixIn root (lengthWord l.length)) = .ok (bytes r.val) ⦄ := by
+      (do
+        let word ← lengthWord l.length
+        (merkleizeBoundedUnchecked (packBytes C) (some (chunksForBytes (N.val * k.val)))).map
+          fun root => mixIn root word) = .ok (bytes r.val) ⦄ := by
   unfold libssz_types.list.SszList.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   simp only [libssz_types.list.SszList.len, bind_ok, hbasic, ↓reduceIte,
     libssz_types.list.SszList.Insts.CoreOpsDerefDerefSlice.deref]
@@ -311,14 +312,13 @@ theorem SszList.basic_rust {T : Type} {N : Std.Usize} (HI : libssz_merkle.HashTr
       intro n hn; simp only [Option.some.injEq] at hn; subst hn
       show chunks.val.length ≤ _; rw [hcap']; exact pack_le_cap chunks C hc' _ hC)
     as ⟨ root, rest, hroot, _ ⟩
-  step with mix_in_length.spec inst h hl root (alloc.vec.Vec.len l) as ⟨ r, hr ⟩
+  step with mix_in_length.spec inst h hl root (alloc.vec.Vec.len l) as ⟨ r, word, hword, hr ⟩
   have hvs : (chunks.slice).val = chunks.val := rfl
   rw [hvs, hc'] at hroot
   simp only [Option.map_some, hcap'] at hroot
-  rw [hroot]
-  simp only [Except.map, hr]
-  have e1 : (alloc.vec.Vec.len l).val = l.val.length := by simp
-  rw [e1]
+  have hword' : lengthWord (alloc.vec.Vec.length l) = .ok word := by simpa using hword
+  rw [hroot, hword']
+  simp only [Bind.bind, Except.bind, Except.map, hr]
 
 include hl in
 /-- **The basic-item path of `SszVector<T, N>`**: the same, without mixing in the length, and
@@ -360,7 +360,7 @@ theorem SszVector.basic_rust {T : Type} {N : Std.Usize} (HI : libssz_merkle.Hash
 theorem serializeEach_u64 (xs : List Std.U64) :
     serializeEach Desc.uint64 (xs.map fun x => Value.uint x.val) =
       .ok (xs.map fun x => uintBytes 8 x.val) := by
-  rw [serializeEach_map _ _ (fun val => match val with | .uint n => uintBytes 8 n | _ => #[])
+  rw [serializeEach_map _ _ (fun val => match val with | .uint n => uintBytes 8 n | _ => .empty)
     (by
       intro val hval
       obtain ⟨ x, _, rfl ⟩ := List.mem_map.mp hval

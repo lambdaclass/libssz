@@ -48,7 +48,7 @@ theorem map_setSlice! {α β : Type} (f : α → β) (l s' : List α) (p : Nat)
 /-- The bytes of the table written so far: offsets `0..i`. -/
 def headPart (P : List Bytes) (i : Nat) : List UInt8 :=
   (concatParts ((List.range i).map fun k =>
-    uintBytes 4 (P.length * 4 + (concatParts (P.take k)).size))).toList
+    uintBytes 4 (P.length * 4 + (concatParts (P.take k)).size))).data.toList
 
 theorem headPart_length (P : List Bytes) (i : Nat) : (headPart P i).length = 4 * i := by
   have : ∀ (f : Nat → Nat) (m : Nat),
@@ -63,7 +63,7 @@ theorem headPart_length (P : List Bytes) (i : Nat) : (headPart P i).length = 4 *
 
 theorem headPart_succ (P : List Bytes) (i : Nat) :
     headPart P (i + 1) = headPart P i ++
-      (uintBytes 4 (P.length * 4 + (concatParts (P.take i)).size)).toList := by
+      (uintBytes 4 (P.length * 4 + (concatParts (P.take i)).size)).data.toList := by
   simp [headPart, List.range_succ, concatParts_append, concatParts]
 
 theorem concatParts_take_le (P : List Bytes) (k : Nat) :
@@ -89,10 +89,10 @@ theorem encode_var_loop.spec {T : Type} (inst : encode.SszEncode T) (encOf : T �
     (hcount : count.val = items.length) (hi : i.val ≤ count.val)
     (hbuf : buf.val.map byte = L0 ++ headPart (items.val.map encOf) i.val ++
       List.replicate (4 * (count.val - i.val)) 0 ++
-      (concatParts ((items.val.map encOf).take i.val)).toList)
+      (concatParts ((items.val.map encOf).take i.val)).data.toList)
     (hmax : start.val + count.val * 4 + (concatParts (items.val.map encOf)).size ≤ Usize.max) :
     encode.encode_variable_length_items_loop inst items buf count start i ⦃ buf' =>
-      buf'.val.map byte = L0 ++ (varLayout (items.val.map encOf)).toList ⦄ := by
+      buf'.val.map byte = L0 ++ (varLayout (items.val.map encOf)).data.toList ⦄ := by
   unfold encode.encode_variable_length_items_loop
   simp only [BYTES_PER_LENGTH_OFFSET]
   have hPl : (items.val.map encOf).length = count.val := by simp [hcount]
@@ -100,7 +100,7 @@ theorem encode_var_loop.spec {T : Type} (inst : encode.SszEncode T) (encOf : T �
       (concatParts ((items.val.map encOf).take i.val)).size := by
     have := congrArg List.length hbuf
     simp only [List.length_map, List.length_append, headPart_length, List.length_replicate,
-      Array.length_toList, hL0] at this
+      Array.length_toList, ByteArray.size_data, hL0] at this
     simp only [alloc.vec.Vec.length]
     have : 4 * i.val + 4 * (count.val - i.val) = 4 * count.val := by omega
     omega
@@ -119,12 +119,12 @@ theorem encode_var_loop.spec {T : Type} (inst : encode.SszEncode T) (encOf : T �
     have hoffv : offset.val = count.val * 4 +
         (concatParts ((items.val.map encOf).take i.val)).size := by
       rw [hoff, hbl, hlenb]; omega
-    have hs2v : s2.val.map byte = (uintBytes 4 offset.val).toList := by
+    have hs2v : s2.val.map byte = (uintBytes 4 offset.val).data.toList := by
       rw [hs2, Slice.from_val]
       simp only [core.num.U32.to_le_bytes, Array.from_val]
       have := bytes_toLEBytes 4 (UScalar.cast UScalarTy.U32 offset).bv (by rfl)
-      have h2 := congrArg Array.toList this
-      simp only [bytes, List.toList_toArray] at h2
+      have h2 := congrArg (fun b : Bytes => b.data.toList) this
+      simp only [bytes_toList] at h2
       rw [h2]
       have hc : (UScalar.cast UScalarTy.U32 offset).bv.toNat = offset.val % 2 ^ 32 := by
         have := UScalar.cast_val_eq UScalarTy.U32 offset
@@ -139,17 +139,17 @@ theorem encode_var_loop.spec {T : Type} (inst : encode.SszEncode T) (encOf : T �
     have hrep : 4 * (count.val - i.val) = 4 + 4 * (count.val - (i.val + 1)) := by omega
     have hlenL : (L0 ++ headPart P i.val).length = pos.val := by
       rw [List.length_append, hHl, hL0, hpos, hi2]; ring
-    have hb1 : (back s2).val.map byte = L0 ++ headPart P i.val ++ (uintBytes 4 offset.val).toList ++
-        List.replicate (4 * (count.val - (i.val + 1))) 0 ++ (concatParts (P.take i.val)).toList := by
+    have hb1 : (back s2).val.map byte = L0 ++ headPart P i.val ++ (uintBytes 4 offset.val).data.toList ++
+        List.replicate (4 * (count.val - (i.val + 1))) 0 ++ (concatParts (P.take i.val)).data.toList := by
       have hbl2 : pos.val + s2.val.length ≤ buf.val.length := by
         rw [hs2l]; simp [alloc.vec.Vec.length] at hlenb; scalar_tac
       rw [hback, vec_setSlice_val, map_setSlice! _ _ _ _ hbl2,
         setSlice!_eq _ _ _ (by simpa using hbl2), hbuf, hs2v, hrep, List.replicate_add,
-        Array.length_toList, uintBytes_size]
+        Array.length_toList, ByteArray.size_data, uintBytes_size]
       rw [show L0 ++ headPart P i.val ++ (List.replicate 4 (0 : UInt8) ++
-          List.replicate (4 * (count.val - (i.val + 1))) 0) ++ (concatParts (P.take i.val)).toList =
+          List.replicate (4 * (count.val - (i.val + 1))) 0) ++ (concatParts (P.take i.val)).data.toList =
           (L0 ++ headPart P i.val) ++ (List.replicate 4 (0 : UInt8) ++
-          (List.replicate (4 * (count.val - (i.val + 1))) 0 ++ (concatParts (P.take i.val)).toList))
+          (List.replicate (4 * (count.val - (i.val + 1))) 0 ++ (concatParts (P.take i.val)).data.toList))
           by simp only [List.append_assoc]]
       rw [List.take_left' hlenL, ← List.drop_drop, List.drop_left' hlenL,
         List.drop_left' (by simp)]
@@ -158,7 +158,7 @@ theorem encode_var_loop.spec {T : Type} (inst : encode.SszEncode T) (encOf : T �
       have := congrArg List.length hb1
       simp only [List.length_map] at this
       simp only [alloc.vec.Vec.length, this, List.length_append, hHl, List.length_replicate,
-        Array.length_toList, uintBytes_size, hL0]
+        Array.length_toList, ByteArray.size_data, uintBytes_size, hL0]
       simp only [alloc.vec.Vec.length] at hlenb
       omega
     have hPi : (P[i.val]'(by rw [hPl]; exact hlt)) = encOf t := by simp [hP, ht]
@@ -167,22 +167,22 @@ theorem encode_var_loop.spec {T : Type} (inst : encode.SszEncode T) (encOf : T �
       concatParts_take_le P (i.val + 1)
     step with helem t (back s2) (by
       rw [hb1l, hlenb]
-      rw [htake, hPi, Array.size_append] at hle2
+      rw [htake, hPi, ByteArray.size_append] at hle2
       omega) as ⟨ buf2, hbuf2 ⟩
     step as ⟨ i5, hi5 ⟩
     have hgoal := encode_var_loop.spec inst encOf helem items buf2 count start i5 L0 hL0 hcount
       (by scalar_tac)
     rw [← hP] at hgoal
     refine hgoal ?_ hmax
-    have := congrArg Array.toList hbuf2
-    simp only [bytes, List.toList_toArray, Array.toList_append] at this
-    rw [this, hb1, hi5, headPart_succ, htake, hPi, Array.toList_append, hoffv, hPl]
+    have := congrArg (fun b : Bytes => b.data.toList) hbuf2
+    simp only [bytes_toList, ByteArray.toList_data_append] at this
+    rw [this, hb1, hi5, headPart_succ, htake, hPi, ByteArray.toList_data_append, hoffv, hPl]
     simp only [List.append_assoc]
   · simp only [WP.spec_ok]
     have : i.val = count.val := by scalar_tac
     rw [hbuf, this, Nat.sub_self, Nat.mul_zero, List.replicate_zero, List.append_nil,
       List.take_of_length_le (by rw [hPl])]
-    simp only [varLayout, Array.toList_append, runningOffsets_eq, hPl, headPart, List.append_assoc,
+    simp only [varLayout, ByteArray.toList_data_append, runningOffsets_eq, hPl, headPart, List.append_assoc,
       List.map_map, Function.comp_def]
 termination_by count.val - i.val
 decreasing_by all_goals (simp only [show ((1#usize : Std.Usize).val) = 1 from rfl] at *; omega)
@@ -204,7 +204,8 @@ theorem encode_var_items.spec {T : Type} (inst : encode.SszEncode T) (encOf : T 
   apply WP.spec_mono (encode_var_loop.spec inst encOf helem items buf1 items.len buf.len 0#usize
     (buf.val.map byte) (by simp [hbl]) hil (by simp) ?_ (by rw [hbl, hil]; exact hmax))
   · intro b h
-    simp [bytes, h]
+    ext1
+    simp [h]
   · rw [hbuf1, hn, hfpl, hbl, hil]
     simp only [List.resize, List.take_of_length_le
       (show buf.val.length ≤ buf.length + items.length * 4 by simp [alloc.vec.Vec.length]),
@@ -231,7 +232,7 @@ theorem concatParts_mem_le (P : List Bytes) (p : Bytes) (hp : p ∈ P) :
   induction P with
   | nil => simp at hp
   | cons q rest ih =>
-    simp only [concatParts, Array.size_append]
+    simp only [concatParts, ByteArray.size_append]
     rcases List.mem_cons.mp hp with rfl | h
     · omega
     · have := ih h; omega

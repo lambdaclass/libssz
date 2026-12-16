@@ -575,7 +575,7 @@ theorem vec_composite_root {T : Type} (HI : HashTreeRoot T) (EI : libssz_codec.e
       hashTreeRoot (.list elem v.length) (.seq (v.val.map val)) = .ok (bytes r.val) ⦄ := by
   unfold alloc.vec.Vec.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   simp only [hbasic, bind_ok, Bool.false_eq_true, ↓reduceIte]
-  step with alloc.vec.from_elem_spec _ _ _ (clone_node _) as ⟨ roots, hrv, hrl ⟩
+  step with alloc.vec.from_elem_global_spec _ _ _ (clone_node _) as ⟨ roots, hrv, hrl ⟩
   simp only [lift, bind_ok, alloc.vec.Vec.deref_mut]
   have hrl' : roots.slice.length = v.slice.length := by
     have e : (↑v.len : Nat) = v.length := by simp
@@ -632,14 +632,14 @@ theorem vec_composite_root {T : Type} (HI : HashTreeRoot T) (EI : libssz_codec.e
       simp only [Except.ok.injEq] at hroot
       exact hroot.symm
   · intro root hroot
-    step with mix_in_length.spec inst h hl root v.len as ⟨ r, hr ⟩
+    step with mix_in_length.spec inst h hl root v.len as ⟨ r, word, hword, hr ⟩
     rw [hashTreeRoot_list_composite elem helem v.length _ _ (by simp) hroots]
     have hXe : (chunks.val.map fun r => bytes r.val).toArray = X := rfl
     rw [hXe, ← hXs, merkleizeBounded_some_self, merkleizeBounded_none]
-    simp only [Except.map, List.length_map, hXs]
-    rw [hr, hroot, hXs]
-    have e1 : v.len.val = v.val.length := by simp
-    rw [e1]
+    have hword' : lengthWord v.val.length = .ok word := by simpa using hword
+    rw [List.length_map, hword']
+    simp only [Bind.bind, Except.bind, Except.map]
+    rw [hr, hroot]
 
 /-- The rows of `[u8; N]` are the default ones: the root alone. -/
 theorem ArrayU8N.rows {N : Std.Usize} (hl : Lawful inst h) :

@@ -70,24 +70,57 @@ theorem deserialize_progressiveList_eq_list (elem : Desc) (data : Bytes) :
       deserialize (.list elem core.num.Usize.MAX.val) data := by
   rw [deserialize, deserialize, listSlices_none_eq elem data _ usize_max_ge]
 
+/-- A limit bounds the count, not the encoding: up to it, a progressive list with a limit
+serializes as one without. -/
+theorem serialize_progressiveList_limit (elem : Desc) (limit : Nat) (values : List Value)
+    (h : values.length ≤ limit) :
+    serialize (.progressiveList elem (some limit)) (.seq values) =
+      serialize (.progressiveList elem none) (.seq values) := by
+  simp [serialize, boundCheck, h]
+
+/-- A progressive list with a limit deserializes as a list of the same limit. -/
+theorem deserialize_progressiveList_limit (elem : Desc) (limit : Nat) (data : Bytes) :
+    deserialize (.progressiveList elem (some limit)) data =
+      deserialize (.list elem limit) data := by
+  rw [deserialize, deserialize]
+
+/-- A limit bounds the count, not the tree: up to it, a progressive list with a limit has the
+root of one without. -/
+theorem hashTreeRoot_progressiveList_limit (elem : Desc) (limit : Nat) (values : List Value)
+    (h : values.length ≤ limit) :
+    hashTreeRoot (.progressiveList elem (some limit)) (.seq values) =
+      hashTreeRoot (.progressiveList elem none) (.seq values) := by
+  have hlay : merkleLayout (.progressiveList elem (some limit)) (.seq values) =
+      merkleLayout (.progressiveList elem none) (.seq values) := by
+    simp [merkleLayout, boundCheck, h]
+  rw [hashTreeRoot_eq_nesting, hashTreeRoot_eq_nesting,
+    show (Desc.progressiveList elem (some limit)).nesting = elem.nesting + 1 from rfl,
+    show (Desc.progressiveList elem none).nesting = elem.nesting + 1 from rfl,
+    hashTreeRootAt_succ, hashTreeRootAt_succ, hlay]
+
 /-- **The root of a progressive list of basic items** according to EthLib: the progressive tree
 of the packed items, and the length mixed in on the right. -/
 theorem hashTreeRoot_progressiveList_basic (elem : Desc) (hb : elem.isBasic = true)
     (hn : elem.nesting = 1) (values : List Value) (parts : List Bytes)
     (hser : serializeEach elem values = .ok parts) :
     hashTreeRoot (.progressiveList elem none) (.seq values) =
-      .ok (mixIn (merkleizeProgressiveUnchecked (packElements parts).toList)
-        (lengthWord values.length)) := by
+      (lengthWord values.length).map
+        fun word => mixIn (merkleizeProgressiveUnchecked (packElements parts).toList) word := by
   rw [hashTreeRoot_eq_nesting, show (Desc.progressiveList elem none).nesting = 1 + 1 by
     simp [Desc.nesting, hn], hashTreeRootAt_succ]
+  cases hword : lengthWord values.length with
+  | error e =>
+    simp [merkleLayout, boundCheck, hword, Except.map, Pure.pure, Except.pure, Bind.bind,
+      Except.bind]
+  | ok word =>
   have hlay : merkleLayout (.progressiveList elem none) (.seq values) =
-      .ok (MerkleLayout.packing (packElements parts) none (some (lengthWord values.length))) := by
-    simp [merkleLayout, sequenceLayout, hb, hser, boundCheck, Pure.pure, Except.pure,
+      .ok (MerkleLayout.packing (packElements parts) none (some word)) := by
+    simp [merkleLayout, sequenceLayout, hb, hser, hword, boundCheck, Pure.pure, Except.pure,
       Bind.bind, Except.bind]
   simp only [hlay, Bind.bind, Except.bind]
   simp only [layoutChunksAt_eq, MerkleLayout.packing, Leaves.count, Option.getD_none,
     Array.extract_size]
-  simp [Pure.pure, Except.pure]
+  simp [Pure.pure, Except.pure, Except.map]
 
 /-- **The root of a progressive list of composite items** according to EthLib: the progressive
 tree of the item roots, and the length mixed in on the right. -/
@@ -95,17 +128,22 @@ theorem hashTreeRoot_progressiveList_composite (elem : Desc) (hb : elem.isBasic 
     (values : List Value) (roots : List Bytes)
     (hroots : values.mapM (hashTreeRoot elem) = .ok roots) :
     hashTreeRoot (.progressiveList elem none) (.seq values) =
-      .ok (mixIn (merkleizeProgressiveUnchecked roots) (lengthWord values.length)) := by
+      (lengthWord values.length).map
+        fun word => mixIn (merkleizeProgressiveUnchecked roots) word := by
   rw [hashTreeRoot_eq_nesting,
     show (Desc.progressiveList elem none).nesting = elem.nesting + 1 from rfl, hashTreeRootAt_succ]
+  cases hword : lengthWord values.length with
+  | error e =>
+    simp [merkleLayout, boundCheck, hword, Except.map, Pure.pure, Except.pure, Bind.bind,
+      Except.bind]
+  | ok word =>
   have hlay : merkleLayout (.progressiveList elem none) (.seq values) =
-      .ok (MerkleLayout.nesting (values.map fun v => some (elem, v)) none
-        (some (lengthWord values.length))) := by
-    simp [merkleLayout, sequenceLayout, hb, boundCheck, Pure.pure, Except.pure,
+      .ok (MerkleLayout.nesting (values.map fun v => some (elem, v)) none (some word)) := by
+    simp [merkleLayout, sequenceLayout, hb, hword, boundCheck, Pure.pure, Except.pure,
       Bind.bind, Except.bind]
   have hchunks : layoutChunksAt elem.nesting
-      (MerkleLayout.nesting (values.map fun v => some (elem, v)) none
-        (some (lengthWord values.length))) = .ok roots.toArray := by
+      (MerkleLayout.nesting (values.map fun v => some (elem, v)) none (some word)) =
+        .ok roots.toArray := by
     simp only [layoutChunksAt_eq, MerkleLayout.nesting, Leaves.count, Option.getD_none,
       List.drop_zero, Nat.sub_zero, List.take_length]
     rw [List.mapM_map]
@@ -117,7 +155,7 @@ theorem hashTreeRoot_progressiveList_composite (elem : Desc) (hb : elem.isBasic 
   simp only [hlay, Bind.bind, Except.bind]
   rw [hchunks]
   simp only [MerkleLayout.nesting]
-  simp [Pure.pure, Except.pure]
+  simp [Pure.pure, Except.pure, Except.map]
 
 /-! ## Decode -/
 
@@ -280,7 +318,7 @@ theorem ProgressiveList.composite_root {T : Type} (HI : libssz_merkle.HashTreeRo
     Bool.false_eq_true, ↓reduceIte, lift, alloc.vec.Vec.deref_mut,
     libssz_types.libssz_merkle.merkleize_progressive, libssz_types.libssz_merkle.mix_in_length,
     libssz_types.libssz_merkle.hash_tree_roots]
-  step with alloc.vec.from_elem_spec _ _ _ (clone_node _) as ⟨ roots, hrv, hrl ⟩
+  step with alloc.vec.from_elem_global_spec _ _ _ (clone_node _) as ⟨ roots, hrv, hrl ⟩
   have hd : (alloc.vec.Vec.deref l).val = l.val := by simp [alloc.vec.Vec.deref]
   have hrl' : roots.slice.length = l.slice.length := by
     have e2 : roots.slice.length = roots.length := rfl
@@ -304,12 +342,13 @@ theorem ProgressiveList.composite_root {T : Type} (HI : libssz_merkle.HashTreeRo
       have e2 : alloc.vec.Vec.length l = l.val.length := rfl
       omega)
     as ⟨ root, hroot ⟩
-  step with mix_in_length.spec inst h hl root (alloc.vec.Vec.len l) as ⟨ r, hr ⟩
+  step with mix_in_length.spec inst h hl root (alloc.vec.Vec.len l) as ⟨ r, word, hword, hr ⟩
   rw [hashTreeRoot_progressiveList_composite elem helem _ _ hroots, hr, hroot]
-  have e1 : (alloc.vec.Vec.len l).val = l.val.length := by simp
+  have hword' : lengthWord l.val.length = .ok word := by simpa using hword
   have e3 : (chunksOf (alloc.vec.Vec.deref chunks).val).toList =
       chunks.val.map fun r => bytes r.val := by simp [chunksOf, alloc.vec.Vec.deref]
-  rw [e1, e3, List.length_map]
+  rw [e3, List.length_map, hword']
+  rfl
 
 include hl in
 /-- The basic-item path of `ProgressiveList<T>`: the bytes `C` of the items, packed into nodes,
@@ -322,8 +361,9 @@ theorem ProgressiveList.basic_rust {T : Type} (HI : libssz_merkle.HashTreeRoot T
     (hcap : 12 * chunksForBytes C.size ≤ Usize.max) :
     libssz_types.progressive_list.ProgressiveList.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
       HI EI inst l h ⦃ r =>
-      mixIn (merkleizeProgressiveUnchecked (packBytes C).toList) (lengthWord l.val.length) =
-        bytes r.val ⦄ := by
+      ((lengthWord l.val.length).map
+        fun word => mixIn (merkleizeProgressiveUnchecked (packBytes C).toList) word) =
+        .ok (bytes r.val) ⦄ := by
   unfold
     libssz_types.progressive_list.ProgressiveList.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   simp only [libssz_types.progressive_list.ProgressiveList.len, bind_ok, hbasic, ↓reduceIte,
@@ -344,10 +384,11 @@ theorem ProgressiveList.basic_rust {T : Type} (HI : libssz_merkle.HashTreeRoot T
         rw [← chunksOf_size, hc', packBytes_size]; rfl
       omega)
     as ⟨ root, hroot ⟩
-  step with mix_in_length.spec inst h hl root (alloc.vec.Vec.len l) as ⟨ r, hr ⟩
+  step with mix_in_length.spec inst h hl root (alloc.vec.Vec.len l) as ⟨ r, word, hword, hr ⟩
   rw [hd, hc'] at hroot
-  have e1 : (alloc.vec.Vec.len l).val = l.val.length := by simp
-  rw [hr, hroot, e1]
+  have hword' : lengthWord l.val.length = .ok word := by simpa using hword
+  rw [hr, hroot, hword']
+  rfl
 
 include hl in
 /-- **`ProgressiveList<u64>`**: the `hash_tree_root` is EthLib's for

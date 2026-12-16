@@ -36,7 +36,7 @@ def core.core_arch.arm_shared.neon.generated.vaddq_u32
   fun a b => ok (Libssz.MerkleNeon.vaddq_u32 a b)
 
 /-- [core::core_arch::arm_shared::neon::generated::vdupq_n_u32]:
-    Source: '/rustc/library/core/src/../../stdarch/crates/core_arch/src/arm_shared/neon/generated.rs', lines 12722:0-12722:44
+    Source: '/rustc/library/core/src/../../stdarch/crates/core_arch/src/arm_shared/neon/generated.rs', lines 13986:0-13986:44
     Name pattern: [core::core_arch::arm_shared::neon::generated::vdupq_n_u32]
     Visibility: public -/
 /- Hand-written model: see `Libssz/MerkleNeon/Intrinsics.lean`. -/
@@ -46,7 +46,7 @@ def core.core_arch.arm_shared.neon.generated.vdupq_n_u32
   fun x => ok (Libssz.MerkleNeon.vdupq_n_u32 (UInt32.ofBitVec x.bv))
 
 /-- [core::core_arch::arm_shared::neon::generated::vgetq_lane_u32]:
-    Source: '/rustc/library/core/src/../../stdarch/crates/core_arch/src/arm_shared/neon/generated.rs', lines 16876:0-16876:60
+    Source: '/rustc/library/core/src/../../stdarch/crates/core_arch/src/arm_shared/neon/generated.rs', lines 18354:0-18354:60
     Name pattern: [core::core_arch::arm_shared::neon::generated::vgetq_lane_u32]
     Visibility: public -/
 /- Hand-written model: see `Libssz/MerkleNeon/Intrinsics.lean`. -/
@@ -57,7 +57,7 @@ def core.core_arch.arm_shared.neon.generated.vgetq_lane_u32
   fun v => ok ⟨(Libssz.MerkleNeon.vgetq_lane_u32 IMM5.bv.toNat v).toBitVec⟩
 
 /-- [core::core_arch::arm_shared::neon::generated::vsetq_lane_u32]:
-    Source: '/rustc/library/core/src/../../stdarch/crates/core_arch/src/arm_shared/neon/generated.rs', lines 54162:0-54162:75
+    Source: '/rustc/library/core/src/../../stdarch/crates/core_arch/src/arm_shared/neon/generated.rs', lines 58316:0-58316:75
     Name pattern: [core::core_arch::arm_shared::neon::generated::vsetq_lane_u32]
     Visibility: public -/
 /- Hand-written model: see `Libssz/MerkleNeon/Intrinsics.lean`. -/
@@ -69,7 +69,7 @@ def core.core_arch.arm_shared.neon.generated.vsetq_lane_u32
   fun x v => ok (Libssz.MerkleNeon.vsetq_lane_u32 LANE.bv.toNat (UInt32.ofBitVec x.bv) v)
 
 /-- [core::core_arch::arm_shared::neon::generated::vsha256h2q_u32]:
-    Source: '/rustc/library/core/src/../../stdarch/crates/core_arch/src/arm_shared/neon/generated.rs', lines 54906:0-54906:97
+    Source: '/rustc/library/core/src/../../stdarch/crates/core_arch/src/arm_shared/neon/generated.rs', lines 59060:0-59060:97
     Name pattern: [core::core_arch::arm_shared::neon::generated::vsha256h2q_u32]
     Visibility: public -/
 /- Hand-written model: see `Libssz/MerkleNeon/Intrinsics.lean`. -/
@@ -83,7 +83,7 @@ def core.core_arch.arm_shared.neon.generated.vsha256h2q_u32
   fun e a k => ok (Libssz.MerkleNeon.vsha256h2q_u32 e a k)
 
 /-- [core::core_arch::arm_shared::neon::generated::vsha256hq_u32]:
-    Source: '/rustc/library/core/src/../../stdarch/crates/core_arch/src/arm_shared/neon/generated.rs', lines 54972:0-54972:96
+    Source: '/rustc/library/core/src/../../stdarch/crates/core_arch/src/arm_shared/neon/generated.rs', lines 59126:0-59126:96
     Name pattern: [core::core_arch::arm_shared::neon::generated::vsha256hq_u32]
     Visibility: public -/
 /- Hand-written model: see `Libssz/MerkleNeon/Intrinsics.lean`. -/
@@ -97,7 +97,7 @@ def core.core_arch.arm_shared.neon.generated.vsha256hq_u32
   fun a e k => ok (Libssz.MerkleNeon.vsha256hq_u32 a e k)
 
 /-- [core::core_arch::arm_shared::neon::generated::vsha256su0q_u32]:
-    Source: '/rustc/library/core/src/../../stdarch/crates/core_arch/src/arm_shared/neon/generated.rs', lines 55038:0-55038:72
+    Source: '/rustc/library/core/src/../../stdarch/crates/core_arch/src/arm_shared/neon/generated.rs', lines 59192:0-59192:72
     Name pattern: [core::core_arch::arm_shared::neon::generated::vsha256su0q_u32]
     Visibility: public -/
 /- Hand-written model: see `Libssz/MerkleNeon/Intrinsics.lean`. -/
@@ -110,7 +110,7 @@ def core.core_arch.arm_shared.neon.generated.vsha256su0q_u32
   fun a b => ok (Libssz.MerkleNeon.vsha256su0q_u32 a b)
 
 /-- [core::core_arch::arm_shared::neon::generated::vsha256su1q_u32]:
-    Source: '/rustc/library/core/src/../../stdarch/crates/core_arch/src/arm_shared/neon/generated.rs', lines 55095:0-55095:94
+    Source: '/rustc/library/core/src/../../stdarch/crates/core_arch/src/arm_shared/neon/generated.rs', lines 59249:0-59249:94
     Name pattern: [core::core_arch::arm_shared::neon::generated::vsha256su1q_u32]
     Visibility: public -/
 /- Hand-written model: see `Libssz/MerkleNeon/Intrinsics.lean`. -/
