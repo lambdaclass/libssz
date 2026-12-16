@@ -1575,7 +1575,8 @@ an even size, libssz decodes the example while EthLib rejects it (`offsetOverflo
 
 `ContainerDecoder` checks each offset against the input, but not the total size.
 
-With a 32-bit `usize` no such input exists; on 64 bits it is a real difference. -/
+With a 32-bit `usize` no such input exists; on 64 bits it is a real difference
+(`Example.decode_diverges_64`). -/
 theorem Example.decode_diverges (names : List String) (s : Slice Std.U8)
     (hs : 2 ^ 32 ≤ s.length) (h1 : readUint (bytes s.val) 8 4 = 17)
     (hc : (bytes s.val)[12]! ≤ 1) (h2 : 17 ≤ readUint (bytes s.val) 13 4)
@@ -1587,5 +1588,45 @@ theorem Example.decode_diverges (names : List String) (s : Slice Std.U8)
   apply WP.spec_mono (Example.from_ssz_bytes_ok s hs h1 hc h2 hd)
   intro r hr
   exact ⟨hr, by rw [eth_decode_overflow names _ (by rw [bytes_size]; exact hs), bytes_size]⟩
+
+/-- **`Example.decode_diverges` has an instance on 64 bits.** With a 64-bit `usize`, an input of
+exactly 2³² bytes meets its premises: `a = 0`, first offset 17, `c = 0`, second offset 18, then
+zeros, so `b` gets 1 byte and `d` the other `2³² - 18`, an even number. libssz decodes it and
+EthLib rejects it.
+
+With a 32-bit `usize`, a slice holds at most `2³² - 1` bytes, so `Example.decode_diverges` has
+no instance there. -/
+theorem Example.decode_diverges_64 (names : List String)
+    (h64 : System.Platform.numBits = 64) :
+    ∃ s : Slice Std.U8, s.length = 2 ^ 32 ∧
+      verif_example.Example.Insts.LibsszDecodeSszDecode.from_ssz_bytes s ⦃ r =>
+        (∃ v, r = .Ok v) ∧
+        deserialize (.container names exFields) (bytes s.val) =
+          .error (.offsetOverflow s.length) ⦄ := by
+  -- `a = 0`, first offset 17, `c = 0`, second offset 18
+  let hdr : List Std.U8 := [0#u8, 0#u8, 0#u8, 0#u8, 0#u8, 0#u8, 0#u8, 0#u8, 17#u8, 0#u8, 0#u8,
+    0#u8, 0#u8, 18#u8, 0#u8, 0#u8, 0#u8]
+  -- the rest stays abstract, so that no step evaluates the 4 GiB list
+  obtain ⟨tail, htail⟩ : ∃ tail : List Std.U8, tail.length = 2 ^ 32 - 17 :=
+    ⟨List.replicate _ 0#u8, List.length_replicate⟩
+  have hlen : (hdr ++ tail).length = 2 ^ 32 := by simp [hdr, htail]
+  have hmax : (hdr ++ tail).length ≤ Usize.max := by
+    rw [hlen]; simp [Usize.max_def, Usize.numBits_def, UScalarTy.numBits, h64]
+  have hsv : (Slice.from (hdr ++ tail) hmax).val = hdr ++ tail := Slice.from_val _ _
+  have hsl : (Slice.from (hdr ++ tail) hmax).length = 2 ^ 32 := by
+    simp only [Slice.length, hsv, hlen]
+  have hread : ∀ pos w, pos + w ≤ 17 → readUint (bytes (Slice.from (hdr ++ tail) hmax).val) pos w =
+      leValue UScalar.val ((hdr.drop pos).take w) := by
+    intro pos w h
+    rw [hsv, readUint_bytes_at _ pos w (by rw [hlen]; omega),
+      List.drop_append_of_le_length (by simp [hdr]; omega),
+      List.take_append_of_le_length (by simp [hdr]; omega)]
+  refine ⟨_, hsl, Example.decode_diverges names _ (le_of_eq hsl.symm) ?_ ?_ ?_ ?_⟩
+  · rw [hread 8 4 (by decide)]; rfl
+  · rw [hsv, bytes_append, getElem!_pos (bytes hdr ++ bytes tail) 12 (by simp [hdr]; omega),
+      Array.getElem_append_left (by simp [hdr])]
+    decide
+  · rw [hread 13 4 (by decide)]; decide
+  · rw [hsl, hread 13 4 (by decide)]; decide
 
 end Libssz.Proofs

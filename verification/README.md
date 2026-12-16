@@ -31,7 +31,7 @@ terminates without panicking and its result `r` satisfies `P`. `P` compares `r` 
 | `ExecutionPayloadBid` (heze) encode and decode: a progressive container encodes as a container (EIP-7495) | `ExecutionPayloadBid.encode.agrees`, `ExecutionPayloadBid.from_ssz_bytes.spec`, … | `Libssz/SszTypes/Proofs/BidCodec.lean` |
 | `ExecutionPayload` (capella) encode and decode, with lists of byte lists and of `Withdrawal`; encode of a `Vec` of any fixed-size item, given the encode of a slice of items | `ExecutionPayload.encode.agrees`, `ExecutionPayload.from_ssz_bytes.spec`, `encode_fixed_list.spec`, … | `Libssz/SszTypes/Proofs/PayloadCodec.lean` |
 
-`Axioms.lean` lists the main theorems (406) and prints their axioms: only Lean's standard ones
+`Axioms.lean` lists the main theorems (407) and prints their axioms: only Lean's standard ones
 (`propext`, `Classical.choice`, `Quot.sound`), no `sorry`. `make proofs` runs it and fails if
 any theorem is missing or uses another axiom (`scripts/check_axioms.py`).
 
@@ -68,7 +68,9 @@ generates for them.
   (`offsetOverflow`), even a list of fixed-size items, which has no offsets. libssz accepts it,
   in a list, a progressive list, a vector or a container with variable-size fields (proven for
   the example container), whose decoder checks each offset but not the total size.
-  `U64.decode_list_diverges`, `ProgressiveListU64.decode_diverges`, `Example.decode_diverges`.
+  `U64.decode_list_diverges`, `ProgressiveListU64.decode_diverges`, `Example.decode_diverges`;
+  `Example.decode_diverges_64` gives a 2³²-byte input that meets its premises on 64-bit targets
+  (on 32-bit ones, no slice is that long).
 * **Decode of a progressive bitlist of more than `usize::MAX` bits.** libssz accepts every bit
   count up to `usize::MAX`, and refuses a delimiter that gives `usize::MAX + 1` bits or more with
   `InvalidByteLength { expected: usize::MAX, got: usize::MAX }`; EthLib has no bound. That
