@@ -27,8 +27,10 @@ terminates without panicking and its result `r` satisfies `P`. `P` compares `r` 
 | `SszList` and `SszVector`: decode generic in the item; encode of `u8`, `u64` and `[u8; M]` items | `SszList.from_ssz_bytes.spec`, `SszVector.from_ssz_bytes.spec`, `SszVectorU64.ssz_append.spec`, … | `Libssz/SszTypes/Proofs/Codec.lean` |
 | `ProgressiveList` (EIP-7916), without a limit: decode generic in the item; encode of `u8`, `u64` and `[u8; M]` items; `hash_tree_root` of `u64` items, and generic in composite items | `ProgressiveList.from_ssz_bytes.spec`, `ProgressiveListU64.hash_tree_root.spec`, `ProgressiveList.composite_root`, … | `Libssz/SszTypes/Proofs/Progressive.lean` |
 | `ProgressiveBitlist` (EIP-7916): encode, decode and `hash_tree_root` | `ProgressiveBitlist.from_ssz_bytes.spec`, `ProgressiveBitlist.ssz_append.spec`, `ProgressiveBitlist.hash_tree_root.spec` | `Libssz/SszTypes/Proofs/ProgressiveBits.lean` |
+| progressive containers (EIP-7495), on the code `#[derive]` generates: one field, gaps, and `ExecutionPayloadBid` (heze) | `ExecutionPayloadBid.hash_tree_root.spec`, `ProgressiveSingleList.hash_tree_root.spec`, … | `Libssz/SszTypes/Proofs/ProgressiveContainers.lean` |
+| `ExecutionPayload` (capella) encode and decode, with lists of byte lists and of `Withdrawal`; encode of a `Vec` of any fixed-size item, given the encode of a slice of items | `ExecutionPayload.encode.agrees`, `ExecutionPayload.from_ssz_bytes.spec`, `encode_fixed_list.spec`, … | `Libssz/SszTypes/Proofs/PayloadCodec.lean` |
 
-`Axioms.lean` lists the main theorems (378) and prints their axioms: only Lean's standard ones
+`Axioms.lean` lists the main theorems (396) and prints their axioms: only Lean's standard ones
 (`propext`, `Classical.choice`, `Quot.sound`), no `sorry`. `make proofs` runs it and fails if
 any theorem is missing or uses another axiom (`scripts/check_axioms.py`).
 
@@ -38,11 +40,24 @@ How to read the statements:
 * `Agrees toV r spec` (`Libssz/Proofs/Bridge.lean`) holds when Rust and EthLib both accept
   with the same value, or both reject with corresponding errors (`ErrMatch`, for example
   `InvalidFixedLength { expected, got }` ↔ `.scope expected got`). Any other combination is
-  `False`, so "both fail" is not enough: they must fail for the same reason, with the same data.
+  `False`, so "both fail" is not enough: they must fail for the same reason, and most cases
+  also require the same data. Three cases pair errors by the faulty part of the input instead:
+  * `ErrMatch.offsetTable` pairs any offset-table failure of libssz (`OffsetOutOfBounds`,
+    `OffsetsAreNotMonotonicallyIncreasing`) with any of EthLib (`.offsetPastScope`,
+    `.offsetUnordered`), not the identical reason or data. A table with competing faults can
+    get different reasons: for an out-of-bounds offset followed by a smaller one, libssz
+    reports `OffsetOutOfBounds` at the first, and EthLib reports `.offsetUnordered`;
+  * `ErrMatch.firstOffset` pairs an invalid first offset with `.offsetBelowTable` or
+    `.offsetUnaligned`, which the two sides check in a different order;
+  * `ErrMatch.noDelimiter` pairs `MissingDelimiterBit` with EthLib's three bitlist errors
+    (`.emptyEncoding`, `.noDelimiter`, `.trailingZeros`).
 * Decode statements hold for every input under 4 GiB, except the bitlists, which have their own
   condition and no size bound: for `SszBitlist`, `8 ×` the length must fit in a `usize`; for
   `ProgressiveBitlist`, the bit count must fit in a `usize`. Encode statements say that EthLib
   accepts the value and libssz writes exactly its bytes.
+* Above 4 GiB, the container decoder does not check the total size either, so libssz may accept
+  a container input, such as an `ExecutionPayload`, that EthLib rejects (`offsetOverflow`).
+  This is read from the code, not proven.
 
 The containers in `crates/*/src/verif_example.rs` (behind the `verif-example` feature, not part
 of the API) exist for these proofs: Charon translates exactly the code that `#[derive]`
@@ -159,7 +174,10 @@ The first run downloads that toolchain and Kraken. It needs neither Mathlib nor 
 * **Hand-written models** (definitions, not axioms, so `#print axioms` does not show them):
   * `Libssz/StdModel.lean`: `as_chunks`, `as_flattened`, `Vec::into_flattened`,
     `Vec::into_boxed_slice`, `Iterator::map` and `Map::next`, from their documentation;
-  * `Vec::reserve` as the identity (Aeneas' model has no capacity);
+  * `Vec::reserve` as a no-op, `fun v _ => ok v` (Aeneas' model has no capacity). The real call
+    panics past `isize::MAX` bytes of capacity and aborts when memory runs out, so the theorems
+    that a function terminates without panicking assume that every reservation fits within
+    Rust's `isize::MAX`-byte limit and in the available memory;
   * `Libssz/SszTypes/SmallVecModel.lean`: `SmallVec` as a `Vec` of its items;
   * `Libssz/Merkle/Intrinsics.lean`: `__m128i` as four 32-bit lanes and eight x86 instructions
     (`_mm_set_epi32`, `_mm_extract_epi32`, `_mm_add_epi32`, `_mm_shuffle_epi32`,
@@ -196,14 +214,15 @@ other `axiom` is left.
 
 ## Out of scope
 
-* Encode and decode of containers with lists (`BeaconBlock`, `BeaconState`): only their roots
-  are proven.
-* Encode of `SszList`, `SszVector` and `ProgressiveList` of items other than `u8`, `u64` and
-  `[u8; M]`, such as `bool`, `u16`…`u128` and `transactions`.
+* Encode and decode of other containers with lists (`BeaconBlock`, `BeaconState`): only their
+  roots are proven.
+* Encode of `SszVector` and `ProgressiveList` of items other than `u8`, `u64` and `[u8; M]`.
+  For `SszList`, other fixed-size items need a proof of their `ssz_append_fixed_slice`.
 * Vectors of length 0, which SSZ does not have: libssz accepts only the empty input, and EthLib
   any input when the items have a variable size.
 * The `hash_tree_root` of a `ProgressiveList` of basic items other than `u64`.
-* Unions and progressive containers, `mix_in_active_fields`, `ethereum_types.rs`.
+* Unions, the encode and decode of progressive containers, `mix_in_active_fields` (the derive
+  computes the `active_fields` node itself), `ethereum_types.rs`.
 * The two overlapping cases of `copy_within` (`ContainerEncoder::append_fixed` only uses the
   non-overlapping one, which is proven).
 * `Vec<[u8; 0]>`: the theorems assume `N > 0`.
