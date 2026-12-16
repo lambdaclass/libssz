@@ -209,7 +209,11 @@ def tail(r, lines: int = 15) -> str:
 
 
 def main() -> int:
-    wt = pathlib.Path(tempfile.mkdtemp(prefix="ssz40-planted-wt-"))
+    # Resolved, because Charon records a generated file (`zero_hashes.rs`, under the target
+    # directory) relative to the workspace only if both paths agree, and orders the model by
+    # source file. On macOS the temporary directory is behind a symlink (`/var`), so without
+    # this the model would come out reordered and the freshness gate would always fail.
+    wt = pathlib.Path(tempfile.mkdtemp(prefix="ssz40-planted-wt-")).resolve()
     env = os.environ.copy()
     env["CARGO_TARGET_DIR"] = str(wt / "target")
     try:
