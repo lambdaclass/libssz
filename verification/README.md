@@ -22,6 +22,7 @@ terminates without panicking and its result `r` satisfies `P`. `P` compares `r` 
 | the SHA-NI kernel (x86-64) computes `combine` | `hash_pair.spec`, `hash_pairs_x2.spec`, `hash_pairs_x4.spec`, `hash_layer.spec` | `Libssz/Merkle/Proofs/Kernel.lean` |
 | the same kernel for AArch64 | the same names | `Libssz/MerkleNeon/Proofs/Kernel.lean` |
 | the tree: `merkleize`, `pack`, `mix_in_length`, progressive | `merkleize.spec`, `pack.spec`, `mix_in_length.spec`, … | `Libssz/Merkle/Proofs/Tree.lean`, `Pack.lean`, `Zero.lean` |
+| `mix_in_active_fields` (EIP-7495): the root with the `active_fields` node mixed in, and the panic on an illegal configuration | `mix_in_active_fields.spec`, `mix_in_active_fields.panics_of_long`, `mix_in_active_fields.fails_of_last` | `Libssz/Merkle/Proofs/ActiveFields.lean` |
 | `hash_tree_root` of basic types, `[u8; N]`, `Vec<T>`, containers | `Validator.hash_tree_root.spec`, `VecU64.hash_tree_root.spec`, … | `Libssz/Merkle/Proofs/Types.lean`, `Vecs.lean`, `Composite.lean` |
 | `SszList`, `SszVector`, bitfields, `BeaconBlock`, `BeaconState` (phase0) | `SszListU64.hash_tree_root.spec`, `BeaconState.hash_tree_root.spec`, … | `Libssz/SszTypes/Proofs/` |
 | `SszList` and `SszVector`: decode generic in the item; encode of `u8`, `u64` and `[u8; M]` items | `SszList.from_ssz_bytes.spec`, `SszVector.from_ssz_bytes.spec`, `SszVectorU64.ssz_append.spec`, … | `Libssz/SszTypes/Proofs/Codec.lean` |
@@ -31,7 +32,7 @@ terminates without panicking and its result `r` satisfies `P`. `P` compares `r` 
 | `ExecutionPayloadBid` (heze) encode and decode: a progressive container encodes as a container (EIP-7495) | `ExecutionPayloadBid.encode.agrees`, `ExecutionPayloadBid.from_ssz_bytes.spec`, … | `Libssz/SszTypes/Proofs/BidCodec.lean` |
 | `ExecutionPayload` (capella) encode and decode, with lists of byte lists and of `Withdrawal`; encode of a `Vec` of any fixed-size item, given the encode of a slice of items | `ExecutionPayload.encode.agrees`, `ExecutionPayload.from_ssz_bytes.spec`, `encode_fixed_list.spec`, … | `Libssz/SszTypes/Proofs/PayloadCodec.lean` |
 
-`Axioms.lean` lists the main theorems (407) and prints their axioms: only Lean's standard ones
+`Axioms.lean` lists the main theorems (410) and prints their axioms: only Lean's standard ones
 (`propext`, `Classical.choice`, `Quot.sound`), no `sorry`. `make proofs` runs it and fails if
 any theorem is missing or uses another axiom (`scripts/check_axioms.py`).
 
@@ -110,7 +111,8 @@ crates/ssz         ──charon──▶ libssz.llbc              ──aeneas�
 crates/ssz-merkle  ──charon──▶ libssz-merkle-shani.llbc ──aeneas──▶ lean/Libssz/Merkle/Code/
   (for aarch64)    ──charon──▶ libssz-merkle-neon.llbc  ──aeneas──▶ lean/Libssz/MerkleNeon/Code/
 crates/ssz-types   ──charon──▶ libssz-types.llbc        ──aeneas──▶ lean/Libssz/SszTypes/Code/
-                   (each FunsExternal.lean is completed by scripts/complete_externals_*.py)
+                   (each FunsExternal.lean is completed by scripts/complete_externals_*.py;
+                    the tree's LLBC is first rewritten by scripts/patch_active_fields.py)
 ```
 
 ## Running it
@@ -168,7 +170,13 @@ The first run downloads that toolchain and Kraken. It needs neither Mathlib nor 
   * Charon and Aeneas ignore `#[target_feature]`: the model does not say on which CPU the
     kernel may run;
   * for containers, what is verified is the code the macro generates for the structs in
-    `verif_example.rs`, not the macro itself.
+    `verif_example.rs`, not the macro itself;
+  * **one rewrite of the LLBC.** Aeneas does not translate the check
+    `active_fields.last() == Some(&true)` of `mix_in_active_fields`: it compares with a
+    promoted constant that holds a reference. `scripts/patch_active_fields.py` replaces that
+    comparison with the match it computes (`false` for `None`, the bit for `Some`) before
+    Aeneas runs. The script says why the meaning is the same, and fails if the pattern is
+    not exactly the expected one.
 * **The definitions of Aeneas' Lean library** for the `core` and `alloc` functions the model
   uses (slices, `Vec`, `to_vec`, `split_at_mut`, the slice iterator and `collect`,
   `U32::from_be_bytes`, …), and the modeling assumption that allocation never fails.
@@ -180,6 +188,8 @@ The first run downloads that toolchain and Kraken. It needs neither Mathlib nor 
     that a function terminates without panicking assume that every reservation fits within
     Rust's `isize::MAX`-byte limit and in the available memory;
   * `Libssz/SszTypes/SmallVecModel.lean`: `SmallVec` as a `Vec` of its items;
+  * in the tree, `<[T]>::first` and `<[T]>::last` (the first and the last item, if any) and
+    `Option<&T>::copied` (the identity: Aeneas represents a shared reference by its value);
   * `Libssz/Merkle/Intrinsics.lean`: `__m128i` as four 32-bit lanes and eight x86 instructions
     (`_mm_set_epi32`, `_mm_extract_epi32`, `_mm_add_epi32`, `_mm_shuffle_epi32`,
     `_mm_alignr_epi8`, `_mm_sha256msg1_epu32`, `_mm_sha256msg2_epu32`,
@@ -221,8 +231,7 @@ other `axiom` is left.
   For `SszList`, other fixed-size items need a proof of their `ssz_append_fixed_slice`.
 * Vectors of length 0, which SSZ does not have: libssz accepts only the empty input, and EthLib
   any input when the items have a variable size.
-* Unions, the encode and decode of the other progressive containers, `mix_in_active_fields`
-  (the derive computes the `active_fields` node itself), `ethereum_types.rs`.
+* Unions, the encode and decode of the other progressive containers, `ethereum_types.rs`.
 * The two overlapping cases of `copy_within` (`ContainerEncoder::append_fixed` only uses the
   non-overlapping one, which is proven).
 * `Vec<[u8; 0]>`: the theorems assume `N > 0`.

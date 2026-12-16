@@ -126,6 +126,35 @@ optimizer). -/
 def core.hint.black_box {T : Type _} : T → Result T :=
   fun x => ok x
 
+/-- [core::option::{core::option::Option<&'_0 T>}::copied]:
+    Source: '/rustc/library/core/src/option.rs', lines 2135:4-2137:16
+    Name pattern: [core::option::{core::option::Option<&'0 @T>}::copied]
+    Visibility: public -/
+/- Hand-written model: the identity (a shared reference is the value it points to). -/
+@[rust_fun "core::option::{core::option::Option<&'0 @T>}::copied"]
+def core.option.OptionShared0T.copied
+  {T : Type _} (markerCopyInst : core.marker.Copy T) :
+  Option T → Result (Option T) :=
+  fun o => ok o
+
+/-- [core::slice::{[T]}::first]:
+    Source: '/rustc/library/core/src/slice/mod.rs', lines 157:4-157:43
+    Name pattern: [core::slice::{[@T]}::first]
+    Visibility: public -/
+/- Hand-written model: the first item, if the slice has one. -/
+@[rust_fun "core::slice::{[@T]}::first"]
+def core.slice.Slice.first {T : Type _} : Slice T → Result (Option T) :=
+  fun s => ok s.val.head?
+
+/-- [core::slice::{[T]}::last]:
+    Source: '/rustc/library/core/src/slice/mod.rs', lines 283:4-283:42
+    Name pattern: [core::slice::{[@T]}::last]
+    Visibility: public -/
+/- Hand-written model: the last item, if the slice has one. -/
+@[rust_fun "core::slice::{[@T]}::last"]
+def core.slice.Slice.last {T : Type _} : Slice T → Result (Option T) :=
+  fun s => ok s.val.getLast?
+
 -- `core.slice.Slice.as_chunks`: defined by another extraction, with the same name.
 
 -- `alloc.vec.Vec.reserve`: defined by another extraction, with the same name.
