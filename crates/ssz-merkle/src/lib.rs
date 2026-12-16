@@ -433,6 +433,8 @@ pub fn mix_in_length(hasher: &impl Sha256Hasher, root: &Node, length: usize) -> 
 }
 
 /// Mix in a selector value: hash_nodes(root, selector_as_le_bytes_node).
+///
+/// SSZ reserves selectors 128 to 255; this function does not reject them, so the caller must.
 #[inline]
 pub fn mix_in_selector(hasher: &impl Sha256Hasher, root: &Node, selector: u8) -> Node {
     let mut selector_node = [0u8; 32];
