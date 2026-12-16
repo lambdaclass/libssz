@@ -36,8 +36,9 @@ terminates without panicking and its result `r` satisfies `P`. `P` compares `r` 
 | decode of the attestation and deposit containers (phase0): `DepositData`, `Deposit`, `IndexedAttestation`, `Attestation`, `PendingAttestation`, `AttesterSlashing` | `IndexedAttestation.from_ssz_bytes.spec`, `AttesterSlashing.from_ssz_bytes.spec`, … | `Libssz/SszTypes/Proofs/AttDecode.lean` |
 | `SszList`, `SszVector` and `ProgressiveList` encode of `bool`, `u16`, `u32`, `u128` and of any fixed-size item (`Withdrawal`); `SszList` and `SszVector` `hash_tree_root` of `bool` to `u128`; `Vec<T>` `hash_tree_root` of `bool` and `u8` to `u128` | `SszListU16.ssz_append.spec`, `SszList.ssz_append_fixed.spec`, `SszVectorBool.hash_tree_root.spec`, `VecU128.hash_tree_root.spec`, … | `Libssz/SszTypes/Proofs/Instances.lean` |
 | encode of `IndexedAttestation`, `Attestation`, `PendingAttestation`, `AttesterSlashing`, `DepositData` and `Deposit` (phase0); `SszVector` of any item written in place | `Attestation.encode.agrees`, `Deposit.encode.agrees`, `SszVector.write_spec`, … | `Libssz/SszTypes/Proofs/AttCodec.lean` |
+| constructors and mutators of `SszList`, `SszVector` and the bitfields keep their invariants (at most `N` items, exactly `N`, canonical bytes), and `get`, `set`, `push` and `count_ones` read, change, append and count bits | `SszBitlist.push.spec`, `SszBitlist.set.spec`, `SszBitlist.count_ones.spec`, `SszList.push.spec_ok`, … | `Libssz/SszTypes/Proofs/Invariants.lean` |
 
-`Axioms.lean` lists the main theorems (604) and prints their axioms: only Lean's standard ones
+`Axioms.lean` lists the main theorems (623) and prints their axioms: only Lean's standard ones
 (`propext`, `Classical.choice`, `Quot.sound`), no `sorry`. `make proofs` runs it and fails if
 any theorem is missing or uses another axiom (`scripts/check_axioms.py`).
 
@@ -95,7 +96,7 @@ lean/
   Libssz/MerkleNeon/Code/      Aeneas model of the AArch64 kernel (crates/ssz-merkle/src/neon.rs)
   Libssz/SszTypes/Code/        Aeneas model of crates/ssz-types
   Libssz/**/Proofs/            the proofs
-  Libssz/StdModel.lean         hand-written models of six core/alloc functions
+  Libssz/StdModel.lean         hand-written models of nine core/alloc functions
   Libssz/EthTypesModel.lean    hand-written models of the ethereum-types functions libssz calls
   Libssz/Merkle/Intrinsics.lean, Libssz/MerkleNeon/Intrinsics.lean
                                hand-written models of the SHA/SIMD instructions
@@ -190,12 +191,15 @@ The first run downloads that toolchain and Kraken. It needs neither Mathlib nor 
   `U32::from_be_bytes`, …), and the modeling assumption that allocation never fails.
 * **Hand-written models** (definitions, not axioms, so `#print axioms` does not show them):
   * `Libssz/StdModel.lean`: `as_chunks`, `as_flattened`, `Vec::into_flattened`,
-    `Vec::into_boxed_slice`, `Iterator::map` and `Map::next`, from their documentation;
+    `Vec::into_boxed_slice`, `Iterator::map`, `Map::next`, `Iterator::sum`, `<usize as
+    Sum>::sum` and `u8::count_ones`, from their documentation. Like every Aeneas `+`, the sum
+    fails on overflow: that is the semantics of a debug build, and a release build wraps instead;
   * `Vec::reserve` as a no-op, `fun v _ => ok v` (Aeneas' model has no capacity). The real call
     panics past `isize::MAX` bytes of capacity and aborts when memory runs out, so the theorems
     that a function terminates without panicking assume that every reservation fits within
     Rust's `isize::MAX`-byte limit and in the available memory;
-  * `Libssz/SszTypes/SmallVecModel.lean`: `SmallVec` as a `Vec` of its items;
+  * `Libssz/SszTypes/SmallVecModel.lean`: `SmallVec` as a `Vec` of its items, and its ten
+    functions: six as those of `Vec`, the others as in `SmallVecModel.lean`;
   * `Libssz/EthTypesModel.lean`: `as_bytes` and `from_slice` of the eight hashes (the bytes;
     `from_slice` panics on a wrong length), and `to_little_endian` and `from_little_endian` of
     `U64`…`U512` (the 64-bit limbs, least significant first, in little-endian bytes;

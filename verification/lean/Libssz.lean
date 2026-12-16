@@ -46,4 +46,5 @@ public import Libssz.SszTypes.Proofs.Blocks
 public import Libssz.SszTypes.Proofs.AttDecode
 public import Libssz.SszTypes.Proofs.Instances
 public import Libssz.SszTypes.Proofs.AttCodec
+public import Libssz.SszTypes.Proofs.Invariants
 public import Libssz.MerkleNeon.Proofs.Hasher

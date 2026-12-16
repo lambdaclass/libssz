@@ -25,11 +25,14 @@ The AArch64 core (`Libssz/MerkleNeon/`) adds nine more, also not `axiom`s: the t
 `uint32x4_t` and eight intrinsics from `core::arch::aarch64` (the models in
 `Libssz/MerkleNeon/Intrinsics.lean`). `black_box` is the same as in the x86 extraction.
 
-The types (`Libssz/SszTypes/`) add six more, also not `axiom`s: the type `SmallVec` of the
-`smallvec` crate, its `from_slice`, `deref`, `truncate` and `index_mut`, and the `size` of
-`[T; 64]` as a `smallvec::Array` (64). `index_mut` is that of `Vec`; the others are the models in
-`Libssz/SszTypes/SmallVecModel.lean`. They are part of the trusted base too: one has to trust
-that a `SmallVec` holds and changes its items as a `Vec` does.
+The types (`Libssz/SszTypes/`) add fourteen more, also not `axiom`s. Eleven are the `SmallVec`
+of the `smallvec` crate: the type and its `new`, `from_slice`, `from_elem`, `len`, `deref`,
+`index`, `index_mut`, `push` and `truncate`, and the `size` of `[T; 64]` as a `smallvec::Array`
+(64). `new`, `from_elem`, `len`, `index`, `index_mut` and `push` are those of `Vec`; the others
+are the models in `Libssz/SszTypes/SmallVecModel.lean`. The other three are models of `core` in
+`Libssz/StdModel.lean`: `Iterator::sum`, `<usize as Sum>::sum` and `u8::count_ones`. They are
+part of the trusted base too: one has to trust that a `SmallVec` holds and changes its items as
+a `Vec` does, and that the three models say what `core` does.
 
 The `ethereum_types` feature adds 24 more, also not `axiom`s: `as_bytes` and `from_slice` of
 the eight hashes `H32` … `H520`, and `to_little_endian` and `from_little_endian` of the four
@@ -1001,6 +1004,49 @@ open Libssz.SszTypes in
 #print axioms AttesterSlashing.ethlib_encode
 open Libssz.SszTypes in
 #print axioms AttesterSlashing.encode.agrees
+
+/-! What the constructors and mutators keep (`SszTypes/Proofs/Invariants.lean`): a list holds at
+most `N` items and a vector exactly `N`; the bytes of a bitfield stay the canonical packing of its
+bits; and `get`, `set`, `push` and `count_ones` read, change, append and count those bits. -/
+
+open Libssz.SszTypes in
+#print axioms SszBitlist.new.spec
+open Libssz.SszTypes in
+#print axioms SszBitlist.with_length.spec
+open Libssz.SszTypes in
+#print axioms SszBitvector.new.spec
+open Libssz.SszTypes in
+#print axioms ProgressiveBitlist.with_length.spec
+open Libssz.SszTypes in
+#print axioms packs_iff
+open Libssz.SszTypes in
+#print axioms SszBitlist.get.spec
+open Libssz.SszTypes in
+#print axioms SszBitlist.set.spec
+open Libssz.SszTypes in
+#print axioms SszBitlist.push.spec
+open Libssz.SszTypes in
+#print axioms SszBitlist.count_ones.spec
+open Libssz.SszTypes in
+#print axioms SszBitlist.try_from.spec
+open Libssz.SszTypes in
+#print axioms SszBitvector.get.spec
+open Libssz.SszTypes in
+#print axioms SszBitvector.set.spec
+open Libssz.SszTypes in
+#print axioms SszBitvector.count_ones.spec
+open Libssz.SszTypes in
+#print axioms ProgressiveBitlist.set.spec
+open Libssz.SszTypes in
+#print axioms ProgressiveBitlist.push.spec
+open Libssz.SszTypes in
+#print axioms SszList.push.spec_ok
+open Libssz.SszTypes in
+#print axioms SszList.push.spec_full
+open Libssz.SszTypes in
+#print axioms SszList.try_from.spec
+open Libssz.SszTypes in
+#print axioms SszVector.try_from.spec
 
 /-! The AArch64 core (`ssz-merkle/src/neon.rs`): the Arm instructions are EthLib's rounds and
 schedule (`MerkleNeon/Proofs/Rounds.lean`); one pair, two, four and a whole layer give the same

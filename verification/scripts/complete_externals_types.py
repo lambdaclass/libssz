@@ -21,9 +21,18 @@ with `T : Type`, and the `HashTreeRoot` implementation (`impl_def`), which decla
 `T : Type _`, does not match. Rust types all live in `Type`: the model does not change.
 
 **`SmallVec`.** The only thing from another crate that is not in the other two extractions is
-the `SmallVec` of the `smallvec` crate, used by `SszBitlist` and `SszBitvector`. The type and
-its five functions are replaced by the hand-written model in
-`Libssz/SszTypes/SmallVecModel.lean` (see there for what is assumed). The `smallvec::Array`
+the `SmallVec` of the `smallvec` crate, used by `SszBitlist`, `SszBitvector` and
+`ProgressiveBitlist`. The type and its ten functions are replaced by the hand-written model in
+`Libssz/SszTypes/SmallVecModel.lean` (see there for what is assumed).
+
+**Closures with a const generic.** The closure of `count_ones` in `SszBitlist<N>` and
+`SszBitvector<N>` captures nothing: Aeneas types it `Unit` with a parameter `N`, and its
+`call_once` calls `call_mut` on `()`, from which Lean cannot infer `N`. The script names it:
+`call_mut (N := N) () i`. This is the same call; only an implicit argument is written out.
+
+**`sum` and `count_ones`.** `count_ones` of the bitfields uses `Iterator::sum`, the `Sum` of
+`usize` and `u8::count_ones`, which neither the Aeneas library nor the other two extractions
+define. They get the hand-written models of `Libssz/StdModel.lean`. The `smallvec::Array`
 trait and its implementation for `[T; 64]`, which Aeneas does translate, are left as they are.
 
 If any other declaration from another crate is missing from the other two extractions, or if
@@ -46,19 +55,45 @@ MODELS = {
     "smallvec.SmallVec.Insts.CoreOpsIndexIndexMut.index_mut":
         "alloc.vec.Vec.index_mut coresliceindexSliceIndexISliceClause1_OutputInst",
     "ArrayT64.Insts.SmallvecArray.size": "ok 64#usize",
+    "smallvec.SmallVec.new": "ok (alloc.vec.Vec.new _)",
+    "smallvec.SmallVec.len": "fun v => ok (alloc.vec.Vec.len v)",
+    "smallvec.SmallVec.push": "fun v x => alloc.vec.Vec.push v x",
+    "smallvec.SmallVec.from_elem": "fun x n => alloc.vec.from_elem corecloneCloneInst x n",
+    "smallvec.SmallVec.Insts.CoreOpsIndexIndex.index":
+        "alloc.vec.Vec.index coresliceindexSliceIndexISliceClause1_OutputInst",
+}
+
+S = "Libssz.StdModel"
+
+# Three functions of `core` with no model in the Aeneas library, used by `count_ones` of the
+# bitfields: Rust path prefix → (Lean name, body). The models are in StdModel.lean.
+STD_MODELS = {
+    "core::iter::traits::iterator::Iterator::sum":
+        ("core.iter.traits.iterator.Iterator.sum.default",
+         f"fun it => {S}.iter_sum IteratorInst accumSumInst it"),
+    "core::iter::traits::accum::":
+        ("Usize.Insts.CoreIterTraitsAccumSumUsize.sum",
+         f"fun it => {S}.usize_sum iteratorIteratorIUsizeInst it"),
+    "core::num::{u8}::count_ones":
+        ("core.num.U8.count_ones", f"fun x => {S}.u8_count_ones x"),
 }
 TYPE = """@[rust_type "smallvec::SmallVec"]
 axiom smallvec.SmallVec (A : Type) (Clause0_Item : Type) : Type
 """
 
 
+DONE = set()
+
+
 def from_smallvec(path):
-    return path.startswith("smallvec::")
+    """A hole with a hand-written model, not linked to another extraction."""
+    return path.startswith("smallvec::") or any(path.startswith(p) for p in STD_MODELS)
 
 
 def models(src):
     """Replaces the `smallvec` holes with the model from SmallVecModel.lean."""
     out = []
+    std = dict(STD_MODELS.values())
     for b in src.split("\n\n"):
         m = link.re.search(r"^axiom (\S+)", b, link.re.M)
         if m and m.group(1) in MODELS:
@@ -66,8 +101,26 @@ def models(src):
             b = b.replace("\naxiom ", "\ndef ", 1).rstrip("\n")
             b = ("/- Hand-written model: see `Libssz/SszTypes/SmallVecModel.lean`. -/\n"
                  + b + " :=\n  " + MODELS.pop(name))
+        elif m and m.group(1) in std:
+            name = m.group(1)
+            b = b.replace("\naxiom ", "\ndef ", 1).rstrip("\n")
+            b = ("/- Hand-written model: see `Libssz/StdModel.lean`. -/\n"
+                 + b + " :=\n  " + std[name])
+            DONE.add(name)
         out.append(b)
     return "\n\n".join(out)
+
+
+def closure_params(src):
+    """Names the const generic `N` in the calls of `call_once` to `call_mut` (see above)."""
+    out, fixed = [], 0
+    for b in src.split("\n\n"):
+        if (link.re.search(r"\.call_once\n  \{N : Std\.Usize\} \(c : \S+\.closure N\)", b)
+                and ".call_mut\n      () " in b):
+            b = b.replace(".call_mut\n      () ", ".call_mut (N := N)\n      () ", 1)
+            fixed += 1
+        out.append(b)
+    return "\n\n".join(out), fixed
 
 
 def universes(src):
@@ -123,6 +176,8 @@ abbrev smallvec.SmallVec (A : Type) (Clause0_Item : Type) : Type :=
     funs = os.path.join(folder, "Funs.lean")
     src = universes(link.rename(open(funs, encoding="utf-8").read(), renames))
     src = link.link_blocks(src, OWN, targets, counts, linkable=lambda c: not from_smallvec(c))
+    src, fixed = closure_params(src)
+    assert fixed == 2, f"expected the closures of two `count_ones`, found {fixed}"
     open(funs, "w", encoding="utf-8").write(src)
 
     template = os.path.join(folder, "FunsExternal_Template.lean")
@@ -136,6 +191,8 @@ abbrev smallvec.SmallVec (A : Type) (Clause0_Item : Type) : Type :=
     src = link.link_blocks(universes(link.rename(src, renames)), OWN, targets, counts,
                            linkable=lambda c: not from_smallvec(c))
     src = models(src)
+    assert not MODELS, f"no hole for the models of {sorted(MODELS)}"
+    assert DONE == {n for n, _ in STD_MODELS.values()}, "a model of StdModel.lean is unused"
     src = src.rstrip("\n") + "\n\nend libssz_types\n"
     assert "axiom" not in src, "a hole was left unlinked in FunsExternal"
     open(os.path.join(folder, "FunsExternal.lean"), "w", encoding="utf-8").write(src)

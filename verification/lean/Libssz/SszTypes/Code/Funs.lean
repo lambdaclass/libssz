@@ -22,6 +22,29 @@ set_option maxRecDepth 2048
 
 namespace libssz_types
 
+/-- Trait implementation: [core::iter::adapters::map::{impl core::iter::traits::iterator::Iterator<B> for core::iter::adapters::map::Map<I, F>}]
+    Source: '/rustc/library/core/src/iter/adapters/map.rs', lines 99:0-101:27
+    Name pattern: [core::iter::traits::iterator::Iterator<core::iter::adapters::map::Map<@I, @F>, @B>] -/
+/- Link: the same Rust declaration as `libssz_codec.core.iter.adapters.map.Map.Insts.CoreIterTraitsIteratorIterator`, from the codec extraction. -/
+abbrev core.iter.adapters.map.Map.Insts.CoreIterTraitsIteratorIterator {B :
+  Type} {I : Type} {F : Type} {Clause0_Item : Type}
+  (traitsiteratorIteratorInst : core.iter.traits.iterator.Iterator I
+  Clause0_Item) (opsfunctionFnMutFTupleClause0_ItemBInst :
+  core.ops.function.FnMut F Clause0_Item B) :
+  core.iter.traits.iterator.Iterator (core.iter.adapters.map.Map I F) B :=
+  _root_.libssz_codec.core.iter.adapters.map.Map.Insts.CoreIterTraitsIteratorIterator (B := B) (I := I) (F := F) (Clause0_Item := Clause0_Item) (traitsiteratorIteratorInst := traitsiteratorIteratorInst) (opsfunctionFnMutFTupleClause0_ItemBInst := opsfunctionFnMutFTupleClause0_ItemBInst)
+
+/-- Trait implementation: [core::iter::traits::accum::{impl core::iter::traits::accum::Sum<usize> for usize}]
+    Source: '/rustc/library/core/src/iter/traits/accum.rs', lines 50:8-50:23; this code is generated from a macro invocation at: '/rustc/library/core/src/iter/traits/accum.rs', lines 206:0-206:76
+    Name pattern: [core::iter::traits::accum::Sum<usize, usize>] -/
+@[reducible, rust_trait_impl "core::iter::traits::accum::Sum<usize, usize>"]
+def Usize.Insts.CoreIterTraitsAccumSumUsize : core.iter.traits.accum.Sum
+  Std.Usize Std.Usize := {
+  sum := fun {I : Type} (iteratorIteratorPUsizeInst :
+    core.iter.traits.iterator.Iterator I Std.Usize) =>
+    Usize.Insts.CoreIterTraitsAccumSumUsize.sum iteratorIteratorPUsizeInst
+}
+
 /-- Trait implementation: [libssz::decode::{impl libssz::decode::SszDecode for u8}]
     Source: 'crates/ssz/src/decode.rs', lines 98:0-98:21
     Name pattern: [libssz::decode::SszDecode<u8>] -/
@@ -67,14 +90,14 @@ abbrev ArrayU8N.Insts.LibsszEncodeSszEncode (N : Std.Usize) :
   _root_.libssz_merkle.ArrayU8N.Insts.LibsszEncodeSszEncode (N := N)
 
 /-- Trait implementation: [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u8}]
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 537:0-537:24
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 539:0-539:24
     Name pattern: [libssz_merkle::HashTreeRoot<u8>] -/
 /- Link: the same Rust declaration as `libssz_merkle.U8.Insts.Libssz_merkleHashTreeRoot`, from the tree extraction. -/
 abbrev U8.Insts.Libssz_merkleHashTreeRoot : _root_.libssz_merkle.HashTreeRoot Std.U8 :=
   _root_.libssz_merkle.U8.Insts.Libssz_merkleHashTreeRoot
 
 /-- Trait implementation: [libssz_merkle::{impl libssz_merkle::HashTreeRoot for u64}]
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 579:0-579:25
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 581:0-581:25
     Name pattern: [libssz_merkle::HashTreeRoot<u64>] -/
 /- Link: the same Rust declaration as `libssz_merkle.U64.Insts.Libssz_merkleHashTreeRoot`, from the tree extraction. -/
 abbrev U64.Insts.Libssz_merkleHashTreeRoot : _root_.libssz_merkle.HashTreeRoot
@@ -82,7 +105,7 @@ abbrev U64.Insts.Libssz_merkleHashTreeRoot : _root_.libssz_merkle.HashTreeRoot
   _root_.libssz_merkle.U64.Insts.Libssz_merkleHashTreeRoot
 
 /-- Trait implementation: [libssz_merkle::{impl libssz_merkle::HashTreeRoot for [u8; N]}]
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 613:0-613:45
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 615:0-615:45
     Name pattern: [libssz_merkle::HashTreeRoot<[u8; @N]>] -/
 /- Link: the same Rust declaration as `libssz_merkle.ArrayU8N.Insts.Libssz_merkleHashTreeRoot`, from the tree extraction. -/
 abbrev ArrayU8N.Insts.Libssz_merkleHashTreeRoot (N : Std.Usize) :
@@ -130,13 +153,37 @@ abbrev libssz_merkle.verif_example.AttestationData.Insts.LibsszDecodeSszDecode :
   _root_.libssz_merkle.verif_example.AttestationData.Insts.LibsszDecodeSszDecode
 
 /-- Trait implementation: [smallvec::{impl smallvec::Array<T> for [T; 64usize]}]
-    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/smallvec-1.16.6/src/lib.rs', lines 2648:12-2648:47; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/smallvec-1.16.6/src/lib.rs', lines 2658:0-2662:1
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/smallvec-1.16.7/src/lib.rs', lines 2688:12-2688:47; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/smallvec-1.16.7/src/lib.rs', lines 2698:0-2702:1
     Name pattern: [smallvec::Array<[@T; 64], @T>] -/
 @[reducible, rust_trait_impl "smallvec::Array<[@T; 64], @T>"]
 def ArrayT64.Insts.SmallvecArray (T : Type) : smallvec.Array (Array T
   64#usize) T := {
   size := ArrayT64.Insts.SmallvecArray.size T
 }
+
+/-- [libssz_types::bitlist::{libssz_types::bitlist::SszBitlist<N>}::new]:
+    Source: 'crates/ssz-types/src/bitlist.rs', lines 23:4-28:5
+    Visibility: public -/
+def bitlist.SszBitlist.new
+  (N : Std.Usize) : Result (bitlist.SszBitlist N) := do
+  let sv ← smallvec.SmallVec.new (ArrayT64.Insts.SmallvecArray Std.U8)
+  ok { bytes := sv, len := 0#usize }
+
+/-- [libssz_types::bitlist::{libssz_types::bitlist::SszBitlist<N>}::with_length]:
+    Source: 'crates/ssz-types/src/bitlist.rs', lines 31:4-40:5
+    Visibility: public -/
+def bitlist.SszBitlist.with_length
+  (N : Std.Usize) (len : Std.Usize) :
+  Result (core.result.Result (bitlist.SszBitlist N) error.TypeError)
+  := do
+  if len > N
+  then ok (core.result.Result.Err (error.TypeError.OverCapacity N len))
+  else
+    let byte_len ← core.num.Usize.div_ceil len 8#usize
+    let sv ←
+      smallvec.SmallVec.from_elem (ArrayT64.Insts.SmallvecArray Std.U8)
+        core.clone.CloneU8 0#u8 byte_len
+    ok (core.result.Result.Ok { bytes := sv, len })
 
 /-- [libssz_types::bitlist::{libssz_types::bitlist::SszBitlist<N>}::len]:
     Source: 'crates/ssz-types/src/bitlist.rs', lines 48:4-50:5
@@ -145,6 +192,66 @@ def bitlist.SszBitlist.impl.len
   {N : Std.Usize} (self : bitlist.SszBitlist N) : Result Std.Usize := do
   ok self.len
 
+/-- [libssz_types::bitlist::{libssz_types::bitlist::SszBitlist<N>}::get]:
+    Source: 'crates/ssz-types/src/bitlist.rs', lines 58:4-65:5
+    Visibility: public -/
+def bitlist.SszBitlist.get
+  {N : Std.Usize} (self : bitlist.SszBitlist N) (index : Std.Usize) :
+  Result (Option Bool)
+  := do
+  if index >= self.len
+  then ok none
+  else
+    let byte_index ← index / 8#usize
+    let bit_index ← index % 8#usize
+    let i ←
+      smallvec.SmallVec.Insts.CoreOpsIndexIndex.index
+        (ArrayT64.Insts.SmallvecArray Std.U8)
+        (core.slice.index.SliceIndexUsizeSlice Std.U8) self.bytes byte_index
+    let i1 ← i >>> bit_index
+    let i2 ← lift (i1 &&& 1#u8)
+    ok (some (i2 = 1#u8))
+
+/-- [libssz_types::bitlist::{libssz_types::bitlist::SszBitlist<N>}::set]:
+    Source: 'crates/ssz-types/src/bitlist.rs', lines 71:4-87:5
+    Visibility: public -/
+def bitlist.SszBitlist.set
+  {N : Std.Usize} (self : bitlist.SszBitlist N) (index : Std.Usize)
+  (value : Bool) :
+  Result ((core.result.Result Bool error.IndexError) × (bitlist.SszBitlist N))
+  := do
+  if index >= self.len
+  then ok (core.result.Result.Err { index, len := self.len }, self)
+  else
+    let byte_index ← index / 8#usize
+    let bit_index ← index % 8#usize
+    let i ←
+      smallvec.SmallVec.Insts.CoreOpsIndexIndex.index
+        (ArrayT64.Insts.SmallvecArray Std.U8)
+        (core.slice.index.SliceIndexUsizeSlice Std.U8) self.bytes byte_index
+    let i1 ← i >>> bit_index
+    let i2 ← lift (i1 &&& 1#u8)
+    if value
+    then
+      let i3 ← 1#u8 <<< bit_index
+      let (i4, index_mut_back) ←
+        smallvec.SmallVec.Insts.CoreOpsIndexIndexMut.index_mut
+          (ArrayT64.Insts.SmallvecArray Std.U8)
+          (core.slice.index.SliceIndexUsizeSlice Std.U8) self.bytes byte_index
+      let i5 ← lift (i4 ||| i3)
+      let sv := index_mut_back i5
+      ok (core.result.Result.Ok (i2 = 1#u8), { self with bytes := sv })
+    else
+      let i3 ← 1#u8 <<< bit_index
+      let i4 ← lift (~~~ i3)
+      let (i5, index_mut_back) ←
+        smallvec.SmallVec.Insts.CoreOpsIndexIndexMut.index_mut
+          (ArrayT64.Insts.SmallvecArray Std.U8)
+          (core.slice.index.SliceIndexUsizeSlice Std.U8) self.bytes byte_index
+      let i6 ← lift (i5 &&& i4)
+      let sv := index_mut_back i6
+      ok (core.result.Result.Ok (i2 = 1#u8), { self with bytes := sv })
+
 /-- [libssz_types::bitlist::{libssz_types::bitlist::SszBitlist<N>}::as_bytes]:
     Source: 'crates/ssz-types/src/bitlist.rs', lines 90:4-92:5
     Visibility: public -/
@@ -152,6 +259,159 @@ def bitlist.SszBitlist.as_bytes
   {N : Std.Usize} (self : bitlist.SszBitlist N) : Result (Slice Std.U8) := do
   smallvec.SmallVec.Insts.CoreOpsDerefDerefSlice.deref
     (ArrayT64.Insts.SmallvecArray Std.U8) self.bytes
+
+/-- [libssz_types::bitlist::{libssz_types::bitlist::SszBitlist<N>}::count_ones::{impl core::ops::function::FnMut<(&'_0 u8,), usize> for libssz_types::bitlist::{libssz_types::bitlist::SszBitlist<N>}::count_ones::{closure}<'_0, N>}::call_mut]:
+    Source: 'crates/ssz-types/src/bitlist.rs', lines 96:30-96:57 -/
+def
+  bitlist.SszBitlist.count_ones.closure.Insts.CoreOpsFunctionFnMutTupleShared0U8Usize.call_mut
+  {N : Std.Usize} (c : bitlist.SszBitlist.count_ones.closure N)
+  (tupled_args : Std.U8) :
+  Result (Std.Usize × (bitlist.SszBitlist.count_ones.closure N))
+  := do
+  let i ← core.num.U8.count_ones tupled_args
+  let i1 ← lift (UScalar.cast .Usize i)
+  ok (i1, ())
+
+/-- [libssz_types::bitlist::{libssz_types::bitlist::SszBitlist<N>}::count_ones::{impl core::ops::function::FnOnce<(&'_0 u8,), usize> for libssz_types::bitlist::{libssz_types::bitlist::SszBitlist<N>}::count_ones::{closure}<'_0, N>}::call_once]:
+    Source: 'crates/ssz-types/src/bitlist.rs', lines 96:30-96:57 -/
+def
+  bitlist.SszBitlist.count_ones.closure.Insts.CoreOpsFunctionFnOnceTupleShared0U8Usize.call_once
+  {N : Std.Usize} (c : bitlist.SszBitlist.count_ones.closure N) (i : Std.U8) :
+  Result Std.Usize
+  := do
+  let (i1, _) ←
+    bitlist.SszBitlist.count_ones.closure.Insts.CoreOpsFunctionFnMutTupleShared0U8Usize.call_mut (N := N)
+      () i
+  ok i1
+
+/-- Trait implementation: [libssz_types::bitlist::{libssz_types::bitlist::SszBitlist<N>}::count_ones::{impl core::ops::function::FnOnce<(&'_0 u8,), usize> for libssz_types::bitlist::{libssz_types::bitlist::SszBitlist<N>}::count_ones::{closure}<'_0, N>}]
+    Source: 'crates/ssz-types/src/bitlist.rs', lines 96:30-96:57 -/
+@[reducible]
+def
+  bitlist.SszBitlist.count_ones.closure.Insts.CoreOpsFunctionFnOnceTupleShared0U8Usize
+  (N : Std.Usize) : core.ops.function.FnOnce
+  (bitlist.SszBitlist.count_ones.closure N) Std.U8 Std.Usize := {
+  call_once :=
+    bitlist.SszBitlist.count_ones.closure.Insts.CoreOpsFunctionFnOnceTupleShared0U8Usize.call_once
+}
+
+/-- Trait implementation: [libssz_types::bitlist::{libssz_types::bitlist::SszBitlist<N>}::count_ones::{impl core::ops::function::FnMut<(&'_0 u8,), usize> for libssz_types::bitlist::{libssz_types::bitlist::SszBitlist<N>}::count_ones::{closure}<'_0, N>}]
+    Source: 'crates/ssz-types/src/bitlist.rs', lines 96:30-96:57 -/
+@[reducible]
+def
+  bitlist.SszBitlist.count_ones.closure.Insts.CoreOpsFunctionFnMutTupleShared0U8Usize
+  (N : Std.Usize) : core.ops.function.FnMut
+  (bitlist.SszBitlist.count_ones.closure N) Std.U8 Std.Usize := {
+  FnOnceInst :=
+    bitlist.SszBitlist.count_ones.closure.Insts.CoreOpsFunctionFnOnceTupleShared0U8Usize
+    N
+  call_mut :=
+    bitlist.SszBitlist.count_ones.closure.Insts.CoreOpsFunctionFnMutTupleShared0U8Usize.call_mut
+}
+
+/-- [libssz_types::bitlist::{libssz_types::bitlist::SszBitlist<N>}::count_ones]:
+    Source: 'crates/ssz-types/src/bitlist.rs', lines 95:4-97:5
+    Visibility: public -/
+def bitlist.SszBitlist.count_ones
+  {N : Std.Usize} (self : bitlist.SszBitlist N) : Result Std.Usize := do
+  let s ←
+    smallvec.SmallVec.Insts.CoreOpsDerefDerefSlice.deref
+      (ArrayT64.Insts.SmallvecArray Std.U8) self.bytes
+  let i ← core.slice.Slice.iter s
+  let m ←
+    core.iter.traits.iterator.Iterator.map.default
+      (core.iter.traits.iterator.IteratorSliceIter Std.U8)
+      (bitlist.SszBitlist.count_ones.closure.Insts.CoreOpsFunctionFnMutTupleShared0U8Usize
+      N) i ()
+  core.iter.traits.iterator.Iterator.sum.default
+    (core.iter.adapters.map.Map.Insts.CoreIterTraitsIteratorIterator
+    (core.iter.traits.iterator.IteratorSliceIter Std.U8)
+    (bitlist.SszBitlist.count_ones.closure.Insts.CoreOpsFunctionFnMutTupleShared0U8Usize
+    N)) Usize.Insts.CoreIterTraitsAccumSumUsize m
+
+/-- [libssz_types::bitlist::{libssz_types::bitlist::SszBitlist<N>}::push]:
+    Source: 'crates/ssz-types/src/bitlist.rs', lines 100:4-118:5
+    Visibility: public -/
+def bitlist.SszBitlist.push
+  {N : Std.Usize} (self : bitlist.SszBitlist N) (value : Bool) :
+  Result ((core.result.Result Unit error.TypeError) × (bitlist.SszBitlist N))
+  := do
+  if self.len >= N
+  then
+    let i ← lift (core.num.Usize.saturating_add self.len 1#usize)
+    ok (core.result.Result.Err (error.TypeError.OverCapacity N i), self)
+  else
+    let byte_index ← self.len / 8#usize
+    let bit_index ← self.len % 8#usize
+    let i ←
+      smallvec.SmallVec.len (ArrayT64.Insts.SmallvecArray Std.U8) self.bytes
+    let sv ←
+      if byte_index >= i
+      then
+        smallvec.SmallVec.push (ArrayT64.Insts.SmallvecArray Std.U8) 
+          self.bytes 0#u8
+      else ok self.bytes
+    let sv1 ←
+      if value
+      then
+        do
+        let i1 ← 1#u8 <<< bit_index
+        let (i2, index_mut_back) ←
+          smallvec.SmallVec.Insts.CoreOpsIndexIndexMut.index_mut
+            (ArrayT64.Insts.SmallvecArray Std.U8)
+            (core.slice.index.SliceIndexUsizeSlice Std.U8) sv byte_index
+        let i3 ← lift (i2 ||| i1)
+        ok (index_mut_back i3)
+      else ok sv
+    let i1 ← self.len + 1#usize
+    ok (core.result.Result.Ok (), { bytes := sv1, len := i1 })
+
+/-- [libssz_types::bitlist::{impl core::convert::TryFrom<alloc::vec::Vec<bool>, libssz_types::error::TypeError> for libssz_types::bitlist::SszBitlist<N>}::try_from]: loop 0:
+    Source: 'crates/ssz-types/src/bitlist.rs', lines 132:8-134:9
+    Visibility: public -/
+@[rust_loop]
+def bitlist.SszBitlist.Insts.CoreConvertTryFromVecBoolTypeError.try_from_loop
+  {N : Std.Usize}
+  (iter : core.iter.adapters.enumerate.Enumerate (core.slice.iter.Iter Bool))
+  (bl : bitlist.SszBitlist N) :
+  Result (bitlist.SszBitlist N)
+  := do
+  let (o, iter1) ←
+    core.iter.adapters.enumerate.IteratorEnumerate.next
+      (core.iter.traits.iterator.IteratorSliceIter Bool) iter
+  match o with
+  | none => ok bl
+  | some p =>
+    let (i, bit) := p
+    let (_, bl1) ← bitlist.SszBitlist.set bl i bit
+    bitlist.SszBitlist.Insts.CoreConvertTryFromVecBoolTypeError.try_from_loop
+      iter1 bl1
+partial_fixpoint
+
+/-- [libssz_types::bitlist::{impl core::convert::TryFrom<alloc::vec::Vec<bool>, libssz_types::error::TypeError> for libssz_types::bitlist::SszBitlist<N>}::try_from]:
+    Source: 'crates/ssz-types/src/bitlist.rs', lines 130:4-136:5
+    Visibility: public -/
+def bitlist.SszBitlist.Insts.CoreConvertTryFromVecBoolTypeError.try_from
+  (N : Std.Usize) (bits : alloc.vec.Vec Bool) :
+  Result (core.result.Result (bitlist.SszBitlist N) error.TypeError)
+  := do
+  let i := alloc.vec.Vec.len bits
+  let r ← bitlist.SszBitlist.with_length N i
+  let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+  match cf with
+  | core.ops.control_flow.ControlFlow.Continue val =>
+    let s := alloc.vec.Vec.deref bits
+    let i1 ← core.slice.Slice.iter s
+    let iter ←
+      core.iter.traits.iterator.Iterator.enumerate.trait_default
+        (core.iter.traits.iterator.IteratorSliceIter Bool) i1
+    let bl ←
+      bitlist.SszBitlist.Insts.CoreConvertTryFromVecBoolTypeError.try_from_loop
+        iter val
+    ok (core.result.Result.Ok bl)
+  | core.ops.control_flow.ControlFlow.Break residual =>
+    core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+      (bitlist.SszBitlist N) (core.convert.FromSame error.TypeError) residual
 
 /-- [libssz_types::bitlist::{impl libssz::encode::SszEncode for libssz_types::bitlist::SszBitlist<N>}::encoded_len]:
     Source: 'crates/ssz-types/src/bitlist.rs', lines 150:4-154:5
@@ -441,6 +701,78 @@ def bitlist.SszBitlist.Insts.LibsszDecodeSszDecode (N : Std.Usize) :
 def bitvector.SszBitvector.BYTE_LEN (N : Std.Usize) : Result Std.Usize :=
   core.num.Usize.div_ceil N 8#usize
 
+/-- [libssz_types::bitvector::{libssz_types::bitvector::SszBitvector<N>}::new]:
+    Source: 'crates/ssz-types/src/bitvector.rs', lines 23:4-27:5
+    Visibility: public -/
+def bitvector.SszBitvector.new
+  (N : Std.Usize) : Result (bitvector.SszBitvector N) := do
+  let i ← bitvector.SszBitvector.BYTE_LEN N
+  let sv ←
+    smallvec.SmallVec.from_elem (ArrayT64.Insts.SmallvecArray Std.U8)
+      core.clone.CloneU8 0#u8 i
+  ok { bytes := sv }
+
+/-- [libssz_types::bitvector::{libssz_types::bitvector::SszBitvector<N>}::get]:
+    Source: 'crates/ssz-types/src/bitvector.rs', lines 42:4-49:5
+    Visibility: public -/
+def bitvector.SszBitvector.get
+  {N : Std.Usize} (self : bitvector.SszBitvector N) (index : Std.Usize) :
+  Result (Option Bool)
+  := do
+  if index >= N
+  then ok none
+  else
+    let byte_index ← index / 8#usize
+    let bit_index ← index % 8#usize
+    let i ←
+      smallvec.SmallVec.Insts.CoreOpsIndexIndex.index
+        (ArrayT64.Insts.SmallvecArray Std.U8)
+        (core.slice.index.SliceIndexUsizeSlice Std.U8) self.bytes byte_index
+    let i1 ← i >>> bit_index
+    let i2 ← lift (i1 &&& 1#u8)
+    ok (some (i2 = 1#u8))
+
+/-- [libssz_types::bitvector::{libssz_types::bitvector::SszBitvector<N>}::set]:
+    Source: 'crates/ssz-types/src/bitvector.rs', lines 55:4-68:5
+    Visibility: public -/
+def bitvector.SszBitvector.set
+  {N : Std.Usize} (self : bitvector.SszBitvector N) (index : Std.Usize)
+  (value : Bool) :
+  Result ((core.result.Result Bool error.IndexError) × (bitvector.SszBitvector
+    N))
+  := do
+  if index >= N
+  then ok (core.result.Result.Err { index, len := N }, self)
+  else
+    let byte_index ← index / 8#usize
+    let bit_index ← index % 8#usize
+    let i ←
+      smallvec.SmallVec.Insts.CoreOpsIndexIndex.index
+        (ArrayT64.Insts.SmallvecArray Std.U8)
+        (core.slice.index.SliceIndexUsizeSlice Std.U8) self.bytes byte_index
+    let i1 ← i >>> bit_index
+    let i2 ← lift (i1 &&& 1#u8)
+    if value
+    then
+      let i3 ← 1#u8 <<< bit_index
+      let (i4, index_mut_back) ←
+        smallvec.SmallVec.Insts.CoreOpsIndexIndexMut.index_mut
+          (ArrayT64.Insts.SmallvecArray Std.U8)
+          (core.slice.index.SliceIndexUsizeSlice Std.U8) self.bytes byte_index
+      let i5 ← lift (i4 ||| i3)
+      let sv := index_mut_back i5
+      ok (core.result.Result.Ok (i2 = 1#u8), { bytes := sv })
+    else
+      let i3 ← 1#u8 <<< bit_index
+      let i4 ← lift (~~~ i3)
+      let (i5, index_mut_back) ←
+        smallvec.SmallVec.Insts.CoreOpsIndexIndexMut.index_mut
+          (ArrayT64.Insts.SmallvecArray Std.U8)
+          (core.slice.index.SliceIndexUsizeSlice Std.U8) self.bytes byte_index
+      let i6 ← lift (i5 &&& i4)
+      let sv := index_mut_back i6
+      ok (core.result.Result.Ok (i2 = 1#u8), { bytes := sv })
+
 /-- [libssz_types::bitvector::{libssz_types::bitvector::SszBitvector<N>}::as_bytes]:
     Source: 'crates/ssz-types/src/bitvector.rs', lines 71:4-73:5
     Visibility: public -/
@@ -450,6 +782,76 @@ def bitvector.SszBitvector.as_bytes
   := do
   smallvec.SmallVec.Insts.CoreOpsDerefDerefSlice.deref
     (ArrayT64.Insts.SmallvecArray Std.U8) self.bytes
+
+/-- [libssz_types::bitvector::{libssz_types::bitvector::SszBitvector<N>}::count_ones::{impl core::ops::function::FnMut<(&'_0 u8,), usize> for libssz_types::bitvector::{libssz_types::bitvector::SszBitvector<N>}::count_ones::{closure}<'_0, N>}::call_mut]:
+    Source: 'crates/ssz-types/src/bitvector.rs', lines 77:30-77:57 -/
+def
+  bitvector.SszBitvector.count_ones.closure.Insts.CoreOpsFunctionFnMutTupleShared0U8Usize.call_mut
+  {N : Std.Usize} (c : bitvector.SszBitvector.count_ones.closure N)
+  (tupled_args : Std.U8) :
+  Result (Std.Usize × (bitvector.SszBitvector.count_ones.closure N))
+  := do
+  let i ← core.num.U8.count_ones tupled_args
+  let i1 ← lift (UScalar.cast .Usize i)
+  ok (i1, ())
+
+/-- [libssz_types::bitvector::{libssz_types::bitvector::SszBitvector<N>}::count_ones::{impl core::ops::function::FnOnce<(&'_0 u8,), usize> for libssz_types::bitvector::{libssz_types::bitvector::SszBitvector<N>}::count_ones::{closure}<'_0, N>}::call_once]:
+    Source: 'crates/ssz-types/src/bitvector.rs', lines 77:30-77:57 -/
+def
+  bitvector.SszBitvector.count_ones.closure.Insts.CoreOpsFunctionFnOnceTupleShared0U8Usize.call_once
+  {N : Std.Usize} (c : bitvector.SszBitvector.count_ones.closure N)
+  (i : Std.U8) :
+  Result Std.Usize
+  := do
+  let (i1, _) ←
+    bitvector.SszBitvector.count_ones.closure.Insts.CoreOpsFunctionFnMutTupleShared0U8Usize.call_mut (N := N)
+      () i
+  ok i1
+
+/-- Trait implementation: [libssz_types::bitvector::{libssz_types::bitvector::SszBitvector<N>}::count_ones::{impl core::ops::function::FnOnce<(&'_0 u8,), usize> for libssz_types::bitvector::{libssz_types::bitvector::SszBitvector<N>}::count_ones::{closure}<'_0, N>}]
+    Source: 'crates/ssz-types/src/bitvector.rs', lines 77:30-77:57 -/
+@[reducible]
+def
+  bitvector.SszBitvector.count_ones.closure.Insts.CoreOpsFunctionFnOnceTupleShared0U8Usize
+  (N : Std.Usize) : core.ops.function.FnOnce
+  (bitvector.SszBitvector.count_ones.closure N) Std.U8 Std.Usize := {
+  call_once :=
+    bitvector.SszBitvector.count_ones.closure.Insts.CoreOpsFunctionFnOnceTupleShared0U8Usize.call_once
+}
+
+/-- Trait implementation: [libssz_types::bitvector::{libssz_types::bitvector::SszBitvector<N>}::count_ones::{impl core::ops::function::FnMut<(&'_0 u8,), usize> for libssz_types::bitvector::{libssz_types::bitvector::SszBitvector<N>}::count_ones::{closure}<'_0, N>}]
+    Source: 'crates/ssz-types/src/bitvector.rs', lines 77:30-77:57 -/
+@[reducible]
+def
+  bitvector.SszBitvector.count_ones.closure.Insts.CoreOpsFunctionFnMutTupleShared0U8Usize
+  (N : Std.Usize) : core.ops.function.FnMut
+  (bitvector.SszBitvector.count_ones.closure N) Std.U8 Std.Usize := {
+  FnOnceInst :=
+    bitvector.SszBitvector.count_ones.closure.Insts.CoreOpsFunctionFnOnceTupleShared0U8Usize
+    N
+  call_mut :=
+    bitvector.SszBitvector.count_ones.closure.Insts.CoreOpsFunctionFnMutTupleShared0U8Usize.call_mut
+}
+
+/-- [libssz_types::bitvector::{libssz_types::bitvector::SszBitvector<N>}::count_ones]:
+    Source: 'crates/ssz-types/src/bitvector.rs', lines 76:4-78:5
+    Visibility: public -/
+def bitvector.SszBitvector.count_ones
+  {N : Std.Usize} (self : bitvector.SszBitvector N) : Result Std.Usize := do
+  let s ←
+    smallvec.SmallVec.Insts.CoreOpsDerefDerefSlice.deref
+      (ArrayT64.Insts.SmallvecArray Std.U8) self.bytes
+  let i ← core.slice.Slice.iter s
+  let m ←
+    core.iter.traits.iterator.Iterator.map.default
+      (core.iter.traits.iterator.IteratorSliceIter Std.U8)
+      (bitvector.SszBitvector.count_ones.closure.Insts.CoreOpsFunctionFnMutTupleShared0U8Usize
+      N) i ()
+  core.iter.traits.iterator.Iterator.sum.default
+    (core.iter.adapters.map.Map.Insts.CoreIterTraitsIteratorIterator
+    (core.iter.traits.iterator.IteratorSliceIter Std.U8)
+    (bitvector.SszBitvector.count_ones.closure.Insts.CoreOpsFunctionFnMutTupleShared0U8Usize
+    N)) Usize.Insts.CoreIterTraitsAccumSumUsize m
 
 /-- [libssz_types::bitvector::{libssz_types::bitvector::SszBitvector<N>}::validate_excess_bits]:
     Source: 'crates/ssz-types/src/bitvector.rs', lines 81:4-94:5 -/
@@ -954,6 +1356,36 @@ def P.Insts.CoreOpsFunctionFnOnceTupleVecSszList (T : Type) (N : Std.Usize) :
   call_once := P.Insts.CoreOpsFunctionFnOnceTupleVecSszList.call_once
 }
 
+/-- [libssz_types::list::{libssz_types::list::SszList<T, N>}::push]:
+    Source: 'crates/ssz-types/src/list.rs', lines 36:4-45:5
+    Visibility: public -/
+def list.SszList.push
+  {T : Type} {N : Std.Usize} (self : list.SszList T N) (value : T) :
+  Result ((core.result.Result Unit error.TypeError) × (list.SszList T N))
+  := do
+  let i := alloc.vec.Vec.len self
+  if i >= N
+  then
+    let i1 := alloc.vec.Vec.len self
+    let i2 ← i1 + 1#usize
+    ok (core.result.Result.Err (error.TypeError.OverCapacity N i2), self)
+  else let v ← alloc.vec.Vec.push self value
+       ok (core.result.Result.Ok (), v)
+
+/-- [libssz_types::list::{impl core::convert::TryFrom<alloc::vec::Vec<T>, libssz_types::error::TypeError> for libssz_types::list::SszList<T, N>}::try_from]:
+    Source: 'crates/ssz-types/src/list.rs', lines 62:4-70:5
+    Visibility: public -/
+def list.SszList.Insts.CoreConvertTryFromVecTypeError.try_from
+  {T : Type} (N : Std.Usize) (vec : alloc.vec.Vec T) :
+  Result (core.result.Result (list.SszList T N) error.TypeError)
+  := do
+  let i := alloc.vec.Vec.len vec
+  if i > N
+  then
+    let i1 := alloc.vec.Vec.len vec
+    ok (core.result.Result.Err (error.TypeError.OverCapacity N i1))
+  else ok (core.result.Result.Ok vec)
+
 /-- [libssz_types::list::{impl libssz::encode::SszEncode for libssz_types::list::SszList<T, N>}::ssz_append]:
     Source: 'crates/ssz-types/src/list.rs', lines 151:4-153:5
     Visibility: public -/
@@ -1182,8 +1614,93 @@ def list.SszList.Insts.LibsszDecodeSszDecode {T : Type} (N : Std.Usize)
     libsszdecodeSszDecodeInst
 }
 
+/-- [libssz_types::progressive_bitlist::{libssz_types::progressive_bitlist::ProgressiveBitlist}::with_length]:
+    Source: 'crates/ssz-types/src/progressive_bitlist.rs', lines 29:4-35:5
+    Visibility: public -/
+def progressive_bitlist.ProgressiveBitlist.with_length
+  (len : Std.Usize) : Result progressive_bitlist.ProgressiveBitlist := do
+  let byte_len ← core.num.Usize.div_ceil len 8#usize
+  let sv ←
+    smallvec.SmallVec.from_elem (ArrayT64.Insts.SmallvecArray Std.U8)
+      core.clone.CloneU8 0#u8 byte_len
+  ok { bytes := sv, len }
+
+/-- [libssz_types::progressive_bitlist::{libssz_types::progressive_bitlist::ProgressiveBitlist}::set]:
+    Source: 'crates/ssz-types/src/progressive_bitlist.rs', lines 54:4-70:5
+    Visibility: public -/
+def progressive_bitlist.ProgressiveBitlist.set
+  (self : progressive_bitlist.ProgressiveBitlist) (index : Std.Usize)
+  (value : Bool) :
+  Result ((core.result.Result Bool error.IndexError) ×
+    progressive_bitlist.ProgressiveBitlist)
+  := do
+  if index >= self.len
+  then ok (core.result.Result.Err { index, len := self.len }, self)
+  else
+    let byte_index ← index / 8#usize
+    let bit_index ← index % 8#usize
+    let i ←
+      smallvec.SmallVec.Insts.CoreOpsIndexIndex.index
+        (ArrayT64.Insts.SmallvecArray Std.U8)
+        (core.slice.index.SliceIndexUsizeSlice Std.U8) self.bytes byte_index
+    let i1 ← i >>> bit_index
+    let i2 ← lift (i1 &&& 1#u8)
+    if value
+    then
+      let i3 ← 1#u8 <<< bit_index
+      let (i4, index_mut_back) ←
+        smallvec.SmallVec.Insts.CoreOpsIndexIndexMut.index_mut
+          (ArrayT64.Insts.SmallvecArray Std.U8)
+          (core.slice.index.SliceIndexUsizeSlice Std.U8) self.bytes byte_index
+      let i5 ← lift (i4 ||| i3)
+      let sv := index_mut_back i5
+      ok (core.result.Result.Ok (i2 = 1#u8), { self with bytes := sv })
+    else
+      let i3 ← 1#u8 <<< bit_index
+      let i4 ← lift (~~~ i3)
+      let (i5, index_mut_back) ←
+        smallvec.SmallVec.Insts.CoreOpsIndexIndexMut.index_mut
+          (ArrayT64.Insts.SmallvecArray Std.U8)
+          (core.slice.index.SliceIndexUsizeSlice Std.U8) self.bytes byte_index
+      let i6 ← lift (i5 &&& i4)
+      let sv := index_mut_back i6
+      ok (core.result.Result.Ok (i2 = 1#u8), { self with bytes := sv })
+
+/-- [libssz_types::progressive_bitlist::{libssz_types::progressive_bitlist::ProgressiveBitlist}::push]:
+    Source: 'crates/ssz-types/src/progressive_bitlist.rs', lines 78:4-93:5
+    Visibility: public -/
+def progressive_bitlist.ProgressiveBitlist.push
+  (self : progressive_bitlist.ProgressiveBitlist) (value : Bool) :
+  Result progressive_bitlist.ProgressiveBitlist
+  := do
+  massert (self.len < core.num.Usize.MAX)
+  let byte_index ← self.len / 8#usize
+  let bit_index ← self.len % 8#usize
+  let i ←
+    smallvec.SmallVec.len (ArrayT64.Insts.SmallvecArray Std.U8) self.bytes
+  let sv ←
+    if byte_index >= i
+    then
+      smallvec.SmallVec.push (ArrayT64.Insts.SmallvecArray Std.U8) self.bytes
+        0#u8
+    else ok self.bytes
+  let sv1 ←
+    if value
+    then
+      do
+      let i1 ← 1#u8 <<< bit_index
+      let (i2, index_mut_back) ←
+        smallvec.SmallVec.Insts.CoreOpsIndexIndexMut.index_mut
+          (ArrayT64.Insts.SmallvecArray Std.U8)
+          (core.slice.index.SliceIndexUsizeSlice Std.U8) sv byte_index
+      let i3 ← lift (i2 ||| i1)
+      ok (index_mut_back i3)
+    else ok sv
+  let i1 ← self.len + 1#usize
+  ok { bytes := sv1, len := i1 }
+
 /-- [libssz_types::progressive_bitlist::{libssz_types::progressive_bitlist::ProgressiveBitlist}::as_bytes]:
-    Source: 'crates/ssz-types/src/progressive_bitlist.rs', lines 85:4-87:5
+    Source: 'crates/ssz-types/src/progressive_bitlist.rs', lines 96:4-98:5
     Visibility: public -/
 def progressive_bitlist.ProgressiveBitlist.as_bytes
   (self : progressive_bitlist.ProgressiveBitlist) : Result (Slice Std.U8) := do
@@ -1191,7 +1708,7 @@ def progressive_bitlist.ProgressiveBitlist.as_bytes
     (ArrayT64.Insts.SmallvecArray Std.U8) self.bytes
 
 /-- [libssz_types::progressive_bitlist::{impl libssz::encode::SszEncode for libssz_types::progressive_bitlist::ProgressiveBitlist}::encoded_len]:
-    Source: 'crates/ssz-types/src/progressive_bitlist.rs', lines 112:4-116:5
+    Source: 'crates/ssz-types/src/progressive_bitlist.rs', lines 123:4-127:5
     Visibility: public -/
 def
   progressive_bitlist.ProgressiveBitlist.Insts.LibsszEncodeSszEncode.encoded_len
@@ -1200,7 +1717,7 @@ def
   i + 1#usize
 
 /-- [libssz_types::progressive_bitlist::{impl libssz::encode::SszEncode for libssz_types::progressive_bitlist::ProgressiveBitlist}::ssz_append]:
-    Source: 'crates/ssz-types/src/progressive_bitlist.rs', lines 118:4-133:5
+    Source: 'crates/ssz-types/src/progressive_bitlist.rs', lines 129:4-144:5
     Visibility: public -/
 def
   progressive_bitlist.ProgressiveBitlist.Insts.LibsszEncodeSszEncode.ssz_append
@@ -1232,7 +1749,7 @@ def
     ok (index_mut_back i4)
 
 /-- [libssz_types::progressive_bitlist::{impl libssz::encode::SszEncode for libssz_types::progressive_bitlist::ProgressiveBitlist}::fixed_size]:
-    Source: 'crates/ssz-types/src/progressive_bitlist.rs', lines 108:4-110:5
+    Source: 'crates/ssz-types/src/progressive_bitlist.rs', lines 119:4-121:5
     Visibility: public -/
 def
   progressive_bitlist.ProgressiveBitlist.Insts.LibsszEncodeSszEncode.fixed_size
@@ -1240,7 +1757,7 @@ def
   ok 0#usize
 
 /-- [libssz_types::progressive_bitlist::{impl libssz::encode::SszEncode for libssz_types::progressive_bitlist::ProgressiveBitlist}::ssz_append_fixed_slice]: loop 0:
-    Source: 'crates/ssz-types/src/progressive_bitlist.rs', lines 141:8-144:9
+    Source: 'crates/ssz-types/src/progressive_bitlist.rs', lines 152:8-155:9
     Visibility: public -/
 @[rust_loop]
 def
@@ -1263,7 +1780,7 @@ def
 partial_fixpoint
 
 /-- [libssz_types::progressive_bitlist::{impl libssz::encode::SszEncode for libssz_types::progressive_bitlist::ProgressiveBitlist}::ssz_append_fixed_slice]:
-    Source: 'crates/ssz-types/src/progressive_bitlist.rs', lines 138:4-145:5
+    Source: 'crates/ssz-types/src/progressive_bitlist.rs', lines 149:4-156:5
     Visibility: public -/
 def
   progressive_bitlist.ProgressiveBitlist.Insts.LibsszEncodeSszEncode.ssz_append_fixed_slice
@@ -1280,7 +1797,7 @@ def
     items buf1 0#usize
 
 /-- [libssz_types::progressive_bitlist::{impl libssz::encode::SszEncode for libssz_types::progressive_bitlist::ProgressiveBitlist}::is_fixed_size]:
-    Source: 'crates/ssz-types/src/progressive_bitlist.rs', lines 104:4-106:5
+    Source: 'crates/ssz-types/src/progressive_bitlist.rs', lines 115:4-117:5
     Visibility: public -/
 def
   progressive_bitlist.ProgressiveBitlist.Insts.LibsszEncodeSszEncode.is_fixed_size
@@ -1288,7 +1805,7 @@ def
   ok false
 
 /-- Trait implementation: [libssz_types::progressive_bitlist::{impl libssz::encode::SszEncode for libssz_types::progressive_bitlist::ProgressiveBitlist}]
-    Source: 'crates/ssz-types/src/progressive_bitlist.rs', lines 103:0-146:1 -/
+    Source: 'crates/ssz-types/src/progressive_bitlist.rs', lines 114:0-157:1 -/
 @[reducible]
 impl_def progressive_bitlist.ProgressiveBitlist.Insts.LibsszEncodeSszEncode :
   _root_.libssz_codec.encode.SszEncode progressive_bitlist.ProgressiveBitlist := {
@@ -1314,7 +1831,7 @@ impl_def progressive_bitlist.ProgressiveBitlist.Insts.LibsszEncodeSszEncode :
 }
 
 /-- [libssz_types::progressive_bitlist::progressive_bit_len]:
-    Source: 'crates/ssz-types/src/progressive_bitlist.rs', lines 156:0-164:1 -/
+    Source: 'crates/ssz-types/src/progressive_bitlist.rs', lines 167:0-175:1 -/
 def progressive_bitlist.progressive_bit_len
   (len : Std.Usize) (delimiter : Std.Usize) :
   Result (core.result.Result Std.Usize _root_.libssz_codec.error.DecodeError)
@@ -1327,7 +1844,7 @@ def progressive_bitlist.progressive_bit_len
       core.num.Usize.MAX got))
 
 /-- [libssz_types::progressive_bitlist::{impl libssz::decode::SszDecode for libssz_types::progressive_bitlist::ProgressiveBitlist}::from_ssz_bytes]:
-    Source: 'crates/ssz-types/src/progressive_bitlist.rs', lines 175:4-200:5
+    Source: 'crates/ssz-types/src/progressive_bitlist.rs', lines 186:4-211:5
     Visibility: public -/
 def
   progressive_bitlist.ProgressiveBitlist.Insts.LibsszDecodeSszDecode.from_ssz_bytes
@@ -1378,7 +1895,7 @@ def
           _root_.libssz_codec.error.DecodeError) residual
 
 /-- [libssz_types::progressive_bitlist::{impl libssz::decode::SszDecode for libssz_types::progressive_bitlist::ProgressiveBitlist}::fixed_size]:
-    Source: 'crates/ssz-types/src/progressive_bitlist.rs', lines 171:4-173:5
+    Source: 'crates/ssz-types/src/progressive_bitlist.rs', lines 182:4-184:5
     Visibility: public -/
 def
   progressive_bitlist.ProgressiveBitlist.Insts.LibsszDecodeSszDecode.fixed_size
@@ -1386,7 +1903,7 @@ def
   ok 0#usize
 
 /-- [libssz_types::progressive_bitlist::{impl libssz::decode::SszDecode for libssz_types::progressive_bitlist::ProgressiveBitlist}::ssz_decode_fixed_vec]: loop 0:
-    Source: 'crates/ssz-types/src/progressive_bitlist.rs', lines 209:8-215:5
+    Source: 'crates/ssz-types/src/progressive_bitlist.rs', lines 220:8-226:5
     Visibility: public -/
 @[rust_loop]
 def
@@ -1422,7 +1939,7 @@ def
 partial_fixpoint
 
 /-- [libssz_types::progressive_bitlist::{impl libssz::decode::SszDecode for libssz_types::progressive_bitlist::ProgressiveBitlist}::ssz_decode_fixed_vec]:
-    Source: 'crates/ssz-types/src/progressive_bitlist.rs', lines 203:4-215:5
+    Source: 'crates/ssz-types/src/progressive_bitlist.rs', lines 214:4-226:5
     Visibility: public -/
 def
   progressive_bitlist.ProgressiveBitlist.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec
@@ -1441,7 +1958,7 @@ def
     bytes item_size count result 0#usize
 
 /-- [libssz_types::progressive_bitlist::{impl libssz::decode::SszDecode for libssz_types::progressive_bitlist::ProgressiveBitlist}::is_fixed_size]:
-    Source: 'crates/ssz-types/src/progressive_bitlist.rs', lines 167:4-169:5
+    Source: 'crates/ssz-types/src/progressive_bitlist.rs', lines 178:4-180:5
     Visibility: public -/
 def
   progressive_bitlist.ProgressiveBitlist.Insts.LibsszDecodeSszDecode.is_fixed_size
@@ -1449,7 +1966,7 @@ def
   ok false
 
 /-- Trait implementation: [libssz_types::progressive_bitlist::{impl libssz::decode::SszDecode for libssz_types::progressive_bitlist::ProgressiveBitlist}]
-    Source: 'crates/ssz-types/src/progressive_bitlist.rs', lines 166:0-216:1 -/
+    Source: 'crates/ssz-types/src/progressive_bitlist.rs', lines 177:0-227:1 -/
 @[reducible]
 def progressive_bitlist.ProgressiveBitlist.Insts.LibsszDecodeSszDecode :
   _root_.libssz_codec.decode.SszDecode progressive_bitlist.ProgressiveBitlist := {
@@ -1464,7 +1981,7 @@ def progressive_bitlist.ProgressiveBitlist.Insts.LibsszDecodeSszDecode :
 }
 
 /-- [libssz_types::progressive_bitlist::{impl libssz_merkle::HashTreeRoot for libssz_types::progressive_bitlist::ProgressiveBitlist}::hash_tree_root]:
-    Source: 'crates/ssz-types/src/progressive_bitlist.rs', lines 222:4-227:5
+    Source: 'crates/ssz-types/src/progressive_bitlist.rs', lines 233:4-238:5
     Visibility: public -/
 def
   progressive_bitlist.ProgressiveBitlist.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
@@ -1801,6 +2318,20 @@ def P.Insts.CoreOpsFunctionFnOnceTupleVecSszVector (T : Type) (N : Std.Usize)
   N)) (alloc.vec.Vec T) (vector.SszVector T N) := {
   call_once := P.Insts.CoreOpsFunctionFnOnceTupleVecSszVector.call_once
 }
+
+/-- [libssz_types::vector::{impl core::convert::TryFrom<alloc::vec::Vec<T>, libssz_types::error::TypeError> for libssz_types::vector::SszVector<T, N>}::try_from]:
+    Source: 'crates/ssz-types/src/vector.rs', lines 34:4-42:5
+    Visibility: public -/
+def vector.SszVector.Insts.CoreConvertTryFromVecTypeError.try_from
+  {T : Type} (N : Std.Usize) (vec : alloc.vec.Vec T) :
+  Result (core.result.Result (vector.SszVector T N) error.TypeError)
+  := do
+  let i := alloc.vec.Vec.len vec
+  if i != N
+  then
+    let i1 := alloc.vec.Vec.len vec
+    ok (core.result.Result.Err (error.TypeError.InvalidLength N i1))
+  else ok (core.result.Result.Ok vec)
 
 /-- [libssz_types::vector::{impl libssz::encode::SszEncode for libssz_types::vector::SszVector<T, N>}::ssz_append]:
     Source: 'crates/ssz-types/src/vector.rs', lines 126:4-128:5
@@ -16367,5 +16898,45 @@ impl_def verif_example.BeaconState.Insts.Libssz_merkleHashTreeRoot (VRL :
     verif_example.BeaconState.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_row
     libssz_merkleSha256HasherInst
 }
+
+/-- [libssz_types::verif_example::bitfield_api]:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 366:0-389:1
+    Visibility: public -/
+def verif_example.bitfield_api
+  {N : Std.Usize} (bl : bitlist.SszBitlist N) (bv : bitvector.SszBitvector N)
+  (pb : progressive_bitlist.ProgressiveBitlist) (bits : alloc.vec.Vec Bool)
+  (len : Std.Usize) (index : Std.Usize) (value : Bool) :
+  Result ((bitlist.SszBitlist N) × (bitvector.SszBitvector N) ×
+    progressive_bitlist.ProgressiveBitlist)
+  := do
+  let _ ← bitlist.SszBitlist.new N
+  let _ ← bitlist.SszBitlist.with_length N len
+  let _ ←
+    bitlist.SszBitlist.Insts.CoreConvertTryFromVecBoolTypeError.try_from N bits
+  let _ ← bitlist.SszBitlist.get bl index
+  let (_, bl1) ← bitlist.SszBitlist.set bl index value
+  let (_, bl2) ← bitlist.SszBitlist.push bl1 value
+  let _ ← bitlist.SszBitlist.count_ones bl2
+  let _ ← bitvector.SszBitvector.new N
+  let _ ← bitvector.SszBitvector.get bv index
+  let (_, bv1) ← bitvector.SszBitvector.set bv index value
+  let _ ← bitvector.SszBitvector.count_ones bv1
+  let _ ← progressive_bitlist.ProgressiveBitlist.with_length len
+  let (_, pb1) ← progressive_bitlist.ProgressiveBitlist.set pb index value
+  let pb2 ← progressive_bitlist.ProgressiveBitlist.push pb1 value
+  ok (bl2, bv1, pb2)
+
+/-- [libssz_types::verif_example::collection_api]:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 393:0-397:1
+    Visibility: public -/
+def verif_example.collection_api
+  {T : Type} {N : Std.Usize} (l : list.SszList T N) (x : T)
+  (lv : alloc.vec.Vec T) (vv : alloc.vec.Vec T) :
+  Result (list.SszList T N)
+  := do
+  let (_, l1) ← list.SszList.push l x
+  let _ ← list.SszList.Insts.CoreConvertTryFromVecTypeError.try_from N lv
+  let _ ← vector.SszVector.Insts.CoreConvertTryFromVecTypeError.try_from N vv
+  ok l1
 
 end libssz_types

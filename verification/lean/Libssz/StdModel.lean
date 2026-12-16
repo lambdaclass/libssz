@@ -5,10 +5,10 @@ public import Aeneas
 /-!
 # Hand-written models of standard library functions
 
-libssz uses six functions from the Rust standard library that the Aeneas Lean library does
-not model yet. Here is what we **assume** they do. This file is part of the trusted computing
-base (TCB) of libssz: the theorems talk about these definitions, not about the code of `core`
-and `alloc`.
+libssz uses nine functions from the Rust standard library that the Aeneas Lean library does
+not model yet: six in the codec and three in `ssz-types` (see the last section). Here is what
+we **assume** they do. This file is part of the trusted computing base (TCB) of libssz: the
+theorems talk about these definitions, not about the code of `core` and `alloc`.
 
 All of them follow the Rust documentation.
 
@@ -111,5 +111,50 @@ def map_next {B : Type _} {I : Type _} {F : Type _} {Item : Type _}
   | some x =>
     let (y, f) ← fnInst.call_mut m.f x
     ok (some y, ⟨iter, f⟩)
+
+/-! ## Used by `ssz-types`
+
+`count_ones` of the bitfields is `bytes.iter().map(|b| b.count_ones() as usize).sum()`. Three
+more functions of `core` have no model in the Aeneas library:
+
+* `Iterator::sum` hands the iterator to `Sum::sum` of the result type;
+* `<usize as Sum>::sum` adds the items to `0`, one at a time. In `core` it is a `fold` with
+  overflow checks inherited from the caller, so it panics on overflow when they are on. The
+  model fails then, as every `+` does in Aeneas. Aeneas's checked `+` is the semantics of a
+  debug build; a release build wraps instead;
+* `u8::count_ones` is the number of bits set to one.
+-/
+
+/-- `Iterator::sum`: `Sum::sum` of the iterator. -/
+def iter_sum {Self S Item : Type} (iterInst : core.iter.traits.iterator.Iterator Self Item)
+    (sumInst : core.iter.traits.accum.Sum S Item) (it : Self) : Result S :=
+  sumInst.sum iterInst it
+
+/-- The loop of `<usize as Sum>::sum`: adds the remaining items to `acc`. -/
+def usize_sum_from {I : Type} (iterInst : core.iter.traits.iterator.Iterator I Std.Usize)
+    (it : I) (acc : Std.Usize) : Result Std.Usize := do
+  let (opt, it) ← iterInst.next it
+  match opt with
+  | none => ok acc
+  | some x =>
+    let acc ← acc + x
+    usize_sum_from iterInst it acc
+partial_fixpoint
+
+/-- `<usize as Sum>::sum`: the items added to `0`, failing on overflow. -/
+def usize_sum {I : Type} (iterInst : core.iter.traits.iterator.Iterator I Std.Usize) (it : I) :
+    Result Std.Usize :=
+  usize_sum_from iterInst it 0#usize
+
+/-- The number of bits set to one among the eight of a byte. -/
+def popcount8 (n : Nat) : Nat := ((List.range 8).filter fun o => n.testBit o).length
+
+theorem popcount8_le (n : Nat) : popcount8 n ≤ 8 := by
+  unfold popcount8
+  exact (List.length_filter_le _ _).trans (by simp)
+
+/-- `u8::count_ones`: the number of bits set to one, at most 8. -/
+def u8_count_ones (x : Std.U8) : Result Std.U32 :=
+  ok (U32.ofNatCore (popcount8 x.val) (by have := popcount8_le x.val; simp; omega))
 
 end Libssz.StdModel
