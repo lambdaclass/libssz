@@ -22,7 +22,15 @@ The types (`Libssz/SszTypes/`) add six more, also not `axiom`s: the type `SmallV
 `smallvec` crate, its `from_slice`, `deref`, `truncate` and `index_mut`, and the `size` of
 `[T; 64]` as a `smallvec::Array` (64). `index_mut` is that of `Vec`; the others are the models in
 `Libssz/SszTypes/SmallVecModel.lean`. They are part of the trusted base too: one has to trust
-that a `SmallVec` holds and changes its items as a `Vec` does. -/
+that a `SmallVec` holds and changes its items as a `Vec` does.
+
+The `ethereum_types` feature adds 24 more, also not `axiom`s: `as_bytes` and `from_slice` of
+the eight hashes `H32` … `H520`, and `to_little_endian` and `from_little_endian` of the four
+integers `U64` … `U512` (the models in `Libssz/EthTypesModel.lean`). They are part of the
+trusted base: one has to trust that each model says what `fixed-hash` and `uint` do. The
+extraction also rewrites the loop defaults of these implementations
+(`scripts/resolve_loop_defaults.py`); the theorems `*_eq` below prove that the rewrite keeps
+the defaults. -/
 
 open Libssz.Proofs
 
@@ -212,6 +220,78 @@ open Libssz.Proofs
 #print axioms decode_fixed_list_default.spec
 #print axioms Bool.ssz_fixed_slice_to_vec.spec
 #print axioms U8.ssz_fixed_slice_to_vec.spec
+/-! The `ethereum_types` feature: the hashes as `byteVector n`, `U64` … `U256` as
+`uint64` … `uint256`, and `U512` as `byteVector 64`. -/
+
+#print axioms EthH32.ssz_append.spec
+#print axioms EthH32.ssz_write_fixed.spec
+#print axioms EthH32.from_ssz_bytes.spec
+#print axioms EthH64.ssz_append.spec
+#print axioms EthH64.ssz_write_fixed.spec
+#print axioms EthH64.from_ssz_bytes.spec
+#print axioms EthH128.ssz_append.spec
+#print axioms EthH128.ssz_write_fixed.spec
+#print axioms EthH128.from_ssz_bytes.spec
+#print axioms EthH160.ssz_append.spec
+#print axioms EthH160.ssz_write_fixed.spec
+#print axioms EthH160.from_ssz_bytes.spec
+#print axioms EthH256.ssz_append.spec
+#print axioms EthH256.ssz_write_fixed.spec
+#print axioms EthH256.from_ssz_bytes.spec
+#print axioms EthH264.ssz_append.spec
+#print axioms EthH264.ssz_write_fixed.spec
+#print axioms EthH264.from_ssz_bytes.spec
+#print axioms EthH512.ssz_append.spec
+#print axioms EthH512.ssz_write_fixed.spec
+#print axioms EthH512.from_ssz_bytes.spec
+#print axioms EthH520.ssz_append.spec
+#print axioms EthH520.ssz_write_fixed.spec
+#print axioms EthH520.from_ssz_bytes.spec
+#print axioms EthU64.ssz_append.spec
+#print axioms EthU64.from_ssz_bytes.spec
+#print axioms EthU128.ssz_append.spec
+#print axioms EthU128.from_ssz_bytes.spec
+#print axioms EthU256.ssz_append.spec
+#print axioms EthU256.from_ssz_bytes.spec
+#print axioms EthU512.ssz_append.spec
+#print axioms EthU512.from_ssz_bytes.spec
+#print axioms append_fixed_slice_default.spec
+#print axioms EthH32.ssz_append_fixed_slice.spec
+#print axioms EthH64.ssz_append_fixed_slice.spec
+#print axioms EthH128.ssz_append_fixed_slice.spec
+#print axioms EthH160.ssz_append_fixed_slice.spec
+#print axioms EthH256.ssz_append_fixed_slice.spec
+#print axioms EthH264.ssz_append_fixed_slice.spec
+#print axioms EthH512.ssz_append_fixed_slice.spec
+#print axioms EthH520.ssz_append_fixed_slice.spec
+#print axioms EthU64.ssz_append_fixed_slice.spec
+#print axioms EthU128.ssz_append_fixed_slice.spec
+#print axioms EthU256.ssz_append_fixed_slice.spec
+#print axioms EthU512.ssz_append_fixed_slice.spec
+#print axioms EthH32.ssz_append_fixed_slice_eq
+#print axioms EthH32.ssz_decode_fixed_vec_eq
+#print axioms EthH64.ssz_append_fixed_slice_eq
+#print axioms EthH64.ssz_decode_fixed_vec_eq
+#print axioms EthH128.ssz_append_fixed_slice_eq
+#print axioms EthH128.ssz_decode_fixed_vec_eq
+#print axioms EthH160.ssz_append_fixed_slice_eq
+#print axioms EthH160.ssz_decode_fixed_vec_eq
+#print axioms EthH256.ssz_append_fixed_slice_eq
+#print axioms EthH256.ssz_decode_fixed_vec_eq
+#print axioms EthH264.ssz_append_fixed_slice_eq
+#print axioms EthH264.ssz_decode_fixed_vec_eq
+#print axioms EthH512.ssz_append_fixed_slice_eq
+#print axioms EthH512.ssz_decode_fixed_vec_eq
+#print axioms EthH520.ssz_append_fixed_slice_eq
+#print axioms EthH520.ssz_decode_fixed_vec_eq
+#print axioms EthU64.ssz_append_fixed_slice_eq
+#print axioms EthU64.ssz_decode_fixed_vec_eq
+#print axioms EthU128.ssz_append_fixed_slice_eq
+#print axioms EthU128.ssz_decode_fixed_vec_eq
+#print axioms EthU256.ssz_append_fixed_slice_eq
+#print axioms EthU256.ssz_decode_fixed_vec_eq
+#print axioms EthU512.ssz_append_fixed_slice_eq
+#print axioms EthU512.ssz_decode_fixed_vec_eq
 
 /-! The whole libssz model uses no axioms either: for example, the `Vec<T>` instances (which
 pull in lists of fixed-size and variable-size items, offsets and `decode_list_with_max`) and
