@@ -548,7 +548,7 @@ abbrev libssz.encode.ContainerEncoder.finalize
   _root_.libssz.encode.ContainerEncoder.finalize
 
 /-- [libssz_merkle::hash_nodes]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 169:0-169:73
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 174:0-174:73
     Name pattern: [libssz_merkle::hash_nodes]
     Visibility: public -/
 /- Link: the same Rust declaration as `libssz_merkle.hash_nodes`, from the tree extraction. -/
