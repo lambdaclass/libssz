@@ -5,6 +5,8 @@ extern crate alloc;
 
 mod bitlist;
 mod bitvector;
+#[cfg(feature = "eip8526")]
+pub mod eip8526;
 mod error;
 mod hash_tree_root;
 mod list;

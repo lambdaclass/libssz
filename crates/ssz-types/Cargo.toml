@@ -16,9 +16,17 @@ alloc = ["libssz/alloc", "libssz-merkle/alloc"]
 # Example containers for the formal proofs (Lean, via Charon + Aeneas), using the
 # `ssz-derive` derives. Not part of the API.
 verif-example = ["alloc", "dep:libssz-derive", "libssz-merkle/verif-example"]
+# EIP-8526: the `Shake` types and `#[derive(HashTreeRoot40)]`, with 40-byte SHAKE256/320 roots.
+eip8526 = ["alloc", "dep:libssz-derive", "libssz-merkle/eip8526"]
+# The fast EIP-8526 paths of `libssz-merkle`.
+eip8526-simd = ["eip8526", "std", "libssz-merkle/eip8526-simd"]
 
 [dependencies]
 libssz = { version = "0.3.0", path = "../ssz", default-features = false }
 libssz-merkle = { version = "0.3.0", path = "../ssz-merkle", default-features = false }
 smallvec = { version = "1.13", default-features = false }
 libssz-derive = { version = "0.3.0", path = "../ssz-derive", optional = true }
+
+[[example]]
+name = "eip8526_dump"
+required-features = ["eip8526"]

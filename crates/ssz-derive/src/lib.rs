@@ -15,6 +15,24 @@ struct SszAttrs {
     /// the explicit list, or every field active when the attribute omits it, already checked
     /// against the EIP-7495 rules.
     active_fields: Option<Vec<bool>>,
+    /// `#[ssz(enum_behaviour = "compatible_union")]`: an EIP-8016 `CompatibleUnion`, whose
+    /// variants name their selectors with `#[ssz(selector = N)]`.
+    compatible_union: bool,
+    /// The selector of each variant of a union, in declaration order: its position for a
+    /// `Union`, its `#[ssz(selector = N)]` for a `CompatibleUnion`. Empty for structs.
+    selectors: Vec<u8>,
+    /// `#[ssz(hash = "...")]`: the hash function of the type's Merkleization (EIP-8526).
+    /// Omitted means SHA-256.
+    hash: Option<HashFunction>,
+}
+
+/// A hash function that `#[ssz(hash = "...")]` can name (EIP-8526).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum HashFunction {
+    /// `"sha256"`: 32-byte chunks, the default.
+    Sha256,
+    /// `"shake256_320"`: 40-byte chunks, `#[derive(HashTreeRoot40)]`.
+    Shake256_320,
 }
 
 /// Parse every `#[ssz(...)]` attribute on `input`, rejecting unrecognized keys.
@@ -44,15 +62,27 @@ fn ssz_attrs(input: &DeriveInput) -> SszAttrs {
                 let array: syn::ExprArray = meta.value()?.parse()?;
                 parsed.active_fields = Some(parse_active_fields(&array));
             } else if meta.path.is_ident("enum_behaviour") {
-                // Any value but "union" is rejected below, so `union_enum` records the key.
-                reject_duplicate(parsed.union_enum, "enum_behaviour");
+                // Any other value is rejected below, so the two flags record the key.
+                reject_duplicate(parsed.union_enum || parsed.compatible_union, "enum_behaviour");
                 let value: syn::LitStr = meta.value()?.parse()?;
                 match value.value().as_str() {
                     "union" => parsed.union_enum = true,
-                    other => {
-                        panic!("unknown #[ssz(enum_behaviour = \"{other}\")]; expected \"union\"")
-                    }
+                    "compatible_union" => parsed.compatible_union = true,
+                    other => panic!(
+                        "unknown #[ssz(enum_behaviour = \"{other}\")]; expected \"union\" or \
+                         \"compatible_union\""
+                    ),
                 }
+            } else if meta.path.is_ident("hash") {
+                reject_duplicate(parsed.hash.is_some(), "hash");
+                let value: syn::LitStr = meta.value()?.parse()?;
+                parsed.hash = Some(match value.value().as_str() {
+                    "sha256" => HashFunction::Sha256,
+                    "shake256_320" => HashFunction::Shake256_320,
+                    other => panic!(
+                        "unknown #[ssz(hash = \"{other}\")]; expected \"sha256\" or \"shake256_320\""
+                    ),
+                });
             } else {
                 let key = meta
                     .path
@@ -61,7 +91,7 @@ fn ssz_attrs(input: &DeriveInput) -> SszAttrs {
                     .unwrap_or_default();
                 panic!(
                     "unknown #[ssz({key})]; expected transparent, progressive_container, \
-                     active_fields or enum_behaviour"
+                     active_fields, enum_behaviour or hash"
                 );
             }
             Ok(())
@@ -70,6 +100,8 @@ fn ssz_attrs(input: &DeriveInput) -> SszAttrs {
             panic!("invalid #[ssz(...)]: {e}");
         }
     }
+
+    reject_field_attrs(input);
 
     if parsed.transparent && parsed.progressive_container {
         panic!("#[ssz(transparent)] and #[ssz(progressive_container)] are mutually exclusive");
@@ -82,8 +114,23 @@ fn ssz_attrs(input: &DeriveInput) -> SszAttrs {
     }
     if parsed.union_enum {
         match &input.data {
-            Data::Enum(data) => validate_union(data),
+            Data::Enum(data) => {
+                validate_union(data);
+                parsed.selectors = (0..data.variants.len()).map(|i| i as u8).collect();
+            }
             _ => panic!("#[ssz(enum_behaviour = \"union\")] applies to enums"),
+        }
+    }
+    if parsed.compatible_union {
+        if parsed.transparent || parsed.progressive_container {
+            panic!(
+                "#[ssz(enum_behaviour = \"compatible_union\")] does not combine with transparent \
+                 or progressive_container"
+            );
+        }
+        match &input.data {
+            Data::Enum(data) => parsed.selectors = compatible_union_selectors(data),
+            _ => panic!("#[ssz(enum_behaviour = \"compatible_union\")] applies to enums"),
         }
     }
     // The spec makes a container with no fields illegal: it would encode to nothing and hash
@@ -111,6 +158,46 @@ fn ssz_attrs(input: &DeriveInput) -> SszAttrs {
     }
 
     parsed
+}
+
+/// Reject `#[ssz(...)]` on a field of a struct or of an enum variant.
+///
+/// No derive reads an attribute there, so one would be ignored without a word: a key such as
+/// `#[ssz(skip)]` would leave the field in the encoding and the root.
+fn reject_field_attrs(input: &DeriveInput) {
+    let check = |fields: &Fields, owner: &str| {
+        for (i, field) in fields.iter().enumerate() {
+            if field.attrs.iter().any(|attr| attr.path().is_ident("ssz")) {
+                let name = field
+                    .ident
+                    .as_ref()
+                    .map(ToString::to_string)
+                    .unwrap_or_else(|| i.to_string());
+                panic!(
+                    "#[ssz(...)] is not supported on field `{name}` of {owner}; #[ssz] attributes \
+                     go on the type, and #[ssz(selector = N)] on compatible union variants"
+                );
+            }
+        }
+    };
+    match &input.data {
+        Data::Struct(data) => check(&data.fields, &format!("`{}`", input.ident)),
+        Data::Enum(data) => {
+            for variant in &data.variants {
+                check(
+                    &variant.fields,
+                    &format!("variant `{}::{}`", input.ident, variant.ident),
+                );
+            }
+        }
+        Data::Union(data) => {
+            for field in &data.fields.named {
+                if field.attrs.iter().any(|attr| attr.path().is_ident("ssz")) {
+                    panic!("#[ssz(...)] is not supported on the fields of a Rust union");
+                }
+            }
+        }
+    }
 }
 
 /// Reject a key given twice in `#[ssz(...)]`, where the second value would silently replace the
@@ -148,6 +235,11 @@ fn validate_union(data: &syn::DataEnum) {
     );
     for (i, variant) in data.variants.iter().enumerate() {
         let name = &variant.ident;
+        assert!(
+            !variant.attrs.iter().any(|attr| attr.path().is_ident("ssz")),
+            "union variant `{name}` has an #[ssz] attribute; only a compatible union \
+             (enum_behaviour = \"compatible_union\") gives its variants a selector"
+        );
         // An explicit discriminant would read as the selector, but the selector is the position.
         assert!(
             variant.discriminant.is_none(),
@@ -167,6 +259,77 @@ fn validate_union(data: &syn::DataEnum) {
             _ => panic!("union variant `{name}` must hold one unnamed value, as in `{name}(T)`"),
         }
     }
+}
+
+/// The selectors of an EIP-8016 compatible union, from the `#[ssz(selector = N)]` of each
+/// variant, in declaration order.
+///
+/// Source: EIP-8016, "CompatibleUnion".
+///
+/// # Panics
+///
+/// - The enum has no variant.
+/// - A variant has an explicit discriminant, has no `#[ssz(selector = N)]` or more than one, or
+///   holds anything but one unnamed value: a compatible union has no `None` option.
+/// - A selector is outside `1..=127`, or two variants have the same selector.
+fn compatible_union_selectors(data: &syn::DataEnum) -> Vec<u8> {
+    assert!(
+        !data.variants.is_empty(),
+        "a compatible union needs at least one option"
+    );
+    let mut selectors: Vec<u8> = Vec::new();
+    for variant in &data.variants {
+        let name = &variant.ident;
+        assert!(
+            variant.discriminant.is_none(),
+            "compatible union variant `{name}` has an explicit discriminant; give its selector \
+             with #[ssz(selector = N)]"
+        );
+        match &variant.fields {
+            Fields::Unnamed(f) if f.unnamed.len() == 1 => {}
+            _ => panic!(
+                "compatible union variant `{name}` must hold one unnamed value, as in `{name}(T)`"
+            ),
+        }
+        let mut selector: Option<u8> = None;
+        for attr in &variant.attrs {
+            if !attr.path().is_ident("ssz") {
+                continue;
+            }
+            let result = attr.parse_nested_meta(|meta| {
+                if meta.path.is_ident("selector") {
+                    reject_duplicate(selector.is_some(), "selector");
+                    let value: syn::LitInt = meta.value()?.parse()?;
+                    let parsed: u64 = value.base10_parse()?;
+                    assert!(
+                        (1..=127).contains(&parsed),
+                        "compatible union selector {parsed} of `{name}` is outside 1..=127"
+                    );
+                    selector = Some(parsed as u8);
+                    Ok(())
+                } else {
+                    let key = meta
+                        .path
+                        .get_ident()
+                        .map(ToString::to_string)
+                        .unwrap_or_default();
+                    panic!("unknown #[ssz({key})] on variant `{name}`; expected selector")
+                }
+            });
+            if let Err(e) = result {
+                panic!("invalid #[ssz(...)] on variant `{name}`: {e}");
+            }
+        }
+        let selector = selector.unwrap_or_else(|| {
+            panic!("compatible union variant `{name}` needs #[ssz(selector = N)], N in 1..=127")
+        });
+        assert!(
+            !selectors.contains(&selector),
+            "compatible union selector {selector} is given twice"
+        );
+        selectors.push(selector);
+    }
+    selectors
 }
 
 /// Parse an `active_fields` array literal such as `[1, 0, 1]` into booleans.
@@ -262,16 +425,20 @@ pub fn derive_ssz_encode(input: TokenStream) -> TokenStream {
             }
         }
         Data::Enum(data_enum) => {
-            if attrs.union_enum {
+            if attrs.union_enum || attrs.compatible_union {
                 derive_encode_union_enum(
                     name,
                     &impl_generics,
                     &ty_generics,
                     where_clause,
                     data_enum,
+                    &attrs.selectors,
                 )
             } else {
-                panic!("SszEncode for enums requires #[ssz(enum_behaviour = \"union\")]")
+                panic!(
+                    "SszEncode for enums requires #[ssz(enum_behaviour = \"union\")] or \
+                     #[ssz(enum_behaviour = \"compatible_union\")]"
+                )
             }
         }
         Data::Union(_) => panic!("SszEncode cannot be derived for Rust unions"),
@@ -548,6 +715,7 @@ fn derive_encode_union_enum(
     ty_generics: &syn::TypeGenerics,
     where_clause: Option<&syn::WhereClause>,
     data: &syn::DataEnum,
+    selectors: &[u8],
 ) -> proc_macro2::TokenStream {
     let variant_arms: Vec<_> = data
         .variants
@@ -555,7 +723,7 @@ fn derive_encode_union_enum(
         .enumerate()
         .map(|(i, variant)| {
             let variant_name = &variant.ident;
-            let selector = i as u8;
+            let selector = selectors[i];
             match &variant.fields {
                 Fields::Unnamed(f) if f.unnamed.len() == 1 => {
                     quote! {
@@ -648,16 +816,20 @@ pub fn derive_ssz_decode(input: TokenStream) -> TokenStream {
             }
         }
         Data::Enum(data_enum) => {
-            if attrs.union_enum {
+            if attrs.union_enum || attrs.compatible_union {
                 derive_decode_union_enum(
                     name,
                     &impl_generics,
                     &ty_generics,
                     where_clause,
                     data_enum,
+                    &attrs.selectors,
                 )
             } else {
-                panic!("SszDecode for enums requires #[ssz(enum_behaviour = \"union\")]")
+                panic!(
+                    "SszDecode for enums requires #[ssz(enum_behaviour = \"union\")] or \
+                     #[ssz(enum_behaviour = \"compatible_union\")]"
+                )
             }
         }
         Data::Union(_) => panic!("SszDecode cannot be derived for Rust unions"),
@@ -880,6 +1052,7 @@ fn derive_decode_union_enum(
     ty_generics: &syn::TypeGenerics,
     where_clause: Option<&syn::WhereClause>,
     data: &syn::DataEnum,
+    selectors: &[u8],
 ) -> proc_macro2::TokenStream {
     let variant_arms: Vec<_> = data
         .variants
@@ -887,7 +1060,7 @@ fn derive_decode_union_enum(
         .enumerate()
         .map(|(i, variant)| {
             let variant_name = &variant.ident;
-            let selector = i as u8;
+            let selector = selectors[i];
             match &variant.fields {
                 Fields::Unnamed(f) if f.unnamed.len() == 1 => {
                     let ty = &f.unnamed.first().unwrap().ty;
@@ -956,6 +1129,10 @@ fn derive_decode_union_enum(
 /// An unrecognized key is a compile error, so a misspelled attribute cannot
 /// silently select a different merkleization scheme.
 ///
+/// `#[ssz(enum_behaviour = "compatible_union")]` is refused too: an EIP-8016
+/// `CompatibleUnion` is a SHAKE256/320 type, derived with `HashTreeRoot40` and
+/// `#[ssz(hash = "shake256_320")]`, which checks the compatibility of its options.
+///
 /// # Progressive containers
 ///
 /// The root is
@@ -988,6 +1165,19 @@ pub fn derive_hash_tree_root(input: TokenStream) -> TokenStream {
     let input = parse_macro_input!(input as DeriveInput);
     let name = &input.ident;
     let attrs = ssz_attrs(&input);
+    // EIP-8526: a type has one hash function, and a SHAKE256/320 one has 40-byte roots.
+    assert!(
+        attrs.hash != Some(HashFunction::Shake256_320),
+        "a #[ssz(hash = \"shake256_320\")] type derives HashTreeRoot40, not HashTreeRoot"
+    );
+    // EIP-8016 compatible unions come with SHAKE256/320 only, where `HashTreeRoot40` checks that
+    // their options are compatible; a SHA-256 root would skip that check.
+    assert!(
+        !attrs.compatible_union,
+        "#[ssz(enum_behaviour = \"compatible_union\")] is not supported by \
+         #[derive(HashTreeRoot)]: a compatible union derives HashTreeRoot40 with \
+         #[ssz(hash = \"shake256_320\")]"
+    );
     let (impl_generics, ty_generics, where_clause) = input.generics.split_for_impl();
 
     let expanded = match &input.data {
@@ -1023,7 +1213,14 @@ pub fn derive_hash_tree_root(input: TokenStream) -> TokenStream {
         }
         Data::Enum(data_enum) => {
             if attrs.union_enum {
-                derive_htr_union_enum(name, &impl_generics, &ty_generics, where_clause, data_enum)
+                derive_htr_union_enum(
+                    name,
+                    &impl_generics,
+                    &ty_generics,
+                    where_clause,
+                    data_enum,
+                    &attrs.selectors,
+                )
             } else {
                 panic!("HashTreeRoot for enums requires #[ssz(enum_behaviour = \"union\")]")
             }
@@ -1218,6 +1415,7 @@ fn derive_htr_union_enum(
     ty_generics: &syn::TypeGenerics,
     where_clause: Option<&syn::WhereClause>,
     data: &syn::DataEnum,
+    selectors: &[u8],
 ) -> proc_macro2::TokenStream {
     let variant_arms: Vec<_> = data
         .variants
@@ -1225,7 +1423,7 @@ fn derive_htr_union_enum(
         .enumerate()
         .map(|(i, variant)| {
             let variant_name = &variant.ident;
-            let selector = i as u8;
+            let selector = selectors[i];
             match &variant.fields {
                 Fields::Unnamed(_) => {
                     quote! {
@@ -1255,6 +1453,301 @@ fn derive_htr_union_enum(
                     #(#variant_arms)*
                 }
             }
+        }
+    }
+}
+
+// ── HashTreeRoot40 (EIP-8526) ──
+
+/// Derive `libssz_merkle::merkle8526::HashTreeRoot40` and `Element40`: the 40-byte SHAKE256/320
+/// root of EIP-8526.
+///
+/// The type must say `#[ssz(hash = "shake256_320")]`: the hash function belongs to the type.
+/// Every field or option must implement `HashTreeRoot40` as well, so a SHA-256 type, or a raw
+/// `[u8; N]` (use `libssz_types::eip8526::ShakeBytes<N>`), is a compile error.
+///
+/// - A struct is a container: the tree of its field roots.
+/// - `#[ssz(progressive_container, active_fields = [...])]` is an EIP-7495 progressive
+///   container: its field roots at the active positions and zero chunks in the gaps, merkleized
+///   progressively, with the `active_fields` word mixed in.
+/// - `#[ssz(enum_behaviour = "union")]` is a `Union`: the root of the option with its position
+///   mixed in, the zero chunk for a first unit variant (`None`).
+/// - `#[ssz(enum_behaviour = "compatible_union")]` is an EIP-8016 `CompatibleUnion`: every
+///   variant holds one value and names its selector, 1 to 127, with `#[ssz(selector = N)]`.
+///   The options must be compatible with each other.
+///
+/// The derive also implements `libssz_merkle::merkle8526::SszSchema40`: `SCHEMA_40` is a
+/// constant built from the `SCHEMA_40` of the fields or options, which must implement it too.
+/// The field and option types are only known after the expansion, so every derived root first
+/// checks the whole schema with `Schema40::validate`, without allocating, and is its error for
+/// any value of an illegal type: `Err(Merkle40Error::IncompatibleOptions)` for a compatible union
+/// of incompatible options, also one nested in a field, in a list element, or behind the `None`
+/// of a union, where no value holds it.
+///
+/// `#[ssz(transparent)]` is refused: a wrapper of a basic type would not be one itself.
+///
+/// The expansion names `Option`, `Result` and their variants by their `::core` paths, so items
+/// of the same names in the caller's scope do not change the root.
+#[proc_macro_derive(HashTreeRoot40, attributes(ssz))]
+pub fn derive_hash_tree_root_40(input: TokenStream) -> TokenStream {
+    let input = parse_macro_input!(input as DeriveInput);
+    let name = &input.ident;
+    let attrs = ssz_attrs(&input);
+    assert!(
+        attrs.hash == Some(HashFunction::Shake256_320),
+        "#[derive(HashTreeRoot40)] requires #[ssz(hash = \"shake256_320\")]: the hash function \
+         is part of the type (EIP-8526)"
+    );
+    assert!(
+        !attrs.transparent,
+        "#[ssz(transparent)] is not supported by #[derive(HashTreeRoot40)]"
+    );
+    let (impl_generics, ty_generics, where_clause) = input.generics.split_for_impl();
+
+    let (shape, schema) = match &input.data {
+        Data::Struct(data_struct) => {
+            let fields = named_fields(data_struct, "HashTreeRoot40");
+            match attrs.active_fields.as_deref() {
+                Some(active_fields) => (
+                    htr40_progressive_container(fields, active_fields),
+                    schema40_progressive_container(fields, active_fields),
+                ),
+                None => (htr40_container(fields), schema40_container(fields)),
+            }
+        }
+        Data::Enum(data_enum) => {
+            if attrs.union_enum {
+                (
+                    htr40_union(name, data_enum, &attrs.selectors, false),
+                    schema40_union(data_enum),
+                )
+            } else if attrs.compatible_union {
+                (
+                    htr40_union(name, data_enum, &attrs.selectors, true),
+                    schema40_compatible_union(data_enum, &attrs.selectors),
+                )
+            } else {
+                panic!(
+                    "HashTreeRoot40 for enums requires #[ssz(enum_behaviour = \"union\")] or \
+                     #[ssz(enum_behaviour = \"compatible_union\")]"
+                )
+            }
+        }
+        Data::Union(_) => panic!("HashTreeRoot40 cannot be derived for Rust unions"),
+    };
+
+    quote! {
+        impl #impl_generics libssz_merkle::merkle8526::HashTreeRoot40 for #name #ty_generics
+            #where_clause
+        {
+            fn hash_tree_root_40(
+                &self,
+            ) -> ::core::result::Result<
+                libssz_merkle::merkle8526::Node40,
+                libssz_merkle::merkle8526::Merkle40Error,
+            > {
+                // The whole type must be legal, nested compatible unions included, whichever
+                // option, field or element this value holds.
+                libssz_merkle::merkle8526::Schema40::validate(
+                    &<Self as libssz_merkle::merkle8526::SszSchema40>::SCHEMA_40,
+                )?;
+                #shape
+            }
+        }
+
+        impl #impl_generics libssz_merkle::merkle8526::Element40 for #name #ty_generics
+            #where_clause
+        {
+            type Strategy = libssz_merkle::merkle8526::Composite;
+        }
+
+        impl #impl_generics libssz_merkle::merkle8526::SszSchema40 for #name #ty_generics
+            #where_clause
+        {
+            const SCHEMA_40: libssz_merkle::merkle8526::Schema40 = #schema;
+        }
+    }
+    .into()
+}
+
+/// A `'static` borrow of the schema of a field or option type, a constant.
+fn schema40_of(ty: &syn::Type) -> proc_macro2::TokenStream {
+    quote! { &<#ty as libssz_merkle::merkle8526::SszSchema40>::SCHEMA_40 }
+}
+
+/// `("name", &schema)` per named field, in declaration order. The name is a string literal, the
+/// field's identifier without a raw `r#` prefix.
+fn schema40_fields(
+    fields: &syn::punctuated::Punctuated<syn::Field, syn::token::Comma>,
+) -> Vec<proc_macro2::TokenStream> {
+    use syn::ext::IdentExt;
+    fields
+        .iter()
+        .map(|f| {
+            let ident = f.ident.as_ref().unwrap();
+            let name = syn::LitStr::new(&ident.unraw().to_string(), ident.span());
+            let schema = schema40_of(&f.ty);
+            quote! { (#name, #schema) }
+        })
+        .collect()
+}
+
+/// The schema of a container.
+fn schema40_container(
+    fields: &syn::punctuated::Punctuated<syn::Field, syn::token::Comma>,
+) -> proc_macro2::TokenStream {
+    let fields = schema40_fields(fields);
+    quote! {
+        libssz_merkle::merkle8526::Schema40::Container(&[#(#fields,)*])
+    }
+}
+
+/// The schema of a progressive container: its `active_fields` and its fields.
+fn schema40_progressive_container(
+    fields: &syn::punctuated::Punctuated<syn::Field, syn::token::Comma>,
+    active_fields: &[bool],
+) -> proc_macro2::TokenStream {
+    let fields = schema40_fields(fields);
+    quote! {
+        libssz_merkle::merkle8526::Schema40::ProgressiveContainer {
+            active_fields: &[#(#active_fields,)*],
+            fields: &[#(#fields,)*],
+        }
+    }
+}
+
+/// The schema of a `Union`: the option of each variant, `None` for a unit variant.
+fn schema40_union(data: &syn::DataEnum) -> proc_macro2::TokenStream {
+    let options = data.variants.iter().map(|variant| match &variant.fields {
+        Fields::Unnamed(f) if f.unnamed.len() == 1 => {
+            let schema = schema40_of(&f.unnamed.first().unwrap().ty);
+            quote! { ::core::option::Option::Some(#schema) }
+        }
+        Fields::Unit => quote! { ::core::option::Option::None },
+        _ => panic!("union variants must hold one unnamed value"),
+    });
+    quote! {
+        libssz_merkle::merkle8526::Schema40::Union(&[#(#options,)*])
+    }
+}
+
+/// The schema of a `CompatibleUnion`: each option with its selector.
+fn schema40_compatible_union(data: &syn::DataEnum, selectors: &[u8]) -> proc_macro2::TokenStream {
+    let options = data
+        .variants
+        .iter()
+        .enumerate()
+        .map(|(i, variant)| match &variant.fields {
+            Fields::Unnamed(f) if f.unnamed.len() == 1 => {
+                let selector = selectors[i];
+                let schema = schema40_of(&f.unnamed.first().unwrap().ty);
+                quote! { (#selector, #schema) }
+            }
+            _ => panic!("compatible union variants must hold one unnamed value"),
+        });
+    quote! {
+        libssz_merkle::merkle8526::Schema40::CompatibleUnion(&[#(#options,)*])
+    }
+}
+
+/// A `hash_tree_root_40` call per named field, in declaration order, `?` on its error.
+fn field_root_40_exprs(
+    fields: &syn::punctuated::Punctuated<syn::Field, syn::token::Comma>,
+) -> Vec<proc_macro2::TokenStream> {
+    fields
+        .iter()
+        .map(|f| {
+            let field_name = f.ident.as_ref().unwrap();
+            quote! {
+                libssz_merkle::merkle8526::HashTreeRoot40::hash_tree_root_40(&self.#field_name)?
+            }
+        })
+        .collect()
+}
+
+/// A container: the tree of the field roots, of as many leaves as fields.
+fn htr40_container(
+    fields: &syn::punctuated::Punctuated<syn::Field, syn::token::Comma>,
+) -> proc_macro2::TokenStream {
+    let roots = field_root_40_exprs(fields);
+    let num_fields = fields.len();
+    quote! {
+        let mut field_roots: [libssz_merkle::merkle8526::Node40; #num_fields] = [#(#roots,)*];
+        libssz_merkle::merkle8526::merkleize_in_place_40(
+            &mut field_roots,
+            ::core::option::Option::None,
+        )
+    }
+}
+
+/// An EIP-7495 progressive container: the field roots on the active positions, zero chunks in
+/// the gaps, merkleized progressively, and the `active_fields` word, computed here, mixed in.
+fn htr40_progressive_container(
+    fields: &syn::punctuated::Punctuated<syn::Field, syn::token::Comma>,
+    active_fields: &[bool],
+) -> proc_macro2::TokenStream {
+    let mut roots = field_root_40_exprs(fields).into_iter();
+    let chunks: Vec<proc_macro2::TokenStream> = active_fields
+        .iter()
+        .map(|&active| {
+            if active {
+                roots.next().expect("active count matches field count")
+            } else {
+                quote! { [0u8; 40] }
+            }
+        })
+        .collect();
+    let num_chunks = chunks.len();
+    // The `active_fields` word: bit `i` is entry `i`, in a 40-byte chunk.
+    let mut word = [0u8; 40];
+    for (i, &active) in active_fields.iter().enumerate() {
+        if active {
+            word[i / 8] |= 1 << (i % 8);
+        }
+    }
+    let word = word.iter();
+    quote! {
+        const ACTIVE_FIELDS: libssz_merkle::merkle8526::Node40 = [#(#word),*];
+        let chunks: [libssz_merkle::merkle8526::Node40; #num_chunks] = [#(#chunks,)*];
+        let root = libssz_merkle::merkle8526::merkleize_progressive_40(&chunks)?;
+        ::core::result::Result::Ok(
+            libssz_merkle::merkle8526::Shake256_320Hasher.hash_pair(&root, &ACTIVE_FIELDS),
+        )
+    }
+}
+
+/// A `Union` (selectors `0..=127`, a first unit variant roots to the zero chunk) or an EIP-8016
+/// `CompatibleUnion` (selectors `1..=127`): the option's root with its selector mixed in.
+fn htr40_union(
+    name: &syn::Ident,
+    data: &syn::DataEnum,
+    selectors: &[u8],
+    compatible: bool,
+) -> proc_macro2::TokenStream {
+    let mix = if compatible {
+        quote! { libssz_merkle::merkle8526::mix_in_selector_40 }
+    } else {
+        quote! { libssz_merkle::merkle8526::mix_in_union_selector_40 }
+    };
+    let arms = data.variants.iter().enumerate().map(|(i, variant)| {
+        let variant_name = &variant.ident;
+        let selector = selectors[i];
+        match &variant.fields {
+            Fields::Unnamed(_) => quote! {
+                #name::#variant_name(inner) => {
+                    let root = libssz_merkle::merkle8526::HashTreeRoot40::hash_tree_root_40(inner)?;
+                    #mix(&root, #selector)
+                }
+            },
+            Fields::Unit => quote! {
+                #name::#variant_name => #mix(&libssz_merkle::merkle8526::ZERO_NODE_40, #selector)
+            },
+            _ => panic!("union variants must hold one unnamed value"),
+        }
+    });
+    quote! {
+        match self {
+            #(#arms,)*
         }
     }
 }
@@ -1565,6 +2058,165 @@ mod tests {
         ssz_attrs(&parse_quote! {
             #[ssz(progressive_container)]
             struct S(u8);
+        });
+    }
+
+    #[test]
+    fn hash_is_parsed() {
+        let attrs = ssz_attrs(&parse_quote! {
+            #[ssz(hash = "shake256_320")]
+            struct S { a: u8 }
+        });
+        assert_eq!(attrs.hash, Some(HashFunction::Shake256_320));
+        let attrs = ssz_attrs(&parse_quote! {
+            #[ssz(hash = "sha256")]
+            struct S { a: u8 }
+        });
+        assert_eq!(attrs.hash, Some(HashFunction::Sha256));
+        assert_eq!(ssz_attrs(&parse_quote! { struct S { a: u8 } }).hash, None);
+    }
+
+    #[test]
+    #[should_panic(expected = "unknown #[ssz(hash = \"keccak\")]")]
+    fn unknown_hash_is_rejected() {
+        ssz_attrs(&parse_quote! {
+            #[ssz(hash = "keccak")]
+            struct S { a: u8 }
+        });
+    }
+
+    #[test]
+    #[should_panic(expected = "duplicate #[ssz(hash)]")]
+    fn duplicate_hash_is_rejected() {
+        ssz_attrs(&parse_quote! {
+            #[ssz(hash = "shake256_320", hash = "shake256_320")]
+            struct S { a: u8 }
+        });
+    }
+
+    #[test]
+    fn compatible_union_reads_selectors() {
+        let attrs = ssz_attrs(&parse_quote! {
+            #[ssz(enum_behaviour = "compatible_union", hash = "shake256_320")]
+            enum U {
+                #[ssz(selector = 3)]
+                A(u8),
+                #[ssz(selector = 1)]
+                B(u16),
+                #[ssz(selector = 127)]
+                C(u32),
+            }
+        });
+        assert!(attrs.compatible_union);
+        assert_eq!(attrs.selectors, vec![3, 1, 127]);
+        let attrs = ssz_attrs(&union_of(3));
+        assert_eq!(attrs.selectors, vec![0, 1, 2]);
+    }
+
+    #[test]
+    #[should_panic(expected = "selector 0 of `A` is outside 1..=127")]
+    fn compatible_union_rejects_selector_0() {
+        ssz_attrs(&parse_quote! {
+            #[ssz(enum_behaviour = "compatible_union")]
+            enum U { #[ssz(selector = 0)] A(u8) }
+        });
+    }
+
+    #[test]
+    #[should_panic(expected = "selector 128 of `A` is outside 1..=127")]
+    fn compatible_union_rejects_selector_128() {
+        ssz_attrs(&parse_quote! {
+            #[ssz(enum_behaviour = "compatible_union")]
+            enum U { #[ssz(selector = 128)] A(u8) }
+        });
+    }
+
+    #[test]
+    #[should_panic(expected = "selector 2 is given twice")]
+    fn compatible_union_rejects_duplicate_selector() {
+        ssz_attrs(&parse_quote! {
+            #[ssz(enum_behaviour = "compatible_union")]
+            enum U { #[ssz(selector = 2)] A(u8), #[ssz(selector = 2)] B(u16) }
+        });
+    }
+
+    #[test]
+    #[should_panic(expected = "needs #[ssz(selector = N)]")]
+    fn compatible_union_requires_selectors() {
+        ssz_attrs(&parse_quote! {
+            #[ssz(enum_behaviour = "compatible_union")]
+            enum U { #[ssz(selector = 1)] A(u8), B(u16) }
+        });
+    }
+
+    #[test]
+    #[should_panic(expected = "must hold one unnamed value")]
+    fn compatible_union_rejects_none() {
+        ssz_attrs(&parse_quote! {
+            #[ssz(enum_behaviour = "compatible_union")]
+            enum U { #[ssz(selector = 1)] None, #[ssz(selector = 2)] B(u16) }
+        });
+    }
+
+    #[test]
+    #[should_panic(expected = "at least one option")]
+    fn compatible_union_rejects_no_option() {
+        ssz_attrs(&parse_quote! {
+            #[ssz(enum_behaviour = "compatible_union")]
+            enum U {}
+        });
+    }
+
+    #[test]
+    #[should_panic(expected = "only a compatible union")]
+    fn union_rejects_variant_selector() {
+        ssz_attrs(&parse_quote! {
+            #[ssz(enum_behaviour = "union")]
+            enum U { #[ssz(selector = 1)] A(u8), B(u16) }
+        });
+    }
+
+    #[test]
+    #[should_panic(expected = "duplicate #[ssz(enum_behaviour)]")]
+    fn union_and_compatible_union_are_exclusive() {
+        ssz_attrs(&parse_quote! {
+            #[ssz(enum_behaviour = "union", enum_behaviour = "compatible_union")]
+            enum U { A(u8) }
+        });
+    }
+
+    #[test]
+    #[should_panic(expected = "not supported on field `x` of `S`")]
+    fn field_attribute_is_rejected() {
+        ssz_attrs(&parse_quote! {
+            #[ssz(hash = "shake256_320")]
+            struct S { #[ssz(skip)] x: u8 }
+        });
+    }
+
+    #[test]
+    #[should_panic(expected = "not supported on field `0` of variant `U::A`")]
+    fn variant_field_attribute_is_rejected() {
+        ssz_attrs(&parse_quote! {
+            #[ssz(enum_behaviour = "compatible_union")]
+            enum U { #[ssz(selector = 1)] A(#[ssz(selector = 2)] u8) }
+        });
+    }
+
+    #[test]
+    #[should_panic(expected = "not supported on field `0` of variant `U::B`")]
+    fn union_variant_field_attribute_is_rejected() {
+        ssz_attrs(&parse_quote! {
+            #[ssz(enum_behaviour = "union")]
+            enum U { None, B(#[ssz(transparent)] u8) }
+        });
+    }
+
+    #[test]
+    fn other_field_attributes_are_kept() {
+        ssz_attrs(&parse_quote! {
+            #[ssz(hash = "shake256_320")]
+            struct S { #[doc = "x"] #[allow(unused)] x: u8 }
         });
     }
 }

@@ -5,6 +5,10 @@ edition = "2021"
 publish = false
 license = "MIT OR Apache-2.0"
 
+[features]
+eip8526 = ["libssz-merkle/eip8526"]
+eip8526-simd = ["eip8526", "libssz-merkle/eip8526-simd"]
+
 [dependencies]
 libssz = { version = "0.3.0", path = "../crates/ssz" }
 libssz-types = { version = "0.3.0", path = "../crates/ssz-types" }
@@ -49,3 +53,8 @@ harness = false
 [[bench]]
 name = "differential"
 harness = false
+
+[[bench]]
+name = "eip8526"
+harness = false
+required-features = ["eip8526"]

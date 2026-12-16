@@ -15,9 +15,19 @@ std = ["alloc", "libssz/std", "sha2-backend"]
 alloc = ["libssz/alloc"]
 sha2-backend = ["dep:sha2"]
 ethereum_types = ["dep:ethereum-types", "libssz/ethereum_types"]
+# EIP-8526: SHAKE256/320 Merkleization with 40-byte chunks and nodes (`merkle8526`).
+eip8526 = ["alloc"]
+# The fast EIP-8526 paths: AVX-512 and AVX2 on x86-64, NEON with or without the SHA-3
+# instructions on AArch64. Ignored with `verif-example`, whose proofs are about the reference code.
+eip8526-simd = ["eip8526", "std"]
 # Example containers for the formal proofs (Lean, via Charon + Aeneas), using the
 # `ssz-derive` derives. Not part of the API.
 verif-example = ["alloc", "dep:libssz-derive"]
+
+[lints.rust]
+# `charon` is set by `verification/Makefile` when Charon translates the crate for the Lean
+# proofs; `eip8526_fast` by `build.rs` when the fast EIP-8526 paths are compiled.
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(charon)", "cfg(eip8526_fast)"] }
 
 [dependencies]
 libssz = { version = "0.3.0", path = "../ssz", default-features = false }
