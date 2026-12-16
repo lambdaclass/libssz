@@ -429,8 +429,38 @@ def eip8141.decode_var_list_offsets
       (alloc.vec.Vec Std.Usize) (core.convert.FromSame merkle40.Merkle40Error)
       residual
 
+/-- [libssz_merkle::eip8141::MIN_FRAME_ITEM]
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 269:0-269:41 -/
+@[global_simps, irreducible]
+def eip8141.MIN_FRAME_ITEM : Result Std.Usize := do
+  let i ← 4#usize + 1#usize
+  i + 74#usize
+
+/-- [libssz_merkle::eip8141::MIN_LOG_ITEM]
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 271:0-271:35 -/
+@[global_simps, irreducible]
+def eip8141.MIN_LOG_ITEM : Result Std.Usize := 4#usize + 28#usize
+
+/-- [libssz_merkle::eip8141::MIN_FRAME_RECEIPT_ITEM]
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 274:0-274:49 -/
+@[global_simps, irreducible]
+def eip8141.MIN_FRAME_RECEIPT_ITEM : Result Std.Usize := do
+  let i ← 4#usize + 1#usize
+  i + 21#usize
+
+/-- [libssz_merkle::eip8141::list_capacity]:
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 283:0-290:1 -/
+def eip8141.list_capacity
+  (count : Std.Usize) (len : Std.Usize) (min_item : Std.Usize) :
+  Result Std.Usize
+  := do
+  let max ← len / min_item
+  if count < max
+  then ok count
+  else ok max
+
 /-- [libssz_merkle::eip8141::decode_basic_frame]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 284:0-310:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 309:0-335:1
     Visibility: public -/
 def eip8141.decode_basic_frame
   (data : Slice Std.U8) :
@@ -478,7 +508,7 @@ def eip8141.decode_basic_frame
       residual
 
 /-- [libssz_merkle::eip8141::decode_frame]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 313:0-322:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 338:0-347:1
     Visibility: public -/
 def eip8141.decode_frame
   (data : Slice Std.U8) :
@@ -506,7 +536,7 @@ def eip8141.decode_frame
           eip8141.Frame (core.convert.FromSame merkle40.Merkle40Error) residual
 
 /-- [libssz_merkle::eip8141::decode_basic_tx_payload]: loop 0:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 368:4-380:5
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 397:4-409:5
     Visibility: public -/
 @[rust_loop]
 def eip8141.decode_basic_tx_payload_loop
@@ -551,7 +581,7 @@ def eip8141.decode_basic_tx_payload_loop
 partial_fixpoint
 
 /-- [libssz_merkle::eip8141::decode_basic_tx_payload]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 337:0-396:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 362:0-425:1
     Visibility: public -/
 def eip8141.decode_basic_tx_payload
   (data : Slice Std.U8) :
@@ -607,7 +637,10 @@ def eip8141.decode_basic_tx_payload
                 match cf2 with
                 | core.ops.control_flow.ControlFlow.Continue val1 =>
                   let i2 := alloc.vec.Vec.len val1
-                  let frames := alloc.vec.Vec.with_capacity eip8141.Frame i2
+                  let i3 := Slice.len frames_slice
+                  let i4 ← eip8141.MIN_FRAME_ITEM
+                  let i5 ← eip8141.list_capacity i2 i3 i4
+                  let frames := alloc.vec.Vec.with_capacity eip8141.Frame i5
                   let (frames1, err) ←
                     eip8141.decode_basic_tx_payload_loop frames_slice val1
                       frames 0#usize none
@@ -651,7 +684,7 @@ def eip8141.decode_basic_tx_payload
       merkle40.Merkle40Error) residual
 
 /-- [libssz_merkle::eip8141::decode_transaction_payload]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 399:0-408:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 428:0-437:1
     Visibility: public -/
 def eip8141.decode_transaction_payload
   (data : Slice Std.U8) :
@@ -680,7 +713,7 @@ def eip8141.decode_transaction_payload
           merkle40.Merkle40Error) residual
 
 /-- [libssz_merkle::eip8141::decode_transaction]: loop 0:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 428:4-438:5
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 457:4-467:5
     Visibility: public -/
 @[rust_loop]
 def eip8141.decode_transaction_loop
@@ -712,7 +745,7 @@ def eip8141.decode_transaction_loop
 partial_fixpoint
 
 /-- [libssz_merkle::eip8141::decode_transaction]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 411:0-441:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 440:0-470:1
     Visibility: public -/
 def eip8141.decode_transaction
   (data : Slice Std.U8) :
@@ -777,7 +810,7 @@ def eip8141.decode_transaction
       residual
 
 /-- [libssz_merkle::eip8141::decode_log]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 444:0-462:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 473:0-491:1
     Visibility: public -/
 def eip8141.decode_log
   (data : Slice Std.U8) :
@@ -830,7 +863,7 @@ def eip8141.decode_log
       eip8141.Log (core.convert.FromSame merkle40.Merkle40Error) residual
 
 /-- [libssz_merkle::eip8141::decode_basic_frame_receipt]: loop 0:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 484:4-496:5
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 517:4-529:5
     Visibility: public -/
 @[rust_loop]
 def eip8141.decode_basic_frame_receipt_loop
@@ -875,7 +908,7 @@ def eip8141.decode_basic_frame_receipt_loop
 partial_fixpoint
 
 /-- [libssz_merkle::eip8141::decode_basic_frame_receipt]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 465:0-505:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 494:0-538:1
     Visibility: public -/
 def eip8141.decode_basic_frame_receipt
   (data : Slice Std.U8) :
@@ -909,7 +942,10 @@ def eip8141.decode_basic_frame_receipt
           match cf1 with
           | core.ops.control_flow.ControlFlow.Continue val =>
             let i4 := alloc.vec.Vec.len val
-            let logs := alloc.vec.Vec.with_capacity eip8141.Log i4
+            let i5 := Slice.len logs_slice
+            let i6 ← eip8141.MIN_LOG_ITEM
+            let i7 ← eip8141.list_capacity i4 i5 i6
+            let logs := alloc.vec.Vec.with_capacity eip8141.Log i7
             let (logs1, err) ←
               eip8141.decode_basic_frame_receipt_loop logs_slice val logs
                 0#usize none
@@ -932,7 +968,7 @@ def eip8141.decode_basic_frame_receipt
       residual
 
 /-- [libssz_merkle::eip8141::decode_frame_receipt]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 508:0-517:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 541:0-550:1
     Visibility: public -/
 def eip8141.decode_frame_receipt
   (data : Slice Std.U8) :
@@ -961,7 +997,7 @@ def eip8141.decode_frame_receipt
           residual
 
 /-- [libssz_merkle::eip8141::decode_frame_tx_receipt]: loop 0:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 536:4-548:5
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 573:4-585:5
     Visibility: public -/
 @[rust_loop]
 def eip8141.decode_frame_tx_receipt_loop
@@ -1007,7 +1043,7 @@ def eip8141.decode_frame_tx_receipt_loop
 partial_fixpoint
 
 /-- [libssz_merkle::eip8141::decode_frame_tx_receipt]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 520:0-557:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 553:0-594:1
     Visibility: public -/
 def eip8141.decode_frame_tx_receipt
   (data : Slice Std.U8) :
@@ -1041,8 +1077,11 @@ def eip8141.decode_frame_tx_receipt
           match cf1 with
           | core.ops.control_flow.ControlFlow.Continue val =>
             let i2 := alloc.vec.Vec.len val
+            let i3 := Slice.len rec_slice
+            let i4 ← eip8141.MIN_FRAME_RECEIPT_ITEM
+            let i5 ← eip8141.list_capacity i2 i3 i4
             let frame_receipts :=
-              alloc.vec.Vec.with_capacity eip8141.FrameReceipt i2
+              alloc.vec.Vec.with_capacity eip8141.FrameReceipt i5
             let (frame_receipts1, err) ←
               eip8141.decode_frame_tx_receipt_loop rec_slice val frame_receipts
                 0#usize none
@@ -1062,7 +1101,7 @@ def eip8141.decode_frame_tx_receipt
       merkle40.Merkle40Error) residual
 
 /-- [libssz_merkle::eip8141::decode_receipt]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 560:0-569:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 597:0-606:1
     Visibility: public -/
 def eip8141.decode_receipt
   (data : Slice Std.U8) :
@@ -1444,7 +1483,7 @@ def merkle40.merkleize_progressive_40
     1#usize
 
 /-- [libssz_merkle::eip8141::frame_gas_amounts_root_40]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 576:0-587:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 613:0-624:1
     Visibility: public -/
 def eip8141.frame_gas_amounts_root_40
   {H : Type _} (merkle40MerkleHasher40Inst : merkle40.MerkleHasher40 H)
@@ -1707,7 +1746,7 @@ def U8.Insts.Libssz_merkleMerkle40HashTreeRoot40.hash_tree_root_40
   Array.update node 0#usize self
 
 /-- [libssz_merkle::eip8141::basic_frame_root_40]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 590:0-605:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 627:0-642:1
     Visibility: public -/
 def eip8141.basic_frame_root_40
   {H : Type _} (merkle40MerkleHasher40Inst : merkle40.MerkleHasher40 H)
@@ -1785,7 +1824,7 @@ def merkle40.mix_in_selector_40
       residual
 
 /-- [libssz_merkle::eip8141::frame_root_40]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 608:0-619:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 645:0-656:1
     Visibility: public -/
 def eip8141.frame_root_40
   {H : Type _} (merkle40MerkleHasher40Inst : merkle40.MerkleHasher40 H)
@@ -1806,7 +1845,7 @@ def eip8141.frame_root_40
       residual
 
 /-- [libssz_merkle::eip8141::frame_tx_fees_root_40]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 622:0-634:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 659:0-671:1
     Visibility: public -/
 def eip8141.frame_tx_fees_root_40
   {H : Type _} (merkle40MerkleHasher40Inst : merkle40.MerkleHasher40 H)
@@ -1922,7 +1961,7 @@ def merkle40.progressive_uint256_list_root_40
   merkle40.mix_in_length_40 MerkleHasher40Inst hasher root i2
 
 /-- [libssz_merkle::eip8141::basic_tx_payload_root_40]: loop 0:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 645:4-651:5
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 682:4-688:5
     Visibility: public -/
 @[rust_loop]
 def eip8141.basic_tx_payload_root_40_loop
@@ -1959,7 +1998,7 @@ def eip8141.basic_tx_payload_root_40_loop
 partial_fixpoint
 
 /-- [libssz_merkle::eip8141::basic_tx_payload_root_40]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 637:0-669:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 674:0-706:1
     Visibility: public -/
 def eip8141.basic_tx_payload_root_40
   {H : Type _} (merkle40MerkleHasher40Inst : merkle40.MerkleHasher40 H)
@@ -2020,7 +2059,7 @@ def eip8141.basic_tx_payload_root_40
   | some e => ok (core.result.Result.Err e)
 
 /-- [libssz_merkle::eip8141::transaction_payload_root_40]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 672:0-683:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 709:0-720:1
     Visibility: public -/
 def eip8141.transaction_payload_root_40
   {H : Type _} (merkle40MerkleHasher40Inst : merkle40.MerkleHasher40 H)
@@ -2043,7 +2082,7 @@ def eip8141.transaction_payload_root_40
       residual
 
 /-- [libssz_merkle::eip8141::transaction_root_40]: loop 0:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 694:4-697:5
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 731:4-734:5
     Visibility: public -/
 @[rust_loop]
 def eip8141.transaction_root_40_loop
@@ -2071,7 +2110,7 @@ def eip8141.transaction_root_40_loop
 partial_fixpoint
 
 /-- [libssz_merkle::eip8141::transaction_root_40]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 686:0-702:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 723:0-739:1
     Visibility: public -/
 def eip8141.transaction_root_40
   {H : Type _} (merkle40MerkleHasher40Inst : merkle40.MerkleHasher40 H)
@@ -2154,7 +2193,7 @@ def merkle40.bounded_bytes32_list_root_40
         residual
 
 /-- [libssz_merkle::eip8141::log_root_40]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 705:0-716:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 742:0-753:1
     Visibility: public -/
 def eip8141.log_root_40
   {H : Type _} (merkle40MerkleHasher40Inst : merkle40.MerkleHasher40 H)
@@ -2183,7 +2222,7 @@ def eip8141.log_root_40
       residual
 
 /-- [libssz_merkle::eip8141::basic_frame_receipt_root_40]: loop 0:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 727:4-733:5
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 764:4-770:5
     Visibility: public -/
 @[rust_loop]
 def eip8141.basic_frame_receipt_root_40_loop
@@ -2219,7 +2258,7 @@ def eip8141.basic_frame_receipt_root_40_loop
 partial_fixpoint
 
 /-- [libssz_merkle::eip8141::basic_frame_receipt_root_40]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 719:0-747:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 756:0-784:1
     Visibility: public -/
 def eip8141.basic_frame_receipt_root_40
   {H : Type _} (merkle40MerkleHasher40Inst : merkle40.MerkleHasher40 H)
@@ -2264,7 +2303,7 @@ def eip8141.basic_frame_receipt_root_40
   | some e => ok (core.result.Result.Err e)
 
 /-- [libssz_merkle::eip8141::frame_receipt_root_40]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 750:0-761:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 787:0-798:1
     Visibility: public -/
 def eip8141.frame_receipt_root_40
   {H : Type _} (merkle40MerkleHasher40Inst : merkle40.MerkleHasher40 H)
@@ -2286,7 +2325,7 @@ def eip8141.frame_receipt_root_40
       residual
 
 /-- [libssz_merkle::eip8141::frame_tx_receipt_root_40]: loop 0:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 772:4-778:5
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 809:4-815:5
     Visibility: public -/
 @[rust_loop]
 def eip8141.frame_tx_receipt_root_40_loop
@@ -2324,7 +2363,7 @@ def eip8141.frame_tx_receipt_root_40_loop
 partial_fixpoint
 
 /-- [libssz_merkle::eip8141::frame_tx_receipt_root_40]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 764:0-792:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 801:0-829:1
     Visibility: public -/
 def eip8141.frame_tx_receipt_root_40
   {H : Type _} (merkle40MerkleHasher40Inst : merkle40.MerkleHasher40 H)
@@ -2360,7 +2399,7 @@ def eip8141.frame_tx_receipt_root_40
   | some e => ok (core.result.Result.Err e)
 
 /-- [libssz_merkle::eip8141::receipt_root_40]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 795:0-806:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 832:0-843:1
     Visibility: public -/
 def eip8141.receipt_root_40
   {H : Type _} (merkle40MerkleHasher40Inst : merkle40.MerkleHasher40 H)
@@ -2382,7 +2421,7 @@ def eip8141.receipt_root_40
       residual
 
 /-- [libssz_merkle::eip8141::checked_transaction_root_40]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 813:0-820:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 850:0-857:1
     Visibility: public -/
 def eip8141.checked_transaction_root_40
   {H : Type _} (merkle40MerkleHasher40Inst : merkle40.MerkleHasher40 H)
@@ -2400,7 +2439,7 @@ def eip8141.checked_transaction_root_40
       residual
 
 /-- [libssz_merkle::eip8141::checked_receipt_root_40]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 823:0-830:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 860:0-867:1
     Visibility: public -/
 def eip8141.checked_receipt_root_40
   {H : Type _} (merkle40MerkleHasher40Inst : merkle40.MerkleHasher40 H)
@@ -3683,7 +3722,7 @@ def merkle40.Shake256Hasher40.Insts.Libssz_merkleMerkle40MerkleHasher40 :
 }
 
 /-- [libssz_merkle::eip8141::checked_tx_root_shake256_padded32]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 834:0-836:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 871:0-873:1
     Visibility: public -/
 def eip8141.checked_tx_root_shake256_padded32
   (raw : Slice Std.U8) :
@@ -3694,7 +3733,7 @@ def eip8141.checked_tx_root_shake256_padded32
     merkle40.PackingMode40.Padded32 raw
 
 /-- [libssz_merkle::eip8141::checked_tx_root_shake256_packed40]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 840:0-842:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 877:0-879:1
     Visibility: public -/
 def eip8141.checked_tx_root_shake256_packed40
   (raw : Slice Std.U8) :
@@ -4469,7 +4508,7 @@ def merkle40.Keccak40Hasher.Insts.Libssz_merkleMerkle40MerkleHasher40 :
 }
 
 /-- [libssz_merkle::eip8141::checked_tx_root_keccak320_padded32]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 846:0-848:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 883:0-885:1
     Visibility: public -/
 def eip8141.checked_tx_root_keccak320_padded32
   (raw : Slice Std.U8) :
@@ -4480,7 +4519,7 @@ def eip8141.checked_tx_root_keccak320_padded32
     merkle40.PackingMode40.Padded32 raw
 
 /-- [libssz_merkle::eip8141::checked_tx_root_keccak320_packed40]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 852:0-854:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 889:0-891:1
     Visibility: public -/
 def eip8141.checked_tx_root_keccak320_packed40
   (raw : Slice Std.U8) :
@@ -4491,7 +4530,7 @@ def eip8141.checked_tx_root_keccak320_packed40
     merkle40.PackingMode40.Packed40 raw
 
 /-- [libssz_merkle::eip8141::checked_receipt_root_shake256_padded32]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 858:0-860:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 895:0-897:1
     Visibility: public -/
 def eip8141.checked_receipt_root_shake256_padded32
   (raw : Slice Std.U8) :
@@ -4502,7 +4541,7 @@ def eip8141.checked_receipt_root_shake256_padded32
     merkle40.PackingMode40.Padded32 raw
 
 /-- [libssz_merkle::eip8141::checked_receipt_root_shake256_packed40]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 864:0-866:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 901:0-903:1
     Visibility: public -/
 def eip8141.checked_receipt_root_shake256_packed40
   (raw : Slice Std.U8) :
@@ -4513,7 +4552,7 @@ def eip8141.checked_receipt_root_shake256_packed40
     merkle40.PackingMode40.Packed40 raw
 
 /-- [libssz_merkle::eip8141::checked_receipt_root_keccak320_padded32]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 870:0-872:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 907:0-909:1
     Visibility: public -/
 def eip8141.checked_receipt_root_keccak320_padded32
   (raw : Slice Std.U8) :
@@ -4524,7 +4563,7 @@ def eip8141.checked_receipt_root_keccak320_padded32
     merkle40.PackingMode40.Padded32 raw
 
 /-- [libssz_merkle::eip8141::checked_receipt_root_keccak320_packed40]:
-    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 876:0-878:1
+    Source: 'crates/ssz-merkle/src/eip8141.rs', lines 913:0-915:1
     Visibility: public -/
 def eip8141.checked_receipt_root_keccak320_packed40
   (raw : Slice Std.U8) :

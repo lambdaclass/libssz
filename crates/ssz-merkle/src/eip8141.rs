@@ -264,6 +264,31 @@ fn decode_var_list_offsets(data: &[u8]) -> Result<Vec<usize>, Merkle40Error> {
     Ok(offsets)
 }
 
+/// Bytes a `Frame` takes at least in a list: its offset, the selector and the fixed part of
+/// `BasicFrame`.
+const MIN_FRAME_ITEM: usize = 4 + 1 + 74;
+/// Bytes a `Log` takes at least in a list: its offset and its fixed part.
+const MIN_LOG_ITEM: usize = 4 + 28;
+/// Bytes a `FrameReceipt` takes at least in a list: its offset, the selector and the fixed part
+/// of `BasicFrameReceipt`.
+const MIN_FRAME_RECEIPT_ITEM: usize = 4 + 1 + 21;
+
+/// Capacity to reserve for a list of `count` items read from `len` bytes, when an item takes at
+/// least `min_item` bytes.
+///
+/// `count` comes from the offset table, where an item costs the sender 4 bytes, while a decoded
+/// item is far larger. A list that decodes has `count <= len / min_item`, so it gets exactly
+/// `count`. Any other input gets at most what its length can account for, instead of a
+/// reservation many times its size before the first item is checked.
+fn list_capacity(count: usize, len: usize, min_item: usize) -> usize {
+    let max = len / min_item;
+    if count < max {
+        count
+    } else {
+        max
+    }
+}
+
 // ---------------------------------------------------------------------------
 // Canonical SSZ decoders for EIP-8141 Transaction & Receipt
 // ---------------------------------------------------------------------------
@@ -362,7 +387,11 @@ pub fn decode_basic_tx_payload(data: &[u8]) -> Result<BasicFrameTransactionPaylo
 
     let frames_slice = &data[off_frames..off_blobs];
     let frame_offsets = decode_var_list_offsets(frames_slice)?;
-    let mut frames = Vec::with_capacity(frame_offsets.len());
+    let mut frames = Vec::with_capacity(list_capacity(
+        frame_offsets.len(),
+        frames_slice.len(),
+        MIN_FRAME_ITEM,
+    ));
     let mut i = 0;
     let mut err: Option<Merkle40Error> = None;
     while i < frame_offsets.len() && err.is_none() {
@@ -478,7 +507,11 @@ pub fn decode_basic_frame_receipt(data: &[u8]) -> Result<BasicFrameReceipt, Merk
     };
     let logs_slice = &data[off_logs..];
     let log_offsets = decode_var_list_offsets(logs_slice)?;
-    let mut logs = Vec::with_capacity(log_offsets.len());
+    let mut logs = Vec::with_capacity(list_capacity(
+        log_offsets.len(),
+        logs_slice.len(),
+        MIN_LOG_ITEM,
+    ));
     let mut i = 0;
     let mut err: Option<Merkle40Error> = None;
     while i < log_offsets.len() && err.is_none() {
@@ -530,7 +563,11 @@ pub fn decode_frame_tx_receipt(data: &[u8]) -> Result<FrameTransactionReceipt, M
     let payer = read_bytes20(data, 8);
     let rec_slice = &data[off_receipts..];
     let rec_offsets = decode_var_list_offsets(rec_slice)?;
-    let mut frame_receipts = Vec::with_capacity(rec_offsets.len());
+    let mut frame_receipts = Vec::with_capacity(list_capacity(
+        rec_offsets.len(),
+        rec_slice.len(),
+        MIN_FRAME_RECEIPT_ITEM,
+    ));
     let mut i = 0;
     let mut err: Option<Merkle40Error> = None;
     while i < rec_offsets.len() && err.is_none() {
@@ -1200,6 +1237,79 @@ mod tests {
                 assert_ne!(all[i], all[j]);
             }
         }
+    }
+
+    #[test]
+    fn list_capacity_is_exact_for_valid_lists_and_bounded_otherwise() {
+        // The constants are the smallest encodings plus the 4-byte offset.
+        let frame = Frame::Basic(BasicFrame {
+            mode: 0,
+            flags: 0,
+            target: [0; 20],
+            limits: FrameGasAmounts {
+                execution: 0,
+                state: 0,
+            },
+            value: Uint256([0; 32]),
+            data: vec![],
+        });
+        let log = Log {
+            address: [0; 20],
+            topics: vec![],
+            data: vec![],
+        };
+        let receipt = FrameReceipt::Basic(BasicFrameReceipt {
+            status: 0,
+            gas_used: FrameGasAmounts {
+                execution: 0,
+                state: 0,
+            },
+            logs: vec![],
+        });
+        assert_eq!(encode_frame(&frame).len() + 4, MIN_FRAME_ITEM);
+        assert_eq!(encode_log(&log).len() + 4, MIN_LOG_ITEM);
+        assert_eq!(
+            encode_frame_receipt(&receipt).len() + 4,
+            MIN_FRAME_RECEIPT_ITEM
+        );
+
+        // A list of smallest items reserves exactly its length.
+        assert_eq!(
+            list_capacity(1000, 1000 * MIN_FRAME_ITEM, MIN_FRAME_ITEM),
+            1000
+        );
+        assert_eq!(list_capacity(0, 0, MIN_LOG_ITEM), 0);
+        // An offset table with nothing after it claims `len / 4` items.
+        let len = 1 << 20;
+        assert_eq!(
+            list_capacity(len / 4, len, MIN_FRAME_ITEM),
+            len / MIN_FRAME_ITEM
+        );
+        assert!(
+            list_capacity(len / 4, len, MIN_FRAME_ITEM) * core::mem::size_of::<Frame>() < 2 * len
+        );
+    }
+
+    #[test]
+    fn rejects_a_frame_list_that_is_only_an_offset_table() {
+        let mut tx = sample_tx();
+        let TransactionPayload::Basic(payload) = &mut tx.payload;
+        payload.frames.clear();
+        payload.blob_versioned_hashes.clear();
+        let mut raw = encode_basic_tx_payload(payload);
+        // With no frames and no blob hashes, the frames section is the empty tail.
+        assert_eq!(raw.len(), 136 + 64);
+        let count: u32 = 4096;
+        let table_len = 4 * count;
+        for _ in 0..count {
+            raw.extend_from_slice(&table_len.to_le_bytes());
+        }
+        let off_blobs = raw.len() as u32;
+        raw[132..136].copy_from_slice(&off_blobs.to_le_bytes());
+        assert_eq!(
+            decode_basic_tx_payload(&raw),
+            Err(Merkle40Error::InvalidEncoding)
+        );
     }
 
     #[test]

@@ -368,6 +368,8 @@ private theorem decode_nonvacReceipt_ok :
       have : recSlice.length = 0 := hrec0
       simpa [this] using hbrec
     simp only [hbrec_t, ↓reduceIte, bind_ok]
+    step with MIN_FRAME_RECEIPT_ITEM.spec as ⟨ minItem, hminItem ⟩
+    step with list_capacity.spec _ _ minItem (by omega) as ⟨ cap, _ ⟩
     unfold eip8141.decode_frame_tx_receipt_loop
     simp [bind_ok]
   rcases ok_of_spec hspec with ⟨ r, hr, rec, rfl ⟩
@@ -538,6 +540,8 @@ private theorem decode_nonvacTx_ok :
     step as ⟨ bfr_emp, hbfr ⟩
     have hbfr_t : bfr_emp = true := by simpa [Slice.length, hfr0] using hbfr
     simp only [hbfr_t, ↓reduceIte, bind_ok]
+    step with MIN_FRAME_ITEM.spec as ⟨ minItem, hminItem ⟩
+    step with list_capacity.spec _ _ minItem (by omega) as ⟨ cap, _ ⟩
     unfold eip8141.decode_basic_tx_payload_loop
     have hnot0_new : ¬ (0#usize < alloc.vec.Vec.len (alloc.vec.Vec.new Std.Usize)) := by
       simp [alloc.vec.Vec.len, alloc.vec.Vec.new]

@@ -1230,6 +1230,38 @@ private theorem serialize_progressiveVarList_of_offsets (elem : Desc) (hvar : el
     simp only [hnot, ↓reduceIte, pure, Except.pure]
     rw [sliceBytes_append data (Nat.zero_le _) h4, sliceBytes_full]
 
+/-! ## List Capacity
+
+The list decoders reserve `min(count, len / MIN_*_ITEM)` slots, not `count`: the count comes
+from the first offset of the input, so it is not a bound on the items the input can hold. The
+capacity has no effect on the decoded value, and these specs only show that computing it does
+not fail. -/
+
+theorem MIN_FRAME_ITEM.spec : eip8141.MIN_FRAME_ITEM ⦃ r => r.val = 79 ⦄ := by
+  unfold eip8141.MIN_FRAME_ITEM
+  step as ⟨ i, hi ⟩
+  step as ⟨ j, hj ⟩
+  scalar_tac
+
+theorem MIN_LOG_ITEM.spec : eip8141.MIN_LOG_ITEM ⦃ r => r.val = 32 ⦄ := by
+  unfold eip8141.MIN_LOG_ITEM
+  step as ⟨ i, hi ⟩
+  scalar_tac
+
+theorem MIN_FRAME_RECEIPT_ITEM.spec :
+    eip8141.MIN_FRAME_RECEIPT_ITEM ⦃ r => r.val = 26 ⦄ := by
+  unfold eip8141.MIN_FRAME_RECEIPT_ITEM
+  step as ⟨ i, hi ⟩
+  step as ⟨ j, hj ⟩
+  scalar_tac
+
+theorem list_capacity.spec (count len min_item : Std.Usize) (h : min_item.val ≠ 0) :
+    eip8141.list_capacity count len min_item ⦃ r =>
+      r.val = min count.val (len.val / min_item.val) ⦄ := by
+  unfold eip8141.list_capacity
+  step as ⟨ max, hmax ⟩
+  split <;> simp only [WP.spec_ok] <;> scalar_tac
+
 /-! ## EIP-8141 Transaction Decoders -/
 
 private theorem decode_basic_frame.spec (data : Slice Std.U8) :
@@ -1550,8 +1582,10 @@ private theorem decode_basic_tx_payload.spec (data : Slice Std.U8) :
                 | Ok foffs =>
                   have hfv : ValidVarOffsets frSlice foffs.val := hrfo foffs rfl
                   simp only [core.result.Result.Insts.CoreOpsTry.branch, bind_ok]
+                  step with MIN_FRAME_ITEM.spec as ⟨ minItem, hminItem ⟩
+                  step with list_capacity.spec _ _ minItem (by omega) as ⟨ cap, _ ⟩
                   step with decode_basic_tx_payload_loop.spec frSlice foffs
-                    (alloc.vec.Vec.with_capacity eip8141.Frame (alloc.vec.Vec.len foffs)) 0#usize none
+                    (alloc.vec.Vec.with_capacity eip8141.Frame cap) 0#usize none
                     hfv (by scalar_tac)
                     (fun _ => ⟨ by simp [alloc.vec.Vec.with_capacity], fun _ h => by simp [alloc.vec.Vec.with_capacity] at h,
                       fun k hk _ => by have : (0#usize).val = 0 := rfl; omega ⟩)
@@ -2142,8 +2176,10 @@ private theorem decode_basic_frame_receipt.spec (data : Slice Std.U8) :
           | Ok loffs =>
             have hlv : ValidVarOffsets logsSlice loffs.val := hrlo loffs rfl
             simp only [core.result.Result.Insts.CoreOpsTry.branch, bind_ok]
+            step with MIN_LOG_ITEM.spec as ⟨ minItem, hminItem ⟩
+            step with list_capacity.spec _ _ minItem (by omega) as ⟨ cap, _ ⟩
             step with decode_basic_frame_receipt_loop.spec logsSlice loffs
-              (alloc.vec.Vec.with_capacity eip8141.Log (alloc.vec.Vec.len loffs)) 0#usize none
+              (alloc.vec.Vec.with_capacity eip8141.Log cap) 0#usize none
               hlv (by scalar_tac)
               (fun _ => ⟨ by simp [alloc.vec.Vec.with_capacity], fun _ h => by simp [alloc.vec.Vec.with_capacity] at h,
                 fun k hk _ => by have : (0#usize).val = 0 := rfl; omega ⟩)
@@ -2410,8 +2446,10 @@ private theorem decode_frame_tx_receipt.spec (data : Slice Std.U8) :
           | Ok roffs =>
             have hrv : ValidVarOffsets recsSlice roffs.val := hrro roffs rfl
             simp only [core.result.Result.Insts.CoreOpsTry.branch, bind_ok]
+            step with MIN_FRAME_RECEIPT_ITEM.spec as ⟨ minItem, hminItem ⟩
+            step with list_capacity.spec _ _ minItem (by omega) as ⟨ cap, _ ⟩
             step with decode_frame_tx_receipt_loop.spec recsSlice roffs
-              (alloc.vec.Vec.with_capacity eip8141.FrameReceipt (alloc.vec.Vec.len roffs)) 0#usize none
+              (alloc.vec.Vec.with_capacity eip8141.FrameReceipt cap) 0#usize none
               hrv (by scalar_tac)
               (fun _ => ⟨ by simp [alloc.vec.Vec.with_capacity], fun _ h => by simp [alloc.vec.Vec.with_capacity] at h,
                 fun k hk _ => by have : (0#usize).val = 0 := rfl; omega ⟩)
