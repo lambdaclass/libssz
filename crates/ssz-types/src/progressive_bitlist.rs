@@ -69,7 +69,18 @@ impl ProgressiveBitlist {
         Ok(previous)
     }
 
+    /// Appends a bit.
+    ///
+    /// # Panics
+    ///
+    /// If the length is already `usize::MAX`, which a 32-bit target reaches after about
+    /// 512 MiB of bits.
     pub fn push(&mut self, value: bool) {
+        // Checked before any change, so that a release build cannot wrap the length to 0.
+        assert!(
+            self.len < usize::MAX,
+            "ProgressiveBitlist length overflows usize"
+        );
         let byte_index = self.len / 8;
         let bit_index = self.len % 8;
         if byte_index >= self.bytes.len() {
@@ -231,6 +242,17 @@ impl HashTreeRoot for ProgressiveBitlist {
 mod tests {
     use super::*;
     use crate::error::IndexError;
+
+    #[test]
+    #[should_panic(expected = "ProgressiveBitlist length overflows usize")]
+    fn push_at_max_length_panics() {
+        // Only the length matters: `push(false)` reads no byte past the end.
+        let mut pb = ProgressiveBitlist {
+            bytes: SmallVec::new(),
+            len: usize::MAX,
+        };
+        pb.push(false);
+    }
 
     #[test]
     fn set_returns_previous_value() {
