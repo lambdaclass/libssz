@@ -956,13 +956,14 @@ theorem read_next_offset.spec (dc : decode.ContainerDecoder) (s : Slice Std.U8) 
           simpa [decOffs, hv', hi3, hr] using this
   · simp only at hr
 
-/-- **`decode_variable`**: decodes body number `vi`, between its offset and the next one
-(or the end). -/
-theorem decode_variable.spec {T : Type} (inst : decode.SszDecode T) (dsc : Desc) (toV : T → Value)
-    (hdec : ∀ s' : Slice Std.U8, s'.length < 2 ^ 32 → inst.from_ssz_bytes s' ⦃ r =>
+/-- **`decode_variable`**, for an item decode that holds on slices no longer than the input:
+decodes body number `vi`, between its offset and the next one (or the end). -/
+theorem decode_variable.spec_le {T : Type} (inst : decode.SszDecode T) (dsc : Desc)
+    (toV : T → Value) (s : Slice Std.U8)
+    (hdec : ∀ s' : Slice Std.U8, s'.length ≤ s.length → inst.from_ssz_bytes s' ⦃ r =>
       Agrees toV r (deserialize dsc (bytes s'.val)) ⦄)
-    (dc : decode.ContainerDecoder) (s : Slice Std.U8) (F cur : Nat) (offs : List Nat) (vi : Nat)
-    (hinv : DecInv dc s F cur offs vi) (hs : s.length < 2 ^ 32) (hvi : vi < offs.length)
+    (dc : decode.ContainerDecoder) (F cur : Nat) (offs : List Nat) (vi : Nat)
+    (hinv : DecInv dc s F cur offs vi) (hvi : vi < offs.length)
     (stop : Nat) (hstop : stop = if h : vi + 1 < offs.length then offs[vi + 1] else s.length)
     (hle : offs[vi] ≤ stop) (hstopl : stop ≤ s.length) :
     decode.ContainerDecoder.decode_variable inst dc ⦃ r dc' =>
@@ -995,6 +996,21 @@ theorem decode_variable.spec {T : Type} (inst : decode.SszDecode T) (dsc : Desc)
   refine ⟨?_, rfl, hFv, hc, ho, hn, by rw [hi1, hv]⟩
   rw [hs1, bytes_slice, hstv, hen] at hr
   exact hr
+
+/-- **`decode_variable`**: decodes body number `vi`, between its offset and the next one
+(or the end). -/
+theorem decode_variable.spec {T : Type} (inst : decode.SszDecode T) (dsc : Desc) (toV : T → Value)
+    (hdec : ∀ s' : Slice Std.U8, s'.length < 2 ^ 32 → inst.from_ssz_bytes s' ⦃ r =>
+      Agrees toV r (deserialize dsc (bytes s'.val)) ⦄)
+    (dc : decode.ContainerDecoder) (s : Slice Std.U8) (F cur : Nat) (offs : List Nat) (vi : Nat)
+    (hinv : DecInv dc s F cur offs vi) (hs : s.length < 2 ^ 32) (hvi : vi < offs.length)
+    (stop : Nat) (hstop : stop = if h : vi + 1 < offs.length then offs[vi + 1] else s.length)
+    (hle : offs[vi] ≤ stop) (hstopl : stop ≤ s.length) :
+    decode.ContainerDecoder.decode_variable inst dc ⦃ r dc' =>
+      Agrees toV r (deserialize dsc ((bytes s.val).extract offs[vi] stop)) ∧
+      DecInv dc' s F cur offs (vi + 1) ⦄ :=
+  decode_variable.spec_le inst dsc toV s (fun s' h => hdec s' (by omega)) dc F cur offs vi hinv
+    hvi stop hstop hle hstopl
 
 /-! ## The per-field steps of `ssz-derive` (`decode_fixed_part`, `decode_variable_part`) -/
 
@@ -1087,6 +1103,25 @@ theorem decode_variable_part.fixed_spec {T : Type} (inst : decode.SszDecode T)
   simp only [hfix, bind_ok, ↓reduceIte, core.option.Option.unwrap, ofOption, WP.spec_ok]
   exact ⟨rfl, rfl⟩
 
+/-- A **variable-size** field in the variable-part pass, for an item decode that holds on
+slices no longer than the input: it is `decode_variable`. -/
+theorem decode_variable_part.var_spec_le {T : Type} (inst : decode.SszDecode T) (dsc : Desc)
+    (toV : T → Value) (hvar : inst.is_fixed_size = ok false) (s : Slice Std.U8)
+    (hdec : ∀ s' : Slice Std.U8, s'.length ≤ s.length → inst.from_ssz_bytes s' ⦃ r =>
+      Agrees toV r (deserialize dsc (bytes s'.val)) ⦄)
+    (dc : decode.ContainerDecoder) (fixed : Option T) (F cur : Nat)
+    (offs : List Nat) (vi : Nat)
+    (hinv : DecInv dc s F cur offs vi) (hvi : vi < offs.length)
+    (stop : Nat) (hstop : stop = if h : vi + 1 < offs.length then offs[vi + 1] else s.length)
+    (hle : offs[vi] ≤ stop) (hstopl : stop ≤ s.length) :
+    decode.ContainerDecoder.decode_variable_part inst dc fixed ⦃ r dc' =>
+      Agrees toV r (deserialize dsc ((bytes s.val).extract offs[vi] stop)) ∧
+      DecInv dc' s F cur offs (vi + 1) ⦄ := by
+  unfold decode.ContainerDecoder.decode_variable_part
+  simp only [hvar, bind_ok, Bool.false_eq_true, ↓reduceIte]
+  exact decode_variable.spec_le inst dsc toV s hdec dc F cur offs vi hinv hvi stop hstop hle
+    hstopl
+
 /-- A **variable-size** field in the variable-part pass: it is `decode_variable`. -/
 theorem decode_variable_part.var_spec {T : Type} (inst : decode.SszDecode T) (dsc : Desc)
     (toV : T → Value) (hvar : inst.is_fixed_size = ok false)
@@ -1099,10 +1134,9 @@ theorem decode_variable_part.var_spec {T : Type} (inst : decode.SszDecode T) (ds
     (hle : offs[vi] ≤ stop) (hstopl : stop ≤ s.length) :
     decode.ContainerDecoder.decode_variable_part inst dc fixed ⦃ r dc' =>
       Agrees toV r (deserialize dsc ((bytes s.val).extract offs[vi] stop)) ∧
-      DecInv dc' s F cur offs (vi + 1) ⦄ := by
-  unfold decode.ContainerDecoder.decode_variable_part
-  simp only [hvar, bind_ok, Bool.false_eq_true, ↓reduceIte]
-  exact decode_variable.spec inst dsc toV hdec dc s F cur offs vi hinv hs hvi stop hstop hle hstopl
+      DecInv dc' s F cur offs (vi + 1) ⦄ :=
+  decode_variable_part.var_spec_le inst dsc toV hvar s (fun s' h => hdec s' (by omega)) dc fixed
+    F cur offs vi hinv hvi stop hstop hle hstopl
 
 /-! ## The example container: decode -/
 

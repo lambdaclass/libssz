@@ -22,6 +22,18 @@ set_option maxRecDepth 2048
 
 namespace libssz_merkle
 
+/- [libssz::error::DecodeError]
+    Source: 'crates/ssz/src/error.rs', lines 2:0-2:20
+    Name pattern: [libssz::error::DecodeError]
+    Visibility: public -/
+/- Link: this is `_root_.libssz_codec.error.DecodeError`, from the codec extraction; the code below names it that way. -/
+
+/- Trait declaration: [libssz::decode::SszDecode]
+    Source: 'crates/ssz/src/decode.rs', lines 10:0-10:26
+    Name pattern: [libssz::decode::SszDecode]
+    Visibility: public -/
+/- Link: this is `_root_.libssz_codec.decode.SszDecode`, from the codec extraction; the code below names it that way. -/
+
 /- Trait declaration: [libssz::encode::SszEncode]
     Source: 'crates/ssz/src/encode.rs', lines 9:0-9:19
     Name pattern: [libssz::encode::SszEncode]
@@ -64,14 +76,14 @@ structure shani.Stream where
   w3 : core.core_arch.x86.__m128i
 
 /-- [libssz_merkle::verif_example::Checkpoint]
-    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 25:0-28:1
+    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 26:0-29:1
     Visibility: public -/
 structure verif_example.Checkpoint where
   epoch : Std.U64
   root : Array Std.U8 32#usize
 
 /-- [libssz_merkle::verif_example::Fork]
-    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 31:0-35:1
+    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 32:0-36:1
     Visibility: public -/
 structure verif_example.Fork where
   previous_version : Array Std.U8 4#usize
@@ -79,7 +91,7 @@ structure verif_example.Fork where
   epoch : Std.U64
 
 /-- [libssz_merkle::verif_example::BeaconBlockHeader]
-    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 38:0-44:1
+    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 39:0-45:1
     Visibility: public -/
 structure verif_example.BeaconBlockHeader where
   slot : Std.U64
@@ -89,7 +101,7 @@ structure verif_example.BeaconBlockHeader where
   body_root : Array Std.U8 32#usize
 
 /-- [libssz_merkle::verif_example::Validator]
-    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 47:0-56:1
+    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 48:0-57:1
     Visibility: public -/
 structure verif_example.Validator where
   pubkey : Array Std.U8 48#usize
@@ -102,7 +114,7 @@ structure verif_example.Validator where
   withdrawable_epoch : Std.U64
 
 /-- [libssz_merkle::verif_example::AttestationData]
-    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 59:0-65:1
+    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 60:0-66:1
     Visibility: public -/
 structure verif_example.AttestationData where
   slot : Std.U64
@@ -112,7 +124,7 @@ structure verif_example.AttestationData where
   target : verif_example.Checkpoint
 
 /-- [libssz_merkle::verif_example::Uints]
-    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 70:0-75:1
+    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 71:0-76:1
     Visibility: public -/
 structure verif_example.Uints where
   a : Std.U8
@@ -121,7 +133,7 @@ structure verif_example.Uints where
   d : Std.U128
 
 /-- [libssz_merkle::verif_example::Lists]
-    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 79:0-83:1
+    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 80:0-84:1
     Visibility: public -/
 structure verif_example.Lists where
   a : alloc.vec.Vec Std.U64
@@ -129,7 +141,7 @@ structure verif_example.Lists where
   c : alloc.vec.Vec (Array Std.U8 4#usize)
 
 /-- [libssz_merkle::verif_example::BasicLists]
-    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 89:0-96:1
+    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 90:0-97:1
     Visibility: public -/
 structure verif_example.BasicLists where
   a : alloc.vec.Vec Bool
