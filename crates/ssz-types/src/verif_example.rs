@@ -358,3 +358,39 @@ pub fn ssz_encode_methods<T: SszEncode>(x: &T, items: &[T], buf: &mut Vec<u8>, o
     x.ssz_write_fixed(out);
     let _ = T::ssz_fixed_slice_to_vec(items);
 }
+
+/// Calls the constructors, accessors and mutators of the three bitfields, so that the
+/// extraction brings them. Not used anywhere else.
+#[allow(clippy::too_many_arguments, reason = "one extraction root")]
+pub fn bitfield_api<const N: usize>(
+    bl: &mut SszBitlist<N>,
+    bv: &mut SszBitvector<N>,
+    pb: &mut ProgressiveBitlist,
+    bits: Vec<bool>,
+    len: usize,
+    index: usize,
+    value: bool,
+) {
+    let _ = SszBitlist::<N>::new();
+    let _ = SszBitlist::<N>::with_length(len);
+    let _ = SszBitlist::<N>::try_from(bits);
+    let _ = bl.get(index);
+    let _ = bl.set(index, value);
+    let _ = bl.push(value);
+    let _ = bl.count_ones();
+    let _ = SszBitvector::<N>::new();
+    let _ = bv.get(index);
+    let _ = bv.set(index, value);
+    let _ = bv.count_ones();
+    let _ = ProgressiveBitlist::with_length(len);
+    let _ = pb.set(index, value);
+    pb.push(value);
+}
+
+/// Calls the constructors and `push` of a list and a vector, so that the extraction brings
+/// them. Not used anywhere else.
+pub fn collection_api<T, const N: usize>(l: &mut SszList<T, N>, x: T, lv: Vec<T>, vv: Vec<T>) {
+    let _ = l.push(x);
+    let _ = SszList::<T, N>::try_from(lv);
+    let _ = SszVector::<T, N>::try_from(vv);
+}
