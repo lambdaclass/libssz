@@ -1229,6 +1229,87 @@ def merkleize_progressive
   := do
   merkleize_progressive_inner Sha256HasherInst hasher chunks 1#usize
 
+/-- [libssz_merkle::mix_in_active_fields]: loop 0:
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 417:4-421:5
+    Visibility: public -/
+@[rust_loop]
+def mix_in_active_fields_loop
+  (iter : core.iter.adapters.enumerate.Enumerate (core.slice.iter.Iter Bool))
+  (bits_bytes : alloc.vec.Vec Std.U8) :
+  Result (alloc.vec.Vec Std.U8)
+  := do
+  let (o, iter1) ←
+    core.iter.adapters.enumerate.IteratorEnumerate.next
+      (core.iter.traits.iterator.IteratorSliceIter Bool) iter
+  match o with
+  | none => ok bits_bytes
+  | some p =>
+    let (i, active) := p
+    if active
+    then
+      let i1 ← i % 8#usize
+      let i2 ← 1#u8 <<< i1
+      let i3 ← i / 8#usize
+      let (i4, index_mut_back) ←
+        alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice Std.U8)
+          bits_bytes i3
+      let i5 ← lift (i4 ||| i2)
+      let bits_bytes1 := index_mut_back i5
+      mix_in_active_fields_loop iter1 bits_bytes1
+    else mix_in_active_fields_loop iter1 bits_bytes
+partial_fixpoint
+
+/-- [libssz_merkle::mix_in_active_fields]:
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 402:0-425:1
+    Visibility: public -/
+def mix_in_active_fields
+  {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0) (hasher : T0)
+  (root : Array Std.U8 32#usize) (active_fields : Slice Bool) :
+  Result (Array Std.U8 32#usize)
+  := do
+  let i := Slice.len active_fields
+  if i <= 256#usize
+  then
+    let o ← core.slice.Slice.last active_fields
+    let b ← match o with
+              | none => ok false
+              | some b1 => ok b1
+    massert b
+    let i1 := Slice.len active_fields
+    let i2 ← core.num.Usize.div_ceil i1 8#usize
+    let bits_bytes ← alloc.vec.from_elem core.clone.CloneU8 0#u8 i2
+    let i3 ← core.slice.Slice.iter active_fields
+    let iter ←
+      core.iter.traits.iterator.Iterator.enumerate.trait_default
+        (core.iter.traits.iterator.IteratorSliceIter Bool) i3
+    let bits_bytes1 ← mix_in_active_fields_loop iter bits_bytes
+    let s := alloc.vec.Vec.deref bits_bytes1
+    let i4 := Slice.len active_fields
+    let chunks ← pack_bits s i4
+    let s1 := alloc.vec.Vec.deref chunks
+    let o1 ← core.slice.Slice.first s1
+    let o2 ←
+      core.option.OptionShared0T.copied (Array.Insts.CoreMarkerCopy 32#usize
+        core.marker.CopyU8) o1
+    let a := Array.repeat 32#usize 0#u8
+    let af_node ← lift (core.option.Option.unwrap_or o2 a)
+    hash_nodes Sha256HasherInst hasher root af_node
+  else
+    let args := Slice.len active_fields
+    let a ← core.fmt.rt.Argument.new_display Usize.Insts.CoreFmtDisplay args
+    let _ ←
+      core.fmt.Arguments.new
+        (Array.make 59#usize [
+          18#u8, 97#u8, 99#u8, 116#u8, 105#u8, 118#u8, 101#u8, 95#u8, 102#u8,
+          105#u8, 101#u8, 108#u8, 100#u8, 115#u8, 32#u8, 104#u8, 97#u8, 115#u8,
+          32#u8, 192#u8, 37#u8, 32#u8, 101#u8, 110#u8, 116#u8, 114#u8, 105#u8,
+          101#u8, 115#u8, 59#u8, 32#u8, 69#u8, 73#u8, 80#u8, 45#u8, 55#u8,
+          52#u8, 57#u8, 53#u8, 32#u8, 97#u8, 108#u8, 108#u8, 111#u8, 119#u8,
+          115#u8, 32#u8, 97#u8, 116#u8, 32#u8, 109#u8, 111#u8, 115#u8, 116#u8,
+          32#u8, 50#u8, 53#u8, 54#u8, 0#u8
+          ]) (Array.make 1#usize [ a ])
+    fail panic
+
 /-- [libssz_merkle::mix_in_length]:
     Source: 'crates/ssz-merkle/src/lib.rs', lines 429:0-433:1
     Visibility: public -/
