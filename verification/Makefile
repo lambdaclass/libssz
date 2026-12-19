@@ -70,8 +70,8 @@ $(LLBC_MERKLE): $(wildcard $(CRATE_MERKLE)/src/*.rs) $(CRATE_MERKLE)/Cargo.toml 
 	  --start-from crate::mix_in_active_fields \
 	  --no-dedup-serialized-ast \
 	  --start-from crate::merkleize_progressive \
-	  --start-from crate::verif_example \
-	  --dest-file=$(LLBC_MERKLE) -- --features verif-example --target $(X86)
+	  --start-from crate::verif_example --start-from crate::ethereum_types \
+	  --dest-file=$(LLBC_MERKLE) -- --features verif-example,ethereum_types --target $(X86)
 
 $(LLBC_NEON): $(wildcard $(CRATE_MERKLE)/src/*.rs) $(CRATE_MERKLE)/Cargo.toml Makefile
 	cd $(CRATE_MERKLE) && $(CHARON) cargo --preset=aeneas \

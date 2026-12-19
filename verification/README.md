@@ -26,6 +26,7 @@ terminates without panicking and its result `r` satisfies `P`. `P` compares `r` 
 | the tree: `merkleize`, `pack`, `mix_in_length`, progressive | `merkleize.spec`, `pack.spec`, `mix_in_length.spec`, … | `Libssz/Merkle/Proofs/Tree.lean`, `Pack.lean`, `Zero.lean` |
 | `mix_in_active_fields` (EIP-7495): the root with the `active_fields` node mixed in, and the panic on an illegal configuration | `mix_in_active_fields.spec`, `mix_in_active_fields.panics_of_long`, `mix_in_active_fields.fails_of_last` | `Libssz/Merkle/Proofs/ActiveFields.lean` |
 | `hash_tree_root` of basic types, `[u8; N]`, `Vec<T>`, containers | `Validator.hash_tree_root.spec`, `VecU64.hash_tree_root.spec`, … | `Libssz/Merkle/Proofs/Types.lean`, `Vecs.lean`, `Composite.lean` |
+| `ethereum_types`: `hash_tree_root` and `is_basic_type` of the hashes `H32`…`H520` as `byteVector n`, `U64`…`U256` as `uint64`…`uint256`, and `U512` as `byteVector 64`; `Vec` of the hashes and of `U512` | `EthH256.hash_tree_root.spec`, `EthU256.hash_tree_root.spec`, `EthU512.hash_tree_root.spec`, `EthU256.is_basic_type_eq`, `VecEthH256.hash_tree_root.spec`, … | `Libssz/Merkle/Proofs/EthTypes.lean` |
 | `SszList`, `SszVector`, bitfields, `BeaconBlock`, `BeaconState` (phase0) | `SszListU64.hash_tree_root.spec`, `BeaconState.hash_tree_root.spec`, … | `Libssz/SszTypes/Proofs/` |
 | `SszList` and `SszVector`: decode generic in the item; encode of `u8`, `u64` and `[u8; M]` items | `SszList.from_ssz_bytes.spec`, `SszVector.from_ssz_bytes.spec`, `SszVectorU64.ssz_append.spec`, … | `Libssz/SszTypes/Proofs/Codec.lean` |
 | `ProgressiveList` (EIP-7916), without a limit: decode generic in the item; encode of `u8`, `u64` and `[u8; M]` items; `hash_tree_root` of `bool` and `u8`…`u128` items, and generic in composite items | `ProgressiveList.from_ssz_bytes.spec`, `ProgressiveListU64.hash_tree_root.spec`, `ProgressiveList.composite_root`, … | `Libssz/SszTypes/Proofs/Progressive.lean` |
@@ -38,7 +39,7 @@ terminates without panicking and its result `r` satisfies `P`. `P` compares `r` 
 | encode of `IndexedAttestation`, `Attestation`, `PendingAttestation`, `AttesterSlashing`, `DepositData` and `Deposit` (phase0); `SszVector` of any item written in place | `Attestation.encode.agrees`, `Deposit.encode.agrees`, `SszVector.write_spec`, … | `Libssz/SszTypes/Proofs/AttCodec.lean` |
 | constructors and mutators of `SszList`, `SszVector` and the bitfields keep their invariants (at most `N` items, exactly `N`, canonical bytes), and `get`, `set`, `push` and `count_ones` read, change, append and count bits; `ProgressiveBitlist::push` panics at `usize::MAX` bits | `SszBitlist.push.spec`, `ProgressiveBitlist.push.fails_of_max`, `SszBitlist.set.spec`, `SszBitlist.count_ones.spec`, `SszList.push.spec_ok`, … | `Libssz/SszTypes/Proofs/Invariants.lean` |
 
-`Axioms.lean` lists the main theorems (624) and prints their axioms: only Lean's standard ones
+`Axioms.lean` lists the main theorems (668) and prints their axioms: only Lean's standard ones
 (`propext`, `Classical.choice`, `Quot.sound`), no `sorry`. `make proofs` runs it and fails if
 any theorem is missing or uses another axiom (`scripts/check_axioms.py`).
 
@@ -168,8 +169,9 @@ The first run downloads that toolchain and Kraken. It needs neither Mathlib nor 
     `--opaque`; Aeneas runs with
     `-filter-trait-methods` so unused `Iterator` methods are left out;
   * Merkleization is extracted starting from the kernel (`shani::hash_pair`, `hash_pairs_x2`,
-    `hash_pairs_x4`, `hash_layer`), the tree functions and the containers of
-    `verif_example.rs`; `shani::available` (CPU feature detection) is opaque. The AArch64 kernel
+    `hash_pairs_x4`, `hash_layer`), the tree functions, the containers of
+    `verif_example.rs` and, with the `ethereum_types` feature, the implementations of
+    `ethereum_types.rs`; `shani::available` (CPU feature detection) is opaque. The AArch64 kernel
     is extracted from the same crate compiled for `aarch64-unknown-linux-gnu`. The tree and the
     types are extracted for x86-64 only; they are the same source on AArch64;
   * **linking between extractions.** What `ssz-merkle` uses from `ssz`, and what `ssz-types`
@@ -200,11 +202,11 @@ The first run downloads that toolchain and Kraken. It needs neither Mathlib nor 
     Rust's `isize::MAX`-byte limit and in the available memory;
   * `Libssz/SszTypes/SmallVecModel.lean`: `SmallVec` as a `Vec` of its items, and its ten
     functions: six as those of `Vec`, the others as in `SmallVecModel.lean`;
-  * `Libssz/EthTypesModel.lean`: `as_bytes` and `from_slice` of the eight hashes (the bytes;
-    `from_slice` panics on a wrong length), and `to_little_endian` and `from_little_endian` of
-    `U64`…`U512` (the 64-bit limbs, least significant first, in little-endian bytes;
-    `from_little_endian` panics on more than `8 · K` bytes), from the sources of `fixed-hash`
-    0.8 and `uint` 0.10;
+  * `Libssz/EthTypesModel.lean`: `as_bytes`, `as_fixed_bytes` and `from_slice` of the eight
+    hashes (the bytes; `from_slice` panics on a wrong length), and `to_little_endian` and
+    `from_little_endian` of `U64`…`U512` (the 64-bit limbs, least significant first, in
+    little-endian bytes; `from_little_endian` panics on more than `8 · K` bytes), from the
+    sources of `fixed-hash` 0.8 and `uint` 0.10;
   * in the tree, `<[T]>::first` and `<[T]>::last` (the first and the last item, if any) and
     `Option<&T>::copied` (the identity: Aeneas represents a shared reference by its value);
   * `Libssz/Merkle/Intrinsics.lean`: `__m128i` as four 32-bit lanes and eight x86 instructions
@@ -250,12 +252,11 @@ other `axiom` is left.
   any input when the items have a variable size.
 * Unions, the encode and decode of the other progressive containers, `mix_in_active_fields`
   (the derive computes the `active_fields` node itself).
-* `ethereum_types`: the `hash_tree_root` of the hashes and integers
-  (`crates/ssz-merkle/src/ethereum_types.rs`); the in-place encode (`ssz_write_fixed`) of the
-  integers, which is the default; and the decode of lists and vectors of these types
-  (`ssz_decode_fixed_vec`), and `to_ssz`. The `ssz_decode_fixed_vec_eq` theorems only show that
-  the rewrite of the extraction keeps the default.
-* Unions, the encode and decode of the other progressive containers, `ethereum_types.rs`.
+* `ethereum_types`: the in-place encode (`ssz_write_fixed`) of the integers, which is the
+  default; the decode of lists and vectors of these types (`ssz_decode_fixed_vec`), and
+  `to_ssz`; and the root of lists of `U64`…`U256`, which are packed. The
+  `ssz_decode_fixed_vec_eq` theorems only show that the rewrite of the extraction keeps the
+  default.
 * The two overlapping cases of `copy_within` (`ContainerEncoder::append_fixed` only uses the
   non-overlapping one, which is proven).
 * `Vec<[u8; 0]>`: the theorems assume `N > 0`.

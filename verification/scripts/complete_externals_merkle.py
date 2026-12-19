@@ -21,6 +21,9 @@ is replaced by a hand-written definition:
   the first item of the slice, its last item (`none` when it is empty), and the `Option`
   unchanged. Aeneas represents a shared reference by the value it points to, so `copied` has
   nothing to copy;
+* `as_fixed_bytes` of the hashes `H32` … `H520` of `ethereum-types` (the `ethereum_types`
+  feature): the model in `Libssz/EthTypesModel.lean`, which returns the bytes of the hash. The
+  `to_little_endian` of the integers is a model the codec already defines (below);
 * **What the codec already defines.** `as_chunks`, `Iterator::map`, the `next` of `Map` and
   `Vec::reserve` are the same standard-library functions the codec uses, and
   `Libssz/Code/FunsExternal.lean` already defines them with their models. Defining them twice
@@ -148,6 +151,15 @@ axiom core.option.OptionShared0T.copied
      "fun o => ok o"),
 ]
 
+# With the `ethereum_types` feature, `as_fixed_bytes` of each hash of `n` bytes, from
+# `Libssz/EthTypesModel.lean`.
+HASHES = [("ethereum_types.hash.H32", 4), ("ethereum_types.hash.H64", 8),
+          ("primitive_types.H128", 16), ("primitive_types.H160", 20),
+          ("primitive_types.H256", 32), ("ethereum_types.hash.H264", 33),
+          ("primitive_types.H512", 64), ("ethereum_types.hash.H520", 65)]
+ETH = [(f"{name}.as_fixed_bytes", f": {name} → Result (Array Std.U8 {n}#usize)",
+        "Libssz.EthTypesModel.as_fixed_bytes") for name, n in HASHES]
+
 # What each hand-written definition says, in a comment above it.
 COMMENTS = {
     "black_box": "the identity (`black_box` only hides the value from the\noptimizer)",
@@ -183,6 +195,16 @@ def complete_functions(src):
         comment = (f"/- Hand-written model: {COMMENTS[name]}. -/\n" if name in COMMENTS else
                    "/- Hand-written model: see `Libssz/Merkle/Intrinsics.lean`. -/\n")
         src = src.replace(signature, comment + definition + " :=\n  " + body + "\n")
+    src = src.replace(imports, imports + "public import Libssz.EthTypesModel\n")
+    for name, signature, body in ETH:
+        old = f"\naxiom {name}\n  {signature}\n"
+        assert src.count(old) == 1, f"the axiom of {name} changed in the template"
+        src = src.replace(old, f"\ndef {name}\n  {signature} :=\n  {body}\n")
+        # The comment goes above the doc comment of the declaration.
+        i = src.index(f"\ndef {name}\n")
+        j = src.rindex("\n/--", 0, i)
+        src = (src[:j] + "\n/- Hand-written model: see `Libssz/EthTypesModel.lean`. -/"
+               + src[j:])
     assert "axiom" not in src, "an axiom was left without a model in FunsExternal"
     return src
 

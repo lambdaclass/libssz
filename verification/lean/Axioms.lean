@@ -40,7 +40,8 @@ integers `U64` … `U512` (the models in `Libssz/EthTypesModel.lean`). They are 
 trusted base: one has to trust that each model says what `fixed-hash` and `uint` do. The
 extraction also rewrites the loop defaults of these implementations
 (`scripts/resolve_loop_defaults.py`); the theorems `*_eq` below prove that the rewrite keeps
-the defaults. -/
+the defaults. In `ssz-merkle`, the feature adds eight more: `as_fixed_bytes` of the eight
+hashes (the bytes, in the same file); `to_little_endian` is the codec's. -/
 
 open Libssz.Proofs
 
@@ -421,6 +422,8 @@ open Libssz.Merkle in
 open Libssz.Merkle in
 #print axioms U128.hash_tree_root.spec
 open Libssz.Merkle in
+#print axioms ArrayU8N.hash_tree_root_small.spec
+open Libssz.Merkle in
 #print axioms ArrayU8N.hash_tree_root.spec
 open Libssz.Merkle in
 #print axioms Checkpoint.hash_tree_root.spec
@@ -434,6 +437,97 @@ open Libssz.Merkle in
 #print axioms AttestationData.hash_tree_root.spec
 open Libssz.Merkle in
 #print axioms Uints.hash_tree_root.spec
+
+/-! The `ethereum_types` feature in `ssz-merkle`: the `hash_tree_root` and `is_basic_type` of
+the hashes, as `byteVector n`, of `U64` … `U256`, as `uint64` … `uint256`, and of `U512`, as
+`byteVector 64`; the rows of the hashes and of `U512`, and the root of a `Vec` of them. -/
+
+open Libssz.Merkle in
+#print axioms EthH32.hash_tree_root.spec
+open Libssz.Merkle in
+#print axioms EthH64.hash_tree_root.spec
+open Libssz.Merkle in
+#print axioms EthH128.hash_tree_root.spec
+open Libssz.Merkle in
+#print axioms EthH160.hash_tree_root.spec
+open Libssz.Merkle in
+#print axioms EthH256.hash_tree_root.spec
+open Libssz.Merkle in
+#print axioms EthH264.hash_tree_root.spec
+open Libssz.Merkle in
+#print axioms EthH512.hash_tree_root.spec
+open Libssz.Merkle in
+#print axioms EthH520.hash_tree_root.spec
+open Libssz.Merkle in
+#print axioms EthU64.hash_tree_root.spec
+open Libssz.Merkle in
+#print axioms EthU128.hash_tree_root.spec
+open Libssz.Merkle in
+#print axioms EthU256.hash_tree_root.spec
+open Libssz.Merkle in
+#print axioms EthU512.hash_tree_root.spec
+open Libssz.Merkle in
+#print axioms hashTreeRoot_uint_eq_byteVector
+open Libssz.Merkle in
+#print axioms EthH32.rows
+open Libssz.Merkle in
+#print axioms EthH64.rows
+open Libssz.Merkle in
+#print axioms EthH128.rows
+open Libssz.Merkle in
+#print axioms EthH160.rows
+open Libssz.Merkle in
+#print axioms EthH256.rows
+open Libssz.Merkle in
+#print axioms EthH264.rows
+open Libssz.Merkle in
+#print axioms EthH512.rows
+open Libssz.Merkle in
+#print axioms EthH520.rows
+open Libssz.Merkle in
+#print axioms EthU512.rows
+open Libssz.Merkle in
+#print axioms VecEthH32.hash_tree_root.spec
+open Libssz.Merkle in
+#print axioms VecEthH64.hash_tree_root.spec
+open Libssz.Merkle in
+#print axioms VecEthH128.hash_tree_root.spec
+open Libssz.Merkle in
+#print axioms VecEthH160.hash_tree_root.spec
+open Libssz.Merkle in
+#print axioms VecEthH256.hash_tree_root.spec
+open Libssz.Merkle in
+#print axioms VecEthH264.hash_tree_root.spec
+open Libssz.Merkle in
+#print axioms VecEthH512.hash_tree_root.spec
+open Libssz.Merkle in
+#print axioms VecEthH520.hash_tree_root.spec
+open Libssz.Merkle in
+#print axioms VecEthU512.hash_tree_root.spec
+open Libssz.Merkle in
+#print axioms EthH32.is_basic_type_eq
+open Libssz.Merkle in
+#print axioms EthH64.is_basic_type_eq
+open Libssz.Merkle in
+#print axioms EthH128.is_basic_type_eq
+open Libssz.Merkle in
+#print axioms EthH160.is_basic_type_eq
+open Libssz.Merkle in
+#print axioms EthH256.is_basic_type_eq
+open Libssz.Merkle in
+#print axioms EthH264.is_basic_type_eq
+open Libssz.Merkle in
+#print axioms EthH512.is_basic_type_eq
+open Libssz.Merkle in
+#print axioms EthH520.is_basic_type_eq
+open Libssz.Merkle in
+#print axioms EthU64.is_basic_type_eq
+open Libssz.Merkle in
+#print axioms EthU128.is_basic_type_eq
+open Libssz.Merkle in
+#print axioms EthU256.is_basic_type_eq
+open Libssz.Merkle in
+#print axioms EthU512.is_basic_type_eq
 
 /-! `Vec<T>`: `Vec<u64>` is EthLib's `List[uint64, len]`, through the link with the codec
 (`<u64 as SszEncode>::ssz_fixed_slice_to_vec`). -/

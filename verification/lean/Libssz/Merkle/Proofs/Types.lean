@@ -244,20 +244,17 @@ theorem u8n_tail {N : Std.Usize} (x : Std.Array Std.U8 N) (hN : N.val ≤ 256)
   rw [hs3v, hc] at hnode
   exact hnode
 
-include hl in
-/-- **`[u8; N]`**: the `hash_tree_root` is the EthLib one for `ByteVector[N]`. Up to 32 bytes
-the node is the array padded with zeros; up to 256, the tree of its nodes is built on a stack
-array; beyond that, on `pack`. -/
-theorem ArrayU8N.hash_tree_root.spec {N : Std.Usize} (x : Std.Array Std.U8 N) :
+/-- **`[u8; N]` of at most 32 bytes**: the `hash_tree_root` is the EthLib one for
+`ByteVector[N]`, for any hasher. The node is the array padded with zeros; no hash is computed. -/
+theorem ArrayU8N.hash_tree_root_small.spec {N : Std.Usize} (x : Std.Array Std.U8 N)
+    (hN : N.val ≤ 32) :
     ArrayU8N.Insts.Libssz_merkleHashTreeRoot.hash_tree_root inst x h ⦃ r =>
       hashTreeRoot (.byteVector N.val) (.bytes (bytes x.val)) = .ok (bytes r.val) ⦄ := by
   have hsz : (bytes x.val).size = N.val := by simp
   rw [← hsz, hashTreeRoot_byteVector]
   unfold ArrayU8N.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   spec_split
-  · rename_i h32
-    have hN : N.val ≤ 32 := by scalar_tac
-    step as ⟨ s, back, hs, hslen, hback ⟩
+  · step as ⟨ s, back, hs, hslen, hback ⟩
     simp only [lift, bind_ok]
     step as ⟨ s2, hs2 ⟩
     have hb : ∀ s', (back s').val = (List.replicate 32 0#u8).setSlice! 0 s'.val := by
@@ -271,6 +268,22 @@ theorem ArrayU8N.hash_tree_root.spec {N : Std.Usize} (x : Std.Array Std.U8 N) :
       simp [hnil, bytes, zeroRoot, zeroChunk, bytesPerChunk]
     · rw [packBytes_one _ (by simp; omega) (by simp; omega)]
       simp [depthFor_one, subtreeAt_leaf]
+  · exfalso; scalar_tac
+
+include hl in
+/-- **`[u8; N]`**: the `hash_tree_root` is the EthLib one for `ByteVector[N]`. Up to 32 bytes
+the node is the array padded with zeros; up to 256, the tree of its nodes is built on a stack
+array; beyond that, on `pack`. -/
+theorem ArrayU8N.hash_tree_root.spec {N : Std.Usize} (x : Std.Array Std.U8 N) :
+    ArrayU8N.Insts.Libssz_merkleHashTreeRoot.hash_tree_root inst x h ⦃ r =>
+      hashTreeRoot (.byteVector N.val) (.bytes (bytes x.val)) = .ok (bytes r.val) ⦄ := by
+  by_cases hN : N.val ≤ 32
+  · exact ArrayU8N.hash_tree_root_small.spec inst h x hN
+  have hsz : (bytes x.val).size = N.val := by simp
+  rw [← hsz, hashTreeRoot_byteVector]
+  unfold ArrayU8N.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
+  spec_split
+  · exfalso; scalar_tac
   · spec_split
     · rename_i h32 h256
       simp only [lift, bind_ok]
