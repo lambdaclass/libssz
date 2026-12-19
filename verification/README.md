@@ -19,6 +19,7 @@ terminates without panicking and its result `r` satisfies `P`. `P` compares `r` 
 | vectors of fixed-size or variable-size items, generic in the item | `decode_fixed_vector.spec`, `decode_var_vector.spec`, and their `overflow_spec` | `Libssz/Proofs/Vectors.lean` |
 | containers, on the code `#[derive]` generates | `Example.from_ssz_bytes.spec`, `Example.encode.agrees` | `Libssz/Proofs/Container.lean` |
 | fixed-size consensus containers (`Checkpoint`, `Fork`, `Validator`, …) | `Validator.from_ssz_bytes.spec`, … | `Libssz/Proofs/FixedContainers.lean` |
+| the trait defaults of `ssz_append_fixed_slice`, `ssz_fixed_slice_to_vec`, `ssz_write_fixed` and `ssz_decode_fixed_vec`, generic in the item; lists of fixed-size items that keep the default decode | `decode_fixed_list_default.spec`, `ssz_append_fixed_slice.default.spec`, `Bool.ssz_fixed_slice_to_vec.spec`, … | `Libssz/Proofs/Defaults.lean` |
 | the SHA-NI kernel (x86-64) computes `combine` | `hash_pair.spec`, `hash_pairs_x2.spec`, `hash_pairs_x4.spec`, `hash_layer.spec` | `Libssz/Merkle/Proofs/Kernel.lean` |
 | the same kernel for AArch64 | the same names | `Libssz/MerkleNeon/Proofs/Kernel.lean` |
 | the tree: `merkleize`, `pack`, `mix_in_length`, progressive | `merkleize.spec`, `pack.spec`, `mix_in_length.spec`, … | `Libssz/Merkle/Proofs/Tree.lean`, `Pack.lean`, `Zero.lean` |
@@ -34,7 +35,7 @@ terminates without panicking and its result `r` satisfies `P`. `P` compares `r` 
 | `SszList`, `SszVector` and `ProgressiveList` encode of `bool`, `u16`, `u32`, `u128` and of any fixed-size item (`Withdrawal`); `SszList` and `SszVector` `hash_tree_root` of `bool` to `u128`; `Vec<T>` `hash_tree_root` of `bool` and `u8` to `u128` | `SszListU16.ssz_append.spec`, `SszList.ssz_append_fixed.spec`, `SszVectorBool.hash_tree_root.spec`, `VecU128.hash_tree_root.spec`, … | `Libssz/SszTypes/Proofs/Instances.lean` |
 | encode of `IndexedAttestation`, `Attestation`, `PendingAttestation`, `AttesterSlashing`, `DepositData` and `Deposit` (phase0); `SszVector` of any item written in place | `Attestation.encode.agrees`, `Deposit.encode.agrees`, `SszVector.write_spec`, … | `Libssz/SszTypes/Proofs/AttCodec.lean` |
 
-`Axioms.lean` lists the main theorems (521) and prints their axioms: only Lean's standard ones
+`Axioms.lean` lists the main theorems (532) and prints their axioms: only Lean's standard ones
 (`propext`, `Classical.choice`, `Quot.sound`), no `sorry`. `make proofs` runs it and fails if
 any theorem is missing or uses another axiom (`scripts/check_axioms.py`).
 

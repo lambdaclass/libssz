@@ -199,6 +199,20 @@ open Libssz.Proofs
 #print axioms AttestationData.ssz_write_fixed.bytes_spec
 #print axioms AttestationData.encode.agrees
 
+/-! The trait defaults of the slice methods and of `ssz_write_fixed`, and `finish_fixed`. -/
+
+#print axioms ContainerDecoder.finish_fixed.spec
+#print axioms ssz_append_fixed_slice.default_loop.spec
+#print axioms ssz_append_fixed_slice.default.spec
+#print axioms ssz_fixed_slice_to_vec.default.spec
+#print axioms ssz_write_fixed.default.spec
+#print axioms ssz_decode_fixed_vec.default_loop.spec
+#print axioms ssz_decode_fixed_vec.default.spec
+#print axioms deserialize_list_fixed
+#print axioms decode_fixed_list_default.spec
+#print axioms Bool.ssz_fixed_slice_to_vec.spec
+#print axioms U8.ssz_fixed_slice_to_vec.spec
+
 /-! The whole libssz model uses no axioms either: for example, the `Vec<T>` instances (which
 pull in lists of fixed-size and variable-size items, offsets and `decode_list_with_max`) and
 the container helpers. In the model of libssz before the verification rewrite, the same items
