@@ -9,6 +9,7 @@
 //! `ExecutionPayload` (capella) has a list of containers (`withdrawals`), a list of
 //! lists (`transactions`) and bytes in `SszList<u8>` and `SszVector<u8>`.
 //! It derives `SszEncode` and `SszDecode` to prove both; `Withdrawal` needs them in a list.
+//! The attestation and deposit containers (phase0) also derive both, to prove their codec.
 //!
 //! The progressive containers (EIP-7495) are two structs of the `ssz_generic` tests and heze's
 //! `ExecutionPayloadBid`, copied from `spec-tests`; the bid also derives the codec traits.
@@ -34,7 +35,7 @@ pub struct HistoricalBatch {
 }
 
 /// phase0: a list of integers and a container.
-#[derive(HashTreeRoot, SszEncode)]
+#[derive(HashTreeRoot, SszEncode, SszDecode)]
 pub struct IndexedAttestation {
     pub attesting_indices: SszList<u64, 2048>,
     pub data: AttestationData,
@@ -42,7 +43,7 @@ pub struct IndexedAttestation {
 }
 
 /// phase0.
-#[derive(HashTreeRoot, SszEncode)]
+#[derive(HashTreeRoot, SszEncode, SszDecode)]
 pub struct DepositData {
     pub pubkey: [u8; 48],
     pub withdrawal_credentials: [u8; 32],
@@ -51,7 +52,7 @@ pub struct DepositData {
 }
 
 /// phase0: the deposit's Merkle proof is a vector of 33 roots.
-#[derive(HashTreeRoot, SszEncode)]
+#[derive(HashTreeRoot, SszEncode, SszDecode)]
 pub struct Deposit {
     pub proof: SszVector<[u8; 32], 33>,
     pub data: DepositData,
@@ -108,7 +109,7 @@ pub struct ExecutionPayload {
 }
 
 /// phase0: the bits of who signed, in an `SszBitlist`.
-#[derive(HashTreeRoot, SszEncode)]
+#[derive(HashTreeRoot, SszEncode, SszDecode)]
 pub struct Attestation {
     pub aggregation_bits: SszBitlist<2048>,
     pub data: AttestationData,
@@ -117,7 +118,7 @@ pub struct Attestation {
 
 /// phase0: the items of `previous_epoch_attestations` and `current_epoch_attestations` in
 /// `BeaconState`.
-#[derive(HashTreeRoot, SszEncode)]
+#[derive(HashTreeRoot, SszEncode, SszDecode)]
 pub struct PendingAttestation {
     pub aggregation_bits: SszBitlist<2048>,
     pub data: AttestationData,
@@ -270,7 +271,7 @@ pub struct ProposerSlashing {
 }
 
 /// phase0.
-#[derive(HashTreeRoot, SszEncode)]
+#[derive(HashTreeRoot, SszEncode, SszDecode)]
 pub struct AttesterSlashing {
     pub attestation_1: IndexedAttestation,
     pub attestation_2: IndexedAttestation,

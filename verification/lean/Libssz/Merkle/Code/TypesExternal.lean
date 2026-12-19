@@ -29,6 +29,12 @@ set_option maxRecDepth 2048
 @[rust_type "core::core_arch::x86::__m128i"]
 abbrev core.core_arch.x86.__m128i : Type := Libssz.Merkle.M128
 
+/- [libssz::decode::ContainerDecoder]
+    Source: 'crates/ssz/src/decode.rs', lines 594:0-594:31
+    Name pattern: [libssz::decode::ContainerDecoder]
+    Visibility: public -/
+/- Link: this is `_root_.libssz_codec.decode.ContainerDecoder`, from the codec extraction; the code below names it that way. -/
+
 /- [libssz::encode::ContainerEncoder]
     Source: 'crates/ssz/src/encode.rs', lines 632:0-632:31
     Name pattern: [libssz::encode::ContainerEncoder]

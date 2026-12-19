@@ -32,17 +32,17 @@ abbrev U8.Insts.LibsszDecodeSszDecode : _root_.libssz_codec.decode.SszDecode Std
 /-- Trait implementation: [libssz::decode::{impl libssz::decode::SszDecode for u64}]
     Source: 'crates/ssz/src/decode.rs', lines 183:0-183:22
     Name pattern: [libssz::decode::SszDecode<u64>] -/
-/- Link: the same Rust declaration as `libssz_codec.U64.Insts.LibsszDecodeSszDecode`, from the codec extraction. -/
+/- Link: the same Rust declaration as `libssz_merkle.U64.Insts.LibsszDecodeSszDecode`, from the tree extraction. -/
 abbrev U64.Insts.LibsszDecodeSszDecode : _root_.libssz_codec.decode.SszDecode Std.U64 :=
-  _root_.libssz_codec.U64.Insts.LibsszDecodeSszDecode
+  _root_.libssz_merkle.U64.Insts.LibsszDecodeSszDecode
 
 /-- Trait implementation: [libssz::decode::{impl libssz::decode::SszDecode for [u8; N]}]
     Source: 'crates/ssz/src/decode.rs', lines 328:0-328:42
     Name pattern: [libssz::decode::SszDecode<[u8; @N]>] -/
-/- Link: the same Rust declaration as `libssz_codec.ArrayU8N.Insts.LibsszDecodeSszDecode`, from the codec extraction. -/
+/- Link: the same Rust declaration as `libssz_merkle.ArrayU8N.Insts.LibsszDecodeSszDecode`, from the tree extraction. -/
 abbrev ArrayU8N.Insts.LibsszDecodeSszDecode (N : Std.Usize) :
   _root_.libssz_codec.decode.SszDecode (Array Std.U8 N) :=
-  _root_.libssz_codec.ArrayU8N.Insts.LibsszDecodeSszDecode (N := N)
+  _root_.libssz_merkle.ArrayU8N.Insts.LibsszDecodeSszDecode (N := N)
 
 /-- Trait implementation: [libssz::encode::{impl libssz::encode::SszEncode for u8}]
     Source: 'crates/ssz/src/encode.rs', lines 254:0-254:21
@@ -90,7 +90,7 @@ abbrev ArrayU8N.Insts.Libssz_merkleHashTreeRoot (N : Std.Usize) :
   _root_.libssz_merkle.ArrayU8N.Insts.Libssz_merkleHashTreeRoot (N := N)
 
 /-- Trait implementation: [libssz_merkle::verif_example::{impl libssz::encode::SszEncode for libssz_merkle::verif_example::BeaconBlockHeader}]
-    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 37:23-37:32
+    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 38:23-38:32
     Name pattern: [libssz::encode::SszEncode<libssz_merkle::verif_example::BeaconBlockHeader>] -/
 /- Link: the same Rust declaration as `libssz_merkle.verif_example.BeaconBlockHeader.Insts.LibsszEncodeSszEncode`, from the tree extraction. -/
 abbrev libssz_merkle.verif_example.BeaconBlockHeader.Insts.LibsszEncodeSszEncode :
@@ -98,7 +98,7 @@ abbrev libssz_merkle.verif_example.BeaconBlockHeader.Insts.LibsszEncodeSszEncode
   _root_.libssz_merkle.verif_example.BeaconBlockHeader.Insts.LibsszEncodeSszEncode
 
 /-- Trait implementation: [libssz_merkle::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_merkle::verif_example::Validator}]
-    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 46:9-46:21
+    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 47:9-47:21
     Name pattern: [libssz_merkle::HashTreeRoot<libssz_merkle::verif_example::Validator>] -/
 /- Link: the same Rust declaration as `libssz_merkle.verif_example.Validator.Insts.Libssz_merkleHashTreeRoot`, from the tree extraction. -/
 abbrev libssz_merkle.verif_example.Validator.Insts.Libssz_merkleHashTreeRoot
@@ -106,7 +106,7 @@ abbrev libssz_merkle.verif_example.Validator.Insts.Libssz_merkleHashTreeRoot
   _root_.libssz_merkle.verif_example.Validator.Insts.Libssz_merkleHashTreeRoot
 
 /-- Trait implementation: [libssz_merkle::verif_example::{impl libssz::encode::SszEncode for libssz_merkle::verif_example::Validator}]
-    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 46:23-46:32
+    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 47:23-47:32
     Name pattern: [libssz::encode::SszEncode<libssz_merkle::verif_example::Validator>] -/
 /- Link: the same Rust declaration as `libssz_merkle.verif_example.Validator.Insts.LibsszEncodeSszEncode`, from the tree extraction. -/
 abbrev libssz_merkle.verif_example.Validator.Insts.LibsszEncodeSszEncode :
@@ -114,12 +114,20 @@ abbrev libssz_merkle.verif_example.Validator.Insts.LibsszEncodeSszEncode :
   _root_.libssz_merkle.verif_example.Validator.Insts.LibsszEncodeSszEncode
 
 /-- Trait implementation: [libssz_merkle::verif_example::{impl libssz::encode::SszEncode for libssz_merkle::verif_example::AttestationData}]
-    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 58:23-58:32
+    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 59:23-59:32
     Name pattern: [libssz::encode::SszEncode<libssz_merkle::verif_example::AttestationData>] -/
 /- Link: the same Rust declaration as `libssz_merkle.verif_example.AttestationData.Insts.LibsszEncodeSszEncode`, from the tree extraction. -/
 abbrev libssz_merkle.verif_example.AttestationData.Insts.LibsszEncodeSszEncode :
   _root_.libssz_codec.encode.SszEncode _root_.libssz_merkle.verif_example.AttestationData :=
   _root_.libssz_merkle.verif_example.AttestationData.Insts.LibsszEncodeSszEncode
+
+/-- Trait implementation: [libssz_merkle::verif_example::{impl libssz::decode::SszDecode for libssz_merkle::verif_example::AttestationData}]
+    Source: 'crates/ssz-merkle/src/verif_example.rs', lines 59:34-59:43
+    Name pattern: [libssz::decode::SszDecode<libssz_merkle::verif_example::AttestationData>] -/
+/- Link: the same Rust declaration as `libssz_merkle.verif_example.AttestationData.Insts.LibsszDecodeSszDecode`, from the tree extraction. -/
+abbrev libssz_merkle.verif_example.AttestationData.Insts.LibsszDecodeSszDecode :
+  _root_.libssz_codec.decode.SszDecode _root_.libssz_merkle.verif_example.AttestationData :=
+  _root_.libssz_merkle.verif_example.AttestationData.Insts.LibsszDecodeSszDecode
 
 /-- Trait implementation: [smallvec::{impl smallvec::Array<T> for [T; 64usize]}]
     Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/smallvec-1.16.6/src/lib.rs', lines 2648:12-2648:47; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/smallvec-1.16.6/src/lib.rs', lines 2658:0-2662:1
@@ -2105,7 +2113,7 @@ def vector.SszVector.Insts.LibsszDecodeSszDecode {T : Type} (N : Std.Usize)
 }
 
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::HistoricalBatch}::hash_tree_root_row]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 30:9-30:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 31:9-31:21
     Visibility: public -/
 def
   verif_example.HistoricalBatch.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_row
@@ -2128,7 +2136,7 @@ def
   Slice.update row1 1#usize a1
 
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::HistoricalBatch}::hash_tree_root_width]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 30:9-30:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 31:9-31:21
     Visibility: public -/
 def
   verif_example.HistoricalBatch.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_width
@@ -2136,7 +2144,7 @@ def
   ok 2#usize
 
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::HistoricalBatch}::hash_tree_root]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 30:9-30:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 31:9-31:21
     Visibility: public -/
 def
   verif_example.HistoricalBatch.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
@@ -2161,7 +2169,7 @@ def
   ok a2
 
 /-- Trait implementation: [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::HistoricalBatch}]
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 30:9-30:21 -/
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 31:9-31:21 -/
 @[reducible]
 impl_def verif_example.HistoricalBatch.Insts.Libssz_merkleHashTreeRoot :
   _root_.libssz_merkle.HashTreeRoot verif_example.HistoricalBatch := {
@@ -2180,7 +2188,7 @@ impl_def verif_example.HistoricalBatch.Insts.Libssz_merkleHashTreeRoot :
 }
 
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::IndexedAttestation}::hash_tree_root_row]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 37:9-37:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 38:9-38:21
     Visibility: public -/
 def
   verif_example.IndexedAttestation.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_row
@@ -2206,7 +2214,7 @@ def
   Slice.update row3 3#usize a3
 
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::IndexedAttestation}::hash_tree_root_width]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 37:9-37:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 38:9-38:21
     Visibility: public -/
 def
   verif_example.IndexedAttestation.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_width
@@ -2214,7 +2222,7 @@ def
   ok 4#usize
 
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::IndexedAttestation}::hash_tree_root]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 37:9-37:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 38:9-38:21
     Visibility: public -/
 def
   verif_example.IndexedAttestation.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
@@ -2239,7 +2247,7 @@ def
   ok a3
 
 /-- Trait implementation: [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::IndexedAttestation}]
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 37:9-37:21 -/
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 38:9-38:21 -/
 @[reducible]
 impl_def verif_example.IndexedAttestation.Insts.Libssz_merkleHashTreeRoot :
   _root_.libssz_merkle.HashTreeRoot verif_example.IndexedAttestation := {
@@ -2258,7 +2266,7 @@ impl_def verif_example.IndexedAttestation.Insts.Libssz_merkleHashTreeRoot :
 }
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::IndexedAttestation}::ssz_has_write_fixed]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 37:23-37:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 38:23-38:32
     Visibility: public -/
 def
   verif_example.IndexedAttestation.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed
@@ -2277,7 +2285,7 @@ def
   else ok false
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::IndexedAttestation}::encoded_len]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 37:23-37:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 38:23-38:32
     Visibility: public -/
 def verif_example.IndexedAttestation.Insts.LibsszEncodeSszEncode.encoded_len
   (self : verif_example.IndexedAttestation) : Result Std.Usize := do
@@ -2329,7 +2337,7 @@ def verif_example.IndexedAttestation.Insts.LibsszEncodeSszEncode.encoded_len
   i3 + i4
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::IndexedAttestation}::is_fixed_size]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 37:23-37:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 38:23-38:32
     Visibility: public -/
 def verif_example.IndexedAttestation.Insts.LibsszEncodeSszEncode.is_fixed_size
   : Result Bool := do
@@ -2346,7 +2354,7 @@ def verif_example.IndexedAttestation.Insts.LibsszEncodeSszEncode.is_fixed_size
   else ok false
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::IndexedAttestation}::fixed_size]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 37:23-37:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 38:23-38:32
     Visibility: public -/
 def verif_example.IndexedAttestation.Insts.LibsszEncodeSszEncode.fixed_size
   : Result Std.Usize := do
@@ -2368,7 +2376,7 @@ def verif_example.IndexedAttestation.Insts.LibsszEncodeSszEncode.fixed_size
 mutual
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::IndexedAttestation}::ssz_append]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 37:23-37:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 38:23-38:32
     Visibility: public -/
 def verif_example.IndexedAttestation.Insts.LibsszEncodeSszEncode.ssz_append
   (self : verif_example.IndexedAttestation) (buf : alloc.vec.Vec Std.U8) :
@@ -2471,7 +2479,7 @@ def verif_example.IndexedAttestation.Insts.LibsszEncodeSszEncode.ssz_append
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::IndexedAttestation}::ssz_write_fixed]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 37:23-37:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 38:23-38:32
     Visibility: public -/
 def
   verif_example.IndexedAttestation.Insts.LibsszEncodeSszEncode.ssz_write_fixed
@@ -2516,7 +2524,7 @@ partial_fixpoint
 end
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::IndexedAttestation}::ssz_append_fixed_slice]: loop 1:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 37:23-37:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 38:23-38:32
     Visibility: public -/
 @[rust_loop]
 def
@@ -2547,7 +2555,7 @@ def
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::IndexedAttestation}::ssz_append_fixed_slice]: loop 0:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 37:23-37:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 38:23-38:32
     Visibility: public -/
 @[rust_loop]
 def
@@ -2580,7 +2588,7 @@ def
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::IndexedAttestation}::ssz_append_fixed_slice]: loop 2:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 37:23-37:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 38:23-38:32
     Visibility: public -/
 @[rust_loop]
 def
@@ -2603,7 +2611,7 @@ def
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::IndexedAttestation}::ssz_append_fixed_slice]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 37:23-37:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 38:23-38:32
     Visibility: public -/
 def
   verif_example.IndexedAttestation.Insts.LibsszEncodeSszEncode.ssz_append_fixed_slice
@@ -2633,7 +2641,7 @@ def
       items buf1 0#usize
 
 /-- Trait implementation: [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::IndexedAttestation}]
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 37:23-37:32 -/
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 38:23-38:32 -/
 @[reducible]
 impl_def verif_example.IndexedAttestation.Insts.LibsszEncodeSszEncode :
   _root_.libssz_codec.encode.SszEncode verif_example.IndexedAttestation := {
@@ -2658,8 +2666,449 @@ impl_def verif_example.IndexedAttestation.Insts.LibsszEncodeSszEncode :
     verif_example.IndexedAttestation.Insts.LibsszEncodeSszEncode
 }
 
+/-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::IndexedAttestation}::is_fixed_size]:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 38:34-38:43
+    Visibility: public -/
+def verif_example.IndexedAttestation.Insts.LibsszDecodeSszDecode.is_fixed_size
+  : Result Bool := do
+  let b ←
+    list.SszList.Insts.LibsszDecodeSszDecode.is_fixed_size 2048#usize
+      U64.Insts.LibsszDecodeSszDecode
+  if b
+  then
+    let b1 ←
+      libssz_merkle.verif_example.AttestationData.Insts.LibsszDecodeSszDecode.is_fixed_size
+    if b1
+    then ArrayU8N.Insts.LibsszDecodeSszDecode.is_fixed_size 96#usize
+    else ok false
+  else ok false
+
+/-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::IndexedAttestation}::fixed_size]:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 38:34-38:43
+    Visibility: public -/
+def verif_example.IndexedAttestation.Insts.LibsszDecodeSszDecode.fixed_size
+  : Result Std.Usize := do
+  let b ←
+    verif_example.IndexedAttestation.Insts.LibsszDecodeSszDecode.is_fixed_size
+  if b
+  then
+    let i ←
+      list.SszList.Insts.LibsszDecodeSszDecode.fixed_size 2048#usize
+        U64.Insts.LibsszDecodeSszDecode
+    let i1 ← 0#usize + i
+    let i2 ←
+      libssz_merkle.verif_example.AttestationData.Insts.LibsszDecodeSszDecode.fixed_size
+    let i3 ← i1 + i2
+    let i4 ← ArrayU8N.Insts.LibsszDecodeSszDecode.fixed_size 96#usize
+    i3 + i4
+  else ok 0#usize
+
+/-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::IndexedAttestation}::from_ssz_bytes]:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 38:34-38:43
+    Visibility: public -/
+def verif_example.IndexedAttestation.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  (bytes : Slice Std.U8) :
+  Result (core.result.Result verif_example.IndexedAttestation
+    _root_.libssz_codec.error.DecodeError)
+  := do
+  let b ←
+    verif_example.IndexedAttestation.Insts.LibsszDecodeSszDecode.is_fixed_size
+  if b
+  then
+    let expected ←
+      verif_example.IndexedAttestation.Insts.LibsszDecodeSszDecode.fixed_size
+    let i := Slice.len bytes
+    if i != expected
+    then
+      let i1 := Slice.len bytes
+      ok (core.result.Result.Err (_root_.libssz_codec.error.DecodeError.InvalidFixedLength
+        expected i1))
+    else
+      let i1 ←
+        list.SszList.Insts.LibsszDecodeSszDecode.fixed_size 2048#usize
+          U64.Insts.LibsszDecodeSszDecode
+      let (slice, rest) ← core.slice.Slice.split_at bytes i1
+      let r ←
+        list.SszList.Insts.LibsszDecodeSszDecode.from_ssz_bytes 2048#usize
+          U64.Insts.LibsszDecodeSszDecode slice
+      let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+      match cf with
+      | core.ops.control_flow.ControlFlow.Continue val =>
+        let i2 ←
+          libssz_merkle.verif_example.AttestationData.Insts.LibsszDecodeSszDecode.fixed_size
+        let (slice1, rest1) ← core.slice.Slice.split_at rest i2
+        let r1 ←
+          libssz_merkle.verif_example.AttestationData.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+            slice1
+        let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r1
+        match cf1 with
+        | core.ops.control_flow.ControlFlow.Continue val1 =>
+          let i3 ← ArrayU8N.Insts.LibsszDecodeSszDecode.fixed_size 96#usize
+          let (slice2, _) ← core.slice.Slice.split_at rest1 i3
+          let r2 ←
+            ArrayU8N.Insts.LibsszDecodeSszDecode.from_ssz_bytes 96#usize slice2
+          let cf2 ← core.result.Result.Insts.CoreOpsTry.branch r2
+          match cf2 with
+          | core.ops.control_flow.ControlFlow.Continue val2 =>
+            ok (core.result.Result.Ok
+              { attesting_indices := val, data := val1, signature := val2 })
+          | core.ops.control_flow.ControlFlow.Break residual =>
+            core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+              verif_example.IndexedAttestation (core.convert.FromSame
+              _root_.libssz_codec.error.DecodeError) residual
+        | core.ops.control_flow.ControlFlow.Break residual =>
+          core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+            verif_example.IndexedAttestation (core.convert.FromSame
+            _root_.libssz_codec.error.DecodeError) residual
+      | core.ops.control_flow.ControlFlow.Break residual =>
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+          verif_example.IndexedAttestation (core.convert.FromSame
+          _root_.libssz_codec.error.DecodeError) residual
+  else
+    let b1 ←
+      list.SszList.Insts.LibsszDecodeSszDecode.is_fixed_size 2048#usize
+        U64.Insts.LibsszDecodeSszDecode
+    let i ←
+      if b1
+      then
+        list.SszList.Insts.LibsszDecodeSszDecode.fixed_size 2048#usize
+          U64.Insts.LibsszDecodeSszDecode
+      else ok 4#usize
+    let i1 ← 0#usize + i
+    let b2 ←
+      libssz_merkle.verif_example.AttestationData.Insts.LibsszDecodeSszDecode.is_fixed_size
+    let i2 ←
+      if b2
+      then
+        libssz_merkle.verif_example.AttestationData.Insts.LibsszDecodeSszDecode.fixed_size
+      else ok 4#usize
+    let i3 ← i1 + i2
+    let b3 ← ArrayU8N.Insts.LibsszDecodeSszDecode.is_fixed_size 96#usize
+    let i4 ←
+      if b3
+      then ArrayU8N.Insts.LibsszDecodeSszDecode.fixed_size 96#usize
+      else ok 4#usize
+    let fixed_part_len ← i3 + i4
+    let r ← libssz.decode.ContainerDecoder.new bytes fixed_part_len
+    let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+    match cf with
+    | core.ops.control_flow.ControlFlow.Continue val =>
+      let (r1, val1) ←
+        libssz.decode.ContainerDecoder.decode_fixed_part
+          (list.SszList.Insts.LibsszDecodeSszDecode 2048#usize
+          U64.Insts.LibsszDecodeSszDecode) val
+      let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r1
+      match cf1 with
+      | core.ops.control_flow.ControlFlow.Continue val2 =>
+        let (r2, val3) ←
+          libssz.decode.ContainerDecoder.decode_fixed_part
+            libssz_merkle.verif_example.AttestationData.Insts.LibsszDecodeSszDecode
+            val1
+        let cf2 ← core.result.Result.Insts.CoreOpsTry.branch r2
+        match cf2 with
+        | core.ops.control_flow.ControlFlow.Continue val4 =>
+          let (r3, val5) ←
+            libssz.decode.ContainerDecoder.decode_fixed_part
+              (ArrayU8N.Insts.LibsszDecodeSszDecode 96#usize) val3
+          let cf3 ← core.result.Result.Insts.CoreOpsTry.branch r3
+          match cf3 with
+          | core.ops.control_flow.ControlFlow.Continue val6 =>
+            let (r4, val7) ←
+              libssz.decode.ContainerDecoder.decode_variable_part
+                (list.SszList.Insts.LibsszDecodeSszDecode 2048#usize
+                U64.Insts.LibsszDecodeSszDecode) val5 val2
+            let cf4 ← core.result.Result.Insts.CoreOpsTry.branch r4
+            match cf4 with
+            | core.ops.control_flow.ControlFlow.Continue val8 =>
+              let (r5, val9) ←
+                libssz.decode.ContainerDecoder.decode_variable_part
+                  libssz_merkle.verif_example.AttestationData.Insts.LibsszDecodeSszDecode
+                  val7 val4
+              let cf5 ← core.result.Result.Insts.CoreOpsTry.branch r5
+              match cf5 with
+              | core.ops.control_flow.ControlFlow.Continue val10 =>
+                let (r6, _) ←
+                  libssz.decode.ContainerDecoder.decode_variable_part
+                    (ArrayU8N.Insts.LibsszDecodeSszDecode 96#usize) val9 val6
+                let cf6 ← core.result.Result.Insts.CoreOpsTry.branch r6
+                match cf6 with
+                | core.ops.control_flow.ControlFlow.Continue val11 =>
+                  ok (core.result.Result.Ok
+                    {
+                      attesting_indices := val8,
+                      data := val10,
+                      signature := val11
+                    })
+                | core.ops.control_flow.ControlFlow.Break residual =>
+                  core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                    verif_example.IndexedAttestation (core.convert.FromSame
+                    _root_.libssz_codec.error.DecodeError) residual
+              | core.ops.control_flow.ControlFlow.Break residual =>
+                core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                  verif_example.IndexedAttestation (core.convert.FromSame
+                  _root_.libssz_codec.error.DecodeError) residual
+            | core.ops.control_flow.ControlFlow.Break residual =>
+              core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                verif_example.IndexedAttestation (core.convert.FromSame
+                _root_.libssz_codec.error.DecodeError) residual
+          | core.ops.control_flow.ControlFlow.Break residual =>
+            core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+              verif_example.IndexedAttestation (core.convert.FromSame
+              _root_.libssz_codec.error.DecodeError) residual
+        | core.ops.control_flow.ControlFlow.Break residual =>
+          core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+            verif_example.IndexedAttestation (core.convert.FromSame
+            _root_.libssz_codec.error.DecodeError) residual
+      | core.ops.control_flow.ControlFlow.Break residual =>
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+          verif_example.IndexedAttestation (core.convert.FromSame
+          _root_.libssz_codec.error.DecodeError) residual
+    | core.ops.control_flow.ControlFlow.Break residual =>
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+        verif_example.IndexedAttestation (core.convert.FromSame
+        _root_.libssz_codec.error.DecodeError) residual
+
+/-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::IndexedAttestation}::ssz_decode_fixed_vec]: loop 0:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 38:34-42:17
+    Visibility: public -/
+@[rust_loop]
+def
+  verif_example.IndexedAttestation.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop0
+  (bytes : Slice Std.U8) (item_size : Std.Usize) (count : Std.Usize)
+  (result : alloc.vec.Vec verif_example.IndexedAttestation) (__i : Std.Usize) :
+  Result (core.result.Result (alloc.vec.Vec verif_example.IndexedAttestation)
+    _root_.libssz_codec.error.DecodeError)
+  := do
+  if __i < count
+  then
+    let i ← __i * item_size
+    let i1 ← __i + 1#usize
+    let i2 ← i1 * item_size
+    let __remaining ←
+      core.slice.index.Slice.index (core.slice.index.SliceIndexRangeUsizeSlice
+        Std.U8) bytes { start := i, «end» := i2 }
+    let i3 ←
+      list.SszList.Insts.LibsszDecodeSszDecode.fixed_size 2048#usize
+        U64.Insts.LibsszDecodeSszDecode
+    let (slice, rest) ← core.slice.Slice.split_at __remaining i3
+    let r ←
+      list.SszList.Insts.LibsszDecodeSszDecode.from_ssz_bytes 2048#usize
+        U64.Insts.LibsszDecodeSszDecode slice
+    let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+    match cf with
+    | core.ops.control_flow.ControlFlow.Continue val =>
+      let i4 ←
+        libssz_merkle.verif_example.AttestationData.Insts.LibsszDecodeSszDecode.fixed_size
+      let (slice1, rest1) ← core.slice.Slice.split_at rest i4
+      let r1 ←
+        libssz_merkle.verif_example.AttestationData.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+          slice1
+      let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r1
+      match cf1 with
+      | core.ops.control_flow.ControlFlow.Continue val1 =>
+        let i5 ← ArrayU8N.Insts.LibsszDecodeSszDecode.fixed_size 96#usize
+        let (slice2, _) ← core.slice.Slice.split_at rest1 i5
+        let r2 ←
+          ArrayU8N.Insts.LibsszDecodeSszDecode.from_ssz_bytes 96#usize slice2
+        let cf2 ← core.result.Result.Insts.CoreOpsTry.branch r2
+        match cf2 with
+        | core.ops.control_flow.ControlFlow.Continue val2 =>
+          let result1 ←
+            alloc.vec.Vec.push result
+              ({ attesting_indices := val, data := val1, signature := val2 } :
+              verif_example.IndexedAttestation)
+          verif_example.IndexedAttestation.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop0
+            bytes item_size count result1 i1
+        | core.ops.control_flow.ControlFlow.Break residual =>
+          core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+            (alloc.vec.Vec verif_example.IndexedAttestation)
+            (core.convert.FromSame _root_.libssz_codec.error.DecodeError) residual
+      | core.ops.control_flow.ControlFlow.Break residual =>
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+          (alloc.vec.Vec verif_example.IndexedAttestation)
+          (core.convert.FromSame _root_.libssz_codec.error.DecodeError) residual
+    | core.ops.control_flow.ControlFlow.Break residual =>
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+        (alloc.vec.Vec verif_example.IndexedAttestation) (core.convert.FromSame
+        _root_.libssz_codec.error.DecodeError) residual
+  else ok (core.result.Result.Ok result)
+partial_fixpoint
+
+/-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::IndexedAttestation}::ssz_decode_fixed_vec]: loop 1:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 38:34-42:17
+    Visibility: public -/
+@[rust_loop]
+def
+  verif_example.IndexedAttestation.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop1
+  (bytes : Slice Std.U8) (item_size : Std.Usize) (count : Std.Usize)
+  (result : alloc.vec.Vec verif_example.IndexedAttestation) (__i : Std.Usize) :
+  Result (core.result.Result (alloc.vec.Vec verif_example.IndexedAttestation)
+    _root_.libssz_codec.error.DecodeError)
+  := do
+  if __i < count
+  then
+    let i ← __i * item_size
+    let i1 ← __i + 1#usize
+    let i2 ← i1 * item_size
+    let __remaining ←
+      core.slice.index.Slice.index (core.slice.index.SliceIndexRangeUsizeSlice
+        Std.U8) bytes { start := i, «end» := i2 }
+    let i3 ←
+      list.SszList.Insts.LibsszDecodeSszDecode.fixed_size 2048#usize
+        U64.Insts.LibsszDecodeSszDecode
+    let (slice, rest) ← core.slice.Slice.split_at __remaining i3
+    let r ←
+      list.SszList.Insts.LibsszDecodeSszDecode.from_ssz_bytes 2048#usize
+        U64.Insts.LibsszDecodeSszDecode slice
+    let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+    match cf with
+    | core.ops.control_flow.ControlFlow.Continue val =>
+      let i4 ←
+        libssz_merkle.verif_example.AttestationData.Insts.LibsszDecodeSszDecode.fixed_size
+      let (slice1, rest1) ← core.slice.Slice.split_at rest i4
+      let r1 ←
+        libssz_merkle.verif_example.AttestationData.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+          slice1
+      let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r1
+      match cf1 with
+      | core.ops.control_flow.ControlFlow.Continue val1 =>
+        let i5 ← ArrayU8N.Insts.LibsszDecodeSszDecode.fixed_size 96#usize
+        let (slice2, _) ← core.slice.Slice.split_at rest1 i5
+        let r2 ←
+          ArrayU8N.Insts.LibsszDecodeSszDecode.from_ssz_bytes 96#usize slice2
+        let cf2 ← core.result.Result.Insts.CoreOpsTry.branch r2
+        match cf2 with
+        | core.ops.control_flow.ControlFlow.Continue val2 =>
+          let result1 ←
+            alloc.vec.Vec.push result
+              ({ attesting_indices := val, data := val1, signature := val2 } :
+              verif_example.IndexedAttestation)
+          verif_example.IndexedAttestation.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop1
+            bytes item_size count result1 i1
+        | core.ops.control_flow.ControlFlow.Break residual =>
+          core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+            (alloc.vec.Vec verif_example.IndexedAttestation)
+            (core.convert.FromSame _root_.libssz_codec.error.DecodeError) residual
+      | core.ops.control_flow.ControlFlow.Break residual =>
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+          (alloc.vec.Vec verif_example.IndexedAttestation)
+          (core.convert.FromSame _root_.libssz_codec.error.DecodeError) residual
+    | core.ops.control_flow.ControlFlow.Break residual =>
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+        (alloc.vec.Vec verif_example.IndexedAttestation) (core.convert.FromSame
+        _root_.libssz_codec.error.DecodeError) residual
+  else ok (core.result.Result.Ok result)
+partial_fixpoint
+
+/-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::IndexedAttestation}::ssz_decode_fixed_vec]: loop 2:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 38:34-38:43
+    Visibility: public -/
+@[rust_loop]
+def
+  verif_example.IndexedAttestation.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop2
+  (bytes : Slice Std.U8) (item_size : Std.Usize) (count : Std.Usize)
+  (result : alloc.vec.Vec verif_example.IndexedAttestation) (__i : Std.Usize) :
+  Result (core.result.Result (alloc.vec.Vec verif_example.IndexedAttestation)
+    _root_.libssz_codec.error.DecodeError)
+  := do
+  if __i < count
+  then
+    let i ← __i * item_size
+    let i1 ← __i + 1#usize
+    let i2 ← i1 * item_size
+    let s ←
+      core.slice.index.Slice.index (core.slice.index.SliceIndexRangeUsizeSlice
+        Std.U8) bytes { start := i, «end» := i2 }
+    let r ←
+      verif_example.IndexedAttestation.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+        s
+    let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+    match cf with
+    | core.ops.control_flow.ControlFlow.Continue val =>
+      let result1 ← alloc.vec.Vec.push result val
+      verif_example.IndexedAttestation.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop2
+        bytes item_size count result1 i1
+    | core.ops.control_flow.ControlFlow.Break residual =>
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+        (alloc.vec.Vec verif_example.IndexedAttestation) (core.convert.FromSame
+        _root_.libssz_codec.error.DecodeError) residual
+  else ok (core.result.Result.Ok result)
+partial_fixpoint
+
+/-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::IndexedAttestation}::ssz_decode_fixed_vec]:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 38:34-38:43
+    Visibility: public -/
+def
+  verif_example.IndexedAttestation.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec
+  (bytes : Slice Std.U8) :
+  Result (core.result.Result (alloc.vec.Vec verif_example.IndexedAttestation)
+    _root_.libssz_codec.error.DecodeError)
+  := do
+  let b ←
+    verif_example.IndexedAttestation.Insts.LibsszDecodeSszDecode.is_fixed_size
+  if b
+  then
+    let item_size ←
+      verif_example.IndexedAttestation.Insts.LibsszDecodeSszDecode.fixed_size
+    if item_size > 0#usize
+    then
+      let i := Slice.len bytes
+      let i1 ← i % item_size
+      if i1 != 0#usize
+      then
+        let i2 := Slice.len bytes
+        ok (core.result.Result.Err (_root_.libssz_codec.error.DecodeError.InvalidByteLength
+          item_size i2))
+      else
+        let count ←
+          if item_size > 0#usize
+          then let i2 := Slice.len bytes
+               i2 / item_size
+          else ok 0#usize
+        let result :=
+          alloc.vec.Vec.with_capacity verif_example.IndexedAttestation count
+        massert (item_size != 0#usize)
+        verif_example.IndexedAttestation.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop0
+          bytes item_size count result 0#usize
+    else
+      let count ←
+        if item_size > 0#usize
+        then let i := Slice.len bytes
+             i / item_size
+        else ok 0#usize
+      let result :=
+        alloc.vec.Vec.with_capacity verif_example.IndexedAttestation count
+      massert (item_size != 0#usize)
+      verif_example.IndexedAttestation.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop1
+        bytes item_size count result 0#usize
+  else
+    let item_size ←
+      verif_example.IndexedAttestation.Insts.LibsszDecodeSszDecode.fixed_size
+    massert (item_size != 0#usize)
+    let i := Slice.len bytes
+    let count ← i / item_size
+    let result :=
+      alloc.vec.Vec.with_capacity verif_example.IndexedAttestation count
+    verif_example.IndexedAttestation.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop2
+      bytes item_size count result 0#usize
+
+/-- Trait implementation: [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::IndexedAttestation}]
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 38:34-38:43 -/
+@[reducible]
+def verif_example.IndexedAttestation.Insts.LibsszDecodeSszDecode :
+  _root_.libssz_codec.decode.SszDecode verif_example.IndexedAttestation := {
+  is_fixed_size :=
+    verif_example.IndexedAttestation.Insts.LibsszDecodeSszDecode.is_fixed_size
+  fixed_size :=
+    verif_example.IndexedAttestation.Insts.LibsszDecodeSszDecode.fixed_size
+  from_ssz_bytes :=
+    verif_example.IndexedAttestation.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  ssz_decode_fixed_vec :=
+    verif_example.IndexedAttestation.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec
+}
+
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::DepositData}::hash_tree_root_row]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 45:9-45:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 46:9-46:21
     Visibility: public -/
 def
   verif_example.DepositData.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_row
@@ -2686,7 +3135,7 @@ def
   Slice.update row3 3#usize a3
 
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::DepositData}::hash_tree_root_width]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 45:9-45:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 46:9-46:21
     Visibility: public -/
 def
   verif_example.DepositData.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_width
@@ -2694,7 +3143,7 @@ def
   ok 4#usize
 
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::DepositData}::hash_tree_root]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 45:9-45:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 46:9-46:21
     Visibility: public -/
 def verif_example.DepositData.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   {T0 : Type} (libssz_merkleSha256HasherInst : _root_.libssz_merkle.Sha256Hasher T0)
@@ -2721,7 +3170,7 @@ def verif_example.DepositData.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   ok a4
 
 /-- Trait implementation: [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::DepositData}]
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 45:9-45:21 -/
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 46:9-46:21 -/
 @[reducible]
 impl_def verif_example.DepositData.Insts.Libssz_merkleHashTreeRoot :
   _root_.libssz_merkle.HashTreeRoot verif_example.DepositData := {
@@ -2740,7 +3189,7 @@ impl_def verif_example.DepositData.Insts.Libssz_merkleHashTreeRoot :
 }
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::DepositData}::ssz_has_write_fixed]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 45:23-45:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 46:23-46:32
     Visibility: public -/
 def verif_example.DepositData.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed
   : Result Bool := do
@@ -2759,7 +3208,7 @@ def verif_example.DepositData.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed
   else ok false
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::DepositData}::encoded_len]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 45:23-45:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 46:23-46:32
     Visibility: public -/
 def verif_example.DepositData.Insts.LibsszEncodeSszEncode.encoded_len
   (self : verif_example.DepositData) : Result Std.Usize := do
@@ -2816,7 +3265,7 @@ def verif_example.DepositData.Insts.LibsszEncodeSszEncode.encoded_len
   i5 + i6
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::DepositData}::is_fixed_size]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 45:23-45:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 46:23-46:32
     Visibility: public -/
 def verif_example.DepositData.Insts.LibsszEncodeSszEncode.is_fixed_size
   : Result Bool := do
@@ -2834,7 +3283,7 @@ def verif_example.DepositData.Insts.LibsszEncodeSszEncode.is_fixed_size
   else ok false
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::DepositData}::fixed_size]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 45:23-45:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 46:23-46:32
     Visibility: public -/
 def verif_example.DepositData.Insts.LibsszEncodeSszEncode.fixed_size
   : Result Std.Usize := do
@@ -2854,7 +3303,7 @@ def verif_example.DepositData.Insts.LibsszEncodeSszEncode.fixed_size
 mutual
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::DepositData}::ssz_append]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 45:23-45:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 46:23-46:32
     Visibility: public -/
 def verif_example.DepositData.Insts.LibsszEncodeSszEncode.ssz_append
   (self : verif_example.DepositData) (buf : alloc.vec.Vec Std.U8) :
@@ -2962,7 +3411,7 @@ def verif_example.DepositData.Insts.LibsszEncodeSszEncode.ssz_append
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::DepositData}::ssz_write_fixed]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 45:23-45:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 46:23-46:32
     Visibility: public -/
 def verif_example.DepositData.Insts.LibsszEncodeSszEncode.ssz_write_fixed
   (self : verif_example.DepositData) (out : Slice Std.U8) :
@@ -3007,7 +3456,7 @@ partial_fixpoint
 end
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::DepositData}::ssz_append_fixed_slice]: loop 1:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 45:23-45:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 46:23-46:32
     Visibility: public -/
 @[rust_loop]
 def
@@ -3038,7 +3487,7 @@ def
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::DepositData}::ssz_append_fixed_slice]: loop 0:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 45:23-45:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 46:23-46:32
     Visibility: public -/
 @[rust_loop]
 def
@@ -3071,7 +3520,7 @@ def
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::DepositData}::ssz_append_fixed_slice]: loop 2:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 45:23-45:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 46:23-46:32
     Visibility: public -/
 @[rust_loop]
 def
@@ -3093,7 +3542,7 @@ def
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::DepositData}::ssz_append_fixed_slice]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 45:23-45:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 46:23-46:32
     Visibility: public -/
 def
   verif_example.DepositData.Insts.LibsszEncodeSszEncode.ssz_append_fixed_slice
@@ -3122,7 +3571,7 @@ def
       items buf1 0#usize
 
 /-- Trait implementation: [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::DepositData}]
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 45:23-45:32 -/
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 46:23-46:32 -/
 @[reducible]
 impl_def verif_example.DepositData.Insts.LibsszEncodeSszEncode :
   _root_.libssz_codec.encode.SszEncode verif_example.DepositData := {
@@ -3147,8 +3596,489 @@ impl_def verif_example.DepositData.Insts.LibsszEncodeSszEncode :
     verif_example.DepositData.Insts.LibsszEncodeSszEncode
 }
 
+/-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::DepositData}::is_fixed_size]:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 46:34-46:43
+    Visibility: public -/
+def verif_example.DepositData.Insts.LibsszDecodeSszDecode.is_fixed_size
+  : Result Bool := do
+  let b ← ArrayU8N.Insts.LibsszDecodeSszDecode.is_fixed_size 48#usize
+  if b
+  then
+    let b1 ← ArrayU8N.Insts.LibsszDecodeSszDecode.is_fixed_size 32#usize
+    if b1
+    then
+      let b2 ← U64.Insts.LibsszDecodeSszDecode.is_fixed_size
+      if b2
+      then ArrayU8N.Insts.LibsszDecodeSszDecode.is_fixed_size 96#usize
+      else ok false
+    else ok false
+  else ok false
+
+/-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::DepositData}::fixed_size]:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 46:34-46:43
+    Visibility: public -/
+def verif_example.DepositData.Insts.LibsszDecodeSszDecode.fixed_size
+  : Result Std.Usize := do
+  let b ← verif_example.DepositData.Insts.LibsszDecodeSszDecode.is_fixed_size
+  if b
+  then
+    let i ← ArrayU8N.Insts.LibsszDecodeSszDecode.fixed_size 48#usize
+    let i1 ← 0#usize + i
+    let i2 ← ArrayU8N.Insts.LibsszDecodeSszDecode.fixed_size 32#usize
+    let i3 ← i1 + i2
+    let i4 ← U64.Insts.LibsszDecodeSszDecode.fixed_size
+    let i5 ← i3 + i4
+    let i6 ← ArrayU8N.Insts.LibsszDecodeSszDecode.fixed_size 96#usize
+    i5 + i6
+  else ok 0#usize
+
+/-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::DepositData}::from_ssz_bytes]:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 46:34-46:43
+    Visibility: public -/
+def verif_example.DepositData.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  (bytes : Slice Std.U8) :
+  Result (core.result.Result verif_example.DepositData
+    _root_.libssz_codec.error.DecodeError)
+  := do
+  let b ← verif_example.DepositData.Insts.LibsszDecodeSszDecode.is_fixed_size
+  if b
+  then
+    let expected ←
+      verif_example.DepositData.Insts.LibsszDecodeSszDecode.fixed_size
+    let i := Slice.len bytes
+    if i != expected
+    then
+      let i1 := Slice.len bytes
+      ok (core.result.Result.Err (_root_.libssz_codec.error.DecodeError.InvalidFixedLength
+        expected i1))
+    else
+      let i1 ← ArrayU8N.Insts.LibsszDecodeSszDecode.fixed_size 48#usize
+      let (slice, rest) ← core.slice.Slice.split_at bytes i1
+      let r ←
+        ArrayU8N.Insts.LibsszDecodeSszDecode.from_ssz_bytes 48#usize slice
+      let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+      match cf with
+      | core.ops.control_flow.ControlFlow.Continue val =>
+        let i2 ← ArrayU8N.Insts.LibsszDecodeSszDecode.fixed_size 32#usize
+        let (slice1, rest1) ← core.slice.Slice.split_at rest i2
+        let r1 ←
+          ArrayU8N.Insts.LibsszDecodeSszDecode.from_ssz_bytes 32#usize slice1
+        let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r1
+        match cf1 with
+        | core.ops.control_flow.ControlFlow.Continue val1 =>
+          let i3 ← U64.Insts.LibsszDecodeSszDecode.fixed_size
+          let (slice2, rest2) ← core.slice.Slice.split_at rest1 i3
+          let r2 ← U64.Insts.LibsszDecodeSszDecode.from_ssz_bytes slice2
+          let cf2 ← core.result.Result.Insts.CoreOpsTry.branch r2
+          match cf2 with
+          | core.ops.control_flow.ControlFlow.Continue val2 =>
+            let i4 ← ArrayU8N.Insts.LibsszDecodeSszDecode.fixed_size 96#usize
+            let (slice3, _) ← core.slice.Slice.split_at rest2 i4
+            let r3 ←
+              ArrayU8N.Insts.LibsszDecodeSszDecode.from_ssz_bytes 96#usize
+                slice3
+            let cf3 ← core.result.Result.Insts.CoreOpsTry.branch r3
+            match cf3 with
+            | core.ops.control_flow.ControlFlow.Continue val3 =>
+              ok (core.result.Result.Ok
+                {
+                  pubkey := val,
+                  withdrawal_credentials := val1,
+                  amount := val2,
+                  signature := val3
+                })
+            | core.ops.control_flow.ControlFlow.Break residual =>
+              core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                verif_example.DepositData (core.convert.FromSame
+                _root_.libssz_codec.error.DecodeError) residual
+          | core.ops.control_flow.ControlFlow.Break residual =>
+            core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+              verif_example.DepositData (core.convert.FromSame
+              _root_.libssz_codec.error.DecodeError) residual
+        | core.ops.control_flow.ControlFlow.Break residual =>
+          core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+            verif_example.DepositData (core.convert.FromSame
+            _root_.libssz_codec.error.DecodeError) residual
+      | core.ops.control_flow.ControlFlow.Break residual =>
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+          verif_example.DepositData (core.convert.FromSame
+          _root_.libssz_codec.error.DecodeError) residual
+  else
+    let b1 ← ArrayU8N.Insts.LibsszDecodeSszDecode.is_fixed_size 48#usize
+    let i ←
+      if b1
+      then ArrayU8N.Insts.LibsszDecodeSszDecode.fixed_size 48#usize
+      else ok 4#usize
+    let i1 ← 0#usize + i
+    let b2 ← ArrayU8N.Insts.LibsszDecodeSszDecode.is_fixed_size 32#usize
+    let i2 ←
+      if b2
+      then ArrayU8N.Insts.LibsszDecodeSszDecode.fixed_size 32#usize
+      else ok 4#usize
+    let i3 ← i1 + i2
+    let b3 ← U64.Insts.LibsszDecodeSszDecode.is_fixed_size
+    let i4 ←
+      if b3
+      then U64.Insts.LibsszDecodeSszDecode.fixed_size
+      else ok 4#usize
+    let i5 ← i3 + i4
+    let b4 ← ArrayU8N.Insts.LibsszDecodeSszDecode.is_fixed_size 96#usize
+    let i6 ←
+      if b4
+      then ArrayU8N.Insts.LibsszDecodeSszDecode.fixed_size 96#usize
+      else ok 4#usize
+    let fixed_part_len ← i5 + i6
+    let r ← libssz.decode.ContainerDecoder.new bytes fixed_part_len
+    let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+    match cf with
+    | core.ops.control_flow.ControlFlow.Continue val =>
+      let (r1, val1) ←
+        libssz.decode.ContainerDecoder.decode_fixed_part
+          (ArrayU8N.Insts.LibsszDecodeSszDecode 48#usize) val
+      let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r1
+      match cf1 with
+      | core.ops.control_flow.ControlFlow.Continue val2 =>
+        let (r2, val3) ←
+          libssz.decode.ContainerDecoder.decode_fixed_part
+            (ArrayU8N.Insts.LibsszDecodeSszDecode 32#usize) val1
+        let cf2 ← core.result.Result.Insts.CoreOpsTry.branch r2
+        match cf2 with
+        | core.ops.control_flow.ControlFlow.Continue val4 =>
+          let (r3, val5) ←
+            libssz.decode.ContainerDecoder.decode_fixed_part
+              U64.Insts.LibsszDecodeSszDecode val3
+          let cf3 ← core.result.Result.Insts.CoreOpsTry.branch r3
+          match cf3 with
+          | core.ops.control_flow.ControlFlow.Continue val6 =>
+            let (r4, val7) ←
+              libssz.decode.ContainerDecoder.decode_fixed_part
+                (ArrayU8N.Insts.LibsszDecodeSszDecode 96#usize) val5
+            let cf4 ← core.result.Result.Insts.CoreOpsTry.branch r4
+            match cf4 with
+            | core.ops.control_flow.ControlFlow.Continue val8 =>
+              let (r5, val9) ←
+                libssz.decode.ContainerDecoder.decode_variable_part
+                  (ArrayU8N.Insts.LibsszDecodeSszDecode 48#usize) val7 val2
+              let cf5 ← core.result.Result.Insts.CoreOpsTry.branch r5
+              match cf5 with
+              | core.ops.control_flow.ControlFlow.Continue val10 =>
+                let (r6, val11) ←
+                  libssz.decode.ContainerDecoder.decode_variable_part
+                    (ArrayU8N.Insts.LibsszDecodeSszDecode 32#usize) val9 val4
+                let cf6 ← core.result.Result.Insts.CoreOpsTry.branch r6
+                match cf6 with
+                | core.ops.control_flow.ControlFlow.Continue val12 =>
+                  let (r7, val13) ←
+                    libssz.decode.ContainerDecoder.decode_variable_part
+                      U64.Insts.LibsszDecodeSszDecode val11 val6
+                  let cf7 ← core.result.Result.Insts.CoreOpsTry.branch r7
+                  match cf7 with
+                  | core.ops.control_flow.ControlFlow.Continue val14 =>
+                    let (r8, _) ←
+                      libssz.decode.ContainerDecoder.decode_variable_part
+                        (ArrayU8N.Insts.LibsszDecodeSszDecode 96#usize) val13
+                        val8
+                    let cf8 ← core.result.Result.Insts.CoreOpsTry.branch r8
+                    match cf8 with
+                    | core.ops.control_flow.ControlFlow.Continue val15 =>
+                      ok (core.result.Result.Ok
+                        {
+                          pubkey := val10,
+                          withdrawal_credentials := val12,
+                          amount := val14,
+                          signature := val15
+                        })
+                    | core.ops.control_flow.ControlFlow.Break residual =>
+                      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                        verif_example.DepositData (core.convert.FromSame
+                        _root_.libssz_codec.error.DecodeError) residual
+                  | core.ops.control_flow.ControlFlow.Break residual =>
+                    core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                      verif_example.DepositData (core.convert.FromSame
+                      _root_.libssz_codec.error.DecodeError) residual
+                | core.ops.control_flow.ControlFlow.Break residual =>
+                  core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                    verif_example.DepositData (core.convert.FromSame
+                    _root_.libssz_codec.error.DecodeError) residual
+              | core.ops.control_flow.ControlFlow.Break residual =>
+                core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                  verif_example.DepositData (core.convert.FromSame
+                  _root_.libssz_codec.error.DecodeError) residual
+            | core.ops.control_flow.ControlFlow.Break residual =>
+              core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                verif_example.DepositData (core.convert.FromSame
+                _root_.libssz_codec.error.DecodeError) residual
+          | core.ops.control_flow.ControlFlow.Break residual =>
+            core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+              verif_example.DepositData (core.convert.FromSame
+              _root_.libssz_codec.error.DecodeError) residual
+        | core.ops.control_flow.ControlFlow.Break residual =>
+          core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+            verif_example.DepositData (core.convert.FromSame
+            _root_.libssz_codec.error.DecodeError) residual
+      | core.ops.control_flow.ControlFlow.Break residual =>
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+          verif_example.DepositData (core.convert.FromSame
+          _root_.libssz_codec.error.DecodeError) residual
+    | core.ops.control_flow.ControlFlow.Break residual =>
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+        verif_example.DepositData (core.convert.FromSame
+        _root_.libssz_codec.error.DecodeError) residual
+
+/-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::DepositData}::ssz_decode_fixed_vec]: loop 0:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 46:34-51:17
+    Visibility: public -/
+@[rust_loop]
+def
+  verif_example.DepositData.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop0
+  (bytes : Slice Std.U8) (item_size : Std.Usize) (count : Std.Usize)
+  (result : alloc.vec.Vec verif_example.DepositData) (__i : Std.Usize) :
+  Result (core.result.Result (alloc.vec.Vec verif_example.DepositData)
+    _root_.libssz_codec.error.DecodeError)
+  := do
+  if __i < count
+  then
+    let i ← __i * item_size
+    let i1 ← __i + 1#usize
+    let i2 ← i1 * item_size
+    let __remaining ←
+      core.slice.index.Slice.index (core.slice.index.SliceIndexRangeUsizeSlice
+        Std.U8) bytes { start := i, «end» := i2 }
+    let i3 ← ArrayU8N.Insts.LibsszDecodeSszDecode.fixed_size 48#usize
+    let (slice, rest) ← core.slice.Slice.split_at __remaining i3
+    let r ←
+      ArrayU8N.Insts.LibsszDecodeSszDecode.from_ssz_bytes 48#usize slice
+    let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+    match cf with
+    | core.ops.control_flow.ControlFlow.Continue val =>
+      let i4 ← ArrayU8N.Insts.LibsszDecodeSszDecode.fixed_size 32#usize
+      let (slice1, rest1) ← core.slice.Slice.split_at rest i4
+      let r1 ←
+        ArrayU8N.Insts.LibsszDecodeSszDecode.from_ssz_bytes 32#usize slice1
+      let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r1
+      match cf1 with
+      | core.ops.control_flow.ControlFlow.Continue val1 =>
+        let i5 ← U64.Insts.LibsszDecodeSszDecode.fixed_size
+        let (slice2, rest2) ← core.slice.Slice.split_at rest1 i5
+        let r2 ← U64.Insts.LibsszDecodeSszDecode.from_ssz_bytes slice2
+        let cf2 ← core.result.Result.Insts.CoreOpsTry.branch r2
+        match cf2 with
+        | core.ops.control_flow.ControlFlow.Continue val2 =>
+          let i6 ← ArrayU8N.Insts.LibsszDecodeSszDecode.fixed_size 96#usize
+          let (slice3, _) ← core.slice.Slice.split_at rest2 i6
+          let r3 ←
+            ArrayU8N.Insts.LibsszDecodeSszDecode.from_ssz_bytes 96#usize slice3
+          let cf3 ← core.result.Result.Insts.CoreOpsTry.branch r3
+          match cf3 with
+          | core.ops.control_flow.ControlFlow.Continue val3 =>
+            let result1 ←
+              alloc.vec.Vec.push result
+                ({
+                   pubkey := val,
+                   withdrawal_credentials := val1,
+                   amount := val2,
+                   signature := val3
+                 } : verif_example.DepositData)
+            verif_example.DepositData.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop0
+              bytes item_size count result1 i1
+          | core.ops.control_flow.ControlFlow.Break residual =>
+            core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+              (alloc.vec.Vec verif_example.DepositData) (core.convert.FromSame
+              _root_.libssz_codec.error.DecodeError) residual
+        | core.ops.control_flow.ControlFlow.Break residual =>
+          core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+            (alloc.vec.Vec verif_example.DepositData) (core.convert.FromSame
+            _root_.libssz_codec.error.DecodeError) residual
+      | core.ops.control_flow.ControlFlow.Break residual =>
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+          (alloc.vec.Vec verif_example.DepositData) (core.convert.FromSame
+          _root_.libssz_codec.error.DecodeError) residual
+    | core.ops.control_flow.ControlFlow.Break residual =>
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+        (alloc.vec.Vec verif_example.DepositData) (core.convert.FromSame
+        _root_.libssz_codec.error.DecodeError) residual
+  else ok (core.result.Result.Ok result)
+partial_fixpoint
+
+/-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::DepositData}::ssz_decode_fixed_vec]: loop 1:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 46:34-51:17
+    Visibility: public -/
+@[rust_loop]
+def
+  verif_example.DepositData.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop1
+  (bytes : Slice Std.U8) (item_size : Std.Usize) (count : Std.Usize)
+  (result : alloc.vec.Vec verif_example.DepositData) (__i : Std.Usize) :
+  Result (core.result.Result (alloc.vec.Vec verif_example.DepositData)
+    _root_.libssz_codec.error.DecodeError)
+  := do
+  if __i < count
+  then
+    let i ← __i * item_size
+    let i1 ← __i + 1#usize
+    let i2 ← i1 * item_size
+    let __remaining ←
+      core.slice.index.Slice.index (core.slice.index.SliceIndexRangeUsizeSlice
+        Std.U8) bytes { start := i, «end» := i2 }
+    let i3 ← ArrayU8N.Insts.LibsszDecodeSszDecode.fixed_size 48#usize
+    let (slice, rest) ← core.slice.Slice.split_at __remaining i3
+    let r ←
+      ArrayU8N.Insts.LibsszDecodeSszDecode.from_ssz_bytes 48#usize slice
+    let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+    match cf with
+    | core.ops.control_flow.ControlFlow.Continue val =>
+      let i4 ← ArrayU8N.Insts.LibsszDecodeSszDecode.fixed_size 32#usize
+      let (slice1, rest1) ← core.slice.Slice.split_at rest i4
+      let r1 ←
+        ArrayU8N.Insts.LibsszDecodeSszDecode.from_ssz_bytes 32#usize slice1
+      let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r1
+      match cf1 with
+      | core.ops.control_flow.ControlFlow.Continue val1 =>
+        let i5 ← U64.Insts.LibsszDecodeSszDecode.fixed_size
+        let (slice2, rest2) ← core.slice.Slice.split_at rest1 i5
+        let r2 ← U64.Insts.LibsszDecodeSszDecode.from_ssz_bytes slice2
+        let cf2 ← core.result.Result.Insts.CoreOpsTry.branch r2
+        match cf2 with
+        | core.ops.control_flow.ControlFlow.Continue val2 =>
+          let i6 ← ArrayU8N.Insts.LibsszDecodeSszDecode.fixed_size 96#usize
+          let (slice3, _) ← core.slice.Slice.split_at rest2 i6
+          let r3 ←
+            ArrayU8N.Insts.LibsszDecodeSszDecode.from_ssz_bytes 96#usize slice3
+          let cf3 ← core.result.Result.Insts.CoreOpsTry.branch r3
+          match cf3 with
+          | core.ops.control_flow.ControlFlow.Continue val3 =>
+            let result1 ←
+              alloc.vec.Vec.push result
+                ({
+                   pubkey := val,
+                   withdrawal_credentials := val1,
+                   amount := val2,
+                   signature := val3
+                 } : verif_example.DepositData)
+            verif_example.DepositData.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop1
+              bytes item_size count result1 i1
+          | core.ops.control_flow.ControlFlow.Break residual =>
+            core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+              (alloc.vec.Vec verif_example.DepositData) (core.convert.FromSame
+              _root_.libssz_codec.error.DecodeError) residual
+        | core.ops.control_flow.ControlFlow.Break residual =>
+          core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+            (alloc.vec.Vec verif_example.DepositData) (core.convert.FromSame
+            _root_.libssz_codec.error.DecodeError) residual
+      | core.ops.control_flow.ControlFlow.Break residual =>
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+          (alloc.vec.Vec verif_example.DepositData) (core.convert.FromSame
+          _root_.libssz_codec.error.DecodeError) residual
+    | core.ops.control_flow.ControlFlow.Break residual =>
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+        (alloc.vec.Vec verif_example.DepositData) (core.convert.FromSame
+        _root_.libssz_codec.error.DecodeError) residual
+  else ok (core.result.Result.Ok result)
+partial_fixpoint
+
+/-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::DepositData}::ssz_decode_fixed_vec]: loop 2:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 46:34-46:43
+    Visibility: public -/
+@[rust_loop]
+def
+  verif_example.DepositData.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop2
+  (bytes : Slice Std.U8) (item_size : Std.Usize) (count : Std.Usize)
+  (result : alloc.vec.Vec verif_example.DepositData) (__i : Std.Usize) :
+  Result (core.result.Result (alloc.vec.Vec verif_example.DepositData)
+    _root_.libssz_codec.error.DecodeError)
+  := do
+  if __i < count
+  then
+    let i ← __i * item_size
+    let i1 ← __i + 1#usize
+    let i2 ← i1 * item_size
+    let s ←
+      core.slice.index.Slice.index (core.slice.index.SliceIndexRangeUsizeSlice
+        Std.U8) bytes { start := i, «end» := i2 }
+    let r ←
+      verif_example.DepositData.Insts.LibsszDecodeSszDecode.from_ssz_bytes s
+    let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+    match cf with
+    | core.ops.control_flow.ControlFlow.Continue val =>
+      let result1 ← alloc.vec.Vec.push result val
+      verif_example.DepositData.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop2
+        bytes item_size count result1 i1
+    | core.ops.control_flow.ControlFlow.Break residual =>
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+        (alloc.vec.Vec verif_example.DepositData) (core.convert.FromSame
+        _root_.libssz_codec.error.DecodeError) residual
+  else ok (core.result.Result.Ok result)
+partial_fixpoint
+
+/-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::DepositData}::ssz_decode_fixed_vec]:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 46:34-46:43
+    Visibility: public -/
+def verif_example.DepositData.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec
+  (bytes : Slice Std.U8) :
+  Result (core.result.Result (alloc.vec.Vec verif_example.DepositData)
+    _root_.libssz_codec.error.DecodeError)
+  := do
+  let b ← verif_example.DepositData.Insts.LibsszDecodeSszDecode.is_fixed_size
+  if b
+  then
+    let item_size ←
+      verif_example.DepositData.Insts.LibsszDecodeSszDecode.fixed_size
+    if item_size > 0#usize
+    then
+      let i := Slice.len bytes
+      let i1 ← i % item_size
+      if i1 != 0#usize
+      then
+        let i2 := Slice.len bytes
+        ok (core.result.Result.Err (_root_.libssz_codec.error.DecodeError.InvalidByteLength
+          item_size i2))
+      else
+        let count ←
+          if item_size > 0#usize
+          then let i2 := Slice.len bytes
+               i2 / item_size
+          else ok 0#usize
+        let result :=
+          alloc.vec.Vec.with_capacity verif_example.DepositData count
+        massert (item_size != 0#usize)
+        verif_example.DepositData.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop0
+          bytes item_size count result 0#usize
+    else
+      let count ←
+        if item_size > 0#usize
+        then let i := Slice.len bytes
+             i / item_size
+        else ok 0#usize
+      let result := alloc.vec.Vec.with_capacity verif_example.DepositData count
+      massert (item_size != 0#usize)
+      verif_example.DepositData.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop1
+        bytes item_size count result 0#usize
+  else
+    let item_size ←
+      verif_example.DepositData.Insts.LibsszDecodeSszDecode.fixed_size
+    massert (item_size != 0#usize)
+    let i := Slice.len bytes
+    let count ← i / item_size
+    let result := alloc.vec.Vec.with_capacity verif_example.DepositData count
+    verif_example.DepositData.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop2
+      bytes item_size count result 0#usize
+
+/-- Trait implementation: [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::DepositData}]
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 46:34-46:43 -/
+@[reducible]
+def verif_example.DepositData.Insts.LibsszDecodeSszDecode :
+  _root_.libssz_codec.decode.SszDecode verif_example.DepositData := {
+  is_fixed_size :=
+    verif_example.DepositData.Insts.LibsszDecodeSszDecode.is_fixed_size
+  fixed_size :=
+    verif_example.DepositData.Insts.LibsszDecodeSszDecode.fixed_size
+  from_ssz_bytes :=
+    verif_example.DepositData.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  ssz_decode_fixed_vec :=
+    verif_example.DepositData.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec
+}
+
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::Deposit}::hash_tree_root_row]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 54:9-54:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 55:9-55:21
     Visibility: public -/
 def verif_example.Deposit.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_row
   {T0 : Type} (libssz_merkleSha256HasherInst : _root_.libssz_merkle.Sha256Hasher T0)
@@ -3168,14 +4098,14 @@ def verif_example.Deposit.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_row
   Slice.update row1 1#usize a1
 
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::Deposit}::hash_tree_root_width]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 54:9-54:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 55:9-55:21
     Visibility: public -/
 def verif_example.Deposit.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_width
   : Result Std.Usize := do
   ok 2#usize
 
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::Deposit}::hash_tree_root]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 54:9-54:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 55:9-55:21
     Visibility: public -/
 def verif_example.Deposit.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   {T0 : Type} (libssz_merkleSha256HasherInst : _root_.libssz_merkle.Sha256Hasher T0)
@@ -3197,7 +4127,7 @@ def verif_example.Deposit.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   ok a2
 
 /-- Trait implementation: [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::Deposit}]
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 54:9-54:21 -/
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 55:9-55:21 -/
 @[reducible]
 impl_def verif_example.Deposit.Insts.Libssz_merkleHashTreeRoot :
   _root_.libssz_merkle.HashTreeRoot verif_example.Deposit := {
@@ -3216,7 +4146,7 @@ impl_def verif_example.Deposit.Insts.Libssz_merkleHashTreeRoot :
 }
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::Deposit}::ssz_has_write_fixed]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 54:23-54:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 55:23-55:32
     Visibility: public -/
 def verif_example.Deposit.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed
   : Result Bool := do
@@ -3229,7 +4159,7 @@ def verif_example.Deposit.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed
   else ok false
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::Deposit}::encoded_len]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 54:23-54:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 55:23-55:32
     Visibility: public -/
 def verif_example.Deposit.Insts.LibsszEncodeSszEncode.encoded_len
   (self : verif_example.Deposit) : Result Std.Usize := do
@@ -3266,7 +4196,7 @@ def verif_example.Deposit.Insts.LibsszEncodeSszEncode.encoded_len
   i1 + i2
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::Deposit}::is_fixed_size]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 54:23-54:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 55:23-55:32
     Visibility: public -/
 def verif_example.Deposit.Insts.LibsszEncodeSszEncode.is_fixed_size
   : Result Bool := do
@@ -3278,7 +4208,7 @@ def verif_example.Deposit.Insts.LibsszEncodeSszEncode.is_fixed_size
   else ok false
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::Deposit}::fixed_size]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 54:23-54:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 55:23-55:32
     Visibility: public -/
 def verif_example.Deposit.Insts.LibsszEncodeSszEncode.fixed_size
   : Result Std.Usize := do
@@ -3296,7 +4226,7 @@ def verif_example.Deposit.Insts.LibsszEncodeSszEncode.fixed_size
 mutual
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::Deposit}::ssz_append]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 54:23-54:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 55:23-55:32
     Visibility: public -/
 def verif_example.Deposit.Insts.LibsszEncodeSszEncode.ssz_append
   (self : verif_example.Deposit) (buf : alloc.vec.Vec Std.U8) :
@@ -3377,7 +4307,7 @@ def verif_example.Deposit.Insts.LibsszEncodeSszEncode.ssz_append
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::Deposit}::ssz_write_fixed]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 54:23-54:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 55:23-55:32
     Visibility: public -/
 def verif_example.Deposit.Insts.LibsszEncodeSszEncode.ssz_write_fixed
   (self : verif_example.Deposit) (out : Slice Std.U8) :
@@ -3411,7 +4341,7 @@ partial_fixpoint
 end
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::Deposit}::ssz_append_fixed_slice]: loop 1:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 54:23-54:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 55:23-55:32
     Visibility: public -/
 @[rust_loop]
 def
@@ -3441,7 +4371,7 @@ def
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::Deposit}::ssz_append_fixed_slice]: loop 0:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 54:23-54:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 55:23-55:32
     Visibility: public -/
 @[rust_loop]
 def
@@ -3474,7 +4404,7 @@ def
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::Deposit}::ssz_append_fixed_slice]: loop 2:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 54:23-54:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 55:23-55:32
     Visibility: public -/
 @[rust_loop]
 def
@@ -3496,7 +4426,7 @@ def
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::Deposit}::ssz_append_fixed_slice]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 54:23-54:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 55:23-55:32
     Visibility: public -/
 def verif_example.Deposit.Insts.LibsszEncodeSszEncode.ssz_append_fixed_slice
   (items : Slice verif_example.Deposit) (buf : alloc.vec.Vec Std.U8) :
@@ -3523,7 +4453,7 @@ def verif_example.Deposit.Insts.LibsszEncodeSszEncode.ssz_append_fixed_slice
       items buf1 0#usize
 
 /-- Trait implementation: [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::Deposit}]
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 54:23-54:32 -/
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 55:23-55:32 -/
 @[reducible]
 impl_def verif_example.Deposit.Insts.LibsszEncodeSszEncode :
   _root_.libssz_codec.encode.SszEncode verif_example.Deposit := {
@@ -3545,8 +4475,361 @@ impl_def verif_example.Deposit.Insts.LibsszEncodeSszEncode :
     verif_example.Deposit.Insts.LibsszEncodeSszEncode
 }
 
+/-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::Deposit}::is_fixed_size]:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 55:34-55:43
+    Visibility: public -/
+def verif_example.Deposit.Insts.LibsszDecodeSszDecode.is_fixed_size
+  : Result Bool := do
+  let b ←
+    vector.SszVector.Insts.LibsszDecodeSszDecode.is_fixed_size 33#usize
+      (ArrayU8N.Insts.LibsszDecodeSszDecode 32#usize)
+  if b
+  then verif_example.DepositData.Insts.LibsszDecodeSszDecode.is_fixed_size
+  else ok false
+
+/-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::Deposit}::fixed_size]:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 55:34-55:43
+    Visibility: public -/
+def verif_example.Deposit.Insts.LibsszDecodeSszDecode.fixed_size
+  : Result Std.Usize := do
+  let b ← verif_example.Deposit.Insts.LibsszDecodeSszDecode.is_fixed_size
+  if b
+  then
+    let i ←
+      vector.SszVector.Insts.LibsszDecodeSszDecode.fixed_size 33#usize
+        (ArrayU8N.Insts.LibsszDecodeSszDecode 32#usize)
+    let i1 ← 0#usize + i
+    let i2 ← verif_example.DepositData.Insts.LibsszDecodeSszDecode.fixed_size
+    i1 + i2
+  else ok 0#usize
+
+/-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::Deposit}::from_ssz_bytes]:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 55:34-55:43
+    Visibility: public -/
+def verif_example.Deposit.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  (bytes : Slice Std.U8) :
+  Result (core.result.Result verif_example.Deposit _root_.libssz_codec.error.DecodeError)
+  := do
+  let b ← verif_example.Deposit.Insts.LibsszDecodeSszDecode.is_fixed_size
+  if b
+  then
+    let expected ←
+      verif_example.Deposit.Insts.LibsszDecodeSszDecode.fixed_size
+    let i := Slice.len bytes
+    if i != expected
+    then
+      let i1 := Slice.len bytes
+      ok (core.result.Result.Err (_root_.libssz_codec.error.DecodeError.InvalidFixedLength
+        expected i1))
+    else
+      let i1 ←
+        vector.SszVector.Insts.LibsszDecodeSszDecode.fixed_size 33#usize
+          (ArrayU8N.Insts.LibsszDecodeSszDecode 32#usize)
+      let (slice, rest) ← core.slice.Slice.split_at bytes i1
+      let r ←
+        vector.SszVector.Insts.LibsszDecodeSszDecode.from_ssz_bytes 33#usize
+          (ArrayU8N.Insts.LibsszDecodeSszDecode 32#usize) slice
+      let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+      match cf with
+      | core.ops.control_flow.ControlFlow.Continue val =>
+        let i2 ←
+          verif_example.DepositData.Insts.LibsszDecodeSszDecode.fixed_size
+        let (slice1, _) ← core.slice.Slice.split_at rest i2
+        let r1 ←
+          verif_example.DepositData.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+            slice1
+        let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r1
+        match cf1 with
+        | core.ops.control_flow.ControlFlow.Continue val1 =>
+          ok (core.result.Result.Ok { proof := val, data := val1 })
+        | core.ops.control_flow.ControlFlow.Break residual =>
+          core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+            verif_example.Deposit (core.convert.FromSame
+            _root_.libssz_codec.error.DecodeError) residual
+      | core.ops.control_flow.ControlFlow.Break residual =>
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+          verif_example.Deposit (core.convert.FromSame
+          _root_.libssz_codec.error.DecodeError) residual
+  else
+    let b1 ←
+      vector.SszVector.Insts.LibsszDecodeSszDecode.is_fixed_size 33#usize
+        (ArrayU8N.Insts.LibsszDecodeSszDecode 32#usize)
+    let i ←
+      if b1
+      then
+        vector.SszVector.Insts.LibsszDecodeSszDecode.fixed_size 33#usize
+          (ArrayU8N.Insts.LibsszDecodeSszDecode 32#usize)
+      else ok 4#usize
+    let i1 ← 0#usize + i
+    let b2 ←
+      verif_example.DepositData.Insts.LibsszDecodeSszDecode.is_fixed_size
+    let i2 ←
+      if b2
+      then verif_example.DepositData.Insts.LibsszDecodeSszDecode.fixed_size
+      else ok 4#usize
+    let fixed_part_len ← i1 + i2
+    let r ← libssz.decode.ContainerDecoder.new bytes fixed_part_len
+    let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+    match cf with
+    | core.ops.control_flow.ControlFlow.Continue val =>
+      let (r1, val1) ←
+        libssz.decode.ContainerDecoder.decode_fixed_part
+          (vector.SszVector.Insts.LibsszDecodeSszDecode 33#usize
+          (ArrayU8N.Insts.LibsszDecodeSszDecode 32#usize)) val
+      let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r1
+      match cf1 with
+      | core.ops.control_flow.ControlFlow.Continue val2 =>
+        let (r2, val3) ←
+          libssz.decode.ContainerDecoder.decode_fixed_part
+            verif_example.DepositData.Insts.LibsszDecodeSszDecode val1
+        let cf2 ← core.result.Result.Insts.CoreOpsTry.branch r2
+        match cf2 with
+        | core.ops.control_flow.ControlFlow.Continue val4 =>
+          let (r3, val5) ←
+            libssz.decode.ContainerDecoder.decode_variable_part
+              (vector.SszVector.Insts.LibsszDecodeSszDecode 33#usize
+              (ArrayU8N.Insts.LibsszDecodeSszDecode 32#usize)) val3 val2
+          let cf3 ← core.result.Result.Insts.CoreOpsTry.branch r3
+          match cf3 with
+          | core.ops.control_flow.ControlFlow.Continue val6 =>
+            let (r4, _) ←
+              libssz.decode.ContainerDecoder.decode_variable_part
+                verif_example.DepositData.Insts.LibsszDecodeSszDecode val5 val4
+            let cf4 ← core.result.Result.Insts.CoreOpsTry.branch r4
+            match cf4 with
+            | core.ops.control_flow.ControlFlow.Continue val7 =>
+              ok (core.result.Result.Ok { proof := val6, data := val7 })
+            | core.ops.control_flow.ControlFlow.Break residual =>
+              core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                verif_example.Deposit (core.convert.FromSame
+                _root_.libssz_codec.error.DecodeError) residual
+          | core.ops.control_flow.ControlFlow.Break residual =>
+            core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+              verif_example.Deposit (core.convert.FromSame
+              _root_.libssz_codec.error.DecodeError) residual
+        | core.ops.control_flow.ControlFlow.Break residual =>
+          core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+            verif_example.Deposit (core.convert.FromSame
+            _root_.libssz_codec.error.DecodeError) residual
+      | core.ops.control_flow.ControlFlow.Break residual =>
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+          verif_example.Deposit (core.convert.FromSame
+          _root_.libssz_codec.error.DecodeError) residual
+    | core.ops.control_flow.ControlFlow.Break residual =>
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+        verif_example.Deposit (core.convert.FromSame _root_.libssz_codec.error.DecodeError)
+        residual
+
+/-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::Deposit}::ssz_decode_fixed_vec]: loop 0:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 55:34-58:12
+    Visibility: public -/
+@[rust_loop]
+def
+  verif_example.Deposit.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop0
+  (bytes : Slice Std.U8) (item_size : Std.Usize) (count : Std.Usize)
+  (result : alloc.vec.Vec verif_example.Deposit) (__i : Std.Usize) :
+  Result (core.result.Result (alloc.vec.Vec verif_example.Deposit)
+    _root_.libssz_codec.error.DecodeError)
+  := do
+  if __i < count
+  then
+    let i ← __i * item_size
+    let i1 ← __i + 1#usize
+    let i2 ← i1 * item_size
+    let __remaining ←
+      core.slice.index.Slice.index (core.slice.index.SliceIndexRangeUsizeSlice
+        Std.U8) bytes { start := i, «end» := i2 }
+    let i3 ←
+      vector.SszVector.Insts.LibsszDecodeSszDecode.fixed_size 33#usize
+        (ArrayU8N.Insts.LibsszDecodeSszDecode 32#usize)
+    let (slice, rest) ← core.slice.Slice.split_at __remaining i3
+    let r ←
+      vector.SszVector.Insts.LibsszDecodeSszDecode.from_ssz_bytes 33#usize
+        (ArrayU8N.Insts.LibsszDecodeSszDecode 32#usize) slice
+    let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+    match cf with
+    | core.ops.control_flow.ControlFlow.Continue val =>
+      let i4 ←
+        verif_example.DepositData.Insts.LibsszDecodeSszDecode.fixed_size
+      let (slice1, _) ← core.slice.Slice.split_at rest i4
+      let r1 ←
+        verif_example.DepositData.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+          slice1
+      let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r1
+      match cf1 with
+      | core.ops.control_flow.ControlFlow.Continue val1 =>
+        let result1 ←
+          alloc.vec.Vec.push result ({ proof := val, data := val1 } :
+            verif_example.Deposit)
+        verif_example.Deposit.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop0
+          bytes item_size count result1 i1
+      | core.ops.control_flow.ControlFlow.Break residual =>
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+          (alloc.vec.Vec verif_example.Deposit) (core.convert.FromSame
+          _root_.libssz_codec.error.DecodeError) residual
+    | core.ops.control_flow.ControlFlow.Break residual =>
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+        (alloc.vec.Vec verif_example.Deposit) (core.convert.FromSame
+        _root_.libssz_codec.error.DecodeError) residual
+  else ok (core.result.Result.Ok result)
+partial_fixpoint
+
+/-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::Deposit}::ssz_decode_fixed_vec]: loop 1:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 55:34-58:12
+    Visibility: public -/
+@[rust_loop]
+def
+  verif_example.Deposit.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop1
+  (bytes : Slice Std.U8) (item_size : Std.Usize) (count : Std.Usize)
+  (result : alloc.vec.Vec verif_example.Deposit) (__i : Std.Usize) :
+  Result (core.result.Result (alloc.vec.Vec verif_example.Deposit)
+    _root_.libssz_codec.error.DecodeError)
+  := do
+  if __i < count
+  then
+    let i ← __i * item_size
+    let i1 ← __i + 1#usize
+    let i2 ← i1 * item_size
+    let __remaining ←
+      core.slice.index.Slice.index (core.slice.index.SliceIndexRangeUsizeSlice
+        Std.U8) bytes { start := i, «end» := i2 }
+    let i3 ←
+      vector.SszVector.Insts.LibsszDecodeSszDecode.fixed_size 33#usize
+        (ArrayU8N.Insts.LibsszDecodeSszDecode 32#usize)
+    let (slice, rest) ← core.slice.Slice.split_at __remaining i3
+    let r ←
+      vector.SszVector.Insts.LibsszDecodeSszDecode.from_ssz_bytes 33#usize
+        (ArrayU8N.Insts.LibsszDecodeSszDecode 32#usize) slice
+    let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+    match cf with
+    | core.ops.control_flow.ControlFlow.Continue val =>
+      let i4 ←
+        verif_example.DepositData.Insts.LibsszDecodeSszDecode.fixed_size
+      let (slice1, _) ← core.slice.Slice.split_at rest i4
+      let r1 ←
+        verif_example.DepositData.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+          slice1
+      let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r1
+      match cf1 with
+      | core.ops.control_flow.ControlFlow.Continue val1 =>
+        let result1 ←
+          alloc.vec.Vec.push result ({ proof := val, data := val1 } :
+            verif_example.Deposit)
+        verif_example.Deposit.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop1
+          bytes item_size count result1 i1
+      | core.ops.control_flow.ControlFlow.Break residual =>
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+          (alloc.vec.Vec verif_example.Deposit) (core.convert.FromSame
+          _root_.libssz_codec.error.DecodeError) residual
+    | core.ops.control_flow.ControlFlow.Break residual =>
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+        (alloc.vec.Vec verif_example.Deposit) (core.convert.FromSame
+        _root_.libssz_codec.error.DecodeError) residual
+  else ok (core.result.Result.Ok result)
+partial_fixpoint
+
+/-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::Deposit}::ssz_decode_fixed_vec]: loop 2:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 55:34-55:43
+    Visibility: public -/
+@[rust_loop]
+def
+  verif_example.Deposit.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop2
+  (bytes : Slice Std.U8) (item_size : Std.Usize) (count : Std.Usize)
+  (result : alloc.vec.Vec verif_example.Deposit) (__i : Std.Usize) :
+  Result (core.result.Result (alloc.vec.Vec verif_example.Deposit)
+    _root_.libssz_codec.error.DecodeError)
+  := do
+  if __i < count
+  then
+    let i ← __i * item_size
+    let i1 ← __i + 1#usize
+    let i2 ← i1 * item_size
+    let s ←
+      core.slice.index.Slice.index (core.slice.index.SliceIndexRangeUsizeSlice
+        Std.U8) bytes { start := i, «end» := i2 }
+    let r ←
+      verif_example.Deposit.Insts.LibsszDecodeSszDecode.from_ssz_bytes s
+    let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+    match cf with
+    | core.ops.control_flow.ControlFlow.Continue val =>
+      let result1 ← alloc.vec.Vec.push result val
+      verif_example.Deposit.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop2
+        bytes item_size count result1 i1
+    | core.ops.control_flow.ControlFlow.Break residual =>
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+        (alloc.vec.Vec verif_example.Deposit) (core.convert.FromSame
+        _root_.libssz_codec.error.DecodeError) residual
+  else ok (core.result.Result.Ok result)
+partial_fixpoint
+
+/-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::Deposit}::ssz_decode_fixed_vec]:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 55:34-55:43
+    Visibility: public -/
+def verif_example.Deposit.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec
+  (bytes : Slice Std.U8) :
+  Result (core.result.Result (alloc.vec.Vec verif_example.Deposit)
+    _root_.libssz_codec.error.DecodeError)
+  := do
+  let b ← verif_example.Deposit.Insts.LibsszDecodeSszDecode.is_fixed_size
+  if b
+  then
+    let item_size ←
+      verif_example.Deposit.Insts.LibsszDecodeSszDecode.fixed_size
+    if item_size > 0#usize
+    then
+      let i := Slice.len bytes
+      let i1 ← i % item_size
+      if i1 != 0#usize
+      then
+        let i2 := Slice.len bytes
+        ok (core.result.Result.Err (_root_.libssz_codec.error.DecodeError.InvalidByteLength
+          item_size i2))
+      else
+        let count ←
+          if item_size > 0#usize
+          then let i2 := Slice.len bytes
+               i2 / item_size
+          else ok 0#usize
+        let result := alloc.vec.Vec.with_capacity verif_example.Deposit count
+        massert (item_size != 0#usize)
+        verif_example.Deposit.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop0
+          bytes item_size count result 0#usize
+    else
+      let count ←
+        if item_size > 0#usize
+        then let i := Slice.len bytes
+             i / item_size
+        else ok 0#usize
+      let result := alloc.vec.Vec.with_capacity verif_example.Deposit count
+      massert (item_size != 0#usize)
+      verif_example.Deposit.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop1
+        bytes item_size count result 0#usize
+  else
+    let item_size ←
+      verif_example.Deposit.Insts.LibsszDecodeSszDecode.fixed_size
+    massert (item_size != 0#usize)
+    let i := Slice.len bytes
+    let count ← i / item_size
+    let result := alloc.vec.Vec.with_capacity verif_example.Deposit count
+    verif_example.Deposit.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop2
+      bytes item_size count result 0#usize
+
+/-- Trait implementation: [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::Deposit}]
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 55:34-55:43 -/
+@[reducible]
+def verif_example.Deposit.Insts.LibsszDecodeSszDecode : _root_.libssz_codec.decode.SszDecode
+  verif_example.Deposit := {
+  is_fixed_size :=
+    verif_example.Deposit.Insts.LibsszDecodeSszDecode.is_fixed_size
+  fixed_size := verif_example.Deposit.Insts.LibsszDecodeSszDecode.fixed_size
+  from_ssz_bytes :=
+    verif_example.Deposit.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  ssz_decode_fixed_vec :=
+    verif_example.Deposit.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec
+}
+
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::SyncCommittee}::hash_tree_root_row]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 61:9-61:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 62:9-62:21
     Visibility: public -/
 def
   verif_example.SyncCommittee.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_row
@@ -3567,7 +4850,7 @@ def
   Slice.update row1 1#usize a1
 
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::SyncCommittee}::hash_tree_root_width]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 61:9-61:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 62:9-62:21
     Visibility: public -/
 def
   verif_example.SyncCommittee.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_width
@@ -3575,7 +4858,7 @@ def
   ok 2#usize
 
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::SyncCommittee}::hash_tree_root]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 61:9-61:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 62:9-62:21
     Visibility: public -/
 def verif_example.SyncCommittee.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   {T0 : Type} (libssz_merkleSha256HasherInst : _root_.libssz_merkle.Sha256Hasher T0)
@@ -3597,7 +4880,7 @@ def verif_example.SyncCommittee.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   ok a2
 
 /-- Trait implementation: [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::SyncCommittee}]
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 61:9-61:21 -/
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 62:9-62:21 -/
 @[reducible]
 impl_def verif_example.SyncCommittee.Insts.Libssz_merkleHashTreeRoot :
   _root_.libssz_merkle.HashTreeRoot verif_example.SyncCommittee := {
@@ -3616,7 +4899,7 @@ impl_def verif_example.SyncCommittee.Insts.Libssz_merkleHashTreeRoot :
 }
 
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::StateLists}::hash_tree_root_row]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 72:9-72:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 73:9-73:21
     Visibility: public -/
 def verif_example.StateLists.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_row
   {T0 : Type} (libssz_merkleSha256HasherInst : _root_.libssz_merkle.Sha256Hasher T0)
@@ -3649,7 +4932,7 @@ def verif_example.StateLists.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_row
   Slice.update row3 3#usize a3
 
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::StateLists}::hash_tree_root_width]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 72:9-72:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 73:9-73:21
     Visibility: public -/
 def
   verif_example.StateLists.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_width
@@ -3657,7 +4940,7 @@ def
   ok 4#usize
 
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::StateLists}::hash_tree_root]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 72:9-72:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 73:9-73:21
     Visibility: public -/
 def verif_example.StateLists.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   {T0 : Type} (libssz_merkleSha256HasherInst : _root_.libssz_merkle.Sha256Hasher T0)
@@ -3691,7 +4974,7 @@ def verif_example.StateLists.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   ok a4
 
 /-- Trait implementation: [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::StateLists}]
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 72:9-72:21 -/
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 73:9-73:21 -/
 @[reducible]
 impl_def verif_example.StateLists.Insts.Libssz_merkleHashTreeRoot :
   _root_.libssz_merkle.HashTreeRoot verif_example.StateLists := {
@@ -3710,7 +4993,7 @@ impl_def verif_example.StateLists.Insts.Libssz_merkleHashTreeRoot :
 }
 
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::Withdrawal}::hash_tree_root_row]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 81:9-81:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 82:9-82:21
     Visibility: public -/
 def verif_example.Withdrawal.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_row
   {T0 : Type} (libssz_merkleSha256HasherInst : _root_.libssz_merkle.Sha256Hasher T0)
@@ -3736,7 +5019,7 @@ def verif_example.Withdrawal.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_row
   Slice.update row3 3#usize a3
 
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::Withdrawal}::hash_tree_root_width]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 81:9-81:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 82:9-82:21
     Visibility: public -/
 def
   verif_example.Withdrawal.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_width
@@ -3744,7 +5027,7 @@ def
   ok 4#usize
 
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::Withdrawal}::hash_tree_root]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 81:9-81:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 82:9-82:21
     Visibility: public -/
 def verif_example.Withdrawal.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   {T0 : Type} (libssz_merkleSha256HasherInst : _root_.libssz_merkle.Sha256Hasher T0)
@@ -3771,7 +5054,7 @@ def verif_example.Withdrawal.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   ok a4
 
 /-- Trait implementation: [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::Withdrawal}]
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 81:9-81:21 -/
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 82:9-82:21 -/
 @[reducible]
 impl_def verif_example.Withdrawal.Insts.Libssz_merkleHashTreeRoot :
   _root_.libssz_merkle.HashTreeRoot verif_example.Withdrawal := {
@@ -3790,7 +5073,7 @@ impl_def verif_example.Withdrawal.Insts.Libssz_merkleHashTreeRoot :
 }
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::Withdrawal}::ssz_has_write_fixed]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 81:23-81:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 82:23-82:32
     Visibility: public -/
 def verif_example.Withdrawal.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed
   : Result Bool := do
@@ -3808,7 +5091,7 @@ def verif_example.Withdrawal.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed
   else ok false
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::Withdrawal}::encoded_len]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 81:23-81:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 82:23-82:32
     Visibility: public -/
 def verif_example.Withdrawal.Insts.LibsszEncodeSszEncode.encoded_len
   (self : verif_example.Withdrawal) : Result Std.Usize := do
@@ -3860,7 +5143,7 @@ def verif_example.Withdrawal.Insts.LibsszEncodeSszEncode.encoded_len
   i5 + i6
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::Withdrawal}::is_fixed_size]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 81:23-81:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 82:23-82:32
     Visibility: public -/
 def verif_example.Withdrawal.Insts.LibsszEncodeSszEncode.is_fixed_size
   : Result Bool := do
@@ -3877,7 +5160,7 @@ def verif_example.Withdrawal.Insts.LibsszEncodeSszEncode.is_fixed_size
   else ok false
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::Withdrawal}::fixed_size]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 81:23-81:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 82:23-82:32
     Visibility: public -/
 def verif_example.Withdrawal.Insts.LibsszEncodeSszEncode.fixed_size
   : Result Std.Usize := do
@@ -3895,7 +5178,7 @@ def verif_example.Withdrawal.Insts.LibsszEncodeSszEncode.fixed_size
 mutual
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::Withdrawal}::ssz_append]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 81:23-81:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 82:23-82:32
     Visibility: public -/
 def verif_example.Withdrawal.Insts.LibsszEncodeSszEncode.ssz_append
   (self : verif_example.Withdrawal) (buf : alloc.vec.Vec Std.U8) :
@@ -3998,7 +5281,7 @@ def verif_example.Withdrawal.Insts.LibsszEncodeSszEncode.ssz_append
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::Withdrawal}::ssz_write_fixed]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 81:23-81:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 82:23-82:32
     Visibility: public -/
 def verif_example.Withdrawal.Insts.LibsszEncodeSszEncode.ssz_write_fixed
   (self : verif_example.Withdrawal) (out : Slice Std.U8) :
@@ -4041,7 +5324,7 @@ partial_fixpoint
 end
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::Withdrawal}::ssz_append_fixed_slice]: loop 1:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 81:23-81:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 82:23-82:32
     Visibility: public -/
 @[rust_loop]
 def
@@ -4071,7 +5354,7 @@ def
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::Withdrawal}::ssz_append_fixed_slice]: loop 0:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 81:23-81:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 82:23-82:32
     Visibility: public -/
 @[rust_loop]
 def
@@ -4104,7 +5387,7 @@ def
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::Withdrawal}::ssz_append_fixed_slice]: loop 2:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 81:23-81:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 82:23-82:32
     Visibility: public -/
 @[rust_loop]
 def
@@ -4126,7 +5409,7 @@ def
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::Withdrawal}::ssz_append_fixed_slice]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 81:23-81:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 82:23-82:32
     Visibility: public -/
 def verif_example.Withdrawal.Insts.LibsszEncodeSszEncode.ssz_append_fixed_slice
   (items : Slice verif_example.Withdrawal) (buf : alloc.vec.Vec Std.U8) :
@@ -4154,7 +5437,7 @@ def verif_example.Withdrawal.Insts.LibsszEncodeSszEncode.ssz_append_fixed_slice
       items buf1 0#usize
 
 /-- Trait implementation: [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::Withdrawal}]
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 81:23-81:32 -/
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 82:23-82:32 -/
 @[reducible]
 impl_def verif_example.Withdrawal.Insts.LibsszEncodeSszEncode :
   _root_.libssz_codec.encode.SszEncode verif_example.Withdrawal := {
@@ -4178,7 +5461,7 @@ impl_def verif_example.Withdrawal.Insts.LibsszEncodeSszEncode :
 }
 
 /-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::Withdrawal}::is_fixed_size]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 81:34-81:43
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 82:34-82:43
     Visibility: public -/
 def verif_example.Withdrawal.Insts.LibsszDecodeSszDecode.is_fixed_size
   : Result Bool := do
@@ -4195,7 +5478,7 @@ def verif_example.Withdrawal.Insts.LibsszDecodeSszDecode.is_fixed_size
   else ok false
 
 /-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::Withdrawal}::fixed_size]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 81:34-81:43
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 82:34-82:43
     Visibility: public -/
 def verif_example.Withdrawal.Insts.LibsszDecodeSszDecode.fixed_size
   : Result Std.Usize := do
@@ -4211,7 +5494,7 @@ def verif_example.Withdrawal.Insts.LibsszDecodeSszDecode.fixed_size
   else ok 0#usize
 
 /-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::Withdrawal}::from_ssz_bytes]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 81:34-81:43
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 82:34-82:43
     Visibility: public -/
 def verif_example.Withdrawal.Insts.LibsszDecodeSszDecode.from_ssz_bytes
   (bytes : Slice Std.U8) :
@@ -4396,7 +5679,7 @@ def verif_example.Withdrawal.Insts.LibsszDecodeSszDecode.from_ssz_bytes
         _root_.libssz_codec.error.DecodeError) residual
 
 /-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::Withdrawal}::ssz_decode_fixed_vec]: loop 0:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 81:34-86:14
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 82:34-87:14
     Visibility: public -/
 @[rust_loop]
 def
@@ -4467,7 +5750,7 @@ def
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::Withdrawal}::ssz_decode_fixed_vec]: loop 1:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 81:34-86:14
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 82:34-87:14
     Visibility: public -/
 @[rust_loop]
 def
@@ -4538,7 +5821,7 @@ def
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::Withdrawal}::ssz_decode_fixed_vec]: loop 2:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 81:34-81:43
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 82:34-82:43
     Visibility: public -/
 @[rust_loop]
 def
@@ -4572,7 +5855,7 @@ def
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::Withdrawal}::ssz_decode_fixed_vec]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 81:34-81:43
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 82:34-82:43
     Visibility: public -/
 def verif_example.Withdrawal.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec
   (bytes : Slice Std.U8) :
@@ -4625,7 +5908,7 @@ def verif_example.Withdrawal.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec
       bytes item_size count result 0#usize
 
 /-- Trait implementation: [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::Withdrawal}]
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 81:34-81:43 -/
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 82:34-82:43 -/
 @[reducible]
 def verif_example.Withdrawal.Insts.LibsszDecodeSszDecode :
   _root_.libssz_codec.decode.SszDecode verif_example.Withdrawal := {
@@ -4639,7 +5922,7 @@ def verif_example.Withdrawal.Insts.LibsszDecodeSszDecode :
 }
 
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::ExecutionPayload}::hash_tree_root_row]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 91:9-91:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 92:9-92:21
     Visibility: public -/
 def
   verif_example.ExecutionPayload.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_row
@@ -4720,7 +6003,7 @@ def
   Slice.update row15 15#usize a15
 
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::ExecutionPayload}::hash_tree_root_width]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 91:9-91:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 92:9-92:21
     Visibility: public -/
 def
   verif_example.ExecutionPayload.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_width
@@ -4728,7 +6011,7 @@ def
   ok 16#usize
 
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::ExecutionPayload}::hash_tree_root]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 91:9-91:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 92:9-92:21
     Visibility: public -/
 def
   verif_example.ExecutionPayload.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
@@ -4800,7 +6083,7 @@ def
   ok a15
 
 /-- Trait implementation: [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::ExecutionPayload}]
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 91:9-91:21 -/
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 92:9-92:21 -/
 @[reducible]
 impl_def verif_example.ExecutionPayload.Insts.Libssz_merkleHashTreeRoot :
   _root_.libssz_merkle.HashTreeRoot verif_example.ExecutionPayload := {
@@ -4819,7 +6102,7 @@ impl_def verif_example.ExecutionPayload.Insts.Libssz_merkleHashTreeRoot :
 }
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::ExecutionPayload}::ssz_has_write_fixed]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 91:23-91:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 92:23-92:32
     Visibility: public -/
 def
   verif_example.ExecutionPayload.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed
@@ -4890,7 +6173,7 @@ def
   else ok false
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::ExecutionPayload}::encoded_len]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 91:23-91:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 92:23-92:32
     Visibility: public -/
 def verif_example.ExecutionPayload.Insts.LibsszEncodeSszEncode.encoded_len
   (self : verif_example.ExecutionPayload) : Result Std.Usize := do
@@ -5116,7 +6399,7 @@ def verif_example.ExecutionPayload.Insts.LibsszEncodeSszEncode.encoded_len
   i27 + i28
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::ExecutionPayload}::is_fixed_size]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 91:23-91:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 92:23-92:32
     Visibility: public -/
 def verif_example.ExecutionPayload.Insts.LibsszEncodeSszEncode.is_fixed_size
   : Result Bool := do
@@ -5182,7 +6465,7 @@ def verif_example.ExecutionPayload.Insts.LibsszEncodeSszEncode.is_fixed_size
   else ok false
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::ExecutionPayload}::fixed_size]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 91:23-91:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 92:23-92:32
     Visibility: public -/
 def verif_example.ExecutionPayload.Insts.LibsszEncodeSszEncode.fixed_size
   : Result Std.Usize := do
@@ -5226,7 +6509,7 @@ def verif_example.ExecutionPayload.Insts.LibsszEncodeSszEncode.fixed_size
 mutual
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::ExecutionPayload}::ssz_append]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 91:23-91:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 92:23-92:32
     Visibility: public -/
 def verif_example.ExecutionPayload.Insts.LibsszEncodeSszEncode.ssz_append
   (self : verif_example.ExecutionPayload) (buf : alloc.vec.Vec Std.U8) :
@@ -5562,7 +6845,7 @@ def verif_example.ExecutionPayload.Insts.LibsszEncodeSszEncode.ssz_append
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::ExecutionPayload}::ssz_write_fixed]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 91:23-91:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 92:23-92:32
     Visibility: public -/
 def verif_example.ExecutionPayload.Insts.LibsszEncodeSszEncode.ssz_write_fixed
   (self : verif_example.ExecutionPayload) (out : Slice Std.U8) :
@@ -5687,7 +6970,7 @@ partial_fixpoint
 end
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::ExecutionPayload}::ssz_append_fixed_slice]: loop 1:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 91:23-91:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 92:23-92:32
     Visibility: public -/
 @[rust_loop]
 def
@@ -5718,7 +7001,7 @@ def
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::ExecutionPayload}::ssz_append_fixed_slice]: loop 0:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 91:23-91:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 92:23-92:32
     Visibility: public -/
 @[rust_loop]
 def
@@ -5751,7 +7034,7 @@ def
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::ExecutionPayload}::ssz_append_fixed_slice]: loop 2:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 91:23-91:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 92:23-92:32
     Visibility: public -/
 @[rust_loop]
 def
@@ -5774,7 +7057,7 @@ def
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::ExecutionPayload}::ssz_append_fixed_slice]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 91:23-91:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 92:23-92:32
     Visibility: public -/
 def
   verif_example.ExecutionPayload.Insts.LibsszEncodeSszEncode.ssz_append_fixed_slice
@@ -5803,7 +7086,7 @@ def
       items buf1 0#usize
 
 /-- Trait implementation: [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::ExecutionPayload}]
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 91:23-91:32 -/
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 92:23-92:32 -/
 @[reducible]
 impl_def verif_example.ExecutionPayload.Insts.LibsszEncodeSszEncode :
   _root_.libssz_codec.encode.SszEncode verif_example.ExecutionPayload := {
@@ -5829,7 +7112,7 @@ impl_def verif_example.ExecutionPayload.Insts.LibsszEncodeSszEncode :
 }
 
 /-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::ExecutionPayload}::is_fixed_size]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 91:34-91:43
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 92:34-92:43
     Visibility: public -/
 def verif_example.ExecutionPayload.Insts.LibsszDecodeSszDecode.is_fixed_size
   : Result Bool := do
@@ -5895,7 +7178,7 @@ def verif_example.ExecutionPayload.Insts.LibsszDecodeSszDecode.is_fixed_size
   else ok false
 
 /-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::ExecutionPayload}::fixed_size]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 91:34-91:43
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 92:34-92:43
     Visibility: public -/
 def verif_example.ExecutionPayload.Insts.LibsszDecodeSszDecode.fixed_size
   : Result Std.Usize := do
@@ -5937,7 +7220,7 @@ def verif_example.ExecutionPayload.Insts.LibsszDecodeSszDecode.fixed_size
   else ok 0#usize
 
 /-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::ExecutionPayload}::from_ssz_bytes]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 91:34-91:43
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 92:34-92:43
     Visibility: public -/
 def verif_example.ExecutionPayload.Insts.LibsszDecodeSszDecode.from_ssz_bytes
   (bytes : Slice Std.U8) :
@@ -6809,7 +8092,7 @@ def verif_example.ExecutionPayload.Insts.LibsszDecodeSszDecode.from_ssz_bytes
         _root_.libssz_codec.error.DecodeError) residual
 
 /-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::ExecutionPayload}::ssz_decode_fixed_vec]: loop 0:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 91:34-107:19
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 92:34-108:19
     Visibility: public -/
 @[rust_loop]
 def
@@ -7060,7 +8343,7 @@ def
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::ExecutionPayload}::ssz_decode_fixed_vec]: loop 1:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 91:34-107:19
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 92:34-108:19
     Visibility: public -/
 @[rust_loop]
 def
@@ -7311,7 +8594,7 @@ def
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::ExecutionPayload}::ssz_decode_fixed_vec]: loop 2:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 91:34-91:43
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 92:34-92:43
     Visibility: public -/
 @[rust_loop]
 def
@@ -7346,7 +8629,7 @@ def
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::ExecutionPayload}::ssz_decode_fixed_vec]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 91:34-91:43
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 92:34-92:43
     Visibility: public -/
 def
   verif_example.ExecutionPayload.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec
@@ -7403,7 +8686,7 @@ def
       bytes item_size count result 0#usize
 
 /-- Trait implementation: [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::ExecutionPayload}]
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 91:34-91:43 -/
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 92:34-92:43 -/
 @[reducible]
 def verif_example.ExecutionPayload.Insts.LibsszDecodeSszDecode :
   _root_.libssz_codec.decode.SszDecode verif_example.ExecutionPayload := {
@@ -7418,7 +8701,7 @@ def verif_example.ExecutionPayload.Insts.LibsszDecodeSszDecode :
 }
 
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::Attestation}::hash_tree_root_row]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 111:9-111:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 112:9-112:21
     Visibility: public -/
 def
   verif_example.Attestation.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_row
@@ -7443,7 +8726,7 @@ def
   Slice.update row3 3#usize a3
 
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::Attestation}::hash_tree_root_width]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 111:9-111:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 112:9-112:21
     Visibility: public -/
 def
   verif_example.Attestation.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_width
@@ -7451,7 +8734,7 @@ def
   ok 4#usize
 
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::Attestation}::hash_tree_root]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 111:9-111:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 112:9-112:21
     Visibility: public -/
 def verif_example.Attestation.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   {T0 : Type} (libssz_merkleSha256HasherInst : _root_.libssz_merkle.Sha256Hasher T0)
@@ -7474,7 +8757,7 @@ def verif_example.Attestation.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   ok a3
 
 /-- Trait implementation: [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::Attestation}]
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 111:9-111:21 -/
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 112:9-112:21 -/
 @[reducible]
 impl_def verif_example.Attestation.Insts.Libssz_merkleHashTreeRoot :
   _root_.libssz_merkle.HashTreeRoot verif_example.Attestation := {
@@ -7493,7 +8776,7 @@ impl_def verif_example.Attestation.Insts.Libssz_merkleHashTreeRoot :
 }
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::Attestation}::ssz_has_write_fixed]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 111:23-111:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 112:23-112:32
     Visibility: public -/
 def verif_example.Attestation.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed
   : Result Bool := do
@@ -7510,7 +8793,7 @@ def verif_example.Attestation.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed
   else ok false
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::Attestation}::encoded_len]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 111:23-111:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 112:23-112:32
     Visibility: public -/
 def verif_example.Attestation.Insts.LibsszEncodeSszEncode.encoded_len
   (self : verif_example.Attestation) : Result Std.Usize := do
@@ -7560,7 +8843,7 @@ def verif_example.Attestation.Insts.LibsszEncodeSszEncode.encoded_len
   i3 + i4
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::Attestation}::is_fixed_size]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 111:23-111:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 112:23-112:32
     Visibility: public -/
 def verif_example.Attestation.Insts.LibsszEncodeSszEncode.is_fixed_size
   : Result Bool := do
@@ -7576,7 +8859,7 @@ def verif_example.Attestation.Insts.LibsszEncodeSszEncode.is_fixed_size
   else ok false
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::Attestation}::fixed_size]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 111:23-111:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 112:23-112:32
     Visibility: public -/
 def verif_example.Attestation.Insts.LibsszEncodeSszEncode.fixed_size
   : Result Std.Usize := do
@@ -7596,7 +8879,7 @@ def verif_example.Attestation.Insts.LibsszEncodeSszEncode.fixed_size
 mutual
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::Attestation}::ssz_append]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 111:23-111:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 112:23-112:32
     Visibility: public -/
 def verif_example.Attestation.Insts.LibsszEncodeSszEncode.ssz_append
   (self : verif_example.Attestation) (buf : alloc.vec.Vec Std.U8) :
@@ -7695,7 +8978,7 @@ def verif_example.Attestation.Insts.LibsszEncodeSszEncode.ssz_append
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::Attestation}::ssz_write_fixed]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 111:23-111:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 112:23-112:32
     Visibility: public -/
 def verif_example.Attestation.Insts.LibsszEncodeSszEncode.ssz_write_fixed
   (self : verif_example.Attestation) (out : Slice Std.U8) :
@@ -7738,7 +9021,7 @@ partial_fixpoint
 end
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::Attestation}::ssz_append_fixed_slice]: loop 1:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 111:23-111:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 112:23-112:32
     Visibility: public -/
 @[rust_loop]
 def
@@ -7768,7 +9051,7 @@ def
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::Attestation}::ssz_append_fixed_slice]: loop 0:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 111:23-111:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 112:23-112:32
     Visibility: public -/
 @[rust_loop]
 def
@@ -7801,7 +9084,7 @@ def
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::Attestation}::ssz_append_fixed_slice]: loop 2:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 111:23-111:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 112:23-112:32
     Visibility: public -/
 @[rust_loop]
 def
@@ -7823,7 +9106,7 @@ def
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::Attestation}::ssz_append_fixed_slice]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 111:23-111:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 112:23-112:32
     Visibility: public -/
 def
   verif_example.Attestation.Insts.LibsszEncodeSszEncode.ssz_append_fixed_slice
@@ -7852,7 +9135,7 @@ def
       items buf1 0#usize
 
 /-- Trait implementation: [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::Attestation}]
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 111:23-111:32 -/
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 112:23-112:32 -/
 @[reducible]
 impl_def verif_example.Attestation.Insts.LibsszEncodeSszEncode :
   _root_.libssz_codec.encode.SszEncode verif_example.Attestation := {
@@ -7877,8 +9160,433 @@ impl_def verif_example.Attestation.Insts.LibsszEncodeSszEncode :
     verif_example.Attestation.Insts.LibsszEncodeSszEncode
 }
 
+/-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::Attestation}::is_fixed_size]:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 112:34-112:43
+    Visibility: public -/
+def verif_example.Attestation.Insts.LibsszDecodeSszDecode.is_fixed_size
+  : Result Bool := do
+  let b ←
+    bitlist.SszBitlist.Insts.LibsszDecodeSszDecode.is_fixed_size 2048#usize
+  if b
+  then
+    let b1 ←
+      libssz_merkle.verif_example.AttestationData.Insts.LibsszDecodeSszDecode.is_fixed_size
+    if b1
+    then ArrayU8N.Insts.LibsszDecodeSszDecode.is_fixed_size 96#usize
+    else ok false
+  else ok false
+
+/-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::Attestation}::fixed_size]:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 112:34-112:43
+    Visibility: public -/
+def verif_example.Attestation.Insts.LibsszDecodeSszDecode.fixed_size
+  : Result Std.Usize := do
+  let b ← verif_example.Attestation.Insts.LibsszDecodeSszDecode.is_fixed_size
+  if b
+  then
+    let i ←
+      bitlist.SszBitlist.Insts.LibsszDecodeSszDecode.fixed_size 2048#usize
+    let i1 ← 0#usize + i
+    let i2 ←
+      libssz_merkle.verif_example.AttestationData.Insts.LibsszDecodeSszDecode.fixed_size
+    let i3 ← i1 + i2
+    let i4 ← ArrayU8N.Insts.LibsszDecodeSszDecode.fixed_size 96#usize
+    i3 + i4
+  else ok 0#usize
+
+/-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::Attestation}::from_ssz_bytes]:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 112:34-112:43
+    Visibility: public -/
+def verif_example.Attestation.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  (bytes : Slice Std.U8) :
+  Result (core.result.Result verif_example.Attestation
+    _root_.libssz_codec.error.DecodeError)
+  := do
+  let b ← verif_example.Attestation.Insts.LibsszDecodeSszDecode.is_fixed_size
+  if b
+  then
+    let expected ←
+      verif_example.Attestation.Insts.LibsszDecodeSszDecode.fixed_size
+    let i := Slice.len bytes
+    if i != expected
+    then
+      let i1 := Slice.len bytes
+      ok (core.result.Result.Err (_root_.libssz_codec.error.DecodeError.InvalidFixedLength
+        expected i1))
+    else
+      let i1 ←
+        bitlist.SszBitlist.Insts.LibsszDecodeSszDecode.fixed_size 2048#usize
+      let (slice, rest) ← core.slice.Slice.split_at bytes i1
+      let r ←
+        bitlist.SszBitlist.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+          2048#usize slice
+      let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+      match cf with
+      | core.ops.control_flow.ControlFlow.Continue val =>
+        let i2 ←
+          libssz_merkle.verif_example.AttestationData.Insts.LibsszDecodeSszDecode.fixed_size
+        let (slice1, rest1) ← core.slice.Slice.split_at rest i2
+        let r1 ←
+          libssz_merkle.verif_example.AttestationData.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+            slice1
+        let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r1
+        match cf1 with
+        | core.ops.control_flow.ControlFlow.Continue val1 =>
+          let i3 ← ArrayU8N.Insts.LibsszDecodeSszDecode.fixed_size 96#usize
+          let (slice2, _) ← core.slice.Slice.split_at rest1 i3
+          let r2 ←
+            ArrayU8N.Insts.LibsszDecodeSszDecode.from_ssz_bytes 96#usize slice2
+          let cf2 ← core.result.Result.Insts.CoreOpsTry.branch r2
+          match cf2 with
+          | core.ops.control_flow.ControlFlow.Continue val2 =>
+            ok (core.result.Result.Ok
+              { aggregation_bits := val, data := val1, signature := val2 })
+          | core.ops.control_flow.ControlFlow.Break residual =>
+            core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+              verif_example.Attestation (core.convert.FromSame
+              _root_.libssz_codec.error.DecodeError) residual
+        | core.ops.control_flow.ControlFlow.Break residual =>
+          core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+            verif_example.Attestation (core.convert.FromSame
+            _root_.libssz_codec.error.DecodeError) residual
+      | core.ops.control_flow.ControlFlow.Break residual =>
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+          verif_example.Attestation (core.convert.FromSame
+          _root_.libssz_codec.error.DecodeError) residual
+  else
+    let b1 ←
+      bitlist.SszBitlist.Insts.LibsszDecodeSszDecode.is_fixed_size 2048#usize
+    let i ←
+      if b1
+      then bitlist.SszBitlist.Insts.LibsszDecodeSszDecode.fixed_size 2048#usize
+      else ok 4#usize
+    let i1 ← 0#usize + i
+    let b2 ←
+      libssz_merkle.verif_example.AttestationData.Insts.LibsszDecodeSszDecode.is_fixed_size
+    let i2 ←
+      if b2
+      then
+        libssz_merkle.verif_example.AttestationData.Insts.LibsszDecodeSszDecode.fixed_size
+      else ok 4#usize
+    let i3 ← i1 + i2
+    let b3 ← ArrayU8N.Insts.LibsszDecodeSszDecode.is_fixed_size 96#usize
+    let i4 ←
+      if b3
+      then ArrayU8N.Insts.LibsszDecodeSszDecode.fixed_size 96#usize
+      else ok 4#usize
+    let fixed_part_len ← i3 + i4
+    let r ← libssz.decode.ContainerDecoder.new bytes fixed_part_len
+    let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+    match cf with
+    | core.ops.control_flow.ControlFlow.Continue val =>
+      let (r1, val1) ←
+        libssz.decode.ContainerDecoder.decode_fixed_part
+          (bitlist.SszBitlist.Insts.LibsszDecodeSszDecode 2048#usize) val
+      let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r1
+      match cf1 with
+      | core.ops.control_flow.ControlFlow.Continue val2 =>
+        let (r2, val3) ←
+          libssz.decode.ContainerDecoder.decode_fixed_part
+            libssz_merkle.verif_example.AttestationData.Insts.LibsszDecodeSszDecode
+            val1
+        let cf2 ← core.result.Result.Insts.CoreOpsTry.branch r2
+        match cf2 with
+        | core.ops.control_flow.ControlFlow.Continue val4 =>
+          let (r3, val5) ←
+            libssz.decode.ContainerDecoder.decode_fixed_part
+              (ArrayU8N.Insts.LibsszDecodeSszDecode 96#usize) val3
+          let cf3 ← core.result.Result.Insts.CoreOpsTry.branch r3
+          match cf3 with
+          | core.ops.control_flow.ControlFlow.Continue val6 =>
+            let (r4, val7) ←
+              libssz.decode.ContainerDecoder.decode_variable_part
+                (bitlist.SszBitlist.Insts.LibsszDecodeSszDecode 2048#usize)
+                val5 val2
+            let cf4 ← core.result.Result.Insts.CoreOpsTry.branch r4
+            match cf4 with
+            | core.ops.control_flow.ControlFlow.Continue val8 =>
+              let (r5, val9) ←
+                libssz.decode.ContainerDecoder.decode_variable_part
+                  libssz_merkle.verif_example.AttestationData.Insts.LibsszDecodeSszDecode
+                  val7 val4
+              let cf5 ← core.result.Result.Insts.CoreOpsTry.branch r5
+              match cf5 with
+              | core.ops.control_flow.ControlFlow.Continue val10 =>
+                let (r6, _) ←
+                  libssz.decode.ContainerDecoder.decode_variable_part
+                    (ArrayU8N.Insts.LibsszDecodeSszDecode 96#usize) val9 val6
+                let cf6 ← core.result.Result.Insts.CoreOpsTry.branch r6
+                match cf6 with
+                | core.ops.control_flow.ControlFlow.Continue val11 =>
+                  ok (core.result.Result.Ok
+                    {
+                      aggregation_bits := val8,
+                      data := val10,
+                      signature := val11
+                    })
+                | core.ops.control_flow.ControlFlow.Break residual =>
+                  core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                    verif_example.Attestation (core.convert.FromSame
+                    _root_.libssz_codec.error.DecodeError) residual
+              | core.ops.control_flow.ControlFlow.Break residual =>
+                core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                  verif_example.Attestation (core.convert.FromSame
+                  _root_.libssz_codec.error.DecodeError) residual
+            | core.ops.control_flow.ControlFlow.Break residual =>
+              core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                verif_example.Attestation (core.convert.FromSame
+                _root_.libssz_codec.error.DecodeError) residual
+          | core.ops.control_flow.ControlFlow.Break residual =>
+            core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+              verif_example.Attestation (core.convert.FromSame
+              _root_.libssz_codec.error.DecodeError) residual
+        | core.ops.control_flow.ControlFlow.Break residual =>
+          core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+            verif_example.Attestation (core.convert.FromSame
+            _root_.libssz_codec.error.DecodeError) residual
+      | core.ops.control_flow.ControlFlow.Break residual =>
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+          verif_example.Attestation (core.convert.FromSame
+          _root_.libssz_codec.error.DecodeError) residual
+    | core.ops.control_flow.ControlFlow.Break residual =>
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+        verif_example.Attestation (core.convert.FromSame
+        _root_.libssz_codec.error.DecodeError) residual
+
+/-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::Attestation}::ssz_decode_fixed_vec]: loop 0:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 112:34-116:17
+    Visibility: public -/
+@[rust_loop]
+def
+  verif_example.Attestation.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop0
+  (bytes : Slice Std.U8) (item_size : Std.Usize) (count : Std.Usize)
+  (result : alloc.vec.Vec verif_example.Attestation) (__i : Std.Usize) :
+  Result (core.result.Result (alloc.vec.Vec verif_example.Attestation)
+    _root_.libssz_codec.error.DecodeError)
+  := do
+  if __i < count
+  then
+    let i ← __i * item_size
+    let i1 ← __i + 1#usize
+    let i2 ← i1 * item_size
+    let __remaining ←
+      core.slice.index.Slice.index (core.slice.index.SliceIndexRangeUsizeSlice
+        Std.U8) bytes { start := i, «end» := i2 }
+    let i3 ←
+      bitlist.SszBitlist.Insts.LibsszDecodeSszDecode.fixed_size 2048#usize
+    let (slice, rest) ← core.slice.Slice.split_at __remaining i3
+    let r ←
+      bitlist.SszBitlist.Insts.LibsszDecodeSszDecode.from_ssz_bytes 2048#usize
+        slice
+    let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+    match cf with
+    | core.ops.control_flow.ControlFlow.Continue val =>
+      let i4 ←
+        libssz_merkle.verif_example.AttestationData.Insts.LibsszDecodeSszDecode.fixed_size
+      let (slice1, rest1) ← core.slice.Slice.split_at rest i4
+      let r1 ←
+        libssz_merkle.verif_example.AttestationData.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+          slice1
+      let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r1
+      match cf1 with
+      | core.ops.control_flow.ControlFlow.Continue val1 =>
+        let i5 ← ArrayU8N.Insts.LibsszDecodeSszDecode.fixed_size 96#usize
+        let (slice2, _) ← core.slice.Slice.split_at rest1 i5
+        let r2 ←
+          ArrayU8N.Insts.LibsszDecodeSszDecode.from_ssz_bytes 96#usize slice2
+        let cf2 ← core.result.Result.Insts.CoreOpsTry.branch r2
+        match cf2 with
+        | core.ops.control_flow.ControlFlow.Continue val2 =>
+          let result1 ←
+            alloc.vec.Vec.push result
+              ({ aggregation_bits := val, data := val1, signature := val2 } :
+              verif_example.Attestation)
+          verif_example.Attestation.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop0
+            bytes item_size count result1 i1
+        | core.ops.control_flow.ControlFlow.Break residual =>
+          core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+            (alloc.vec.Vec verif_example.Attestation) (core.convert.FromSame
+            _root_.libssz_codec.error.DecodeError) residual
+      | core.ops.control_flow.ControlFlow.Break residual =>
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+          (alloc.vec.Vec verif_example.Attestation) (core.convert.FromSame
+          _root_.libssz_codec.error.DecodeError) residual
+    | core.ops.control_flow.ControlFlow.Break residual =>
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+        (alloc.vec.Vec verif_example.Attestation) (core.convert.FromSame
+        _root_.libssz_codec.error.DecodeError) residual
+  else ok (core.result.Result.Ok result)
+partial_fixpoint
+
+/-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::Attestation}::ssz_decode_fixed_vec]: loop 1:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 112:34-116:17
+    Visibility: public -/
+@[rust_loop]
+def
+  verif_example.Attestation.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop1
+  (bytes : Slice Std.U8) (item_size : Std.Usize) (count : Std.Usize)
+  (result : alloc.vec.Vec verif_example.Attestation) (__i : Std.Usize) :
+  Result (core.result.Result (alloc.vec.Vec verif_example.Attestation)
+    _root_.libssz_codec.error.DecodeError)
+  := do
+  if __i < count
+  then
+    let i ← __i * item_size
+    let i1 ← __i + 1#usize
+    let i2 ← i1 * item_size
+    let __remaining ←
+      core.slice.index.Slice.index (core.slice.index.SliceIndexRangeUsizeSlice
+        Std.U8) bytes { start := i, «end» := i2 }
+    let i3 ←
+      bitlist.SszBitlist.Insts.LibsszDecodeSszDecode.fixed_size 2048#usize
+    let (slice, rest) ← core.slice.Slice.split_at __remaining i3
+    let r ←
+      bitlist.SszBitlist.Insts.LibsszDecodeSszDecode.from_ssz_bytes 2048#usize
+        slice
+    let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+    match cf with
+    | core.ops.control_flow.ControlFlow.Continue val =>
+      let i4 ←
+        libssz_merkle.verif_example.AttestationData.Insts.LibsszDecodeSszDecode.fixed_size
+      let (slice1, rest1) ← core.slice.Slice.split_at rest i4
+      let r1 ←
+        libssz_merkle.verif_example.AttestationData.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+          slice1
+      let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r1
+      match cf1 with
+      | core.ops.control_flow.ControlFlow.Continue val1 =>
+        let i5 ← ArrayU8N.Insts.LibsszDecodeSszDecode.fixed_size 96#usize
+        let (slice2, _) ← core.slice.Slice.split_at rest1 i5
+        let r2 ←
+          ArrayU8N.Insts.LibsszDecodeSszDecode.from_ssz_bytes 96#usize slice2
+        let cf2 ← core.result.Result.Insts.CoreOpsTry.branch r2
+        match cf2 with
+        | core.ops.control_flow.ControlFlow.Continue val2 =>
+          let result1 ←
+            alloc.vec.Vec.push result
+              ({ aggregation_bits := val, data := val1, signature := val2 } :
+              verif_example.Attestation)
+          verif_example.Attestation.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop1
+            bytes item_size count result1 i1
+        | core.ops.control_flow.ControlFlow.Break residual =>
+          core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+            (alloc.vec.Vec verif_example.Attestation) (core.convert.FromSame
+            _root_.libssz_codec.error.DecodeError) residual
+      | core.ops.control_flow.ControlFlow.Break residual =>
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+          (alloc.vec.Vec verif_example.Attestation) (core.convert.FromSame
+          _root_.libssz_codec.error.DecodeError) residual
+    | core.ops.control_flow.ControlFlow.Break residual =>
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+        (alloc.vec.Vec verif_example.Attestation) (core.convert.FromSame
+        _root_.libssz_codec.error.DecodeError) residual
+  else ok (core.result.Result.Ok result)
+partial_fixpoint
+
+/-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::Attestation}::ssz_decode_fixed_vec]: loop 2:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 112:34-112:43
+    Visibility: public -/
+@[rust_loop]
+def
+  verif_example.Attestation.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop2
+  (bytes : Slice Std.U8) (item_size : Std.Usize) (count : Std.Usize)
+  (result : alloc.vec.Vec verif_example.Attestation) (__i : Std.Usize) :
+  Result (core.result.Result (alloc.vec.Vec verif_example.Attestation)
+    _root_.libssz_codec.error.DecodeError)
+  := do
+  if __i < count
+  then
+    let i ← __i * item_size
+    let i1 ← __i + 1#usize
+    let i2 ← i1 * item_size
+    let s ←
+      core.slice.index.Slice.index (core.slice.index.SliceIndexRangeUsizeSlice
+        Std.U8) bytes { start := i, «end» := i2 }
+    let r ←
+      verif_example.Attestation.Insts.LibsszDecodeSszDecode.from_ssz_bytes s
+    let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+    match cf with
+    | core.ops.control_flow.ControlFlow.Continue val =>
+      let result1 ← alloc.vec.Vec.push result val
+      verif_example.Attestation.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop2
+        bytes item_size count result1 i1
+    | core.ops.control_flow.ControlFlow.Break residual =>
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+        (alloc.vec.Vec verif_example.Attestation) (core.convert.FromSame
+        _root_.libssz_codec.error.DecodeError) residual
+  else ok (core.result.Result.Ok result)
+partial_fixpoint
+
+/-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::Attestation}::ssz_decode_fixed_vec]:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 112:34-112:43
+    Visibility: public -/
+def verif_example.Attestation.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec
+  (bytes : Slice Std.U8) :
+  Result (core.result.Result (alloc.vec.Vec verif_example.Attestation)
+    _root_.libssz_codec.error.DecodeError)
+  := do
+  let b ← verif_example.Attestation.Insts.LibsszDecodeSszDecode.is_fixed_size
+  if b
+  then
+    let item_size ←
+      verif_example.Attestation.Insts.LibsszDecodeSszDecode.fixed_size
+    if item_size > 0#usize
+    then
+      let i := Slice.len bytes
+      let i1 ← i % item_size
+      if i1 != 0#usize
+      then
+        let i2 := Slice.len bytes
+        ok (core.result.Result.Err (_root_.libssz_codec.error.DecodeError.InvalidByteLength
+          item_size i2))
+      else
+        let count ←
+          if item_size > 0#usize
+          then let i2 := Slice.len bytes
+               i2 / item_size
+          else ok 0#usize
+        let result :=
+          alloc.vec.Vec.with_capacity verif_example.Attestation count
+        massert (item_size != 0#usize)
+        verif_example.Attestation.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop0
+          bytes item_size count result 0#usize
+    else
+      let count ←
+        if item_size > 0#usize
+        then let i := Slice.len bytes
+             i / item_size
+        else ok 0#usize
+      let result := alloc.vec.Vec.with_capacity verif_example.Attestation count
+      massert (item_size != 0#usize)
+      verif_example.Attestation.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop1
+        bytes item_size count result 0#usize
+  else
+    let item_size ←
+      verif_example.Attestation.Insts.LibsszDecodeSszDecode.fixed_size
+    massert (item_size != 0#usize)
+    let i := Slice.len bytes
+    let count ← i / item_size
+    let result := alloc.vec.Vec.with_capacity verif_example.Attestation count
+    verif_example.Attestation.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop2
+      bytes item_size count result 0#usize
+
+/-- Trait implementation: [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::Attestation}]
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 112:34-112:43 -/
+@[reducible]
+def verif_example.Attestation.Insts.LibsszDecodeSszDecode :
+  _root_.libssz_codec.decode.SszDecode verif_example.Attestation := {
+  is_fixed_size :=
+    verif_example.Attestation.Insts.LibsszDecodeSszDecode.is_fixed_size
+  fixed_size :=
+    verif_example.Attestation.Insts.LibsszDecodeSszDecode.fixed_size
+  from_ssz_bytes :=
+    verif_example.Attestation.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  ssz_decode_fixed_vec :=
+    verif_example.Attestation.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec
+}
+
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::PendingAttestation}::hash_tree_root_row]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 120:9-120:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 121:9-121:21
     Visibility: public -/
 def
   verif_example.PendingAttestation.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_row
@@ -7905,7 +9613,7 @@ def
   Slice.update row3 3#usize a3
 
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::PendingAttestation}::hash_tree_root_width]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 120:9-120:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 121:9-121:21
     Visibility: public -/
 def
   verif_example.PendingAttestation.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_width
@@ -7913,7 +9621,7 @@ def
   ok 4#usize
 
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::PendingAttestation}::hash_tree_root]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 120:9-120:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 121:9-121:21
     Visibility: public -/
 def
   verif_example.PendingAttestation.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
@@ -7941,7 +9649,7 @@ def
   ok a4
 
 /-- Trait implementation: [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::PendingAttestation}]
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 120:9-120:21 -/
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 121:9-121:21 -/
 @[reducible]
 impl_def verif_example.PendingAttestation.Insts.Libssz_merkleHashTreeRoot :
   _root_.libssz_merkle.HashTreeRoot verif_example.PendingAttestation := {
@@ -7960,7 +9668,7 @@ impl_def verif_example.PendingAttestation.Insts.Libssz_merkleHashTreeRoot :
 }
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::PendingAttestation}::ssz_has_write_fixed]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 120:23-120:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 121:23-121:32
     Visibility: public -/
 def
   verif_example.PendingAttestation.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed
@@ -7982,7 +9690,7 @@ def
   else ok false
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::PendingAttestation}::encoded_len]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 120:23-120:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 121:23-121:32
     Visibility: public -/
 def verif_example.PendingAttestation.Insts.LibsszEncodeSszEncode.encoded_len
   (self : verif_example.PendingAttestation) : Result Std.Usize := do
@@ -8045,7 +9753,7 @@ def verif_example.PendingAttestation.Insts.LibsszEncodeSszEncode.encoded_len
   i5 + i6
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::PendingAttestation}::is_fixed_size]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 120:23-120:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 121:23-121:32
     Visibility: public -/
 def verif_example.PendingAttestation.Insts.LibsszEncodeSszEncode.is_fixed_size
   : Result Bool := do
@@ -8065,7 +9773,7 @@ def verif_example.PendingAttestation.Insts.LibsszEncodeSszEncode.is_fixed_size
   else ok false
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::PendingAttestation}::fixed_size]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 120:23-120:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 121:23-121:32
     Visibility: public -/
 def verif_example.PendingAttestation.Insts.LibsszEncodeSszEncode.fixed_size
   : Result Std.Usize := do
@@ -8087,7 +9795,7 @@ def verif_example.PendingAttestation.Insts.LibsszEncodeSszEncode.fixed_size
 mutual
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::PendingAttestation}::ssz_append]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 120:23-120:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 121:23-121:32
     Visibility: public -/
 def verif_example.PendingAttestation.Insts.LibsszEncodeSszEncode.ssz_append
   (self : verif_example.PendingAttestation) (buf : alloc.vec.Vec Std.U8) :
@@ -8202,7 +9910,7 @@ def verif_example.PendingAttestation.Insts.LibsszEncodeSszEncode.ssz_append
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::PendingAttestation}::ssz_write_fixed]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 120:23-120:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 121:23-121:32
     Visibility: public -/
 def
   verif_example.PendingAttestation.Insts.LibsszEncodeSszEncode.ssz_write_fixed
@@ -8253,7 +9961,7 @@ partial_fixpoint
 end
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::PendingAttestation}::ssz_append_fixed_slice]: loop 1:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 120:23-120:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 121:23-121:32
     Visibility: public -/
 @[rust_loop]
 def
@@ -8284,7 +9992,7 @@ def
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::PendingAttestation}::ssz_append_fixed_slice]: loop 0:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 120:23-120:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 121:23-121:32
     Visibility: public -/
 @[rust_loop]
 def
@@ -8317,7 +10025,7 @@ def
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::PendingAttestation}::ssz_append_fixed_slice]: loop 2:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 120:23-120:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 121:23-121:32
     Visibility: public -/
 @[rust_loop]
 def
@@ -8340,7 +10048,7 @@ def
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::PendingAttestation}::ssz_append_fixed_slice]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 120:23-120:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 121:23-121:32
     Visibility: public -/
 def
   verif_example.PendingAttestation.Insts.LibsszEncodeSszEncode.ssz_append_fixed_slice
@@ -8370,7 +10078,7 @@ def
       items buf1 0#usize
 
 /-- Trait implementation: [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::PendingAttestation}]
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 120:23-120:32 -/
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 121:23-121:32 -/
 @[reducible]
 impl_def verif_example.PendingAttestation.Insts.LibsszEncodeSszEncode :
   _root_.libssz_codec.encode.SszEncode verif_example.PendingAttestation := {
@@ -8395,8 +10103,508 @@ impl_def verif_example.PendingAttestation.Insts.LibsszEncodeSszEncode :
     verif_example.PendingAttestation.Insts.LibsszEncodeSszEncode
 }
 
+/-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::PendingAttestation}::is_fixed_size]:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 121:34-121:43
+    Visibility: public -/
+def verif_example.PendingAttestation.Insts.LibsszDecodeSszDecode.is_fixed_size
+  : Result Bool := do
+  let b ←
+    bitlist.SszBitlist.Insts.LibsszDecodeSszDecode.is_fixed_size 2048#usize
+  if b
+  then
+    let b1 ←
+      libssz_merkle.verif_example.AttestationData.Insts.LibsszDecodeSszDecode.is_fixed_size
+    if b1
+    then
+      let b2 ← U64.Insts.LibsszDecodeSszDecode.is_fixed_size
+      if b2
+      then ok b2
+      else ok false
+    else ok false
+  else ok false
+
+/-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::PendingAttestation}::fixed_size]:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 121:34-121:43
+    Visibility: public -/
+def verif_example.PendingAttestation.Insts.LibsszDecodeSszDecode.fixed_size
+  : Result Std.Usize := do
+  let b ←
+    verif_example.PendingAttestation.Insts.LibsszDecodeSszDecode.is_fixed_size
+  if b
+  then
+    let i ←
+      bitlist.SszBitlist.Insts.LibsszDecodeSszDecode.fixed_size 2048#usize
+    let i1 ← 0#usize + i
+    let i2 ←
+      libssz_merkle.verif_example.AttestationData.Insts.LibsszDecodeSszDecode.fixed_size
+    let i3 ← i1 + i2
+    let i4 ← U64.Insts.LibsszDecodeSszDecode.fixed_size
+    let i5 ← i3 + i4
+    i5 + i4
+  else ok 0#usize
+
+/-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::PendingAttestation}::from_ssz_bytes]:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 121:34-121:43
+    Visibility: public -/
+def verif_example.PendingAttestation.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  (bytes : Slice Std.U8) :
+  Result (core.result.Result verif_example.PendingAttestation
+    _root_.libssz_codec.error.DecodeError)
+  := do
+  let b ←
+    verif_example.PendingAttestation.Insts.LibsszDecodeSszDecode.is_fixed_size
+  if b
+  then
+    let expected ←
+      verif_example.PendingAttestation.Insts.LibsszDecodeSszDecode.fixed_size
+    let i := Slice.len bytes
+    if i != expected
+    then
+      let i1 := Slice.len bytes
+      ok (core.result.Result.Err (_root_.libssz_codec.error.DecodeError.InvalidFixedLength
+        expected i1))
+    else
+      let i1 ←
+        bitlist.SszBitlist.Insts.LibsszDecodeSszDecode.fixed_size 2048#usize
+      let (slice, rest) ← core.slice.Slice.split_at bytes i1
+      let r ←
+        bitlist.SszBitlist.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+          2048#usize slice
+      let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+      match cf with
+      | core.ops.control_flow.ControlFlow.Continue val =>
+        let i2 ←
+          libssz_merkle.verif_example.AttestationData.Insts.LibsszDecodeSszDecode.fixed_size
+        let (slice1, rest1) ← core.slice.Slice.split_at rest i2
+        let r1 ←
+          libssz_merkle.verif_example.AttestationData.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+            slice1
+        let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r1
+        match cf1 with
+        | core.ops.control_flow.ControlFlow.Continue val1 =>
+          let i3 ← U64.Insts.LibsszDecodeSszDecode.fixed_size
+          let (slice2, rest2) ← core.slice.Slice.split_at rest1 i3
+          let r2 ← U64.Insts.LibsszDecodeSszDecode.from_ssz_bytes slice2
+          let cf2 ← core.result.Result.Insts.CoreOpsTry.branch r2
+          match cf2 with
+          | core.ops.control_flow.ControlFlow.Continue val2 =>
+            let (slice3, _) ← core.slice.Slice.split_at rest2 i3
+            let r3 ← U64.Insts.LibsszDecodeSszDecode.from_ssz_bytes slice3
+            let cf3 ← core.result.Result.Insts.CoreOpsTry.branch r3
+            match cf3 with
+            | core.ops.control_flow.ControlFlow.Continue val3 =>
+              ok (core.result.Result.Ok
+                {
+                  aggregation_bits := val,
+                  data := val1,
+                  inclusion_delay := val2,
+                  proposer_index := val3
+                })
+            | core.ops.control_flow.ControlFlow.Break residual =>
+              core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                verif_example.PendingAttestation (core.convert.FromSame
+                _root_.libssz_codec.error.DecodeError) residual
+          | core.ops.control_flow.ControlFlow.Break residual =>
+            core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+              verif_example.PendingAttestation (core.convert.FromSame
+              _root_.libssz_codec.error.DecodeError) residual
+        | core.ops.control_flow.ControlFlow.Break residual =>
+          core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+            verif_example.PendingAttestation (core.convert.FromSame
+            _root_.libssz_codec.error.DecodeError) residual
+      | core.ops.control_flow.ControlFlow.Break residual =>
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+          verif_example.PendingAttestation (core.convert.FromSame
+          _root_.libssz_codec.error.DecodeError) residual
+  else
+    let b1 ←
+      bitlist.SszBitlist.Insts.LibsszDecodeSszDecode.is_fixed_size 2048#usize
+    let i ←
+      if b1
+      then bitlist.SszBitlist.Insts.LibsszDecodeSszDecode.fixed_size 2048#usize
+      else ok 4#usize
+    let i1 ← 0#usize + i
+    let b2 ←
+      libssz_merkle.verif_example.AttestationData.Insts.LibsszDecodeSszDecode.is_fixed_size
+    let i2 ←
+      if b2
+      then
+        libssz_merkle.verif_example.AttestationData.Insts.LibsszDecodeSszDecode.fixed_size
+      else ok 4#usize
+    let i3 ← i1 + i2
+    let b3 ← U64.Insts.LibsszDecodeSszDecode.is_fixed_size
+    let i4 ←
+      if b3
+      then U64.Insts.LibsszDecodeSszDecode.fixed_size
+      else ok 4#usize
+    let i5 ← i3 + i4
+    let i6 ←
+      if b3
+      then U64.Insts.LibsszDecodeSszDecode.fixed_size
+      else ok 4#usize
+    let fixed_part_len ← i5 + i6
+    let r ← libssz.decode.ContainerDecoder.new bytes fixed_part_len
+    let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+    match cf with
+    | core.ops.control_flow.ControlFlow.Continue val =>
+      let (r1, val1) ←
+        libssz.decode.ContainerDecoder.decode_fixed_part
+          (bitlist.SszBitlist.Insts.LibsszDecodeSszDecode 2048#usize) val
+      let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r1
+      match cf1 with
+      | core.ops.control_flow.ControlFlow.Continue val2 =>
+        let (r2, val3) ←
+          libssz.decode.ContainerDecoder.decode_fixed_part
+            libssz_merkle.verif_example.AttestationData.Insts.LibsszDecodeSszDecode
+            val1
+        let cf2 ← core.result.Result.Insts.CoreOpsTry.branch r2
+        match cf2 with
+        | core.ops.control_flow.ControlFlow.Continue val4 =>
+          let (r3, val5) ←
+            libssz.decode.ContainerDecoder.decode_fixed_part
+              U64.Insts.LibsszDecodeSszDecode val3
+          let cf3 ← core.result.Result.Insts.CoreOpsTry.branch r3
+          match cf3 with
+          | core.ops.control_flow.ControlFlow.Continue val6 =>
+            let (r4, val7) ←
+              libssz.decode.ContainerDecoder.decode_fixed_part
+                U64.Insts.LibsszDecodeSszDecode val5
+            let cf4 ← core.result.Result.Insts.CoreOpsTry.branch r4
+            match cf4 with
+            | core.ops.control_flow.ControlFlow.Continue val8 =>
+              let (r5, val9) ←
+                libssz.decode.ContainerDecoder.decode_variable_part
+                  (bitlist.SszBitlist.Insts.LibsszDecodeSszDecode 2048#usize)
+                  val7 val2
+              let cf5 ← core.result.Result.Insts.CoreOpsTry.branch r5
+              match cf5 with
+              | core.ops.control_flow.ControlFlow.Continue val10 =>
+                let (r6, val11) ←
+                  libssz.decode.ContainerDecoder.decode_variable_part
+                    libssz_merkle.verif_example.AttestationData.Insts.LibsszDecodeSszDecode
+                    val9 val4
+                let cf6 ← core.result.Result.Insts.CoreOpsTry.branch r6
+                match cf6 with
+                | core.ops.control_flow.ControlFlow.Continue val12 =>
+                  let (r7, val13) ←
+                    libssz.decode.ContainerDecoder.decode_variable_part
+                      U64.Insts.LibsszDecodeSszDecode val11 val6
+                  let cf7 ← core.result.Result.Insts.CoreOpsTry.branch r7
+                  match cf7 with
+                  | core.ops.control_flow.ControlFlow.Continue val14 =>
+                    let (r8, _) ←
+                      libssz.decode.ContainerDecoder.decode_variable_part
+                        U64.Insts.LibsszDecodeSszDecode val13 val8
+                    let cf8 ← core.result.Result.Insts.CoreOpsTry.branch r8
+                    match cf8 with
+                    | core.ops.control_flow.ControlFlow.Continue val15 =>
+                      ok (core.result.Result.Ok
+                        {
+                          aggregation_bits := val10,
+                          data := val12,
+                          inclusion_delay := val14,
+                          proposer_index := val15
+                        })
+                    | core.ops.control_flow.ControlFlow.Break residual =>
+                      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                        verif_example.PendingAttestation (core.convert.FromSame
+                        _root_.libssz_codec.error.DecodeError) residual
+                  | core.ops.control_flow.ControlFlow.Break residual =>
+                    core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                      verif_example.PendingAttestation (core.convert.FromSame
+                      _root_.libssz_codec.error.DecodeError) residual
+                | core.ops.control_flow.ControlFlow.Break residual =>
+                  core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                    verif_example.PendingAttestation (core.convert.FromSame
+                    _root_.libssz_codec.error.DecodeError) residual
+              | core.ops.control_flow.ControlFlow.Break residual =>
+                core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                  verif_example.PendingAttestation (core.convert.FromSame
+                  _root_.libssz_codec.error.DecodeError) residual
+            | core.ops.control_flow.ControlFlow.Break residual =>
+              core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                verif_example.PendingAttestation (core.convert.FromSame
+                _root_.libssz_codec.error.DecodeError) residual
+          | core.ops.control_flow.ControlFlow.Break residual =>
+            core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+              verif_example.PendingAttestation (core.convert.FromSame
+              _root_.libssz_codec.error.DecodeError) residual
+        | core.ops.control_flow.ControlFlow.Break residual =>
+          core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+            verif_example.PendingAttestation (core.convert.FromSame
+            _root_.libssz_codec.error.DecodeError) residual
+      | core.ops.control_flow.ControlFlow.Break residual =>
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+          verif_example.PendingAttestation (core.convert.FromSame
+          _root_.libssz_codec.error.DecodeError) residual
+    | core.ops.control_flow.ControlFlow.Break residual =>
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+        verif_example.PendingAttestation (core.convert.FromSame
+        _root_.libssz_codec.error.DecodeError) residual
+
+/-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::PendingAttestation}::ssz_decode_fixed_vec]: loop 0:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 121:34-126:22
+    Visibility: public -/
+@[rust_loop]
+def
+  verif_example.PendingAttestation.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop0
+  (bytes : Slice Std.U8) (item_size : Std.Usize) (count : Std.Usize)
+  (result : alloc.vec.Vec verif_example.PendingAttestation) (__i : Std.Usize) :
+  Result (core.result.Result (alloc.vec.Vec verif_example.PendingAttestation)
+    _root_.libssz_codec.error.DecodeError)
+  := do
+  if __i < count
+  then
+    let i ← __i * item_size
+    let i1 ← __i + 1#usize
+    let i2 ← i1 * item_size
+    let __remaining ←
+      core.slice.index.Slice.index (core.slice.index.SliceIndexRangeUsizeSlice
+        Std.U8) bytes { start := i, «end» := i2 }
+    let i3 ←
+      bitlist.SszBitlist.Insts.LibsszDecodeSszDecode.fixed_size 2048#usize
+    let (slice, rest) ← core.slice.Slice.split_at __remaining i3
+    let r ←
+      bitlist.SszBitlist.Insts.LibsszDecodeSszDecode.from_ssz_bytes 2048#usize
+        slice
+    let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+    match cf with
+    | core.ops.control_flow.ControlFlow.Continue val =>
+      let i4 ←
+        libssz_merkle.verif_example.AttestationData.Insts.LibsszDecodeSszDecode.fixed_size
+      let (slice1, rest1) ← core.slice.Slice.split_at rest i4
+      let r1 ←
+        libssz_merkle.verif_example.AttestationData.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+          slice1
+      let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r1
+      match cf1 with
+      | core.ops.control_flow.ControlFlow.Continue val1 =>
+        let i5 ← U64.Insts.LibsszDecodeSszDecode.fixed_size
+        let (slice2, rest2) ← core.slice.Slice.split_at rest1 i5
+        let r2 ← U64.Insts.LibsszDecodeSszDecode.from_ssz_bytes slice2
+        let cf2 ← core.result.Result.Insts.CoreOpsTry.branch r2
+        match cf2 with
+        | core.ops.control_flow.ControlFlow.Continue val2 =>
+          let (slice3, _) ← core.slice.Slice.split_at rest2 i5
+          let r3 ← U64.Insts.LibsszDecodeSszDecode.from_ssz_bytes slice3
+          let cf3 ← core.result.Result.Insts.CoreOpsTry.branch r3
+          match cf3 with
+          | core.ops.control_flow.ControlFlow.Continue val3 =>
+            let result1 ←
+              alloc.vec.Vec.push result
+                ({
+                   aggregation_bits := val,
+                   data := val1,
+                   inclusion_delay := val2,
+                   proposer_index := val3
+                 } : verif_example.PendingAttestation)
+            verif_example.PendingAttestation.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop0
+              bytes item_size count result1 i1
+          | core.ops.control_flow.ControlFlow.Break residual =>
+            core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+              (alloc.vec.Vec verif_example.PendingAttestation)
+              (core.convert.FromSame _root_.libssz_codec.error.DecodeError) residual
+        | core.ops.control_flow.ControlFlow.Break residual =>
+          core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+            (alloc.vec.Vec verif_example.PendingAttestation)
+            (core.convert.FromSame _root_.libssz_codec.error.DecodeError) residual
+      | core.ops.control_flow.ControlFlow.Break residual =>
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+          (alloc.vec.Vec verif_example.PendingAttestation)
+          (core.convert.FromSame _root_.libssz_codec.error.DecodeError) residual
+    | core.ops.control_flow.ControlFlow.Break residual =>
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+        (alloc.vec.Vec verif_example.PendingAttestation) (core.convert.FromSame
+        _root_.libssz_codec.error.DecodeError) residual
+  else ok (core.result.Result.Ok result)
+partial_fixpoint
+
+/-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::PendingAttestation}::ssz_decode_fixed_vec]: loop 1:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 121:34-126:22
+    Visibility: public -/
+@[rust_loop]
+def
+  verif_example.PendingAttestation.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop1
+  (bytes : Slice Std.U8) (item_size : Std.Usize) (count : Std.Usize)
+  (result : alloc.vec.Vec verif_example.PendingAttestation) (__i : Std.Usize) :
+  Result (core.result.Result (alloc.vec.Vec verif_example.PendingAttestation)
+    _root_.libssz_codec.error.DecodeError)
+  := do
+  if __i < count
+  then
+    let i ← __i * item_size
+    let i1 ← __i + 1#usize
+    let i2 ← i1 * item_size
+    let __remaining ←
+      core.slice.index.Slice.index (core.slice.index.SliceIndexRangeUsizeSlice
+        Std.U8) bytes { start := i, «end» := i2 }
+    let i3 ←
+      bitlist.SszBitlist.Insts.LibsszDecodeSszDecode.fixed_size 2048#usize
+    let (slice, rest) ← core.slice.Slice.split_at __remaining i3
+    let r ←
+      bitlist.SszBitlist.Insts.LibsszDecodeSszDecode.from_ssz_bytes 2048#usize
+        slice
+    let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+    match cf with
+    | core.ops.control_flow.ControlFlow.Continue val =>
+      let i4 ←
+        libssz_merkle.verif_example.AttestationData.Insts.LibsszDecodeSszDecode.fixed_size
+      let (slice1, rest1) ← core.slice.Slice.split_at rest i4
+      let r1 ←
+        libssz_merkle.verif_example.AttestationData.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+          slice1
+      let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r1
+      match cf1 with
+      | core.ops.control_flow.ControlFlow.Continue val1 =>
+        let i5 ← U64.Insts.LibsszDecodeSszDecode.fixed_size
+        let (slice2, rest2) ← core.slice.Slice.split_at rest1 i5
+        let r2 ← U64.Insts.LibsszDecodeSszDecode.from_ssz_bytes slice2
+        let cf2 ← core.result.Result.Insts.CoreOpsTry.branch r2
+        match cf2 with
+        | core.ops.control_flow.ControlFlow.Continue val2 =>
+          let (slice3, _) ← core.slice.Slice.split_at rest2 i5
+          let r3 ← U64.Insts.LibsszDecodeSszDecode.from_ssz_bytes slice3
+          let cf3 ← core.result.Result.Insts.CoreOpsTry.branch r3
+          match cf3 with
+          | core.ops.control_flow.ControlFlow.Continue val3 =>
+            let result1 ←
+              alloc.vec.Vec.push result
+                ({
+                   aggregation_bits := val,
+                   data := val1,
+                   inclusion_delay := val2,
+                   proposer_index := val3
+                 } : verif_example.PendingAttestation)
+            verif_example.PendingAttestation.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop1
+              bytes item_size count result1 i1
+          | core.ops.control_flow.ControlFlow.Break residual =>
+            core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+              (alloc.vec.Vec verif_example.PendingAttestation)
+              (core.convert.FromSame _root_.libssz_codec.error.DecodeError) residual
+        | core.ops.control_flow.ControlFlow.Break residual =>
+          core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+            (alloc.vec.Vec verif_example.PendingAttestation)
+            (core.convert.FromSame _root_.libssz_codec.error.DecodeError) residual
+      | core.ops.control_flow.ControlFlow.Break residual =>
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+          (alloc.vec.Vec verif_example.PendingAttestation)
+          (core.convert.FromSame _root_.libssz_codec.error.DecodeError) residual
+    | core.ops.control_flow.ControlFlow.Break residual =>
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+        (alloc.vec.Vec verif_example.PendingAttestation) (core.convert.FromSame
+        _root_.libssz_codec.error.DecodeError) residual
+  else ok (core.result.Result.Ok result)
+partial_fixpoint
+
+/-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::PendingAttestation}::ssz_decode_fixed_vec]: loop 2:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 121:34-121:43
+    Visibility: public -/
+@[rust_loop]
+def
+  verif_example.PendingAttestation.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop2
+  (bytes : Slice Std.U8) (item_size : Std.Usize) (count : Std.Usize)
+  (result : alloc.vec.Vec verif_example.PendingAttestation) (__i : Std.Usize) :
+  Result (core.result.Result (alloc.vec.Vec verif_example.PendingAttestation)
+    _root_.libssz_codec.error.DecodeError)
+  := do
+  if __i < count
+  then
+    let i ← __i * item_size
+    let i1 ← __i + 1#usize
+    let i2 ← i1 * item_size
+    let s ←
+      core.slice.index.Slice.index (core.slice.index.SliceIndexRangeUsizeSlice
+        Std.U8) bytes { start := i, «end» := i2 }
+    let r ←
+      verif_example.PendingAttestation.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+        s
+    let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+    match cf with
+    | core.ops.control_flow.ControlFlow.Continue val =>
+      let result1 ← alloc.vec.Vec.push result val
+      verif_example.PendingAttestation.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop2
+        bytes item_size count result1 i1
+    | core.ops.control_flow.ControlFlow.Break residual =>
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+        (alloc.vec.Vec verif_example.PendingAttestation) (core.convert.FromSame
+        _root_.libssz_codec.error.DecodeError) residual
+  else ok (core.result.Result.Ok result)
+partial_fixpoint
+
+/-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::PendingAttestation}::ssz_decode_fixed_vec]:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 121:34-121:43
+    Visibility: public -/
+def
+  verif_example.PendingAttestation.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec
+  (bytes : Slice Std.U8) :
+  Result (core.result.Result (alloc.vec.Vec verif_example.PendingAttestation)
+    _root_.libssz_codec.error.DecodeError)
+  := do
+  let b ←
+    verif_example.PendingAttestation.Insts.LibsszDecodeSszDecode.is_fixed_size
+  if b
+  then
+    let item_size ←
+      verif_example.PendingAttestation.Insts.LibsszDecodeSszDecode.fixed_size
+    if item_size > 0#usize
+    then
+      let i := Slice.len bytes
+      let i1 ← i % item_size
+      if i1 != 0#usize
+      then
+        let i2 := Slice.len bytes
+        ok (core.result.Result.Err (_root_.libssz_codec.error.DecodeError.InvalidByteLength
+          item_size i2))
+      else
+        let count ←
+          if item_size > 0#usize
+          then let i2 := Slice.len bytes
+               i2 / item_size
+          else ok 0#usize
+        let result :=
+          alloc.vec.Vec.with_capacity verif_example.PendingAttestation count
+        massert (item_size != 0#usize)
+        verif_example.PendingAttestation.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop0
+          bytes item_size count result 0#usize
+    else
+      let count ←
+        if item_size > 0#usize
+        then let i := Slice.len bytes
+             i / item_size
+        else ok 0#usize
+      let result :=
+        alloc.vec.Vec.with_capacity verif_example.PendingAttestation count
+      massert (item_size != 0#usize)
+      verif_example.PendingAttestation.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop1
+        bytes item_size count result 0#usize
+  else
+    let item_size ←
+      verif_example.PendingAttestation.Insts.LibsszDecodeSszDecode.fixed_size
+    massert (item_size != 0#usize)
+    let i := Slice.len bytes
+    let count ← i / item_size
+    let result :=
+      alloc.vec.Vec.with_capacity verif_example.PendingAttestation count
+    verif_example.PendingAttestation.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop2
+      bytes item_size count result 0#usize
+
+/-- Trait implementation: [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::PendingAttestation}]
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 121:34-121:43 -/
+@[reducible]
+def verif_example.PendingAttestation.Insts.LibsszDecodeSszDecode :
+  _root_.libssz_codec.decode.SszDecode verif_example.PendingAttestation := {
+  is_fixed_size :=
+    verif_example.PendingAttestation.Insts.LibsszDecodeSszDecode.is_fixed_size
+  fixed_size :=
+    verif_example.PendingAttestation.Insts.LibsszDecodeSszDecode.fixed_size
+  from_ssz_bytes :=
+    verif_example.PendingAttestation.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  ssz_decode_fixed_vec :=
+    verif_example.PendingAttestation.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec
+}
+
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::SyncAggregate}::hash_tree_root_row]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 129:9-129:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 130:9-130:21
     Visibility: public -/
 def
   verif_example.SyncAggregate.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_row
@@ -8415,7 +10623,7 @@ def
   Slice.update row1 1#usize a1
 
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::SyncAggregate}::hash_tree_root_width]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 129:9-129:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 130:9-130:21
     Visibility: public -/
 def
   verif_example.SyncAggregate.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_width
@@ -8423,7 +10631,7 @@ def
   ok 2#usize
 
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::SyncAggregate}::hash_tree_root]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 129:9-129:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 130:9-130:21
     Visibility: public -/
 def verif_example.SyncAggregate.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   {T0 : Type} (libssz_merkleSha256HasherInst : _root_.libssz_merkle.Sha256Hasher T0)
@@ -8443,7 +10651,7 @@ def verif_example.SyncAggregate.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   ok a2
 
 /-- Trait implementation: [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::SyncAggregate}]
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 129:9-129:21 -/
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 130:9-130:21 -/
 @[reducible]
 impl_def verif_example.SyncAggregate.Insts.Libssz_merkleHashTreeRoot :
   _root_.libssz_merkle.HashTreeRoot verif_example.SyncAggregate := {
@@ -8462,7 +10670,7 @@ impl_def verif_example.SyncAggregate.Insts.Libssz_merkleHashTreeRoot :
 }
 
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::ProgressiveSingleField}::hash_tree_root::ACTIVE_FIELDS]
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 136:9-136:21 -/
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 137:9-137:21 -/
 @[global_simps, irreducible]
 def
   verif_example.HashTreeRootProgressiveSingleField.hash_tree_root.ACTIVE_FIELDS
@@ -8474,7 +10682,7 @@ def
     ]
 
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::ProgressiveSingleField}::hash_tree_root]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 136:9-136:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 137:9-137:21
     Visibility: public -/
 def
   verif_example.ProgressiveSingleField.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
@@ -8492,7 +10700,7 @@ def
     verif_example.HashTreeRootProgressiveSingleField.hash_tree_root.ACTIVE_FIELDS
 
 /-- Trait implementation: [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::ProgressiveSingleField}]
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 136:9-136:21 -/
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 137:9-137:21 -/
 @[reducible]
 impl_def verif_example.ProgressiveSingleField.Insts.Libssz_merkleHashTreeRoot :
   _root_.libssz_merkle.HashTreeRoot verif_example.ProgressiveSingleField := {
@@ -8513,7 +10721,7 @@ impl_def verif_example.ProgressiveSingleField.Insts.Libssz_merkleHashTreeRoot :
 }
 
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::ProgressiveSingleList}::hash_tree_root::ACTIVE_FIELDS]
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 143:9-143:21 -/
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 144:9-144:21 -/
 @[global_simps, irreducible]
 def
   verif_example.HashTreeRootProgressiveSingleList.hash_tree_root.ACTIVE_FIELDS
@@ -8525,7 +10733,7 @@ def
     ]
 
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::ProgressiveSingleList}::hash_tree_root]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 143:9-143:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 144:9-144:21
     Visibility: public -/
 def
   verif_example.ProgressiveSingleList.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
@@ -8547,7 +10755,7 @@ def
     verif_example.HashTreeRootProgressiveSingleList.hash_tree_root.ACTIVE_FIELDS
 
 /-- Trait implementation: [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::ProgressiveSingleList}]
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 143:9-143:21 -/
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 144:9-144:21 -/
 @[reducible]
 impl_def verif_example.ProgressiveSingleList.Insts.Libssz_merkleHashTreeRoot :
   _root_.libssz_merkle.HashTreeRoot verif_example.ProgressiveSingleList := {
@@ -8568,7 +10776,7 @@ impl_def verif_example.ProgressiveSingleList.Insts.Libssz_merkleHashTreeRoot :
 }
 
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::ExecutionPayloadBid}::hash_tree_root::ACTIVE_FIELDS]
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 155:9-155:21 -/
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 156:9-156:21 -/
 @[global_simps, irreducible]
 def verif_example.HashTreeRootExecutionPayloadBid.hash_tree_root.ACTIVE_FIELDS
   : Array Std.U8 32#usize :=
@@ -8579,7 +10787,7 @@ def verif_example.HashTreeRootExecutionPayloadBid.hash_tree_root.ACTIVE_FIELDS
     ]
 
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::ExecutionPayloadBid}::hash_tree_root]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 155:9-155:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 156:9-156:21
     Visibility: public -/
 def
   verif_example.ExecutionPayloadBid.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
@@ -8639,7 +10847,7 @@ def
     verif_example.HashTreeRootExecutionPayloadBid.hash_tree_root.ACTIVE_FIELDS
 
 /-- Trait implementation: [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::ExecutionPayloadBid}]
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 155:9-155:21 -/
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 156:9-156:21 -/
 @[reducible]
 impl_def verif_example.ExecutionPayloadBid.Insts.Libssz_merkleHashTreeRoot :
   _root_.libssz_merkle.HashTreeRoot verif_example.ExecutionPayloadBid := {
@@ -8660,7 +10868,7 @@ impl_def verif_example.ExecutionPayloadBid.Insts.Libssz_merkleHashTreeRoot :
 }
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::ExecutionPayloadBid}::ssz_has_write_fixed]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 155:23-155:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 156:23-156:32
     Visibility: public -/
 def
   verif_example.ExecutionPayloadBid.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed
@@ -8713,7 +10921,7 @@ def
   else ok false
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::ExecutionPayloadBid}::encoded_len]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 155:23-155:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 156:23-156:32
     Visibility: public -/
 def verif_example.ExecutionPayloadBid.Insts.LibsszEncodeSszEncode.encoded_len
   (self : verif_example.ExecutionPayloadBid) : Result Std.Usize := do
@@ -8896,7 +11104,7 @@ def verif_example.ExecutionPayloadBid.Insts.LibsszEncodeSszEncode.encoded_len
   i23 + i24
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::ExecutionPayloadBid}::is_fixed_size]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 155:23-155:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 156:23-156:32
     Visibility: public -/
 def verif_example.ExecutionPayloadBid.Insts.LibsszEncodeSszEncode.is_fixed_size
   : Result Bool := do
@@ -8947,7 +11155,7 @@ def verif_example.ExecutionPayloadBid.Insts.LibsszEncodeSszEncode.is_fixed_size
   else ok false
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::ExecutionPayloadBid}::fixed_size]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 155:23-155:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 156:23-156:32
     Visibility: public -/
 def verif_example.ExecutionPayloadBid.Insts.LibsszEncodeSszEncode.fixed_size
   : Result Std.Usize := do
@@ -8981,7 +11189,7 @@ def verif_example.ExecutionPayloadBid.Insts.LibsszEncodeSszEncode.fixed_size
 mutual
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::ExecutionPayloadBid}::ssz_append]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 155:23-155:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 156:23-156:32
     Visibility: public -/
 def verif_example.ExecutionPayloadBid.Insts.LibsszEncodeSszEncode.ssz_append
   (self : verif_example.ExecutionPayloadBid) (buf : alloc.vec.Vec Std.U8) :
@@ -9262,7 +11470,7 @@ def verif_example.ExecutionPayloadBid.Insts.LibsszEncodeSszEncode.ssz_append
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::ExecutionPayloadBid}::ssz_write_fixed]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 155:23-155:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 156:23-156:32
     Visibility: public -/
 def
   verif_example.ExecutionPayloadBid.Insts.LibsszEncodeSszEncode.ssz_write_fixed
@@ -9366,7 +11574,7 @@ partial_fixpoint
 end
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::ExecutionPayloadBid}::ssz_append_fixed_slice]: loop 1:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 155:23-155:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 156:23-156:32
     Visibility: public -/
 @[rust_loop]
 def
@@ -9397,7 +11605,7 @@ def
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::ExecutionPayloadBid}::ssz_append_fixed_slice]: loop 0:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 155:23-155:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 156:23-156:32
     Visibility: public -/
 @[rust_loop]
 def
@@ -9431,7 +11639,7 @@ def
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::ExecutionPayloadBid}::ssz_append_fixed_slice]: loop 2:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 155:23-155:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 156:23-156:32
     Visibility: public -/
 @[rust_loop]
 def
@@ -9454,7 +11662,7 @@ def
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::ExecutionPayloadBid}::ssz_append_fixed_slice]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 155:23-155:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 156:23-156:32
     Visibility: public -/
 def
   verif_example.ExecutionPayloadBid.Insts.LibsszEncodeSszEncode.ssz_append_fixed_slice
@@ -9484,7 +11692,7 @@ def
       items buf1 0#usize
 
 /-- Trait implementation: [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::ExecutionPayloadBid}]
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 155:23-155:32 -/
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 156:23-156:32 -/
 @[reducible]
 impl_def verif_example.ExecutionPayloadBid.Insts.LibsszEncodeSszEncode :
   _root_.libssz_codec.encode.SszEncode verif_example.ExecutionPayloadBid := {
@@ -9510,7 +11718,7 @@ impl_def verif_example.ExecutionPayloadBid.Insts.LibsszEncodeSszEncode :
 }
 
 /-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::ExecutionPayloadBid}::is_fixed_size]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 155:34-155:43
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 156:34-156:43
     Visibility: public -/
 def verif_example.ExecutionPayloadBid.Insts.LibsszDecodeSszDecode.is_fixed_size
   : Result Bool := do
@@ -9561,7 +11769,7 @@ def verif_example.ExecutionPayloadBid.Insts.LibsszDecodeSszDecode.is_fixed_size
   else ok false
 
 /-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::ExecutionPayloadBid}::fixed_size]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 155:34-155:43
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 156:34-156:43
     Visibility: public -/
 def verif_example.ExecutionPayloadBid.Insts.LibsszDecodeSszDecode.fixed_size
   : Result Std.Usize := do
@@ -9593,7 +11801,7 @@ def verif_example.ExecutionPayloadBid.Insts.LibsszDecodeSszDecode.fixed_size
   else ok 0#usize
 
 /-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::ExecutionPayloadBid}::from_ssz_bytes]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 155:34-155:43
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 156:34-156:43
     Visibility: public -/
 def
   verif_example.ExecutionPayloadBid.Insts.LibsszDecodeSszDecode.from_ssz_bytes
@@ -10296,7 +12504,7 @@ def
         _root_.libssz_codec.error.DecodeError) residual
 
 /-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::ExecutionPayloadBid}::ssz_decode_fixed_vec]: loop 0:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 155:34-170:23
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 156:34-171:23
     Visibility: public -/
 @[rust_loop]
 def
@@ -10496,7 +12704,7 @@ def
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::ExecutionPayloadBid}::ssz_decode_fixed_vec]: loop 1:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 155:34-170:23
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 156:34-171:23
     Visibility: public -/
 @[rust_loop]
 def
@@ -10696,7 +12904,7 @@ def
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::ExecutionPayloadBid}::ssz_decode_fixed_vec]: loop 2:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 155:34-155:43
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 156:34-156:43
     Visibility: public -/
 @[rust_loop]
 def
@@ -10732,7 +12940,7 @@ def
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::ExecutionPayloadBid}::ssz_decode_fixed_vec]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 155:34-155:43
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 156:34-156:43
     Visibility: public -/
 def
   verif_example.ExecutionPayloadBid.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec
@@ -10789,7 +12997,7 @@ def
       bytes item_size count result 0#usize
 
 /-- Trait implementation: [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::ExecutionPayloadBid}]
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 155:34-155:43 -/
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 156:34-156:43 -/
 @[reducible]
 def verif_example.ExecutionPayloadBid.Insts.LibsszDecodeSszDecode :
   _root_.libssz_codec.decode.SszDecode verif_example.ExecutionPayloadBid := {
@@ -10804,7 +13012,7 @@ def verif_example.ExecutionPayloadBid.Insts.LibsszDecodeSszDecode :
 }
 
 /-- [libssz_types::verif_example::ssz_encode_methods]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 350:0-360:1
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 351:0-361:1
     Visibility: public -/
 def verif_example.ssz_encode_methods
   {T : Type} (libsszencodeSszEncodeInst : _root_.libssz_codec.encode.SszEncode T) 
@@ -10823,7 +13031,7 @@ def verif_example.ssz_encode_methods
   ok (buf2, out1)
 
 /-- [libssz_types::verif_example::ssz_decode_methods]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 243:0-248:1
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 244:0-249:1
     Visibility: public -/
 def verif_example.ssz_decode_methods
   {T : Type} (libsszdecodeSszDecodeInst : _root_.libssz_codec.decode.SszDecode T)
@@ -10837,7 +13045,7 @@ def verif_example.ssz_decode_methods
   ok ()
 
 /-- [libssz_types::verif_example::bitfield_methods]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 176:0-189:1
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 177:0-190:1
     Visibility: public -/
 def verif_example.bitfield_methods
   {N : Std.Usize} (bl : bitlist.SszBitlist N) (bv : bitvector.SszBitvector N)
@@ -10858,7 +13066,7 @@ def verif_example.bitfield_methods
   ok (buf2, out2)
 
 /-- [libssz_types::verif_example::collection_methods]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 195:0-208:1
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 196:0-209:1
     Visibility: public -/
 def verif_example.collection_methods
   {T : Type} {N : Std.Usize} (libsszencodeSszEncodeInst :
@@ -10883,7 +13091,7 @@ def verif_example.collection_methods
   ok (buf2, out2)
 
 /-- [libssz_types::verif_example::progressive_list_methods]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 213:0-224:1
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 214:0-225:1
     Visibility: public -/
 def verif_example.progressive_list_methods
   {T : Type} {T1 : Type} (libsszencodeSszEncodeInst :
@@ -10909,7 +13117,7 @@ def verif_example.progressive_list_methods
   ok (buf1, out1)
 
 /-- [libssz_types::verif_example::progressive_bitlist_methods]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 229:0-240:1
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 230:0-241:1
     Visibility: public -/
 def verif_example.progressive_bitlist_methods
   {T0 : Type} (libssz_merkleSha256HasherInst : _root_.libssz_merkle.Sha256Hasher T0)
@@ -10930,7 +13138,7 @@ def verif_example.progressive_bitlist_methods
   ok (buf1, out1)
 
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::Eth1Data}::hash_tree_root_row]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 251:9-251:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 252:9-252:21
     Visibility: public -/
 def verif_example.Eth1Data.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_row
   {T0 : Type} (libssz_merkleSha256HasherInst : _root_.libssz_merkle.Sha256Hasher T0)
@@ -10954,14 +13162,14 @@ def verif_example.Eth1Data.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_row
   Slice.update row3 3#usize a3
 
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::Eth1Data}::hash_tree_root_width]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 251:9-251:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 252:9-252:21
     Visibility: public -/
 def verif_example.Eth1Data.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_width
   : Result Std.Usize := do
   ok 4#usize
 
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::Eth1Data}::hash_tree_root]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 251:9-251:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 252:9-252:21
     Visibility: public -/
 def verif_example.Eth1Data.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   {T0 : Type} (libssz_merkleSha256HasherInst : _root_.libssz_merkle.Sha256Hasher T0)
@@ -10984,7 +13192,7 @@ def verif_example.Eth1Data.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   ok a3
 
 /-- Trait implementation: [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::Eth1Data}]
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 251:9-251:21 -/
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 252:9-252:21 -/
 @[reducible]
 impl_def verif_example.Eth1Data.Insts.Libssz_merkleHashTreeRoot :
   _root_.libssz_merkle.HashTreeRoot verif_example.Eth1Data := {
@@ -11003,7 +13211,7 @@ impl_def verif_example.Eth1Data.Insts.Libssz_merkleHashTreeRoot :
 }
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::Eth1Data}::ssz_has_write_fixed]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 251:23-251:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 252:23-252:32
     Visibility: public -/
 def verif_example.Eth1Data.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed
   : Result Bool := do
@@ -11017,7 +13225,7 @@ def verif_example.Eth1Data.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed
   else ok false
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::Eth1Data}::encoded_len]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 251:23-251:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 252:23-252:32
     Visibility: public -/
 def verif_example.Eth1Data.Insts.LibsszEncodeSszEncode.encoded_len
   (self : verif_example.Eth1Data) : Result Std.Usize := do
@@ -11060,7 +13268,7 @@ def verif_example.Eth1Data.Insts.LibsszEncodeSszEncode.encoded_len
   i3 + i4
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::Eth1Data}::is_fixed_size]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 251:23-251:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 252:23-252:32
     Visibility: public -/
 def verif_example.Eth1Data.Insts.LibsszEncodeSszEncode.is_fixed_size
   : Result Bool := do
@@ -11074,7 +13282,7 @@ def verif_example.Eth1Data.Insts.LibsszEncodeSszEncode.is_fixed_size
   else ok false
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::Eth1Data}::fixed_size]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 251:23-251:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 252:23-252:32
     Visibility: public -/
 def verif_example.Eth1Data.Insts.LibsszEncodeSszEncode.fixed_size
   : Result Std.Usize := do
@@ -11091,7 +13299,7 @@ def verif_example.Eth1Data.Insts.LibsszEncodeSszEncode.fixed_size
 mutual
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::Eth1Data}::ssz_append]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 251:23-251:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 252:23-252:32
     Visibility: public -/
 def verif_example.Eth1Data.Insts.LibsszEncodeSszEncode.ssz_append
   (self : verif_example.Eth1Data) (buf : alloc.vec.Vec Std.U8) :
@@ -11179,7 +13387,7 @@ def verif_example.Eth1Data.Insts.LibsszEncodeSszEncode.ssz_append
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::Eth1Data}::ssz_write_fixed]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 251:23-251:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 252:23-252:32
     Visibility: public -/
 def verif_example.Eth1Data.Insts.LibsszEncodeSszEncode.ssz_write_fixed
   (self : verif_example.Eth1Data) (out : Slice Std.U8) :
@@ -11218,7 +13426,7 @@ partial_fixpoint
 end
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::Eth1Data}::ssz_append_fixed_slice]: loop 1:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 251:23-251:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 252:23-252:32
     Visibility: public -/
 @[rust_loop]
 def
@@ -11248,7 +13456,7 @@ def
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::Eth1Data}::ssz_append_fixed_slice]: loop 0:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 251:23-251:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 252:23-252:32
     Visibility: public -/
 @[rust_loop]
 def
@@ -11281,7 +13489,7 @@ def
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::Eth1Data}::ssz_append_fixed_slice]: loop 2:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 251:23-251:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 252:23-252:32
     Visibility: public -/
 @[rust_loop]
 def
@@ -11303,7 +13511,7 @@ def
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::Eth1Data}::ssz_append_fixed_slice]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 251:23-251:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 252:23-252:32
     Visibility: public -/
 def verif_example.Eth1Data.Insts.LibsszEncodeSszEncode.ssz_append_fixed_slice
   (items : Slice verif_example.Eth1Data) (buf : alloc.vec.Vec Std.U8) :
@@ -11330,7 +13538,7 @@ def verif_example.Eth1Data.Insts.LibsszEncodeSszEncode.ssz_append_fixed_slice
       items buf1 0#usize
 
 /-- Trait implementation: [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::Eth1Data}]
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 251:23-251:32 -/
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 252:23-252:32 -/
 @[reducible]
 impl_def verif_example.Eth1Data.Insts.LibsszEncodeSszEncode :
   _root_.libssz_codec.encode.SszEncode verif_example.Eth1Data := {
@@ -11353,7 +13561,7 @@ impl_def verif_example.Eth1Data.Insts.LibsszEncodeSszEncode :
 }
 
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::SignedBeaconBlockHeader}::hash_tree_root_row]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 259:9-259:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 260:9-260:21
     Visibility: public -/
 def
   verif_example.SignedBeaconBlockHeader.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_row
@@ -11372,7 +13580,7 @@ def
   Slice.update row1 1#usize a1
 
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::SignedBeaconBlockHeader}::hash_tree_root_width]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 259:9-259:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 260:9-260:21
     Visibility: public -/
 def
   verif_example.SignedBeaconBlockHeader.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_width
@@ -11380,7 +13588,7 @@ def
   ok 2#usize
 
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::SignedBeaconBlockHeader}::hash_tree_root]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 259:9-259:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 260:9-260:21
     Visibility: public -/
 def
   verif_example.SignedBeaconBlockHeader.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
@@ -11401,7 +13609,7 @@ def
   ok a2
 
 /-- Trait implementation: [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::SignedBeaconBlockHeader}]
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 259:9-259:21 -/
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 260:9-260:21 -/
 @[reducible]
 impl_def verif_example.SignedBeaconBlockHeader.Insts.Libssz_merkleHashTreeRoot
   : _root_.libssz_merkle.HashTreeRoot verif_example.SignedBeaconBlockHeader := {
@@ -11420,7 +13628,7 @@ impl_def verif_example.SignedBeaconBlockHeader.Insts.Libssz_merkleHashTreeRoot
 }
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::SignedBeaconBlockHeader}::ssz_has_write_fixed]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 259:23-259:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 260:23-260:32
     Visibility: public -/
 def
   verif_example.SignedBeaconBlockHeader.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed
@@ -11432,7 +13640,7 @@ def
   else ok false
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::SignedBeaconBlockHeader}::encoded_len]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 259:23-259:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 260:23-260:32
     Visibility: public -/
 def
   verif_example.SignedBeaconBlockHeader.Insts.LibsszEncodeSszEncode.encoded_len
@@ -11466,7 +13674,7 @@ def
   i1 + i2
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::SignedBeaconBlockHeader}::is_fixed_size]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 259:23-259:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 260:23-260:32
     Visibility: public -/
 def
   verif_example.SignedBeaconBlockHeader.Insts.LibsszEncodeSszEncode.is_fixed_size
@@ -11478,7 +13686,7 @@ def
   else ok false
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::SignedBeaconBlockHeader}::fixed_size]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 259:23-259:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 260:23-260:32
     Visibility: public -/
 def
   verif_example.SignedBeaconBlockHeader.Insts.LibsszEncodeSszEncode.fixed_size
@@ -11497,7 +13705,7 @@ def
 mutual
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::SignedBeaconBlockHeader}::ssz_append]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 259:23-259:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 260:23-260:32
     Visibility: public -/
 def
   verif_example.SignedBeaconBlockHeader.Insts.LibsszEncodeSszEncode.ssz_append
@@ -11577,7 +13785,7 @@ def
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::SignedBeaconBlockHeader}::ssz_write_fixed]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 259:23-259:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 260:23-260:32
     Visibility: public -/
 def
   verif_example.SignedBeaconBlockHeader.Insts.LibsszEncodeSszEncode.ssz_write_fixed
@@ -11612,7 +13820,7 @@ partial_fixpoint
 end
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::SignedBeaconBlockHeader}::ssz_append_fixed_slice]: loop 1:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 259:23-259:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 260:23-260:32
     Visibility: public -/
 @[rust_loop]
 def
@@ -11643,7 +13851,7 @@ def
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::SignedBeaconBlockHeader}::ssz_append_fixed_slice]: loop 0:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 259:23-259:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 260:23-260:32
     Visibility: public -/
 @[rust_loop]
 def
@@ -11677,7 +13885,7 @@ def
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::SignedBeaconBlockHeader}::ssz_append_fixed_slice]: loop 2:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 259:23-259:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 260:23-260:32
     Visibility: public -/
 @[rust_loop]
 def
@@ -11700,7 +13908,7 @@ def
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::SignedBeaconBlockHeader}::ssz_append_fixed_slice]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 259:23-259:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 260:23-260:32
     Visibility: public -/
 def
   verif_example.SignedBeaconBlockHeader.Insts.LibsszEncodeSszEncode.ssz_append_fixed_slice
@@ -11730,7 +13938,7 @@ def
       items buf1 0#usize
 
 /-- Trait implementation: [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::SignedBeaconBlockHeader}]
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 259:23-259:32 -/
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 260:23-260:32 -/
 @[reducible]
 impl_def verif_example.SignedBeaconBlockHeader.Insts.LibsszEncodeSszEncode :
   _root_.libssz_codec.encode.SszEncode verif_example.SignedBeaconBlockHeader := {
@@ -11756,7 +13964,7 @@ impl_def verif_example.SignedBeaconBlockHeader.Insts.LibsszEncodeSszEncode :
 }
 
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::ProposerSlashing}::hash_tree_root_row]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 266:9-266:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 267:9-267:21
     Visibility: public -/
 def
   verif_example.ProposerSlashing.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_row
@@ -11775,7 +13983,7 @@ def
   Slice.update row1 1#usize a1
 
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::ProposerSlashing}::hash_tree_root_width]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 266:9-266:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 267:9-267:21
     Visibility: public -/
 def
   verif_example.ProposerSlashing.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_width
@@ -11783,7 +13991,7 @@ def
   ok 2#usize
 
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::ProposerSlashing}::hash_tree_root]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 266:9-266:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 267:9-267:21
     Visibility: public -/
 def
   verif_example.ProposerSlashing.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
@@ -11804,7 +14012,7 @@ def
   ok a2
 
 /-- Trait implementation: [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::ProposerSlashing}]
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 266:9-266:21 -/
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 267:9-267:21 -/
 @[reducible]
 impl_def verif_example.ProposerSlashing.Insts.Libssz_merkleHashTreeRoot :
   _root_.libssz_merkle.HashTreeRoot verif_example.ProposerSlashing := {
@@ -11823,7 +14031,7 @@ impl_def verif_example.ProposerSlashing.Insts.Libssz_merkleHashTreeRoot :
 }
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::ProposerSlashing}::ssz_has_write_fixed]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 266:23-266:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 267:23-267:32
     Visibility: public -/
 def
   verif_example.ProposerSlashing.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed
@@ -11835,7 +14043,7 @@ def
   else ok false
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::ProposerSlashing}::encoded_len]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 266:23-266:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 267:23-267:32
     Visibility: public -/
 def verif_example.ProposerSlashing.Insts.LibsszEncodeSszEncode.encoded_len
   (self : verif_example.ProposerSlashing) : Result Std.Usize := do
@@ -11869,7 +14077,7 @@ def verif_example.ProposerSlashing.Insts.LibsszEncodeSszEncode.encoded_len
   i1 + i2
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::ProposerSlashing}::is_fixed_size]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 266:23-266:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 267:23-267:32
     Visibility: public -/
 def verif_example.ProposerSlashing.Insts.LibsszEncodeSszEncode.is_fixed_size
   : Result Bool := do
@@ -11880,7 +14088,7 @@ def verif_example.ProposerSlashing.Insts.LibsszEncodeSszEncode.is_fixed_size
   else ok false
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::ProposerSlashing}::fixed_size]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 266:23-266:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 267:23-267:32
     Visibility: public -/
 def verif_example.ProposerSlashing.Insts.LibsszEncodeSszEncode.fixed_size
   : Result Std.Usize := do
@@ -11897,7 +14105,7 @@ def verif_example.ProposerSlashing.Insts.LibsszEncodeSszEncode.fixed_size
 mutual
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::ProposerSlashing}::ssz_append]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 266:23-266:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 267:23-267:32
     Visibility: public -/
 def verif_example.ProposerSlashing.Insts.LibsszEncodeSszEncode.ssz_append
   (self : verif_example.ProposerSlashing) (buf : alloc.vec.Vec Std.U8) :
@@ -11977,7 +14185,7 @@ def verif_example.ProposerSlashing.Insts.LibsszEncodeSszEncode.ssz_append
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::ProposerSlashing}::ssz_write_fixed]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 266:23-266:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 267:23-267:32
     Visibility: public -/
 def verif_example.ProposerSlashing.Insts.LibsszEncodeSszEncode.ssz_write_fixed
   (self : verif_example.ProposerSlashing) (out : Slice Std.U8) :
@@ -12011,7 +14219,7 @@ partial_fixpoint
 end
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::ProposerSlashing}::ssz_append_fixed_slice]: loop 1:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 266:23-266:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 267:23-267:32
     Visibility: public -/
 @[rust_loop]
 def
@@ -12042,7 +14250,7 @@ def
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::ProposerSlashing}::ssz_append_fixed_slice]: loop 0:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 266:23-266:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 267:23-267:32
     Visibility: public -/
 @[rust_loop]
 def
@@ -12075,7 +14283,7 @@ def
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::ProposerSlashing}::ssz_append_fixed_slice]: loop 2:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 266:23-266:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 267:23-267:32
     Visibility: public -/
 @[rust_loop]
 def
@@ -12098,7 +14306,7 @@ def
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::ProposerSlashing}::ssz_append_fixed_slice]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 266:23-266:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 267:23-267:32
     Visibility: public -/
 def
   verif_example.ProposerSlashing.Insts.LibsszEncodeSszEncode.ssz_append_fixed_slice
@@ -12127,7 +14335,7 @@ def
       items buf1 0#usize
 
 /-- Trait implementation: [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::ProposerSlashing}]
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 266:23-266:32 -/
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 267:23-267:32 -/
 @[reducible]
 impl_def verif_example.ProposerSlashing.Insts.LibsszEncodeSszEncode :
   _root_.libssz_codec.encode.SszEncode verif_example.ProposerSlashing := {
@@ -12153,7 +14361,7 @@ impl_def verif_example.ProposerSlashing.Insts.LibsszEncodeSszEncode :
 }
 
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::AttesterSlashing}::hash_tree_root_row]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 273:9-273:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 274:9-274:21
     Visibility: public -/
 def
   verif_example.AttesterSlashing.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_row
@@ -12172,7 +14380,7 @@ def
   Slice.update row1 1#usize a1
 
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::AttesterSlashing}::hash_tree_root_width]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 273:9-273:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 274:9-274:21
     Visibility: public -/
 def
   verif_example.AttesterSlashing.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_width
@@ -12180,7 +14388,7 @@ def
   ok 2#usize
 
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::AttesterSlashing}::hash_tree_root]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 273:9-273:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 274:9-274:21
     Visibility: public -/
 def
   verif_example.AttesterSlashing.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
@@ -12201,7 +14409,7 @@ def
   ok a2
 
 /-- Trait implementation: [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::AttesterSlashing}]
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 273:9-273:21 -/
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 274:9-274:21 -/
 @[reducible]
 impl_def verif_example.AttesterSlashing.Insts.Libssz_merkleHashTreeRoot :
   _root_.libssz_merkle.HashTreeRoot verif_example.AttesterSlashing := {
@@ -12220,7 +14428,7 @@ impl_def verif_example.AttesterSlashing.Insts.Libssz_merkleHashTreeRoot :
 }
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::AttesterSlashing}::ssz_has_write_fixed]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 273:23-273:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 274:23-274:32
     Visibility: public -/
 def
   verif_example.AttesterSlashing.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed
@@ -12232,7 +14440,7 @@ def
   else ok false
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::AttesterSlashing}::encoded_len]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 273:23-273:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 274:23-274:32
     Visibility: public -/
 def verif_example.AttesterSlashing.Insts.LibsszEncodeSszEncode.encoded_len
   (self : verif_example.AttesterSlashing) : Result Std.Usize := do
@@ -12266,7 +14474,7 @@ def verif_example.AttesterSlashing.Insts.LibsszEncodeSszEncode.encoded_len
   i1 + i2
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::AttesterSlashing}::is_fixed_size]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 273:23-273:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 274:23-274:32
     Visibility: public -/
 def verif_example.AttesterSlashing.Insts.LibsszEncodeSszEncode.is_fixed_size
   : Result Bool := do
@@ -12277,7 +14485,7 @@ def verif_example.AttesterSlashing.Insts.LibsszEncodeSszEncode.is_fixed_size
   else ok false
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::AttesterSlashing}::fixed_size]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 273:23-273:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 274:23-274:32
     Visibility: public -/
 def verif_example.AttesterSlashing.Insts.LibsszEncodeSszEncode.fixed_size
   : Result Std.Usize := do
@@ -12294,7 +14502,7 @@ def verif_example.AttesterSlashing.Insts.LibsszEncodeSszEncode.fixed_size
 mutual
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::AttesterSlashing}::ssz_append]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 273:23-273:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 274:23-274:32
     Visibility: public -/
 def verif_example.AttesterSlashing.Insts.LibsszEncodeSszEncode.ssz_append
   (self : verif_example.AttesterSlashing) (buf : alloc.vec.Vec Std.U8) :
@@ -12374,7 +14582,7 @@ def verif_example.AttesterSlashing.Insts.LibsszEncodeSszEncode.ssz_append
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::AttesterSlashing}::ssz_write_fixed]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 273:23-273:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 274:23-274:32
     Visibility: public -/
 def verif_example.AttesterSlashing.Insts.LibsszEncodeSszEncode.ssz_write_fixed
   (self : verif_example.AttesterSlashing) (out : Slice Std.U8) :
@@ -12408,7 +14616,7 @@ partial_fixpoint
 end
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::AttesterSlashing}::ssz_append_fixed_slice]: loop 1:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 273:23-273:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 274:23-274:32
     Visibility: public -/
 @[rust_loop]
 def
@@ -12439,7 +14647,7 @@ def
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::AttesterSlashing}::ssz_append_fixed_slice]: loop 0:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 273:23-273:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 274:23-274:32
     Visibility: public -/
 @[rust_loop]
 def
@@ -12472,7 +14680,7 @@ def
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::AttesterSlashing}::ssz_append_fixed_slice]: loop 2:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 273:23-273:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 274:23-274:32
     Visibility: public -/
 @[rust_loop]
 def
@@ -12495,7 +14703,7 @@ def
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::AttesterSlashing}::ssz_append_fixed_slice]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 273:23-273:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 274:23-274:32
     Visibility: public -/
 def
   verif_example.AttesterSlashing.Insts.LibsszEncodeSszEncode.ssz_append_fixed_slice
@@ -12524,7 +14732,7 @@ def
       items buf1 0#usize
 
 /-- Trait implementation: [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::AttesterSlashing}]
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 273:23-273:32 -/
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 274:23-274:32 -/
 @[reducible]
 impl_def verif_example.AttesterSlashing.Insts.LibsszEncodeSszEncode :
   _root_.libssz_codec.encode.SszEncode verif_example.AttesterSlashing := {
@@ -12549,8 +14757,360 @@ impl_def verif_example.AttesterSlashing.Insts.LibsszEncodeSszEncode :
     verif_example.AttesterSlashing.Insts.LibsszEncodeSszEncode
 }
 
+/-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::AttesterSlashing}::is_fixed_size]:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 274:34-274:43
+    Visibility: public -/
+def verif_example.AttesterSlashing.Insts.LibsszDecodeSszDecode.is_fixed_size
+  : Result Bool := do
+  let b ←
+    verif_example.IndexedAttestation.Insts.LibsszDecodeSszDecode.is_fixed_size
+  if b
+  then ok b
+  else ok false
+
+/-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::AttesterSlashing}::fixed_size]:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 274:34-274:43
+    Visibility: public -/
+def verif_example.AttesterSlashing.Insts.LibsszDecodeSszDecode.fixed_size
+  : Result Std.Usize := do
+  let b ←
+    verif_example.AttesterSlashing.Insts.LibsszDecodeSszDecode.is_fixed_size
+  if b
+  then
+    let i ←
+      verif_example.IndexedAttestation.Insts.LibsszDecodeSszDecode.fixed_size
+    let i1 ← 0#usize + i
+    i1 + i
+  else ok 0#usize
+
+/-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::AttesterSlashing}::from_ssz_bytes]:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 274:34-274:43
+    Visibility: public -/
+def verif_example.AttesterSlashing.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  (bytes : Slice Std.U8) :
+  Result (core.result.Result verif_example.AttesterSlashing
+    _root_.libssz_codec.error.DecodeError)
+  := do
+  let b ←
+    verif_example.AttesterSlashing.Insts.LibsszDecodeSszDecode.is_fixed_size
+  if b
+  then
+    let expected ←
+      verif_example.AttesterSlashing.Insts.LibsszDecodeSszDecode.fixed_size
+    let i := Slice.len bytes
+    if i != expected
+    then
+      let i1 := Slice.len bytes
+      ok (core.result.Result.Err (_root_.libssz_codec.error.DecodeError.InvalidFixedLength
+        expected i1))
+    else
+      let i1 ←
+        verif_example.IndexedAttestation.Insts.LibsszDecodeSszDecode.fixed_size
+      let (slice, rest) ← core.slice.Slice.split_at bytes i1
+      let r ←
+        verif_example.IndexedAttestation.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+          slice
+      let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+      match cf with
+      | core.ops.control_flow.ControlFlow.Continue val =>
+        let (slice1, _) ← core.slice.Slice.split_at rest i1
+        let r1 ←
+          verif_example.IndexedAttestation.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+            slice1
+        let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r1
+        match cf1 with
+        | core.ops.control_flow.ControlFlow.Continue val1 =>
+          ok (core.result.Result.Ok
+            { attestation_1 := val, attestation_2 := val1 })
+        | core.ops.control_flow.ControlFlow.Break residual =>
+          core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+            verif_example.AttesterSlashing (core.convert.FromSame
+            _root_.libssz_codec.error.DecodeError) residual
+      | core.ops.control_flow.ControlFlow.Break residual =>
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+          verif_example.AttesterSlashing (core.convert.FromSame
+          _root_.libssz_codec.error.DecodeError) residual
+  else
+    let b1 ←
+      verif_example.IndexedAttestation.Insts.LibsszDecodeSszDecode.is_fixed_size
+    let i ←
+      if b1
+      then
+        verif_example.IndexedAttestation.Insts.LibsszDecodeSszDecode.fixed_size
+      else ok 4#usize
+    let i1 ← 0#usize + i
+    let i2 ←
+      if b1
+      then
+        verif_example.IndexedAttestation.Insts.LibsszDecodeSszDecode.fixed_size
+      else ok 4#usize
+    let fixed_part_len ← i1 + i2
+    let r ← libssz.decode.ContainerDecoder.new bytes fixed_part_len
+    let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+    match cf with
+    | core.ops.control_flow.ControlFlow.Continue val =>
+      let (r1, val1) ←
+        libssz.decode.ContainerDecoder.decode_fixed_part
+          verif_example.IndexedAttestation.Insts.LibsszDecodeSszDecode val
+      let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r1
+      match cf1 with
+      | core.ops.control_flow.ControlFlow.Continue val2 =>
+        let (r2, val3) ←
+          libssz.decode.ContainerDecoder.decode_fixed_part
+            verif_example.IndexedAttestation.Insts.LibsszDecodeSszDecode val1
+        let cf2 ← core.result.Result.Insts.CoreOpsTry.branch r2
+        match cf2 with
+        | core.ops.control_flow.ControlFlow.Continue val4 =>
+          let (r3, val5) ←
+            libssz.decode.ContainerDecoder.decode_variable_part
+              verif_example.IndexedAttestation.Insts.LibsszDecodeSszDecode val3
+              val2
+          let cf3 ← core.result.Result.Insts.CoreOpsTry.branch r3
+          match cf3 with
+          | core.ops.control_flow.ControlFlow.Continue val6 =>
+            let (r4, _) ←
+              libssz.decode.ContainerDecoder.decode_variable_part
+                verif_example.IndexedAttestation.Insts.LibsszDecodeSszDecode
+                val5 val4
+            let cf4 ← core.result.Result.Insts.CoreOpsTry.branch r4
+            match cf4 with
+            | core.ops.control_flow.ControlFlow.Continue val7 =>
+              ok (core.result.Result.Ok
+                { attestation_1 := val6, attestation_2 := val7 })
+            | core.ops.control_flow.ControlFlow.Break residual =>
+              core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                verif_example.AttesterSlashing (core.convert.FromSame
+                _root_.libssz_codec.error.DecodeError) residual
+          | core.ops.control_flow.ControlFlow.Break residual =>
+            core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+              verif_example.AttesterSlashing (core.convert.FromSame
+              _root_.libssz_codec.error.DecodeError) residual
+        | core.ops.control_flow.ControlFlow.Break residual =>
+          core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+            verif_example.AttesterSlashing (core.convert.FromSame
+            _root_.libssz_codec.error.DecodeError) residual
+      | core.ops.control_flow.ControlFlow.Break residual =>
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+          verif_example.AttesterSlashing (core.convert.FromSame
+          _root_.libssz_codec.error.DecodeError) residual
+    | core.ops.control_flow.ControlFlow.Break residual =>
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+        verif_example.AttesterSlashing (core.convert.FromSame
+        _root_.libssz_codec.error.DecodeError) residual
+
+/-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::AttesterSlashing}::ssz_decode_fixed_vec]: loop 0:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 274:34-277:21
+    Visibility: public -/
+@[rust_loop]
+def
+  verif_example.AttesterSlashing.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop0
+  (bytes : Slice Std.U8) (item_size : Std.Usize) (count : Std.Usize)
+  (result : alloc.vec.Vec verif_example.AttesterSlashing) (__i : Std.Usize) :
+  Result (core.result.Result (alloc.vec.Vec verif_example.AttesterSlashing)
+    _root_.libssz_codec.error.DecodeError)
+  := do
+  if __i < count
+  then
+    let i ← __i * item_size
+    let i1 ← __i + 1#usize
+    let i2 ← i1 * item_size
+    let __remaining ←
+      core.slice.index.Slice.index (core.slice.index.SliceIndexRangeUsizeSlice
+        Std.U8) bytes { start := i, «end» := i2 }
+    let i3 ←
+      verif_example.IndexedAttestation.Insts.LibsszDecodeSszDecode.fixed_size
+    let (slice, rest) ← core.slice.Slice.split_at __remaining i3
+    let r ←
+      verif_example.IndexedAttestation.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+        slice
+    let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+    match cf with
+    | core.ops.control_flow.ControlFlow.Continue val =>
+      let (slice1, _) ← core.slice.Slice.split_at rest i3
+      let r1 ←
+        verif_example.IndexedAttestation.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+          slice1
+      let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r1
+      match cf1 with
+      | core.ops.control_flow.ControlFlow.Continue val1 =>
+        let result1 ←
+          alloc.vec.Vec.push result
+            ({ attestation_1 := val, attestation_2 := val1 } :
+            verif_example.AttesterSlashing)
+        verif_example.AttesterSlashing.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop0
+          bytes item_size count result1 i1
+      | core.ops.control_flow.ControlFlow.Break residual =>
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+          (alloc.vec.Vec verif_example.AttesterSlashing) (core.convert.FromSame
+          _root_.libssz_codec.error.DecodeError) residual
+    | core.ops.control_flow.ControlFlow.Break residual =>
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+        (alloc.vec.Vec verif_example.AttesterSlashing) (core.convert.FromSame
+        _root_.libssz_codec.error.DecodeError) residual
+  else ok (core.result.Result.Ok result)
+partial_fixpoint
+
+/-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::AttesterSlashing}::ssz_decode_fixed_vec]: loop 1:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 274:34-277:21
+    Visibility: public -/
+@[rust_loop]
+def
+  verif_example.AttesterSlashing.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop1
+  (bytes : Slice Std.U8) (item_size : Std.Usize) (count : Std.Usize)
+  (result : alloc.vec.Vec verif_example.AttesterSlashing) (__i : Std.Usize) :
+  Result (core.result.Result (alloc.vec.Vec verif_example.AttesterSlashing)
+    _root_.libssz_codec.error.DecodeError)
+  := do
+  if __i < count
+  then
+    let i ← __i * item_size
+    let i1 ← __i + 1#usize
+    let i2 ← i1 * item_size
+    let __remaining ←
+      core.slice.index.Slice.index (core.slice.index.SliceIndexRangeUsizeSlice
+        Std.U8) bytes { start := i, «end» := i2 }
+    let i3 ←
+      verif_example.IndexedAttestation.Insts.LibsszDecodeSszDecode.fixed_size
+    let (slice, rest) ← core.slice.Slice.split_at __remaining i3
+    let r ←
+      verif_example.IndexedAttestation.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+        slice
+    let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+    match cf with
+    | core.ops.control_flow.ControlFlow.Continue val =>
+      let (slice1, _) ← core.slice.Slice.split_at rest i3
+      let r1 ←
+        verif_example.IndexedAttestation.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+          slice1
+      let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r1
+      match cf1 with
+      | core.ops.control_flow.ControlFlow.Continue val1 =>
+        let result1 ←
+          alloc.vec.Vec.push result
+            ({ attestation_1 := val, attestation_2 := val1 } :
+            verif_example.AttesterSlashing)
+        verif_example.AttesterSlashing.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop1
+          bytes item_size count result1 i1
+      | core.ops.control_flow.ControlFlow.Break residual =>
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+          (alloc.vec.Vec verif_example.AttesterSlashing) (core.convert.FromSame
+          _root_.libssz_codec.error.DecodeError) residual
+    | core.ops.control_flow.ControlFlow.Break residual =>
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+        (alloc.vec.Vec verif_example.AttesterSlashing) (core.convert.FromSame
+        _root_.libssz_codec.error.DecodeError) residual
+  else ok (core.result.Result.Ok result)
+partial_fixpoint
+
+/-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::AttesterSlashing}::ssz_decode_fixed_vec]: loop 2:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 274:34-274:43
+    Visibility: public -/
+@[rust_loop]
+def
+  verif_example.AttesterSlashing.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop2
+  (bytes : Slice Std.U8) (item_size : Std.Usize) (count : Std.Usize)
+  (result : alloc.vec.Vec verif_example.AttesterSlashing) (__i : Std.Usize) :
+  Result (core.result.Result (alloc.vec.Vec verif_example.AttesterSlashing)
+    _root_.libssz_codec.error.DecodeError)
+  := do
+  if __i < count
+  then
+    let i ← __i * item_size
+    let i1 ← __i + 1#usize
+    let i2 ← i1 * item_size
+    let s ←
+      core.slice.index.Slice.index (core.slice.index.SliceIndexRangeUsizeSlice
+        Std.U8) bytes { start := i, «end» := i2 }
+    let r ←
+      verif_example.AttesterSlashing.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+        s
+    let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+    match cf with
+    | core.ops.control_flow.ControlFlow.Continue val =>
+      let result1 ← alloc.vec.Vec.push result val
+      verif_example.AttesterSlashing.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop2
+        bytes item_size count result1 i1
+    | core.ops.control_flow.ControlFlow.Break residual =>
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+        (alloc.vec.Vec verif_example.AttesterSlashing) (core.convert.FromSame
+        _root_.libssz_codec.error.DecodeError) residual
+  else ok (core.result.Result.Ok result)
+partial_fixpoint
+
+/-- [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::AttesterSlashing}::ssz_decode_fixed_vec]:
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 274:34-274:43
+    Visibility: public -/
+def
+  verif_example.AttesterSlashing.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec
+  (bytes : Slice Std.U8) :
+  Result (core.result.Result (alloc.vec.Vec verif_example.AttesterSlashing)
+    _root_.libssz_codec.error.DecodeError)
+  := do
+  let b ←
+    verif_example.AttesterSlashing.Insts.LibsszDecodeSszDecode.is_fixed_size
+  if b
+  then
+    let item_size ←
+      verif_example.AttesterSlashing.Insts.LibsszDecodeSszDecode.fixed_size
+    if item_size > 0#usize
+    then
+      let i := Slice.len bytes
+      let i1 ← i % item_size
+      if i1 != 0#usize
+      then
+        let i2 := Slice.len bytes
+        ok (core.result.Result.Err (_root_.libssz_codec.error.DecodeError.InvalidByteLength
+          item_size i2))
+      else
+        let count ←
+          if item_size > 0#usize
+          then let i2 := Slice.len bytes
+               i2 / item_size
+          else ok 0#usize
+        let result :=
+          alloc.vec.Vec.with_capacity verif_example.AttesterSlashing count
+        massert (item_size != 0#usize)
+        verif_example.AttesterSlashing.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop0
+          bytes item_size count result 0#usize
+    else
+      let count ←
+        if item_size > 0#usize
+        then let i := Slice.len bytes
+             i / item_size
+        else ok 0#usize
+      let result :=
+        alloc.vec.Vec.with_capacity verif_example.AttesterSlashing count
+      massert (item_size != 0#usize)
+      verif_example.AttesterSlashing.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop1
+        bytes item_size count result 0#usize
+  else
+    let item_size ←
+      verif_example.AttesterSlashing.Insts.LibsszDecodeSszDecode.fixed_size
+    massert (item_size != 0#usize)
+    let i := Slice.len bytes
+    let count ← i / item_size
+    let result :=
+      alloc.vec.Vec.with_capacity verif_example.AttesterSlashing count
+    verif_example.AttesterSlashing.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop2
+      bytes item_size count result 0#usize
+
+/-- Trait implementation: [libssz_types::verif_example::{impl libssz::decode::SszDecode for libssz_types::verif_example::AttesterSlashing}]
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 274:34-274:43 -/
+@[reducible]
+def verif_example.AttesterSlashing.Insts.LibsszDecodeSszDecode :
+  _root_.libssz_codec.decode.SszDecode verif_example.AttesterSlashing := {
+  is_fixed_size :=
+    verif_example.AttesterSlashing.Insts.LibsszDecodeSszDecode.is_fixed_size
+  fixed_size :=
+    verif_example.AttesterSlashing.Insts.LibsszDecodeSszDecode.fixed_size
+  from_ssz_bytes :=
+    verif_example.AttesterSlashing.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  ssz_decode_fixed_vec :=
+    verif_example.AttesterSlashing.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec
+}
+
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::VoluntaryExit}::hash_tree_root_row]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 280:9-280:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 281:9-281:21
     Visibility: public -/
 def
   verif_example.VoluntaryExit.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_row
@@ -12569,7 +15129,7 @@ def
   Slice.update row1 1#usize a1
 
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::VoluntaryExit}::hash_tree_root_width]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 280:9-280:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 281:9-281:21
     Visibility: public -/
 def
   verif_example.VoluntaryExit.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_width
@@ -12577,7 +15137,7 @@ def
   ok 2#usize
 
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::VoluntaryExit}::hash_tree_root]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 280:9-280:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 281:9-281:21
     Visibility: public -/
 def verif_example.VoluntaryExit.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   {T0 : Type} (libssz_merkleSha256HasherInst : _root_.libssz_merkle.Sha256Hasher T0)
@@ -12597,7 +15157,7 @@ def verif_example.VoluntaryExit.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   ok a2
 
 /-- Trait implementation: [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::VoluntaryExit}]
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 280:9-280:21 -/
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 281:9-281:21 -/
 @[reducible]
 impl_def verif_example.VoluntaryExit.Insts.Libssz_merkleHashTreeRoot :
   _root_.libssz_merkle.HashTreeRoot verif_example.VoluntaryExit := {
@@ -12616,7 +15176,7 @@ impl_def verif_example.VoluntaryExit.Insts.Libssz_merkleHashTreeRoot :
 }
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::VoluntaryExit}::ssz_has_write_fixed]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 280:23-280:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 281:23-281:32
     Visibility: public -/
 def verif_example.VoluntaryExit.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed
   : Result Bool := do
@@ -12626,7 +15186,7 @@ def verif_example.VoluntaryExit.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed
   else ok false
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::VoluntaryExit}::encoded_len]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 280:23-280:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 281:23-281:32
     Visibility: public -/
 def verif_example.VoluntaryExit.Insts.LibsszEncodeSszEncode.encoded_len
   (self : verif_example.VoluntaryExit) : Result Std.Usize := do
@@ -12653,7 +15213,7 @@ def verif_example.VoluntaryExit.Insts.LibsszEncodeSszEncode.encoded_len
   i1 + i2
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::VoluntaryExit}::is_fixed_size]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 280:23-280:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 281:23-281:32
     Visibility: public -/
 def verif_example.VoluntaryExit.Insts.LibsszEncodeSszEncode.is_fixed_size
   : Result Bool := do
@@ -12663,7 +15223,7 @@ def verif_example.VoluntaryExit.Insts.LibsszEncodeSszEncode.is_fixed_size
   else ok false
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::VoluntaryExit}::fixed_size]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 280:23-280:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 281:23-281:32
     Visibility: public -/
 def verif_example.VoluntaryExit.Insts.LibsszEncodeSszEncode.fixed_size
   : Result Std.Usize := do
@@ -12679,7 +15239,7 @@ def verif_example.VoluntaryExit.Insts.LibsszEncodeSszEncode.fixed_size
 mutual
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::VoluntaryExit}::ssz_append]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 280:23-280:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 281:23-281:32
     Visibility: public -/
 def verif_example.VoluntaryExit.Insts.LibsszEncodeSszEncode.ssz_append
   (self : verif_example.VoluntaryExit) (buf : alloc.vec.Vec Std.U8) :
@@ -12749,7 +15309,7 @@ def verif_example.VoluntaryExit.Insts.LibsszEncodeSszEncode.ssz_append
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::VoluntaryExit}::ssz_write_fixed]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 280:23-280:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 281:23-281:32
     Visibility: public -/
 def verif_example.VoluntaryExit.Insts.LibsszEncodeSszEncode.ssz_write_fixed
   (self : verif_example.VoluntaryExit) (out : Slice Std.U8) :
@@ -12781,7 +15341,7 @@ partial_fixpoint
 end
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::VoluntaryExit}::ssz_append_fixed_slice]: loop 1:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 280:23-280:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 281:23-281:32
     Visibility: public -/
 @[rust_loop]
 def
@@ -12812,7 +15372,7 @@ def
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::VoluntaryExit}::ssz_append_fixed_slice]: loop 0:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 280:23-280:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 281:23-281:32
     Visibility: public -/
 @[rust_loop]
 def
@@ -12845,7 +15405,7 @@ def
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::VoluntaryExit}::ssz_append_fixed_slice]: loop 2:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 280:23-280:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 281:23-281:32
     Visibility: public -/
 @[rust_loop]
 def
@@ -12867,7 +15427,7 @@ def
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::VoluntaryExit}::ssz_append_fixed_slice]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 280:23-280:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 281:23-281:32
     Visibility: public -/
 def
   verif_example.VoluntaryExit.Insts.LibsszEncodeSszEncode.ssz_append_fixed_slice
@@ -12896,7 +15456,7 @@ def
       items buf1 0#usize
 
 /-- Trait implementation: [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::VoluntaryExit}]
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 280:23-280:32 -/
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 281:23-281:32 -/
 @[reducible]
 impl_def verif_example.VoluntaryExit.Insts.LibsszEncodeSszEncode :
   _root_.libssz_codec.encode.SszEncode verif_example.VoluntaryExit := {
@@ -12922,7 +15482,7 @@ impl_def verif_example.VoluntaryExit.Insts.LibsszEncodeSszEncode :
 }
 
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::SignedVoluntaryExit}::hash_tree_root_row]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 287:9-287:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 288:9-288:21
     Visibility: public -/
 def
   verif_example.SignedVoluntaryExit.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_row
@@ -12941,7 +15501,7 @@ def
   Slice.update row1 1#usize a1
 
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::SignedVoluntaryExit}::hash_tree_root_width]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 287:9-287:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 288:9-288:21
     Visibility: public -/
 def
   verif_example.SignedVoluntaryExit.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_width
@@ -12949,7 +15509,7 @@ def
   ok 2#usize
 
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::SignedVoluntaryExit}::hash_tree_root]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 287:9-287:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 288:9-288:21
     Visibility: public -/
 def
   verif_example.SignedVoluntaryExit.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
@@ -12970,7 +15530,7 @@ def
   ok a2
 
 /-- Trait implementation: [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::SignedVoluntaryExit}]
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 287:9-287:21 -/
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 288:9-288:21 -/
 @[reducible]
 impl_def verif_example.SignedVoluntaryExit.Insts.Libssz_merkleHashTreeRoot :
   _root_.libssz_merkle.HashTreeRoot verif_example.SignedVoluntaryExit := {
@@ -12989,7 +15549,7 @@ impl_def verif_example.SignedVoluntaryExit.Insts.Libssz_merkleHashTreeRoot :
 }
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::SignedVoluntaryExit}::ssz_has_write_fixed]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 287:23-287:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 288:23-288:32
     Visibility: public -/
 def
   verif_example.SignedVoluntaryExit.Insts.LibsszEncodeSszEncode.ssz_has_write_fixed
@@ -13001,7 +15561,7 @@ def
   else ok false
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::SignedVoluntaryExit}::encoded_len]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 287:23-287:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 288:23-288:32
     Visibility: public -/
 def verif_example.SignedVoluntaryExit.Insts.LibsszEncodeSszEncode.encoded_len
   (self : verif_example.SignedVoluntaryExit) : Result Std.Usize := do
@@ -13034,7 +15594,7 @@ def verif_example.SignedVoluntaryExit.Insts.LibsszEncodeSszEncode.encoded_len
   i1 + i2
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::SignedVoluntaryExit}::is_fixed_size]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 287:23-287:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 288:23-288:32
     Visibility: public -/
 def verif_example.SignedVoluntaryExit.Insts.LibsszEncodeSszEncode.is_fixed_size
   : Result Bool := do
@@ -13045,7 +15605,7 @@ def verif_example.SignedVoluntaryExit.Insts.LibsszEncodeSszEncode.is_fixed_size
   else ok false
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::SignedVoluntaryExit}::fixed_size]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 287:23-287:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 288:23-288:32
     Visibility: public -/
 def verif_example.SignedVoluntaryExit.Insts.LibsszEncodeSszEncode.fixed_size
   : Result Std.Usize := do
@@ -13063,7 +15623,7 @@ def verif_example.SignedVoluntaryExit.Insts.LibsszEncodeSszEncode.fixed_size
 mutual
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::SignedVoluntaryExit}::ssz_append]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 287:23-287:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 288:23-288:32
     Visibility: public -/
 def verif_example.SignedVoluntaryExit.Insts.LibsszEncodeSszEncode.ssz_append
   (self : verif_example.SignedVoluntaryExit) (buf : alloc.vec.Vec Std.U8) :
@@ -13141,7 +15701,7 @@ def verif_example.SignedVoluntaryExit.Insts.LibsszEncodeSszEncode.ssz_append
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::SignedVoluntaryExit}::ssz_write_fixed]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 287:23-287:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 288:23-288:32
     Visibility: public -/
 def
   verif_example.SignedVoluntaryExit.Insts.LibsszEncodeSszEncode.ssz_write_fixed
@@ -13176,7 +15736,7 @@ partial_fixpoint
 end
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::SignedVoluntaryExit}::ssz_append_fixed_slice]: loop 1:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 287:23-287:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 288:23-288:32
     Visibility: public -/
 @[rust_loop]
 def
@@ -13207,7 +15767,7 @@ def
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::SignedVoluntaryExit}::ssz_append_fixed_slice]: loop 0:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 287:23-287:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 288:23-288:32
     Visibility: public -/
 @[rust_loop]
 def
@@ -13241,7 +15801,7 @@ def
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::SignedVoluntaryExit}::ssz_append_fixed_slice]: loop 2:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 287:23-287:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 288:23-288:32
     Visibility: public -/
 @[rust_loop]
 def
@@ -13264,7 +15824,7 @@ def
 partial_fixpoint
 
 /-- [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::SignedVoluntaryExit}::ssz_append_fixed_slice]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 287:23-287:32
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 288:23-288:32
     Visibility: public -/
 def
   verif_example.SignedVoluntaryExit.Insts.LibsszEncodeSszEncode.ssz_append_fixed_slice
@@ -13294,7 +15854,7 @@ def
       items buf1 0#usize
 
 /-- Trait implementation: [libssz_types::verif_example::{impl libssz::encode::SszEncode for libssz_types::verif_example::SignedVoluntaryExit}]
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 287:23-287:32 -/
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 288:23-288:32 -/
 @[reducible]
 impl_def verif_example.SignedVoluntaryExit.Insts.LibsszEncodeSszEncode :
   _root_.libssz_codec.encode.SszEncode verif_example.SignedVoluntaryExit := {
@@ -13320,7 +15880,7 @@ impl_def verif_example.SignedVoluntaryExit.Insts.LibsszEncodeSszEncode :
 }
 
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::BeaconBlockBody}::hash_tree_root_row]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 294:9-294:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 295:9-295:21
     Visibility: public -/
 def
   verif_example.BeaconBlockBody.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_row
@@ -13373,7 +15933,7 @@ def
   Slice.update row7 7#usize a7
 
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::BeaconBlockBody}::hash_tree_root_width]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 294:9-294:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 295:9-295:21
     Visibility: public -/
 def
   verif_example.BeaconBlockBody.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_width
@@ -13381,7 +15941,7 @@ def
   ok 8#usize
 
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::BeaconBlockBody}::hash_tree_root]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 294:9-294:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 295:9-295:21
     Visibility: public -/
 def
   verif_example.BeaconBlockBody.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
@@ -13432,7 +15992,7 @@ def
   ok a8
 
 /-- Trait implementation: [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::BeaconBlockBody}]
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 294:9-294:21 -/
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 295:9-295:21 -/
 @[reducible]
 impl_def verif_example.BeaconBlockBody.Insts.Libssz_merkleHashTreeRoot :
   _root_.libssz_merkle.HashTreeRoot verif_example.BeaconBlockBody := {
@@ -13451,7 +16011,7 @@ impl_def verif_example.BeaconBlockBody.Insts.Libssz_merkleHashTreeRoot :
 }
 
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::BeaconBlock}::hash_tree_root_row]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 307:9-307:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 308:9-308:21
     Visibility: public -/
 def
   verif_example.BeaconBlock.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_row
@@ -13488,7 +16048,7 @@ def
   Slice.update row7 7#usize a7
 
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::BeaconBlock}::hash_tree_root_width]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 307:9-307:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 308:9-308:21
     Visibility: public -/
 def
   verif_example.BeaconBlock.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_width
@@ -13496,7 +16056,7 @@ def
   ok 8#usize
 
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::BeaconBlock}::hash_tree_root]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 307:9-307:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 308:9-308:21
     Visibility: public -/
 def verif_example.BeaconBlock.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   {T0 : Type} (libssz_merkleSha256HasherInst : _root_.libssz_merkle.Sha256Hasher T0)
@@ -13526,7 +16086,7 @@ def verif_example.BeaconBlock.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   ok a5
 
 /-- Trait implementation: [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::BeaconBlock}]
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 307:9-307:21 -/
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 308:9-308:21 -/
 @[reducible]
 impl_def verif_example.BeaconBlock.Insts.Libssz_merkleHashTreeRoot :
   _root_.libssz_merkle.HashTreeRoot verif_example.BeaconBlock := {
@@ -13545,7 +16105,7 @@ impl_def verif_example.BeaconBlock.Insts.Libssz_merkleHashTreeRoot :
 }
 
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::BeaconState<VRL>}::hash_tree_root_row]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 320:9-320:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 321:9-321:21
     Visibility: public -/
 def
   verif_example.BeaconState.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_row
@@ -13680,7 +16240,7 @@ def
   Slice.update row31 31#usize a31
 
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::BeaconState<VRL>}::hash_tree_root_width]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 320:9-320:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 321:9-321:21
     Visibility: public -/
 def
   verif_example.BeaconState.Insts.Libssz_merkleHashTreeRoot.hash_tree_root_width
@@ -13688,7 +16248,7 @@ def
   ok 32#usize
 
 /-- [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::BeaconState<VRL>}::hash_tree_root]:
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 320:9-320:21
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 321:9-321:21
     Visibility: public -/
 def verif_example.BeaconState.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   {T1 : Type} {VRL : Std.Usize} (libssz_merkleSha256HasherInst :
@@ -13789,7 +16349,7 @@ def verif_example.BeaconState.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   ok a21
 
 /-- Trait implementation: [libssz_types::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_types::verif_example::BeaconState<VRL>}]
-    Source: 'crates/ssz-types/src/verif_example.rs', lines 320:9-320:21 -/
+    Source: 'crates/ssz-types/src/verif_example.rs', lines 321:9-321:21 -/
 @[reducible]
 impl_def verif_example.BeaconState.Insts.Libssz_merkleHashTreeRoot (VRL :
   Std.Usize) : _root_.libssz_merkle.HashTreeRoot (verif_example.BeaconState VRL) := {
