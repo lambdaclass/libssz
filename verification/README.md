@@ -36,9 +36,9 @@ terminates without panicking and its result `r` satisfies `P`. `P` compares `r` 
 | decode of the attestation and deposit containers (phase0): `DepositData`, `Deposit`, `IndexedAttestation`, `Attestation`, `PendingAttestation`, `AttesterSlashing` | `IndexedAttestation.from_ssz_bytes.spec`, `AttesterSlashing.from_ssz_bytes.spec`, … | `Libssz/SszTypes/Proofs/AttDecode.lean` |
 | `SszList`, `SszVector` and `ProgressiveList` encode of `bool`, `u16`, `u32`, `u128` and of any fixed-size item (`Withdrawal`); `SszList` and `SszVector` `hash_tree_root` of `bool` to `u128`; `Vec<T>` `hash_tree_root` of `bool` and `u8` to `u128` | `SszListU16.ssz_append.spec`, `SszList.ssz_append_fixed.spec`, `SszVectorBool.hash_tree_root.spec`, `VecU128.hash_tree_root.spec`, … | `Libssz/SszTypes/Proofs/Instances.lean` |
 | encode of `IndexedAttestation`, `Attestation`, `PendingAttestation`, `AttesterSlashing`, `DepositData` and `Deposit` (phase0); `SszVector` of any item written in place | `Attestation.encode.agrees`, `Deposit.encode.agrees`, `SszVector.write_spec`, … | `Libssz/SszTypes/Proofs/AttCodec.lean` |
-| constructors and mutators of `SszList`, `SszVector` and the bitfields keep their invariants (at most `N` items, exactly `N`, canonical bytes), and `get`, `set`, `push` and `count_ones` read, change, append and count bits | `SszBitlist.push.spec`, `SszBitlist.set.spec`, `SszBitlist.count_ones.spec`, `SszList.push.spec_ok`, … | `Libssz/SszTypes/Proofs/Invariants.lean` |
+| constructors and mutators of `SszList`, `SszVector` and the bitfields keep their invariants (at most `N` items, exactly `N`, canonical bytes), and `get`, `set`, `push` and `count_ones` read, change, append and count bits; `ProgressiveBitlist::push` panics at `usize::MAX` bits | `SszBitlist.push.spec`, `ProgressiveBitlist.push.fails_of_max`, `SszBitlist.set.spec`, `SszBitlist.count_ones.spec`, `SszList.push.spec_ok`, … | `Libssz/SszTypes/Proofs/Invariants.lean` |
 
-`Axioms.lean` lists the main theorems (623) and prints their axioms: only Lean's standard ones
+`Axioms.lean` lists the main theorems (624) and prints their axioms: only Lean's standard ones
 (`propext`, `Classical.choice`, `Quot.sound`), no `sorry`. `make proofs` runs it and fails if
 any theorem is missing or uses another axiom (`scripts/check_axioms.py`).
 

@@ -1040,6 +1040,8 @@ open Libssz.SszTypes in
 open Libssz.SszTypes in
 #print axioms ProgressiveBitlist.push.spec
 open Libssz.SszTypes in
+#print axioms ProgressiveBitlist.push.fails_of_max
+open Libssz.SszTypes in
 #print axioms SszList.push.spec_ok
 open Libssz.SszTypes in
 #print axioms SszList.push.spec_full
