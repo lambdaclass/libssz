@@ -52,7 +52,7 @@ extract: extract-codec extract-merkle extract-neon extract-types
 
 $(LLBC_CODEC): $(wildcard $(CRATE_CODEC)/src/*.rs) $(CRATE_CODEC)/Cargo.toml $(DERIVE) Makefile
 	cd $(CRATE_CODEC) && $(CHARON) cargo --preset=aeneas --dest-file=$(LLBC_CODEC) \
-	  -- --features verif-example --target $(X86)
+	  -- --features verif-example,ethereum_types --target $(X86)
 
 # The SHA-NI kernel's entry points are listed explicitly: `available` (CPU feature detection)
 # stays opaque, and the rest of the crate is reached from the tree functions.
@@ -92,6 +92,7 @@ extract-codec: $(LLBC_CODEC)
 	  -filter-trait-methods
 	python3 -I scripts/complete_externals_codec.py \
 	  $(CODE_CODEC)/FunsExternal_Template.lean $(CODE_CODEC)/FunsExternal.lean
+	python3 -I scripts/resolve_loop_defaults.py $(CODE_CODEC)/Funs.lean
 	rm -f $(CODE_CODEC)/FunsExternal_Template.lean
 
 # The SHA-NI kernel uses eight intrinsics from `core::arch::x86_64`, the `__m128i` type and
