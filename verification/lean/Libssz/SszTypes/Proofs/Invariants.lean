@@ -759,6 +759,18 @@ theorem ProgressiveBitlist.push.spec (x : libssz_types.progressive_bitlist.Progr
     simp only [hqi.2]
     exact hpush _ _ hsize _
 
+/-- **A bitlist of `usize::MAX` bits fails to push**, whatever its bytes (a panic in Rust): the
+assertion stops the length from overflowing. -/
+theorem ProgressiveBitlist.push.fails_of_max
+    (x : libssz_types.progressive_bitlist.ProgressiveBitlist) (value : Bool)
+    (hmax : x.len.val = Usize.max) :
+    libssz_types.progressive_bitlist.ProgressiveBitlist.push x value = fail .assertionFailure := by
+  unfold libssz_types.progressive_bitlist.ProgressiveBitlist.push
+  have hge : ¬ x.len < core.num.Usize.MAX := by
+    have : core.num.Usize.MAX.val = Usize.max := rfl
+    scalar_tac
+  simp [massert, hge]
+
 /-! ## A bitlist from `Vec<bool>` -/
 
 /-- The first `i` bits of `l`, then zeros up to the length of `l`. -/
