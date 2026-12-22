@@ -41,7 +41,7 @@ terminates without panicking and its result `r` satisfies `P`. `P` compares `r` 
 
 `Axioms.lean` lists the main theorems (668) and prints their axioms: only Lean's standard ones
 (`propext`, `Classical.choice`, `Quot.sound`), no `sorry`. `make proofs` runs it and fails if
-any theorem is missing or uses another axiom (`scripts/check_axioms.py`).
+any theorem is missing, replaced, repeated or uses another axiom (`scripts/check_axioms.py`).
 
 How to read the statements:
 
@@ -158,6 +158,9 @@ make kraken-crosscheck   # lake build in kraken-crosscheck/ + the axioms check
 ```
 
 The first run downloads that toolchain and Kraken. It needs neither Mathlib nor Aeneas.
+
+`make test-scripts` tests the axioms check itself, with Lean outputs that it must accept or
+reject. It only needs Python.
 
 ## What has to be trusted
 

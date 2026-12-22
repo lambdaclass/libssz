@@ -16,6 +16,7 @@
 #   make kraken-crosscheck
 #                        proves that the x86 instruction models agree with Kraken's x64
 #                        semantics, and prints the axioms of those theorems
+#   make test-scripts    tests scripts/ (Python only, no Lean)
 #
 # Tools: Charon and Aeneas at the commits in README.md, and Lean through elan.
 
@@ -48,7 +49,7 @@ CODE_TYPES  := lean/Libssz/SszTypes/Code
 AENEAS_FLAGS := -backend lean -dest lean -split-files -loops-to-rec -all-computable
 
 .PHONY: extract extract-codec extract-merkle extract-neon extract-types proofs difftest \
-        kraken-crosscheck clean
+        kraken-crosscheck test-scripts clean
 
 extract: extract-codec extract-merkle extract-neon extract-types
 
@@ -129,7 +130,8 @@ extract-types: $(LLBC_TYPES)
 	  -namespace libssz_types -filter-trait-methods
 	python3 -I scripts/complete_externals_types.py $(CODE_TYPES)
 
-# Fails if any main theorem uses `sorry` or an axiom other than Lean's standard ones.
+# Fails if Lean does not report exactly the theorems in Axioms.lean, or if any of them uses
+# `sorry` or an axiom other than Lean's standard ones.
 proofs:
 	cd lean && lake build && lake env lean Axioms.lean 2>&1 | python3 -I ../scripts/check_axioms.py Axioms.lean
 
@@ -147,6 +149,9 @@ difftest:
 # axiom other than Lean's standard ones.
 kraken-crosscheck:
 	cd kraken-crosscheck && lake build && lake env lean Axioms.lean 2>&1 | python3 -I ../scripts/check_axioms.py Axioms.lean
+
+test-scripts:
+	python3 -I -B -m unittest discover -s scripts -p 'test_*.py' -v
 
 clean:
 	rm -f $(LLBC_CODEC) $(LLBC_MERKLE) $(LLBC_MERKLE_PATCHED) $(LLBC_NEON) $(LLBC_TYPES)
