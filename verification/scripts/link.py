@@ -21,7 +21,9 @@ other extraction. The path is the one Aeneas writes in the doc comment of each d
   here. Arguments are passed by name: a binder from here goes to the binder with the same name
   in the target, explicit or implicit there.
 * A hole that the other extraction already defines at the root with the same name (the
-  standard-library models) is removed: defining it twice clashes when both are imported.
+  hand-written models) is removed: defining it twice clashes when both are imported. No alias
+  is left for Lean to check, so the script fails unless the Rust path and the signature are the
+  same too.
 * A trait implementation that Aeneas did translate here (a `{ … }` with the methods, which are
   linked holes) and that the other extraction does not have as a value is left as is.
 
@@ -93,10 +95,31 @@ def index(file, prefix):
     return idx
 
 
-def root_names(file):
-    """The names that `file` defines at the root (a FunsExternal without a namespace)."""
-    src = open(file, encoding="utf-8").read()
-    return set(re.findall(r"^(?:def|abbrev) (\S+)", src, re.M))
+def signature(decl):
+    """The signature of a declaration: its binders and its type, up to the `:=` if it has a
+    body, with every run of whitespace as one space."""
+    rest = decl[DECL.match(decl).end():]
+    end = top_level(rest, ":=")
+    return " ".join((rest if end is None else rest[:end]).split())
+
+
+def root_defs(file):
+    """Lean name → (Rust path, signature), for what `file` defines at the root (a FunsExternal
+    without a namespace)."""
+    with open(file, encoding="utf-8") as f:
+        src = f.read()
+    defs = {}
+    for b in src.split("\n\n"):
+        if not any(DECL.match(l) for l in b.split("\n")):
+            continue
+        lines, k, kind, name = parts(b)
+        if kind not in ("def", "abbrev"):
+            continue
+        path = next((DOC.match(l).group(1) for l in lines if DOC.match(l)), None)
+        assert path is not None, f"no Rust path for `{name}` in {file}"
+        assert name not in defs, f"repeated name in {file}: {name}"
+        defs[name] = (path, signature("\n".join(lines[k:])))
+    return defs
 
 
 def extraction(folder, namespace, origin):
@@ -169,15 +192,16 @@ def rename(src, renames):
     return src
 
 
-def link_blocks(src, own_prefix, targets, counts, renames=None, at_root=frozenset(),
+def link_blocks(src, own_prefix, targets, counts, renames=None, at_root=None,
                 linkable=lambda path: True):
     """Links the blocks of `src` that come from another crate (their path does not start with
     `own_prefix`) and for which `linkable(path)` is true.
 
     `targets` is a list of `(origin, index)`: the first one that has the path is used.
-    `renames` collects the removed structures (only in Types.lean). `at_root` are the names
-    that another extraction already defines at the root: a hole with one of those names is
-    removed."""
+    `renames` collects the removed structures (only in Types.lean). `at_root` is what another
+    extraction already defines at the root (`root_defs`): a hole with one of those names is
+    removed, if its Rust path and its signature are the ones of that definition."""
+    at_root = at_root or {}
     out = []
     for b in src.split("\n\n"):
         lines = b.split("\n")
@@ -185,9 +209,18 @@ def link_blocks(src, own_prefix, targets, counts, renames=None, at_root=frozense
         if path is None or not any(DECL.match(l) for l in lines) or path.startswith(own_prefix):
             out.append(b)
             continue
-        _, _, kind, name = parts(b)
+        _, k, kind, name = parts(b)
         is_type = kind in ("structure", "inductive") or (kind == "axiom" and "@[rust_type" in b)
         if kind == "axiom" and name in at_root:
+            root_path, root_signature = at_root[name]
+            own_signature = signature("\n".join(lines[k:]))
+            if (path, own_signature) != (root_path, root_signature):
+                raise SystemExit(
+                    f"`{name}` is not the declaration another extraction defines with that name\n"
+                    f"  expected path:      {root_path}\n"
+                    f"  actual path:        {path}\n"
+                    f"  expected signature: {root_signature}\n"
+                    f"  actual signature:   {own_signature}")
             out.append(f"-- `{name}`: defined by another extraction, with the same name.")
             counts["already defined"] = counts.get("already defined", 0) + 1
             continue

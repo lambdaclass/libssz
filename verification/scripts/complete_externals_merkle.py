@@ -28,7 +28,8 @@ is replaced by a hand-written definition:
   `Vec::reserve` are the same standard-library functions the codec uses, and
   `Libssz/Code/FunsExternal.lean` already defines them with their models. Defining them twice
   clashes when both extractions are imported together: the script removes the declaration from
-  the template and imports that one. It is not a new assumption.
+  the template and imports that one, and fails if its Rust path or its signature is not the one
+  of the codec's definition. It is not a new assumption.
 * **Linking with the codec.** The tree uses things from the `ssz` crate (the codec): the
   `SszEncode` trait and its implementations for `u64` and `[u8; N]` (in the `hash_tree_root` of
   `Vec<T>`), and `ContainerEncoder` (in the `SszEncode` the macro derives for the containers of
@@ -169,14 +170,14 @@ COMMENTS = {
 }
 
 CODEC = None  # (origin, index) of the codec extraction: set by main()
-AT_ROOT = None  # the names that Libssz/Code/FunsExternal.lean defines
+AT_ROOT = None  # what Libssz/Code/FunsExternal.lean defines: name → (path, signature)
 RENAMES = {}  # the codec structures that are removed from Types.lean
 COUNTS = {}
 
 
 def link_codec(src, renames=None):
     """Links what comes from the `ssz` crate with the codec, and removes the holes the codec
-    already defines with the same name (the standard-library models)."""
+    already defines with the same name, path and signature (the hand-written models)."""
     return link.link_blocks(src, "libssz_merkle::", [CODEC], COUNTS, renames, AT_ROOT,
                             linkable=lambda path: path.startswith("libssz::"))
 
@@ -279,7 +280,7 @@ def main():
     folder = sys.argv[1]
     codec = os.path.join(folder, "..", "..", "Code")
     CODEC = link.extraction(codec, "libssz_codec", "codec")
-    AT_ROOT = link.root_names(os.path.join(codec, "FunsExternal.lean"))
+    AT_ROOT = link.root_defs(os.path.join(codec, "FunsExternal.lean"))
     # Types first (TypesExternal and Types): they collect in RENAMES the codec structures and
     # types that are removed, which are then renamed in Funs and FunsExternal.
     types_template = os.path.join(folder, "TypesExternal_Template.lean")
