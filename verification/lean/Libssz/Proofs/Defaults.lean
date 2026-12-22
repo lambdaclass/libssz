@@ -141,10 +141,10 @@ theorem ssz_fixed_slice_to_vec.default.spec {T : Type} (inst : encode.SszEncode 
   simp [alloc.vec.Vec.with_capacity, bytes]
 
 /-- **The default `ssz_write_fixed`**: `out` becomes the encoding of the value, if its length
-is that of the encoding and `ssz_append` on an empty buffer writes the encoding. Only
-variable-size types keep this default (`Vec`, `SszList`, the bitlists, `ProgressiveList`); they
-also keep `ssz_has_write_fixed = false`, so the direct-write path of a container never reaches
-it. -/
+is that of the encoding and `ssz_append` on an empty buffer writes the encoding. The
+variable-size types keep this default (`Vec`, `SszList`, the bitlists, `ProgressiveList`), and
+so do the integers `U64`…`U512` of `ethereum_types`. All of them also keep
+`ssz_has_write_fixed = false`, so the direct-write path of a container never reaches it. -/
 theorem ssz_write_fixed.default.spec {T : Type} (inst : encode.SszEncode T)
     (enc : Bytes) (x : T) (out : Slice Std.U8)
     (happ : ∀ b : alloc.vec.Vec Std.U8, b.val = [] →
