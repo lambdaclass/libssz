@@ -95,226 +95,33 @@ abbrev ArrayU8N.Insts.LibsszEncodeSszEncode (N : Std.Usize) :
   _root_.libssz_codec.encode.SszEncode (Array Std.U8 N) :=
   _root_.libssz_codec.ArrayU8N.Insts.LibsszEncodeSszEncode (N := N)
 
-/-- [libssz_merkle::Sha256Hasher::hash_pair]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 46:4-51:5
+/-- [libssz_merkle::HashTreeRoot::hash_tree_root_row]:
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 480:4-482:5
     Visibility: public -/
 @[trait_default]
-def Sha256Hasher.hash_pair.default
-  {Self : Type _} (Sha256HasherInst : Sha256Hasher Self) (self : Self)
-  (a : Array Std.U8 32#usize) (b : Array Std.U8 32#usize) :
-  Result (Array Std.U8 32#usize)
-  := do
-  let buf := Array.repeat 64#usize 0#u8
-  let (s, index_mut_back) ←
-    core.array.Array.index_mut (core.ops.index.IndexMutSlice
-      (core.slice.index.SliceIndexRangeToUsizeSlice Std.U8)) buf
-      { «end» := 32#usize }
-  let s1 ← lift (Array.to_slice a)
-  let s2 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s s1
-  let buf1 := index_mut_back s2
-  let (s3, index_mut_back1) ←
-    core.array.Array.index_mut (core.ops.index.IndexMutSlice
-      (core.slice.index.SliceIndexRangeFromUsizeSlice Std.U8)) buf1
-      { start := 32#usize }
-  let s4 ← lift (Array.to_slice b)
-  let s5 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s3 s4
-  let buf2 := index_mut_back1 s5
-  let s6 ← lift (Array.to_slice buf2)
-  Sha256HasherInst.hash self s6
-
-/-- [libssz_merkle::layer]: loop 0:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 78:4-81:5 -/
-@[rust_loop]
-def layer_loop
-  {H : Type _} (Sha256HasherInst : Sha256Hasher H) (hasher : H)
-  (nodes : Slice (Array Std.U8 32#usize)) (out : Slice (Array Std.U8 32#usize))
-  (pairs : Std.Usize) (k : Std.Usize) :
+def HashTreeRoot.hash_tree_root_row.default
+  {Self : Type _} {T1 : Type _} (HashTreeRootInst : HashTreeRoot Self)
+  (Sha256HasherInst : Sha256Hasher T1) (self : Self) (hasher : T1)
+  (row : Slice (Array Std.U8 32#usize)) :
   Result (Slice (Array Std.U8 32#usize))
   := do
-  if k < pairs
-  then
-    let i ← 2#usize * k
-    let a ← Slice.index_usize nodes i
-    let i1 ← i + 1#usize
-    let a1 ← Slice.index_usize nodes i1
-    let a2 ← Sha256HasherInst.hash_pair hasher a a1
-    let s ← Slice.update out k a2
-    let k1 ← k + 1#usize
-    layer_loop Sha256HasherInst hasher nodes s pairs k1
-  else ok out
-partial_fixpoint
+  let a ← HashTreeRootInst.hash_tree_root Sha256HasherInst self hasher
+  Slice.update row 0#usize a
 
-/-- [libssz_merkle::layer]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 75:0-85:1 -/
-def layer
-  {H : Type _} (Sha256HasherInst : Sha256Hasher H) (hasher : H)
-  (nodes : Slice (Array Std.U8 32#usize)) (out : Slice (Array Std.U8 32#usize))
-  (zero_hash : Array Std.U8 32#usize) :
-  Result (Slice (Array Std.U8 32#usize))
-  := do
-  let i := Slice.len nodes
-  let pairs ← i / 2#usize
-  let out1 ← layer_loop Sha256HasherInst hasher nodes out pairs 0#usize
-  let i1 := Slice.len nodes
-  let i2 ← i1 % 2#usize
-  if i2 = 1#usize
-  then
-    let i3 ← 2#usize * pairs
-    let a ← Slice.index_usize nodes i3
-    let a1 ← Sha256HasherInst.hash_pair hasher a zero_hash
-    Slice.update out1 pairs a1
-  else ok out1
-
-/-- [libssz_merkle::Sha256Hasher::hash_layer]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 61:4-63:5
+/-- [libssz_merkle::HashTreeRoot::hash_tree_root_width]:
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 463:4-468:5
     Visibility: public -/
 @[trait_default]
-def Sha256Hasher.hash_layer.default
-  {Self : Type _} (Sha256HasherInst : Sha256Hasher Self) (self : Self)
-  (nodes : Slice (Array Std.U8 32#usize)) (out : Slice (Array Std.U8 32#usize))
-  (zero_hash : Array Std.U8 32#usize) :
-  Result (Slice (Array Std.U8 32#usize))
-  := do
-  layer Sha256HasherInst self nodes out zero_hash
+def HashTreeRoot.hash_tree_root_width.default
+  (Self : Type _) : Result Std.Usize := do
+  ok 1#usize
 
-/-- [libssz_merkle::layer_in_place]: loop 0:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 92:4-96:5 -/
-@[rust_loop]
-def layer_in_place_loop
-  {H : Type _} (Sha256HasherInst : Sha256Hasher H) (hasher : H)
-  (nodes : Slice (Array Std.U8 32#usize)) (pairs : Std.Usize) (k : Std.Usize) :
-  Result (Slice (Array Std.U8 32#usize))
-  := do
-  if k < pairs
-  then
-    let i ← 2#usize * k
-    let a ← Slice.index_usize nodes i
-    let i1 ← i + 1#usize
-    let a1 ← Slice.index_usize nodes i1
-    let parent ← Sha256HasherInst.hash_pair hasher a a1
-    let s ← Slice.update nodes k parent
-    let k1 ← k + 1#usize
-    layer_in_place_loop Sha256HasherInst hasher s pairs k1
-  else ok nodes
-partial_fixpoint
-
-/-- [libssz_merkle::layer_in_place]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 89:0-101:1 -/
-def layer_in_place
-  {H : Type _} (Sha256HasherInst : Sha256Hasher H) (hasher : H)
-  (nodes : Slice (Array Std.U8 32#usize)) (zero_hash : Array Std.U8 32#usize) :
-  Result (Slice (Array Std.U8 32#usize))
-  := do
-  let i := Slice.len nodes
-  let pairs ← i / 2#usize
-  let nodes1 ←
-    layer_in_place_loop Sha256HasherInst hasher nodes pairs 0#usize
-  let i1 := Slice.len nodes1
-  let i2 ← i1 % 2#usize
-  if i2 = 1#usize
-  then
-    let i3 ← 2#usize * pairs
-    let a ← Slice.index_usize nodes1 i3
-    let parent ← Sha256HasherInst.hash_pair hasher a zero_hash
-    Slice.update nodes1 pairs parent
-  else ok nodes1
-
-/-- [libssz_merkle::Sha256Hasher::hash_layer_in_place]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 69:4-71:5
+/-- [libssz_merkle::ethereum_types::{impl libssz_merkle::HashTreeRoot for ethereum_types::hash::H32}::is_basic_type]:
+    Source: 'crates/ssz-merkle/src/ethereum_types.rs', lines 13:4-15:5
     Visibility: public -/
-@[trait_default]
-def Sha256Hasher.hash_layer_in_place.default
-  {Self : Type _} (Sha256HasherInst : Sha256Hasher Self) (self : Self)
-  (nodes : Slice (Array Std.U8 32#usize)) (zero_hash : Array Std.U8 32#usize) :
-  Result (Slice (Array Std.U8 32#usize))
-  := do
-  layer_in_place Sha256HasherInst self nodes zero_hash
-
-/-- [libssz_merkle::hash_nodes]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 169:0-171:1
-    Visibility: public -/
-def hash_nodes
-  {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0) (hasher : T0)
-  (a : Array Std.U8 32#usize) (b : Array Std.U8 32#usize) :
-  Result (Array Std.U8 32#usize)
-  := do
-  Sha256HasherInst.hash_pair hasher a b
-
-/-- [libssz_merkle::pack]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 175:0-186:1
-    Visibility: public -/
-def pack
-  (values : Slice Std.U8) :
-  Result (alloc.vec.Vec (Array Std.U8 32#usize))
-  := do
-  let (whole, rest) ← core.slice.Slice.as_chunks 32#usize values
-  let i := Slice.len values
-  let i1 ← core.num.Usize.div_ceil i 32#usize
-  let chunks := alloc.vec.Vec.with_capacity (Array Std.U8 32#usize) i1
-  let chunks1 ←
-    alloc.vec.Vec.extend_from_slice (core.clone.CloneArray 32#usize
-      core.clone.CloneU8) chunks whole
-  let b ← core.slice.Slice.is_empty rest
-  if b
-  then ok chunks1
-  else
-    let last := Array.repeat 32#usize 0#u8
-    let i2 := Slice.len rest
-    let (s, index_mut_back) ←
-      core.array.Array.index_mut (core.ops.index.IndexMutSlice
-        (core.slice.index.SliceIndexRangeToUsizeSlice Std.U8)) last
-        { «end» := i2 }
-    let s1 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s rest
-    let last1 := index_mut_back s1
-    alloc.vec.Vec.push chunks1 last1
-
-/-- [libssz_merkle::basic_items_bytes]: loop 0:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 196:8-198:9 -/
-@[rust_loop]
-def basic_items_bytes_loop
-  {T : Type _} (libsszencodeSszEncodeInst : _root_.libssz_codec.encode.SszEncode T)
-  (iter : core.slice.iter.Iter T) (serialized : alloc.vec.Vec Std.U8) :
-  Result (alloc.vec.Vec Std.U8)
-  := do
-  let (o, iter1) ← core.slice.iter.IteratorSliceIter.next iter
-  match o with
-  | none => ok serialized
-  | some item =>
-    let serialized1 ← libsszencodeSszEncodeInst.ssz_append item serialized
-    basic_items_bytes_loop libsszencodeSszEncodeInst iter1 serialized1
-partial_fixpoint
-
-/-- [libssz_merkle::basic_items_bytes]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 190:0-201:1 -/
-def basic_items_bytes
-  {T : Type _} (libsszencodeSszEncodeInst : _root_.libssz_codec.encode.SszEncode T)
-  (items : Slice T) :
-  Result (alloc.vec.Vec Std.U8)
-  := do
-  let b ← libsszencodeSszEncodeInst.is_fixed_size
-  if b
-  then libsszencodeSszEncodeInst.ssz_fixed_slice_to_vec items
-  else
-    let iter ←
-      SharedSlice.Insts.CoreIterTraitsCollectIntoIteratorSharedIter.into_iter
-        items
-    basic_items_bytes_loop libsszencodeSszEncodeInst iter (alloc.vec.Vec.new
-      Std.U8)
-
-/-- [libssz_merkle::pack_bits]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 206:0-210:1
-    Visibility: public -/
-def pack_bits
-  (bits : Slice Std.U8) (num_bits : Std.Usize) :
-  Result (alloc.vec.Vec (Array Std.U8 32#usize))
-  := do
-  let num_bytes ← core.num.Usize.div_ceil num_bits 8#usize
-  let i := Slice.len bits
-  let i1 ← core.cmp.min core.cmp.OrdUsize num_bytes i
-  let effective ←
-    core.slice.index.Slice.index (core.slice.index.SliceIndexRangeToUsizeSlice
-      Std.U8) bits { «end» := i1 }
-  pack effective
+def ethereum_types.hash.H32.Insts.Libssz_merkleHashTreeRoot.is_basic_type
+  : Result Bool := do
+  ok false
 
 -- The 65 rows of `ZERO_HASHES`, split by scripts/complete_externals_merkle.py
 -- so that Lean can elaborate the table. The bytes are the ones Aeneas generated.
@@ -898,7 +705,7 @@ def ZERO_HASHES.row64 : Array Std.U8 32#usize :=
   ]
 
 /-- [libssz_merkle::ZERO_HASHES]
-    Source: 'target/x86_64-unknown-linux-gnu/debug/build/libssz-merkle/6d4589deb9d1ca89/out/zero_hashes.rs', lines 3:0-69:2
+    Source: 'target/x86_64-unknown-linux-gnu/debug/build/libssz-merkle/8f87fce6af09ad45/out/zero_hashes.rs', lines 3:0-69:2
     Visibility: public -/
 @[global_simps, irreducible]
 def ZERO_HASHES : Array (Array Std.U8 32#usize) 65#usize :=
@@ -1006,28 +813,6 @@ def real_root
   let a ← Slice.index_usize nodes1 0#usize
   ok (a, nodes1)
 
-/-- [libssz_merkle::real_root_on_stack]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 318:0-322:1 -/
-def real_root_on_stack
-  {T1 : Type _} (M : Std.Usize) (Sha256HasherInst : Sha256Hasher T1)
-  (hasher : T1) (chunks : Slice (Array Std.U8 32#usize)) :
-  Result (Array Std.U8 32#usize)
-  := do
-  let a := Array.repeat 32#usize 0#u8
-  let above := Array.repeat M a
-  let (s, to_slice_mut_back) ← lift (Array.to_slice_mut above)
-  let a1 ← Array.index_usize ZERO_HASHES 0#usize
-  let s1 ← Sha256HasherInst.hash_layer hasher chunks s a1
-  let above1 := to_slice_mut_back s1
-  let i := Slice.len chunks
-  let i1 ← core.num.Usize.div_ceil i 2#usize
-  let (s2, _) ←
-    core.array.Array.index_mut (core.ops.index.IndexMutSlice
-      (core.slice.index.SliceIndexRangeToUsizeSlice (Array Std.U8 32#usize)))
-      above1 { «end» := i1 }
-  let (a2, _) ← real_root Sha256HasherInst hasher s2 1#usize
-  ok a2
-
 /-- [libssz_merkle::ceil_log2]:
     Source: 'crates/ssz-merkle/src/lib.rs', lines 292:0-298:1 -/
 def ceil_log2 (count : Std.Usize) : Result Std.Usize := do
@@ -1039,6 +824,16 @@ def ceil_log2 (count : Std.Usize) : Result Std.Usize := do
     let i2 ← lift (core.num.U64.leading_zeros i1)
     let i3 ← 64#u32 - i2
     ok (UScalar.cast .Usize i3)
+
+/-- [libssz_merkle::hash_nodes]:
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 169:0-171:1
+    Visibility: public -/
+def hash_nodes
+  {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0) (hasher : T0)
+  (a : Array Std.U8 32#usize) (b : Array Std.U8 32#usize) :
+  Result (Array Std.U8 32#usize)
+  := do
+  Sha256HasherInst.hash_pair hasher a b
 
 /-- [libssz_merkle::virtual_root]: loop 0:
     Source: 'crates/ssz-merkle/src/lib.rs', lines 307:4-310:5 -/
@@ -1100,6 +895,749 @@ def tree_depth
         fail panic
   ceil_log2 count
 
+/-- [libssz_merkle::merkleize_in_place]:
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 245:0-260:1
+    Visibility: public -/
+def merkleize_in_place
+  {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0) (hasher : T0)
+  (chunks : Slice (Array Std.U8 32#usize)) (limit : Option Std.Usize) :
+  Result ((Array Std.U8 32#usize) × (Slice (Array Std.U8 32#usize)))
+  := do
+  let i := Slice.len chunks
+  let depth ← tree_depth i limit
+  let b ← core.slice.Slice.is_empty chunks
+  if b
+  then let a ← Array.index_usize ZERO_HASHES depth
+       ok (a, chunks)
+  else
+    let count := Slice.len chunks
+    let (root, chunks1) ← real_root Sha256HasherInst hasher chunks 0#usize
+    let a ← virtual_root Sha256HasherInst hasher root count depth
+    ok (a, chunks1)
+
+/-- [libssz_merkle::pack]:
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 175:0-186:1
+    Visibility: public -/
+def pack
+  (values : Slice Std.U8) :
+  Result (alloc.vec.Vec (Array Std.U8 32#usize))
+  := do
+  let (whole, rest) ← core.slice.Slice.as_chunks 32#usize values
+  let i := Slice.len values
+  let i1 ← core.num.Usize.div_ceil i 32#usize
+  let chunks := alloc.vec.Vec.with_capacity (Array Std.U8 32#usize) i1
+  let chunks1 ←
+    alloc.vec.Vec.extend_from_slice (core.clone.CloneArray 32#usize
+      core.clone.CloneU8) chunks whole
+  let b ← core.slice.Slice.is_empty rest
+  if b
+  then ok chunks1
+  else
+    let last := Array.repeat 32#usize 0#u8
+    let i2 := Slice.len rest
+    let (s, index_mut_back) ←
+      core.array.Array.index_mut (core.ops.index.IndexMutSlice
+        (core.slice.index.SliceIndexRangeToUsizeSlice Std.U8)) last
+        { «end» := i2 }
+    let s1 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s rest
+    let last1 := index_mut_back s1
+    alloc.vec.Vec.push chunks1 last1
+
+/-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for [u8; N]}::hash_tree_root]:
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 616:4-633:5
+    Visibility: public -/
+def ArrayU8N.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
+  {T1 : Type _} {N : Std.Usize} (Sha256HasherInst : Sha256Hasher T1)
+  (self : Array Std.U8 N) (hasher : T1) :
+  Result (Array Std.U8 32#usize)
+  := do
+  if N <= 32#usize
+  then
+    let node := Array.repeat 32#usize 0#u8
+    let (s, index_mut_back) ←
+      core.array.Array.index_mut (core.ops.index.IndexMutSlice
+        (core.slice.index.SliceIndexRangeToUsizeSlice Std.U8)) node
+        { «end» := N }
+    let s1 ← lift (Array.to_slice self)
+    let s2 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s s1
+    ok (index_mut_back s2)
+  else
+    if N <= 256#usize
+    then
+      let a := Array.repeat 32#usize 0#u8
+      let chunks := Array.repeat 8#usize a
+      let s ← lift (Array.to_slice self)
+      let (whole, rest) ← core.slice.Slice.as_chunks 32#usize s
+      let i := Slice.len whole
+      let (s1, index_mut_back) ←
+        core.array.Array.index_mut (core.ops.index.IndexMutSlice
+          (core.slice.index.SliceIndexRangeToUsizeSlice (Array Std.U8
+          32#usize))) chunks { «end» := i }
+      let s2 ←
+        core.slice.Slice.copy_from_slice (Array.Insts.CoreMarkerCopy 32#usize
+          core.marker.CopyU8) s1 whole
+      let b ← core.slice.Slice.is_empty rest
+      let chunks1 ←
+        if b
+        then ok (index_mut_back s2)
+        else
+          do
+          let i1 := Slice.len whole
+          let chunks2 := index_mut_back s2
+          let (a1, index_mut_back1) ← Array.index_mut_usize chunks2 i1
+          let i2 := Slice.len rest
+          let (s3, index_mut_back2) ←
+            core.array.Array.index_mut (core.ops.index.IndexMutSlice
+              (core.slice.index.SliceIndexRangeToUsizeSlice Std.U8)) a1
+              { «end» := i2 }
+          let s4 ←
+            core.slice.Slice.copy_from_slice core.marker.CopyU8 s3 rest
+          let a2 := index_mut_back2 s4
+          ok (index_mut_back1 a2)
+      let i1 ← core.num.Usize.div_ceil N 32#usize
+      let (s3, _) ←
+        core.array.Array.index_mut (core.ops.index.IndexMutSlice
+          (core.slice.index.SliceIndexRangeToUsizeSlice (Array Std.U8
+          32#usize))) chunks1 { «end» := i1 }
+      let (node, _) ← merkleize_in_place Sha256HasherInst hasher s3 none
+      ok node
+    else
+      let s ← lift (Array.to_slice self)
+      let v ← pack s
+      let (s1, _) ← lift (alloc.vec.Vec.deref_mut v)
+      let (node, _) ← merkleize_in_place Sha256HasherInst hasher s1 none
+      ok node
+
+/-- [libssz_merkle::ethereum_types::{impl libssz_merkle::HashTreeRoot for ethereum_types::hash::H32}::hash_tree_root]:
+    Source: 'crates/ssz-merkle/src/ethereum_types.rs', lines 10:4-12:5
+    Visibility: public -/
+def ethereum_types.hash.H32.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
+  {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0)
+  (self : ethereum_types.hash.H32) (hasher : T0) :
+  Result (Array Std.U8 32#usize)
+  := do
+  let a ← ethereum_types.hash.H32.as_fixed_bytes self
+  ArrayU8N.Insts.Libssz_merkleHashTreeRoot.hash_tree_root Sha256HasherInst a
+    hasher
+
+/-- Trait implementation: [libssz_merkle::ethereum_types::{impl libssz_merkle::HashTreeRoot for ethereum_types::hash::H32}]
+    Source: 'crates/ssz-merkle/src/ethereum_types.rs', lines 9:0-16:1 -/
+@[reducible]
+impl_def ethereum_types.hash.H32.Insts.Libssz_merkleHashTreeRoot : HashTreeRoot
+  ethereum_types.hash.H32 := {
+  hash_tree_root := fun {T0 : Type} (Sha256HasherInst : Sha256Hasher T0) =>
+    ethereum_types.hash.H32.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
+    Sha256HasherInst
+  is_basic_type :=
+    ethereum_types.hash.H32.Insts.Libssz_merkleHashTreeRoot.is_basic_type
+  hash_tree_root_width := HashTreeRoot.hash_tree_root_width.default
+    ethereum_types.hash.H32
+  hash_tree_root_row := fun {T1 : Type} (Sha256HasherInst : Sha256Hasher T1) =>
+    HashTreeRoot.hash_tree_root_row.default
+    ethereum_types.hash.H32.Insts.Libssz_merkleHashTreeRoot Sha256HasherInst
+}
+
+/-- [libssz_merkle::ethereum_types::{impl libssz_merkle::HashTreeRoot for ethereum_types::hash::H64}::is_basic_type]:
+    Source: 'crates/ssz-merkle/src/ethereum_types.rs', lines 22:4-24:5
+    Visibility: public -/
+def ethereum_types.hash.H64.Insts.Libssz_merkleHashTreeRoot.is_basic_type
+  : Result Bool := do
+  ok false
+
+/-- [libssz_merkle::ethereum_types::{impl libssz_merkle::HashTreeRoot for ethereum_types::hash::H64}::hash_tree_root]:
+    Source: 'crates/ssz-merkle/src/ethereum_types.rs', lines 19:4-21:5
+    Visibility: public -/
+def ethereum_types.hash.H64.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
+  {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0)
+  (self : ethereum_types.hash.H64) (hasher : T0) :
+  Result (Array Std.U8 32#usize)
+  := do
+  let a ← ethereum_types.hash.H64.as_fixed_bytes self
+  ArrayU8N.Insts.Libssz_merkleHashTreeRoot.hash_tree_root Sha256HasherInst a
+    hasher
+
+/-- Trait implementation: [libssz_merkle::ethereum_types::{impl libssz_merkle::HashTreeRoot for ethereum_types::hash::H64}]
+    Source: 'crates/ssz-merkle/src/ethereum_types.rs', lines 18:0-25:1 -/
+@[reducible]
+impl_def ethereum_types.hash.H64.Insts.Libssz_merkleHashTreeRoot : HashTreeRoot
+  ethereum_types.hash.H64 := {
+  hash_tree_root := fun {T0 : Type} (Sha256HasherInst : Sha256Hasher T0) =>
+    ethereum_types.hash.H64.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
+    Sha256HasherInst
+  is_basic_type :=
+    ethereum_types.hash.H64.Insts.Libssz_merkleHashTreeRoot.is_basic_type
+  hash_tree_root_width := HashTreeRoot.hash_tree_root_width.default
+    ethereum_types.hash.H64
+  hash_tree_root_row := fun {T1 : Type} (Sha256HasherInst : Sha256Hasher T1) =>
+    HashTreeRoot.hash_tree_root_row.default
+    ethereum_types.hash.H64.Insts.Libssz_merkleHashTreeRoot Sha256HasherInst
+}
+
+/-- [libssz_merkle::ethereum_types::{impl libssz_merkle::HashTreeRoot for primitive_types::H128}::is_basic_type]:
+    Source: 'crates/ssz-merkle/src/ethereum_types.rs', lines 31:4-33:5
+    Visibility: public -/
+def primitive_types.H128.Insts.Libssz_merkleHashTreeRoot.is_basic_type
+  : Result Bool := do
+  ok false
+
+/-- [libssz_merkle::ethereum_types::{impl libssz_merkle::HashTreeRoot for primitive_types::H128}::hash_tree_root]:
+    Source: 'crates/ssz-merkle/src/ethereum_types.rs', lines 28:4-30:5
+    Visibility: public -/
+def primitive_types.H128.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
+  {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0)
+  (self : primitive_types.H128) (hasher : T0) :
+  Result (Array Std.U8 32#usize)
+  := do
+  let a ← primitive_types.H128.as_fixed_bytes self
+  ArrayU8N.Insts.Libssz_merkleHashTreeRoot.hash_tree_root Sha256HasherInst a
+    hasher
+
+/-- Trait implementation: [libssz_merkle::ethereum_types::{impl libssz_merkle::HashTreeRoot for primitive_types::H128}]
+    Source: 'crates/ssz-merkle/src/ethereum_types.rs', lines 27:0-34:1 -/
+@[reducible]
+impl_def primitive_types.H128.Insts.Libssz_merkleHashTreeRoot : HashTreeRoot
+  primitive_types.H128 := {
+  hash_tree_root := fun {T0 : Type} (Sha256HasherInst : Sha256Hasher T0) =>
+    primitive_types.H128.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
+    Sha256HasherInst
+  is_basic_type :=
+    primitive_types.H128.Insts.Libssz_merkleHashTreeRoot.is_basic_type
+  hash_tree_root_width := HashTreeRoot.hash_tree_root_width.default
+    primitive_types.H128
+  hash_tree_root_row := fun {T1 : Type} (Sha256HasherInst : Sha256Hasher T1) =>
+    HashTreeRoot.hash_tree_root_row.default
+    primitive_types.H128.Insts.Libssz_merkleHashTreeRoot Sha256HasherInst
+}
+
+/-- [libssz_merkle::ethereum_types::{impl libssz_merkle::HashTreeRoot for primitive_types::H160}::is_basic_type]:
+    Source: 'crates/ssz-merkle/src/ethereum_types.rs', lines 40:4-42:5
+    Visibility: public -/
+def primitive_types.H160.Insts.Libssz_merkleHashTreeRoot.is_basic_type
+  : Result Bool := do
+  ok false
+
+/-- [libssz_merkle::ethereum_types::{impl libssz_merkle::HashTreeRoot for primitive_types::H160}::hash_tree_root]:
+    Source: 'crates/ssz-merkle/src/ethereum_types.rs', lines 37:4-39:5
+    Visibility: public -/
+def primitive_types.H160.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
+  {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0)
+  (self : primitive_types.H160) (hasher : T0) :
+  Result (Array Std.U8 32#usize)
+  := do
+  let a ← primitive_types.H160.as_fixed_bytes self
+  ArrayU8N.Insts.Libssz_merkleHashTreeRoot.hash_tree_root Sha256HasherInst a
+    hasher
+
+/-- Trait implementation: [libssz_merkle::ethereum_types::{impl libssz_merkle::HashTreeRoot for primitive_types::H160}]
+    Source: 'crates/ssz-merkle/src/ethereum_types.rs', lines 36:0-43:1 -/
+@[reducible]
+impl_def primitive_types.H160.Insts.Libssz_merkleHashTreeRoot : HashTreeRoot
+  primitive_types.H160 := {
+  hash_tree_root := fun {T0 : Type} (Sha256HasherInst : Sha256Hasher T0) =>
+    primitive_types.H160.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
+    Sha256HasherInst
+  is_basic_type :=
+    primitive_types.H160.Insts.Libssz_merkleHashTreeRoot.is_basic_type
+  hash_tree_root_width := HashTreeRoot.hash_tree_root_width.default
+    primitive_types.H160
+  hash_tree_root_row := fun {T1 : Type} (Sha256HasherInst : Sha256Hasher T1) =>
+    HashTreeRoot.hash_tree_root_row.default
+    primitive_types.H160.Insts.Libssz_merkleHashTreeRoot Sha256HasherInst
+}
+
+/-- [libssz_merkle::ethereum_types::{impl libssz_merkle::HashTreeRoot for primitive_types::H256}::is_basic_type]:
+    Source: 'crates/ssz-merkle/src/ethereum_types.rs', lines 49:4-51:5
+    Visibility: public -/
+def primitive_types.H256.Insts.Libssz_merkleHashTreeRoot.is_basic_type
+  : Result Bool := do
+  ok false
+
+/-- [libssz_merkle::ethereum_types::{impl libssz_merkle::HashTreeRoot for primitive_types::H256}::hash_tree_root]:
+    Source: 'crates/ssz-merkle/src/ethereum_types.rs', lines 46:4-48:5
+    Visibility: public -/
+def primitive_types.H256.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
+  {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0)
+  (self : primitive_types.H256) (hasher : T0) :
+  Result (Array Std.U8 32#usize)
+  := do
+  let a ← primitive_types.H256.as_fixed_bytes self
+  ArrayU8N.Insts.Libssz_merkleHashTreeRoot.hash_tree_root Sha256HasherInst a
+    hasher
+
+/-- Trait implementation: [libssz_merkle::ethereum_types::{impl libssz_merkle::HashTreeRoot for primitive_types::H256}]
+    Source: 'crates/ssz-merkle/src/ethereum_types.rs', lines 45:0-52:1 -/
+@[reducible]
+impl_def primitive_types.H256.Insts.Libssz_merkleHashTreeRoot : HashTreeRoot
+  primitive_types.H256 := {
+  hash_tree_root := fun {T0 : Type} (Sha256HasherInst : Sha256Hasher T0) =>
+    primitive_types.H256.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
+    Sha256HasherInst
+  is_basic_type :=
+    primitive_types.H256.Insts.Libssz_merkleHashTreeRoot.is_basic_type
+  hash_tree_root_width := HashTreeRoot.hash_tree_root_width.default
+    primitive_types.H256
+  hash_tree_root_row := fun {T1 : Type} (Sha256HasherInst : Sha256Hasher T1) =>
+    HashTreeRoot.hash_tree_root_row.default
+    primitive_types.H256.Insts.Libssz_merkleHashTreeRoot Sha256HasherInst
+}
+
+/-- [libssz_merkle::ethereum_types::{impl libssz_merkle::HashTreeRoot for ethereum_types::hash::H264}::is_basic_type]:
+    Source: 'crates/ssz-merkle/src/ethereum_types.rs', lines 58:4-60:5
+    Visibility: public -/
+def ethereum_types.hash.H264.Insts.Libssz_merkleHashTreeRoot.is_basic_type
+  : Result Bool := do
+  ok false
+
+/-- [libssz_merkle::ethereum_types::{impl libssz_merkle::HashTreeRoot for ethereum_types::hash::H264}::hash_tree_root]:
+    Source: 'crates/ssz-merkle/src/ethereum_types.rs', lines 55:4-57:5
+    Visibility: public -/
+def ethereum_types.hash.H264.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
+  {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0)
+  (self : ethereum_types.hash.H264) (hasher : T0) :
+  Result (Array Std.U8 32#usize)
+  := do
+  let a ← ethereum_types.hash.H264.as_fixed_bytes self
+  ArrayU8N.Insts.Libssz_merkleHashTreeRoot.hash_tree_root Sha256HasherInst a
+    hasher
+
+/-- Trait implementation: [libssz_merkle::ethereum_types::{impl libssz_merkle::HashTreeRoot for ethereum_types::hash::H264}]
+    Source: 'crates/ssz-merkle/src/ethereum_types.rs', lines 54:0-61:1 -/
+@[reducible]
+impl_def ethereum_types.hash.H264.Insts.Libssz_merkleHashTreeRoot :
+  HashTreeRoot ethereum_types.hash.H264 := {
+  hash_tree_root := fun {T0 : Type} (Sha256HasherInst : Sha256Hasher T0) =>
+    ethereum_types.hash.H264.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
+    Sha256HasherInst
+  is_basic_type :=
+    ethereum_types.hash.H264.Insts.Libssz_merkleHashTreeRoot.is_basic_type
+  hash_tree_root_width := HashTreeRoot.hash_tree_root_width.default
+    ethereum_types.hash.H264
+  hash_tree_root_row := fun {T1 : Type} (Sha256HasherInst : Sha256Hasher T1) =>
+    HashTreeRoot.hash_tree_root_row.default
+    ethereum_types.hash.H264.Insts.Libssz_merkleHashTreeRoot Sha256HasherInst
+}
+
+/-- [libssz_merkle::ethereum_types::{impl libssz_merkle::HashTreeRoot for primitive_types::H512}::is_basic_type]:
+    Source: 'crates/ssz-merkle/src/ethereum_types.rs', lines 67:4-69:5
+    Visibility: public -/
+def primitive_types.H512.Insts.Libssz_merkleHashTreeRoot.is_basic_type
+  : Result Bool := do
+  ok false
+
+/-- [libssz_merkle::ethereum_types::{impl libssz_merkle::HashTreeRoot for primitive_types::H512}::hash_tree_root]:
+    Source: 'crates/ssz-merkle/src/ethereum_types.rs', lines 64:4-66:5
+    Visibility: public -/
+def primitive_types.H512.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
+  {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0)
+  (self : primitive_types.H512) (hasher : T0) :
+  Result (Array Std.U8 32#usize)
+  := do
+  let a ← primitive_types.H512.as_fixed_bytes self
+  ArrayU8N.Insts.Libssz_merkleHashTreeRoot.hash_tree_root Sha256HasherInst a
+    hasher
+
+/-- Trait implementation: [libssz_merkle::ethereum_types::{impl libssz_merkle::HashTreeRoot for primitive_types::H512}]
+    Source: 'crates/ssz-merkle/src/ethereum_types.rs', lines 63:0-70:1 -/
+@[reducible]
+impl_def primitive_types.H512.Insts.Libssz_merkleHashTreeRoot : HashTreeRoot
+  primitive_types.H512 := {
+  hash_tree_root := fun {T0 : Type} (Sha256HasherInst : Sha256Hasher T0) =>
+    primitive_types.H512.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
+    Sha256HasherInst
+  is_basic_type :=
+    primitive_types.H512.Insts.Libssz_merkleHashTreeRoot.is_basic_type
+  hash_tree_root_width := HashTreeRoot.hash_tree_root_width.default
+    primitive_types.H512
+  hash_tree_root_row := fun {T1 : Type} (Sha256HasherInst : Sha256Hasher T1) =>
+    HashTreeRoot.hash_tree_root_row.default
+    primitive_types.H512.Insts.Libssz_merkleHashTreeRoot Sha256HasherInst
+}
+
+/-- [libssz_merkle::ethereum_types::{impl libssz_merkle::HashTreeRoot for ethereum_types::hash::H520}::is_basic_type]:
+    Source: 'crates/ssz-merkle/src/ethereum_types.rs', lines 76:4-78:5
+    Visibility: public -/
+def ethereum_types.hash.H520.Insts.Libssz_merkleHashTreeRoot.is_basic_type
+  : Result Bool := do
+  ok false
+
+/-- [libssz_merkle::ethereum_types::{impl libssz_merkle::HashTreeRoot for ethereum_types::hash::H520}::hash_tree_root]:
+    Source: 'crates/ssz-merkle/src/ethereum_types.rs', lines 73:4-75:5
+    Visibility: public -/
+def ethereum_types.hash.H520.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
+  {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0)
+  (self : ethereum_types.hash.H520) (hasher : T0) :
+  Result (Array Std.U8 32#usize)
+  := do
+  let a ← ethereum_types.hash.H520.as_fixed_bytes self
+  ArrayU8N.Insts.Libssz_merkleHashTreeRoot.hash_tree_root Sha256HasherInst a
+    hasher
+
+/-- Trait implementation: [libssz_merkle::ethereum_types::{impl libssz_merkle::HashTreeRoot for ethereum_types::hash::H520}]
+    Source: 'crates/ssz-merkle/src/ethereum_types.rs', lines 72:0-79:1 -/
+@[reducible]
+impl_def ethereum_types.hash.H520.Insts.Libssz_merkleHashTreeRoot :
+  HashTreeRoot ethereum_types.hash.H520 := {
+  hash_tree_root := fun {T0 : Type} (Sha256HasherInst : Sha256Hasher T0) =>
+    ethereum_types.hash.H520.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
+    Sha256HasherInst
+  is_basic_type :=
+    ethereum_types.hash.H520.Insts.Libssz_merkleHashTreeRoot.is_basic_type
+  hash_tree_root_width := HashTreeRoot.hash_tree_root_width.default
+    ethereum_types.hash.H520
+  hash_tree_root_row := fun {T1 : Type} (Sha256HasherInst : Sha256Hasher T1) =>
+    HashTreeRoot.hash_tree_root_row.default
+    ethereum_types.hash.H520.Insts.Libssz_merkleHashTreeRoot Sha256HasherInst
+}
+
+/-- [libssz_merkle::ethereum_types::{impl libssz_merkle::HashTreeRoot for ethereum_types::uint::U64}::is_basic_type]:
+    Source: 'crates/ssz-merkle/src/ethereum_types.rs', lines 89:4-91:5
+    Visibility: public -/
+def ethereum_types.uint.U64.Insts.Libssz_merkleHashTreeRoot.is_basic_type
+  : Result Bool := do
+  ok true
+
+/-- [libssz_merkle::ethereum_types::{impl libssz_merkle::HashTreeRoot for ethereum_types::uint::U64}::hash_tree_root]:
+    Source: 'crates/ssz-merkle/src/ethereum_types.rs', lines 86:4-88:5
+    Visibility: public -/
+def ethereum_types.uint.U64.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
+  {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0)
+  (self : ethereum_types.uint.U64) (hasher : T0) :
+  Result (Array Std.U8 32#usize)
+  := do
+  let a ← ethereum_types.uint.U64.to_little_endian self
+  ArrayU8N.Insts.Libssz_merkleHashTreeRoot.hash_tree_root Sha256HasherInst a
+    hasher
+
+/-- Trait implementation: [libssz_merkle::ethereum_types::{impl libssz_merkle::HashTreeRoot for ethereum_types::uint::U64}]
+    Source: 'crates/ssz-merkle/src/ethereum_types.rs', lines 85:0-92:1 -/
+@[reducible]
+impl_def ethereum_types.uint.U64.Insts.Libssz_merkleHashTreeRoot : HashTreeRoot
+  ethereum_types.uint.U64 := {
+  hash_tree_root := fun {T0 : Type} (Sha256HasherInst : Sha256Hasher T0) =>
+    ethereum_types.uint.U64.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
+    Sha256HasherInst
+  is_basic_type :=
+    ethereum_types.uint.U64.Insts.Libssz_merkleHashTreeRoot.is_basic_type
+  hash_tree_root_width := HashTreeRoot.hash_tree_root_width.default
+    ethereum_types.uint.U64
+  hash_tree_root_row := fun {T1 : Type} (Sha256HasherInst : Sha256Hasher T1) =>
+    HashTreeRoot.hash_tree_root_row.default
+    ethereum_types.uint.U64.Insts.Libssz_merkleHashTreeRoot Sha256HasherInst
+}
+
+/-- [libssz_merkle::ethereum_types::{impl libssz_merkle::HashTreeRoot for primitive_types::U128}::is_basic_type]:
+    Source: 'crates/ssz-merkle/src/ethereum_types.rs', lines 98:4-100:5
+    Visibility: public -/
+def primitive_types.U128.Insts.Libssz_merkleHashTreeRoot.is_basic_type
+  : Result Bool := do
+  ok true
+
+/-- [libssz_merkle::ethereum_types::{impl libssz_merkle::HashTreeRoot for primitive_types::U128}::hash_tree_root]:
+    Source: 'crates/ssz-merkle/src/ethereum_types.rs', lines 95:4-97:5
+    Visibility: public -/
+def primitive_types.U128.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
+  {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0)
+  (self : primitive_types.U128) (hasher : T0) :
+  Result (Array Std.U8 32#usize)
+  := do
+  let a ← primitive_types.U128.to_little_endian self
+  ArrayU8N.Insts.Libssz_merkleHashTreeRoot.hash_tree_root Sha256HasherInst a
+    hasher
+
+/-- Trait implementation: [libssz_merkle::ethereum_types::{impl libssz_merkle::HashTreeRoot for primitive_types::U128}]
+    Source: 'crates/ssz-merkle/src/ethereum_types.rs', lines 94:0-101:1 -/
+@[reducible]
+impl_def primitive_types.U128.Insts.Libssz_merkleHashTreeRoot : HashTreeRoot
+  primitive_types.U128 := {
+  hash_tree_root := fun {T0 : Type} (Sha256HasherInst : Sha256Hasher T0) =>
+    primitive_types.U128.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
+    Sha256HasherInst
+  is_basic_type :=
+    primitive_types.U128.Insts.Libssz_merkleHashTreeRoot.is_basic_type
+  hash_tree_root_width := HashTreeRoot.hash_tree_root_width.default
+    primitive_types.U128
+  hash_tree_root_row := fun {T1 : Type} (Sha256HasherInst : Sha256Hasher T1) =>
+    HashTreeRoot.hash_tree_root_row.default
+    primitive_types.U128.Insts.Libssz_merkleHashTreeRoot Sha256HasherInst
+}
+
+/-- [libssz_merkle::ethereum_types::{impl libssz_merkle::HashTreeRoot for primitive_types::U256}::is_basic_type]:
+    Source: 'crates/ssz-merkle/src/ethereum_types.rs', lines 107:4-109:5
+    Visibility: public -/
+def primitive_types.U256.Insts.Libssz_merkleHashTreeRoot.is_basic_type
+  : Result Bool := do
+  ok true
+
+/-- [libssz_merkle::ethereum_types::{impl libssz_merkle::HashTreeRoot for primitive_types::U256}::hash_tree_root]:
+    Source: 'crates/ssz-merkle/src/ethereum_types.rs', lines 104:4-106:5
+    Visibility: public -/
+def primitive_types.U256.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
+  {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0)
+  (self : primitive_types.U256) (hasher : T0) :
+  Result (Array Std.U8 32#usize)
+  := do
+  let a ← primitive_types.U256.to_little_endian self
+  ArrayU8N.Insts.Libssz_merkleHashTreeRoot.hash_tree_root Sha256HasherInst a
+    hasher
+
+/-- Trait implementation: [libssz_merkle::ethereum_types::{impl libssz_merkle::HashTreeRoot for primitive_types::U256}]
+    Source: 'crates/ssz-merkle/src/ethereum_types.rs', lines 103:0-110:1 -/
+@[reducible]
+impl_def primitive_types.U256.Insts.Libssz_merkleHashTreeRoot : HashTreeRoot
+  primitive_types.U256 := {
+  hash_tree_root := fun {T0 : Type} (Sha256HasherInst : Sha256Hasher T0) =>
+    primitive_types.U256.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
+    Sha256HasherInst
+  is_basic_type :=
+    primitive_types.U256.Insts.Libssz_merkleHashTreeRoot.is_basic_type
+  hash_tree_root_width := HashTreeRoot.hash_tree_root_width.default
+    primitive_types.U256
+  hash_tree_root_row := fun {T1 : Type} (Sha256HasherInst : Sha256Hasher T1) =>
+    HashTreeRoot.hash_tree_root_row.default
+    primitive_types.U256.Insts.Libssz_merkleHashTreeRoot Sha256HasherInst
+}
+
+/-- [libssz_merkle::ethereum_types::{impl libssz_merkle::HashTreeRoot for primitive_types::U512}::is_basic_type]:
+    Source: 'crates/ssz-merkle/src/ethereum_types.rs', lines 116:4-118:5
+    Visibility: public -/
+def primitive_types.U512.Insts.Libssz_merkleHashTreeRoot.is_basic_type
+  : Result Bool := do
+  ok false
+
+/-- [libssz_merkle::ethereum_types::{impl libssz_merkle::HashTreeRoot for primitive_types::U512}::hash_tree_root]:
+    Source: 'crates/ssz-merkle/src/ethereum_types.rs', lines 113:4-115:5
+    Visibility: public -/
+def primitive_types.U512.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
+  {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0)
+  (self : primitive_types.U512) (hasher : T0) :
+  Result (Array Std.U8 32#usize)
+  := do
+  let a ← primitive_types.U512.to_little_endian self
+  ArrayU8N.Insts.Libssz_merkleHashTreeRoot.hash_tree_root Sha256HasherInst a
+    hasher
+
+/-- Trait implementation: [libssz_merkle::ethereum_types::{impl libssz_merkle::HashTreeRoot for primitive_types::U512}]
+    Source: 'crates/ssz-merkle/src/ethereum_types.rs', lines 112:0-119:1 -/
+@[reducible]
+impl_def primitive_types.U512.Insts.Libssz_merkleHashTreeRoot : HashTreeRoot
+  primitive_types.U512 := {
+  hash_tree_root := fun {T0 : Type} (Sha256HasherInst : Sha256Hasher T0) =>
+    primitive_types.U512.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
+    Sha256HasherInst
+  is_basic_type :=
+    primitive_types.U512.Insts.Libssz_merkleHashTreeRoot.is_basic_type
+  hash_tree_root_width := HashTreeRoot.hash_tree_root_width.default
+    primitive_types.U512
+  hash_tree_root_row := fun {T1 : Type} (Sha256HasherInst : Sha256Hasher T1) =>
+    HashTreeRoot.hash_tree_root_row.default
+    primitive_types.U512.Insts.Libssz_merkleHashTreeRoot Sha256HasherInst
+}
+
+/-- [libssz_merkle::Sha256Hasher::hash_pair]:
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 46:4-51:5
+    Visibility: public -/
+@[trait_default]
+def Sha256Hasher.hash_pair.default
+  {Self : Type _} (Sha256HasherInst : Sha256Hasher Self) (self : Self)
+  (a : Array Std.U8 32#usize) (b : Array Std.U8 32#usize) :
+  Result (Array Std.U8 32#usize)
+  := do
+  let buf := Array.repeat 64#usize 0#u8
+  let (s, index_mut_back) ←
+    core.array.Array.index_mut (core.ops.index.IndexMutSlice
+      (core.slice.index.SliceIndexRangeToUsizeSlice Std.U8)) buf
+      { «end» := 32#usize }
+  let s1 ← lift (Array.to_slice a)
+  let s2 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s s1
+  let buf1 := index_mut_back s2
+  let (s3, index_mut_back1) ←
+    core.array.Array.index_mut (core.ops.index.IndexMutSlice
+      (core.slice.index.SliceIndexRangeFromUsizeSlice Std.U8)) buf1
+      { start := 32#usize }
+  let s4 ← lift (Array.to_slice b)
+  let s5 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s3 s4
+  let buf2 := index_mut_back1 s5
+  let s6 ← lift (Array.to_slice buf2)
+  Sha256HasherInst.hash self s6
+
+/-- [libssz_merkle::layer]: loop 0:
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 78:4-81:5 -/
+@[rust_loop]
+def layer_loop
+  {H : Type _} (Sha256HasherInst : Sha256Hasher H) (hasher : H)
+  (nodes : Slice (Array Std.U8 32#usize)) (out : Slice (Array Std.U8 32#usize))
+  (pairs : Std.Usize) (k : Std.Usize) :
+  Result (Slice (Array Std.U8 32#usize))
+  := do
+  if k < pairs
+  then
+    let i ← 2#usize * k
+    let a ← Slice.index_usize nodes i
+    let i1 ← i + 1#usize
+    let a1 ← Slice.index_usize nodes i1
+    let a2 ← Sha256HasherInst.hash_pair hasher a a1
+    let s ← Slice.update out k a2
+    let k1 ← k + 1#usize
+    layer_loop Sha256HasherInst hasher nodes s pairs k1
+  else ok out
+partial_fixpoint
+
+/-- [libssz_merkle::layer]:
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 75:0-85:1 -/
+def layer
+  {H : Type _} (Sha256HasherInst : Sha256Hasher H) (hasher : H)
+  (nodes : Slice (Array Std.U8 32#usize)) (out : Slice (Array Std.U8 32#usize))
+  (zero_hash : Array Std.U8 32#usize) :
+  Result (Slice (Array Std.U8 32#usize))
+  := do
+  let i := Slice.len nodes
+  let pairs ← i / 2#usize
+  let out1 ← layer_loop Sha256HasherInst hasher nodes out pairs 0#usize
+  let i1 := Slice.len nodes
+  let i2 ← i1 % 2#usize
+  if i2 = 1#usize
+  then
+    let i3 ← 2#usize * pairs
+    let a ← Slice.index_usize nodes i3
+    let a1 ← Sha256HasherInst.hash_pair hasher a zero_hash
+    Slice.update out1 pairs a1
+  else ok out1
+
+/-- [libssz_merkle::Sha256Hasher::hash_layer]:
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 61:4-63:5
+    Visibility: public -/
+@[trait_default]
+def Sha256Hasher.hash_layer.default
+  {Self : Type _} (Sha256HasherInst : Sha256Hasher Self) (self : Self)
+  (nodes : Slice (Array Std.U8 32#usize)) (out : Slice (Array Std.U8 32#usize))
+  (zero_hash : Array Std.U8 32#usize) :
+  Result (Slice (Array Std.U8 32#usize))
+  := do
+  layer Sha256HasherInst self nodes out zero_hash
+
+/-- [libssz_merkle::layer_in_place]: loop 0:
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 92:4-96:5 -/
+@[rust_loop]
+def layer_in_place_loop
+  {H : Type _} (Sha256HasherInst : Sha256Hasher H) (hasher : H)
+  (nodes : Slice (Array Std.U8 32#usize)) (pairs : Std.Usize) (k : Std.Usize) :
+  Result (Slice (Array Std.U8 32#usize))
+  := do
+  if k < pairs
+  then
+    let i ← 2#usize * k
+    let a ← Slice.index_usize nodes i
+    let i1 ← i + 1#usize
+    let a1 ← Slice.index_usize nodes i1
+    let parent ← Sha256HasherInst.hash_pair hasher a a1
+    let s ← Slice.update nodes k parent
+    let k1 ← k + 1#usize
+    layer_in_place_loop Sha256HasherInst hasher s pairs k1
+  else ok nodes
+partial_fixpoint
+
+/-- [libssz_merkle::layer_in_place]:
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 89:0-101:1 -/
+def layer_in_place
+  {H : Type _} (Sha256HasherInst : Sha256Hasher H) (hasher : H)
+  (nodes : Slice (Array Std.U8 32#usize)) (zero_hash : Array Std.U8 32#usize) :
+  Result (Slice (Array Std.U8 32#usize))
+  := do
+  let i := Slice.len nodes
+  let pairs ← i / 2#usize
+  let nodes1 ←
+    layer_in_place_loop Sha256HasherInst hasher nodes pairs 0#usize
+  let i1 := Slice.len nodes1
+  let i2 ← i1 % 2#usize
+  if i2 = 1#usize
+  then
+    let i3 ← 2#usize * pairs
+    let a ← Slice.index_usize nodes1 i3
+    let parent ← Sha256HasherInst.hash_pair hasher a zero_hash
+    Slice.update nodes1 pairs parent
+  else ok nodes1
+
+/-- [libssz_merkle::Sha256Hasher::hash_layer_in_place]:
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 69:4-71:5
+    Visibility: public -/
+@[trait_default]
+def Sha256Hasher.hash_layer_in_place.default
+  {Self : Type _} (Sha256HasherInst : Sha256Hasher Self) (self : Self)
+  (nodes : Slice (Array Std.U8 32#usize)) (zero_hash : Array Std.U8 32#usize) :
+  Result (Slice (Array Std.U8 32#usize))
+  := do
+  layer_in_place Sha256HasherInst self nodes zero_hash
+
+/-- [libssz_merkle::basic_items_bytes]: loop 0:
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 196:8-198:9 -/
+@[rust_loop]
+def basic_items_bytes_loop
+  {T : Type _} (libsszencodeSszEncodeInst : _root_.libssz_codec.encode.SszEncode T)
+  (iter : core.slice.iter.Iter T) (serialized : alloc.vec.Vec Std.U8) :
+  Result (alloc.vec.Vec Std.U8)
+  := do
+  let (o, iter1) ← core.slice.iter.IteratorSliceIter.next iter
+  match o with
+  | none => ok serialized
+  | some item =>
+    let serialized1 ← libsszencodeSszEncodeInst.ssz_append item serialized
+    basic_items_bytes_loop libsszencodeSszEncodeInst iter1 serialized1
+partial_fixpoint
+
+/-- [libssz_merkle::basic_items_bytes]:
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 190:0-201:1 -/
+def basic_items_bytes
+  {T : Type _} (libsszencodeSszEncodeInst : _root_.libssz_codec.encode.SszEncode T)
+  (items : Slice T) :
+  Result (alloc.vec.Vec Std.U8)
+  := do
+  let b ← libsszencodeSszEncodeInst.is_fixed_size
+  if b
+  then libsszencodeSszEncodeInst.ssz_fixed_slice_to_vec items
+  else
+    let iter ←
+      SharedSlice.Insts.CoreIterTraitsCollectIntoIteratorSharedIter.into_iter
+        items
+    basic_items_bytes_loop libsszencodeSszEncodeInst iter (alloc.vec.Vec.new
+      Std.U8)
+
+/-- [libssz_merkle::pack_bits]:
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 206:0-210:1
+    Visibility: public -/
+def pack_bits
+  (bits : Slice Std.U8) (num_bits : Std.Usize) :
+  Result (alloc.vec.Vec (Array Std.U8 32#usize))
+  := do
+  let num_bytes ← core.num.Usize.div_ceil num_bits 8#usize
+  let i := Slice.len bits
+  let i1 ← core.cmp.min core.cmp.OrdUsize num_bytes i
+  let effective ←
+    core.slice.index.Slice.index (core.slice.index.SliceIndexRangeToUsizeSlice
+      Std.U8) bits { «end» := i1 }
+  pack effective
+
+/-- [libssz_merkle::real_root_on_stack]:
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 318:0-322:1 -/
+def real_root_on_stack
+  {T1 : Type _} (M : Std.Usize) (Sha256HasherInst : Sha256Hasher T1)
+  (hasher : T1) (chunks : Slice (Array Std.U8 32#usize)) :
+  Result (Array Std.U8 32#usize)
+  := do
+  let a := Array.repeat 32#usize 0#u8
+  let above := Array.repeat M a
+  let (s, to_slice_mut_back) ← lift (Array.to_slice_mut above)
+  let a1 ← Array.index_usize ZERO_HASHES 0#usize
+  let s1 ← Sha256HasherInst.hash_layer hasher chunks s a1
+  let above1 := to_slice_mut_back s1
+  let i := Slice.len chunks
+  let i1 ← core.num.Usize.div_ceil i 2#usize
+  let (s2, _) ←
+    core.array.Array.index_mut (core.ops.index.IndexMutSlice
+      (core.slice.index.SliceIndexRangeToUsizeSlice (Array Std.U8 32#usize)))
+      above1 { «end» := i1 }
+  let (a2, _) ← real_root Sha256HasherInst hasher s2 1#usize
+  ok a2
+
 /-- [libssz_merkle::merkleize]:
     Source: 'crates/ssz-merkle/src/lib.rs', lines 222:0-241:1
     Visibility: public -/
@@ -1136,26 +1674,6 @@ def merkleize
             ok root1
     let i2 := Slice.len chunks
     virtual_root Sha256HasherInst hasher root i2 depth
-
-/-- [libssz_merkle::merkleize_in_place]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 245:0-260:1
-    Visibility: public -/
-def merkleize_in_place
-  {T0 : Type _} (Sha256HasherInst : Sha256Hasher T0) (hasher : T0)
-  (chunks : Slice (Array Std.U8 32#usize)) (limit : Option Std.Usize) :
-  Result ((Array Std.U8 32#usize) × (Slice (Array Std.U8 32#usize)))
-  := do
-  let i := Slice.len chunks
-  let depth ← tree_depth i limit
-  let b ← core.slice.Slice.is_empty chunks
-  if b
-  then let a ← Array.index_usize ZERO_HASHES depth
-       ok (a, chunks)
-  else
-    let count := Slice.len chunks
-    let (root, chunks1) ← real_root Sha256HasherInst hasher chunks 0#usize
-    let a ← virtual_root Sha256HasherInst hasher root count depth
-    ok (a, chunks1)
 
 /-- [libssz_merkle::merkleize_groups]: loop 0:
     Source: 'crates/ssz-merkle/src/lib.rs', lines 354:4-358:5
@@ -1348,27 +1866,6 @@ def mix_in_selector
 @[trait_default]
 def HashTreeRoot.is_basic_type.default (Self : Type _) : Result Bool := do
   ok false
-
-/-- [libssz_merkle::HashTreeRoot::hash_tree_root_width]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 463:4-468:5
-    Visibility: public -/
-@[trait_default]
-def HashTreeRoot.hash_tree_root_width.default
-  (Self : Type _) : Result Std.Usize := do
-  ok 1#usize
-
-/-- [libssz_merkle::HashTreeRoot::hash_tree_root_row]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 480:4-482:5
-    Visibility: public -/
-@[trait_default]
-def HashTreeRoot.hash_tree_root_row.default
-  {Self : Type _} {T1 : Type _} (HashTreeRootInst : HashTreeRoot Self)
-  (Sha256HasherInst : Sha256Hasher T1) (self : Self) (hasher : T1)
-  (row : Slice (Array Std.U8 32#usize)) :
-  Result (Slice (Array Std.U8 32#usize))
-  := do
-  let a ← HashTreeRootInst.hash_tree_root Sha256HasherInst self hasher
-  Slice.update row 0#usize a
 
 /-- [libssz_merkle::hash_tree_roots]: loop 1:
     Source: 'crates/ssz-merkle/src/lib.rs', lines 512:8-515:9
@@ -1699,71 +2196,6 @@ impl_def U128.Insts.Libssz_merkleHashTreeRoot : HashTreeRoot Std.U128 := {
 def ArrayU8N.Insts.Libssz_merkleHashTreeRoot.is_basic_type
   (N : Std.Usize) : Result Bool := do
   ok false
-
-/-- [libssz_merkle::{impl libssz_merkle::HashTreeRoot for [u8; N]}::hash_tree_root]:
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 616:4-633:5
-    Visibility: public -/
-def ArrayU8N.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
-  {T1 : Type _} {N : Std.Usize} (Sha256HasherInst : Sha256Hasher T1)
-  (self : Array Std.U8 N) (hasher : T1) :
-  Result (Array Std.U8 32#usize)
-  := do
-  if N <= 32#usize
-  then
-    let node := Array.repeat 32#usize 0#u8
-    let (s, index_mut_back) ←
-      core.array.Array.index_mut (core.ops.index.IndexMutSlice
-        (core.slice.index.SliceIndexRangeToUsizeSlice Std.U8)) node
-        { «end» := N }
-    let s1 ← lift (Array.to_slice self)
-    let s2 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s s1
-    ok (index_mut_back s2)
-  else
-    if N <= 256#usize
-    then
-      let a := Array.repeat 32#usize 0#u8
-      let chunks := Array.repeat 8#usize a
-      let s ← lift (Array.to_slice self)
-      let (whole, rest) ← core.slice.Slice.as_chunks 32#usize s
-      let i := Slice.len whole
-      let (s1, index_mut_back) ←
-        core.array.Array.index_mut (core.ops.index.IndexMutSlice
-          (core.slice.index.SliceIndexRangeToUsizeSlice (Array Std.U8
-          32#usize))) chunks { «end» := i }
-      let s2 ←
-        core.slice.Slice.copy_from_slice (Array.Insts.CoreMarkerCopy 32#usize
-          core.marker.CopyU8) s1 whole
-      let b ← core.slice.Slice.is_empty rest
-      let chunks1 ←
-        if b
-        then ok (index_mut_back s2)
-        else
-          do
-          let i1 := Slice.len whole
-          let chunks2 := index_mut_back s2
-          let (a1, index_mut_back1) ← Array.index_mut_usize chunks2 i1
-          let i2 := Slice.len rest
-          let (s3, index_mut_back2) ←
-            core.array.Array.index_mut (core.ops.index.IndexMutSlice
-              (core.slice.index.SliceIndexRangeToUsizeSlice Std.U8)) a1
-              { «end» := i2 }
-          let s4 ←
-            core.slice.Slice.copy_from_slice core.marker.CopyU8 s3 rest
-          let a2 := index_mut_back2 s4
-          ok (index_mut_back1 a2)
-      let i1 ← core.num.Usize.div_ceil N 32#usize
-      let (s3, _) ←
-        core.array.Array.index_mut (core.ops.index.IndexMutSlice
-          (core.slice.index.SliceIndexRangeToUsizeSlice (Array Std.U8
-          32#usize))) chunks1 { «end» := i1 }
-      let (node, _) ← merkleize_in_place Sha256HasherInst hasher s3 none
-      ok node
-    else
-      let s ← lift (Array.to_slice self)
-      let v ← pack s
-      let (s1, _) ← lift (alloc.vec.Vec.deref_mut v)
-      let (node, _) ← merkleize_in_place Sha256HasherInst hasher s1 none
-      ok node
 
 /-- Trait implementation: [libssz_merkle::{impl libssz_merkle::HashTreeRoot for [u8; N]}]
     Source: 'crates/ssz-merkle/src/lib.rs', lines 615:0-638:1 -/

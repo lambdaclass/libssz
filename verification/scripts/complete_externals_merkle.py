@@ -21,11 +21,15 @@ is replaced by a hand-written definition:
   the first item of the slice, its last item (`none` when it is empty), and the `Option`
   unchanged. Aeneas represents a shared reference by the value it points to, so `copied` has
   nothing to copy;
+* `as_fixed_bytes` of the hashes `H32` … `H520` of `ethereum-types` (the `ethereum_types`
+  feature): the model in `Libssz/EthTypesModel.lean`, which returns the bytes of the hash. The
+  `to_little_endian` of the integers is a model the codec already defines (below);
 * **What the codec already defines.** `as_chunks`, `Iterator::map`, the `next` of `Map` and
   `Vec::reserve` are the same standard-library functions the codec uses, and
   `Libssz/Code/FunsExternal.lean` already defines them with their models. Defining them twice
   clashes when both extractions are imported together: the script removes the declaration from
-  the template and imports that one. It is not a new assumption.
+  the template and imports that one, and fails if its Rust path or its signature is not the one
+  of the codec's definition. It is not a new assumption.
 * **Linking with the codec.** The tree uses things from the `ssz` crate (the codec): the
   `SszEncode` trait and its implementations for `u64` and `[u8; N]` (in the `hash_tree_root` of
   `Vec<T>`), and `ContainerEncoder` (in the `SszEncode` the macro derives for the containers of
@@ -148,6 +152,15 @@ axiom core.option.OptionShared0T.copied
      "fun o => ok o"),
 ]
 
+# With the `ethereum_types` feature, `as_fixed_bytes` of each hash of `n` bytes, from
+# `Libssz/EthTypesModel.lean`.
+HASHES = [("ethereum_types.hash.H32", 4), ("ethereum_types.hash.H64", 8),
+          ("primitive_types.H128", 16), ("primitive_types.H160", 20),
+          ("primitive_types.H256", 32), ("ethereum_types.hash.H264", 33),
+          ("primitive_types.H512", 64), ("ethereum_types.hash.H520", 65)]
+ETH = [(f"{name}.as_fixed_bytes", f": {name} → Result (Array Std.U8 {n}#usize)",
+        "Libssz.EthTypesModel.as_fixed_bytes") for name, n in HASHES]
+
 # What each hand-written definition says, in a comment above it.
 COMMENTS = {
     "black_box": "the identity (`black_box` only hides the value from the\noptimizer)",
@@ -157,14 +170,14 @@ COMMENTS = {
 }
 
 CODEC = None  # (origin, index) of the codec extraction: set by main()
-AT_ROOT = None  # the names that Libssz/Code/FunsExternal.lean defines
+AT_ROOT = None  # what Libssz/Code/FunsExternal.lean defines: name → (path, signature)
 RENAMES = {}  # the codec structures that are removed from Types.lean
 COUNTS = {}
 
 
 def link_codec(src, renames=None):
     """Links what comes from the `ssz` crate with the codec, and removes the holes the codec
-    already defines with the same name (the standard-library models)."""
+    already defines with the same name, path and signature (the hand-written models)."""
     return link.link_blocks(src, "libssz_merkle::", [CODEC], COUNTS, renames, AT_ROOT,
                             linkable=lambda path: path.startswith("libssz::"))
 
@@ -183,6 +196,16 @@ def complete_functions(src):
         comment = (f"/- Hand-written model: {COMMENTS[name]}. -/\n" if name in COMMENTS else
                    "/- Hand-written model: see `Libssz/Merkle/Intrinsics.lean`. -/\n")
         src = src.replace(signature, comment + definition + " :=\n  " + body + "\n")
+    src = src.replace(imports, imports + "public import Libssz.EthTypesModel\n")
+    for name, signature, body in ETH:
+        old = f"\naxiom {name}\n  {signature}\n"
+        assert src.count(old) == 1, f"the axiom of {name} changed in the template"
+        src = src.replace(old, f"\ndef {name}\n  {signature} :=\n  {body}\n")
+        # The comment goes above the doc comment of the declaration.
+        i = src.index(f"\ndef {name}\n")
+        j = src.rindex("\n/--", 0, i)
+        src = (src[:j] + "\n/- Hand-written model: see `Libssz/EthTypesModel.lean`. -/"
+               + src[j:])
     assert "axiom" not in src, "an axiom was left without a model in FunsExternal"
     return src
 
@@ -257,7 +280,7 @@ def main():
     folder = sys.argv[1]
     codec = os.path.join(folder, "..", "..", "Code")
     CODEC = link.extraction(codec, "libssz_codec", "codec")
-    AT_ROOT = link.root_names(os.path.join(codec, "FunsExternal.lean"))
+    AT_ROOT = link.root_defs(os.path.join(codec, "FunsExternal.lean"))
     # Types first (TypesExternal and Types): they collect in RENAMES the codec structures and
     # types that are removed, which are then renamed in Funs and FunsExternal.
     types_template = os.path.join(folder, "TypesExternal_Template.lean")

@@ -22,6 +22,41 @@ set_option maxRecDepth 2048
 
 namespace libssz_merkle
 
+/-- [ethereum_types::hash::H32]
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/fixed-hash-0.8.0/src/hash.rs', lines 46:2-46:48; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ethereum-types-0.15.1/src/hash.rs', lines 25:0-25:44
+    Name pattern: [ethereum_types::hash::H32]
+    Visibility: public -/
+@[reducible, rust_type "ethereum_types::hash::H32"]
+def ethereum_types.hash.H32 := Array Std.U8 4#usize
+
+/-- [ethereum_types::hash::H64]
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/fixed-hash-0.8.0/src/hash.rs', lines 46:2-46:48; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ethereum-types-0.15.1/src/hash.rs', lines 33:0-36:1
+    Name pattern: [ethereum_types::hash::H64]
+    Visibility: public -/
+@[reducible, rust_type "ethereum_types::hash::H64"]
+def ethereum_types.hash.H64 := Array Std.U8 8#usize
+
+/-- [ethereum_types::hash::H264]
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/fixed-hash-0.8.0/src/hash.rs', lines 46:2-46:48; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ethereum-types-0.15.1/src/hash.rs', lines 46:0-49:1
+    Name pattern: [ethereum_types::hash::H264]
+    Visibility: public -/
+@[reducible, rust_type "ethereum_types::hash::H264"]
+def ethereum_types.hash.H264 := Array Std.U8 33#usize
+
+/-- [ethereum_types::hash::H520]
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/fixed-hash-0.8.0/src/hash.rs', lines 46:2-46:48; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ethereum-types-0.15.1/src/hash.rs', lines 59:0-62:1
+    Name pattern: [ethereum_types::hash::H520]
+    Visibility: public -/
+@[reducible, rust_type "ethereum_types::hash::H520"]
+def ethereum_types.hash.H520 := Array Std.U8 65#usize
+
+/-- [ethereum_types::uint::U64]
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/uint-0.10.2/src/uint.rs', lines 557:2-557:49; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ethereum-types-0.15.1/src/uint.rs', lines 19:0-22:1
+    Name pattern: [ethereum_types::uint::U64]
+    Visibility: public -/
+@[reducible, rust_type "ethereum_types::uint::U64"]
+def ethereum_types.uint.U64 := Array Std.U64 1#usize
+
 /- [libssz::error::DecodeError]
     Source: 'crates/ssz/src/error.rs', lines 2:0-2:20
     Name pattern: [libssz::error::DecodeError]
@@ -39,6 +74,55 @@ namespace libssz_merkle
     Name pattern: [libssz::encode::SszEncode]
     Visibility: public -/
 /- Link: this is `_root_.libssz_codec.encode.SszEncode`, from the codec extraction; the code below names it that way. -/
+
+/-- [primitive_types::U128]
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/uint-0.10.2/src/uint.rs', lines 557:2-557:49; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/primitive-types-0.13.1/src/lib.rs', lines 39:0-43:1
+    Name pattern: [primitive_types::U128]
+    Visibility: public -/
+@[reducible, rust_type "primitive_types::U128"]
+def primitive_types.U128 := Array Std.U64 2#usize
+
+/-- [primitive_types::U256]
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/uint-0.10.2/src/uint.rs', lines 557:2-557:49; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/primitive-types-0.13.1/src/lib.rs', lines 44:0-48:1
+    Name pattern: [primitive_types::U256]
+    Visibility: public -/
+@[reducible, rust_type "primitive_types::U256"]
+def primitive_types.U256 := Array Std.U64 4#usize
+
+/-- [primitive_types::U512]
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/uint-0.10.2/src/uint.rs', lines 557:2-557:49; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/primitive-types-0.13.1/src/lib.rs', lines 49:0-53:1
+    Name pattern: [primitive_types::U512]
+    Visibility: public -/
+@[reducible, rust_type "primitive_types::U512"]
+def primitive_types.U512 := Array Std.U64 8#usize
+
+/-- [primitive_types::H128]
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/fixed-hash-0.8.0/src/hash.rs', lines 46:2-46:48; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/primitive-types-0.13.1/src/lib.rs', lines 55:0-59:1
+    Name pattern: [primitive_types::H128]
+    Visibility: public -/
+@[reducible, rust_type "primitive_types::H128"]
+def primitive_types.H128 := Array Std.U8 16#usize
+
+/-- [primitive_types::H160]
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/fixed-hash-0.8.0/src/hash.rs', lines 46:2-46:48; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/primitive-types-0.13.1/src/lib.rs', lines 61:0-65:1
+    Name pattern: [primitive_types::H160]
+    Visibility: public -/
+@[reducible, rust_type "primitive_types::H160"]
+def primitive_types.H160 := Array Std.U8 20#usize
+
+/-- [primitive_types::H256]
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/fixed-hash-0.8.0/src/hash.rs', lines 46:2-46:48; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/primitive-types-0.13.1/src/lib.rs', lines 66:0-70:1
+    Name pattern: [primitive_types::H256]
+    Visibility: public -/
+@[reducible, rust_type "primitive_types::H256"]
+def primitive_types.H256 := Array Std.U8 32#usize
+
+/-- [primitive_types::H512]
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/fixed-hash-0.8.0/src/hash.rs', lines 46:2-46:48; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/primitive-types-0.13.1/src/lib.rs', lines 76:0-80:1
+    Name pattern: [primitive_types::H512]
+    Visibility: public -/
+@[reducible, rust_type "primitive_types::H512"]
+def primitive_types.H512 := Array Std.U8 64#usize
 
 /-- Trait declaration: [libssz_merkle::Sha256Hasher]
     Source: 'crates/ssz-merkle/src/lib.rs', lines 41:0-72:1

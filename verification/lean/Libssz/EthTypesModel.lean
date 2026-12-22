@@ -5,14 +5,15 @@ public import Aeneas
 /-!
 # Hand-written models of the `ethereum-types` functions that libssz calls
 
-With the `ethereum_types` feature, libssz encodes and decodes the hashes `H32` … `H520`
+With the `ethereum_types` feature, libssz encodes, decodes and hashes the hashes `H32` … `H520`
 (crate `fixed-hash` 0.8) and the integers `U64` … `U512` (crate `uint` 0.10). Charon translates
 their types: a hash `Hn` is its array of `n` bytes, and an integer is its array of 64-bit limbs,
-the least significant first. It does not translate the four functions libssz calls on them, so
+the least significant first. It does not translate the five functions libssz calls on them, so
 Aeneas leaves them as holes. Here is what we **assume** they do, following their source code.
 This file is part of the trusted computing base: the theorems talk about these definitions.
 
 * `Hn::as_bytes(&self)` is `&self.0`: the bytes of the hash.
+* `Hn::as_fixed_bytes(&self)` is `&self.0` too, as an array; `ssz-merkle` calls it.
 * `Hn::from_slice(src)` asserts `src.len() == n`, then copies the bytes.
 * `Un::to_little_endian(&self)` writes each limb in 8 little-endian bytes, the least
   significant limb first.
@@ -32,6 +33,10 @@ namespace Libssz.EthTypesModel
 /-- `Hn::as_bytes`: the bytes of the hash, as a slice. -/
 def as_bytes {N : Std.Usize} (h : Array Std.U8 N) : Result (Slice Std.U8) :=
   ok h.to_slice
+
+/-- `Hn::as_fixed_bytes`: the bytes of the hash, as an array. -/
+def as_fixed_bytes {N : Std.Usize} (h : Array Std.U8 N) : Result (Array Std.U8 N) :=
+  ok h
 
 /-- `Hn::from_slice`: the bytes of `s` as a hash; panics unless `s` has `N` bytes. -/
 def from_slice (N : Std.Usize) (s : Slice Std.U8) : Result (Array Std.U8 N) :=
