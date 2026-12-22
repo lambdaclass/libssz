@@ -1,6 +1,7 @@
 module
 public import Libssz.Proofs.Lists
 public import Libssz.Proofs.Uint
+public import Libssz.Proofs.Defaults
 @[expose] public section
 
 /-!
@@ -20,8 +21,9 @@ The implementations keep two default methods with a loop, which `impl_def` canno
 that refer to it. The theorems `*.ssz_append_fixed_slice_eq` and `*.ssz_decode_fixed_vec_eq`
 prove that each such field is the default applied to the implementation itself.
 `append_fixed_slice_default.spec` proves the default `ssz_append_fixed_slice` for any
-implementation, which gives the encode of a slice of each type. The decode of a list
-(`ssz_decode_fixed_vec`) is not proven.
+implementation, which gives the encode of a slice of each type. The integers also keep the
+default `ssz_write_fixed`, the in-place encode; `uint_write_fixed.spec` proves it from their
+`ssz_append`. The decode of a list (`ssz_decode_fixed_vec`) is not proven.
 -/
 
 open Aeneas Aeneas.Std Result
@@ -373,6 +375,28 @@ theorem uint512_decode.spec (s : Slice Std.U8) (hs : s.length < 2 ^ 32) :
     rw [h1'] at h
     rw [h1', h]
 
+/-- EthLib's encoding of the value of `K` limbs as an integer of `8 · K` bytes: its
+little-endian bytes. -/
+theorem uint_serialize_eq {K : Std.Usize} (M : Std.Usize) (hM : M.val = 8 * K.val)
+    (x : Array Std.U64 K) :
+    serialize (.uint M.val) (.uint (limbsValue x.val)) =
+      .ok (uintBytes M.val (limbsValue x.val)) := by
+  have hlt := limbsValue_lt x.val
+  rw [Array.length_eq] at hlt
+  have hfit : limbsValue x.val < 2 ^ (8 * M.val) := by rw [hM, ← Nat.mul_assoc]; exact hlt
+  simp [serialize, uintFits, Nat.shiftRight_eq_div_pow, Nat.div_eq_of_lt hfit]
+
+/-- EthLib's encoding of the 64 little-endian bytes of a `U512` as a `byteVector 64`: those
+bytes. -/
+theorem uint512_serialize_eq (x : Array Std.U64 8#usize) :
+    serialize (.byteVector 64) (.bytes (uintBytes 64 (limbsValue x.val))) =
+      .ok (uintBytes 64 (limbsValue x.val)) := by
+  have ha := ArrayU8N.serialize_eq 64#usize
+    (Array.make 64#usize (x.val.flatMap Libssz.EthTypesModel.limbBytes)
+      (by rw [Libssz.EthTypesModel.flatMap_limbBytes_length, Array.length_eq]; rfl)) (by norm_num)
+  rw [Array.make_val, bytes_flatMap_limbBytes, Array.length_eq] at ha
+  exact ha
+
 /-- The `ssz_append` of an integer of `K` limbs: EthLib's encoding of an integer of `8 · K`
 bytes (`uint (8 · K)`). -/
 theorem uint_append_serialize.spec {K : Std.Usize} (M : Std.Usize) (hM : M.val = 8 * K.val)
@@ -382,14 +406,9 @@ theorem uint_append_serialize.spec {K : Std.Usize} (M : Std.Usize) (hM : M.val =
       let s ← lift (Array.to_slice a)
       alloc.vec.Vec.extend_from_slice core.clone.CloneU8 buf s) ⦃ buf' =>
       ∃ enc, serialize (.uint M.val) (.uint (limbsValue x.val)) = .ok enc ∧
-        bytes buf'.val = bytes buf.val ++ enc ⦄ := by
-  apply WP.spec_mono (uint_append.spec M hM x buf hb)
-  intro buf' h
-  refine ⟨uintBytes M.val (limbsValue x.val), ?_, h⟩
-  have hlt := limbsValue_lt x.val
-  rw [Array.length_eq] at hlt
-  have hfit : limbsValue x.val < 2 ^ (8 * M.val) := by rw [hM, ← Nat.mul_assoc]; exact hlt
-  simp [serialize, uintFits, Nat.shiftRight_eq_div_pow, Nat.div_eq_of_lt hfit]
+        bytes buf'.val = bytes buf.val ++ enc ⦄ :=
+  WP.spec_mono (uint_append.spec M hM x buf hb)
+    (fun _ h => ⟨_, uint_serialize_eq M hM x, h⟩)
 
 /-- The `ssz_append` of `U512`: its 64 little-endian bytes, EthLib's encoding of a
 `byteVector 64`. -/
@@ -400,14 +419,28 @@ theorem uint512_append.spec (x : Array Std.U64 8#usize) (buf : alloc.vec.Vec Std
       let s ← lift (Array.to_slice a)
       alloc.vec.Vec.extend_from_slice core.clone.CloneU8 buf s) ⦃ buf' =>
       ∃ enc, serialize (.byteVector 64) (.bytes (uintBytes 64 (limbsValue x.val))) = .ok enc ∧
-        bytes buf'.val = bytes buf.val ++ enc ⦄ := by
-  apply WP.spec_mono (uint_append.spec 64#usize (by rfl) x buf hb)
-  intro buf' h
-  have ha := ArrayU8N.serialize_eq 64#usize
-    (Array.make 64#usize (x.val.flatMap Libssz.EthTypesModel.limbBytes)
-      (by rw [Libssz.EthTypesModel.flatMap_limbBytes_length, Array.length_eq]; rfl)) (by norm_num)
-  rw [Array.make_val, bytes_flatMap_limbBytes, Array.length_eq] at ha
-  exact ⟨_, ha, h⟩
+        bytes buf'.val = bytes buf.val ++ enc ⦄ :=
+  WP.spec_mono (uint_append.spec 64#usize (by rfl) x buf hb)
+    (fun _ h => ⟨_, uint512_serialize_eq x, h⟩)
+
+/-- The default `ssz_write_fixed` of an integer whose `ssz_append` is that of `limbs`: `out`, of
+`8 · K` bytes, becomes the little-endian bytes of their value. -/
+theorem uint_write_fixed.spec {T : Type} (I : encode.SszEncode T) {K : Std.Usize}
+    (M : Std.Usize) (hM : M.val = 8 * K.val) (x : T) (limbs : Array Std.U64 K)
+    -- the `ssz_append` of `x` appends the `to_little_endian` of `limbs`
+    (happ : ∀ buf, I.ssz_append x buf = (do
+      let a ← Libssz.EthTypesModel.to_little_endian M hM limbs
+      let s ← lift (Array.to_slice a)
+      alloc.vec.Vec.extend_from_slice core.clone.CloneU8 buf s))
+    -- the length `copy_from_slice` needs
+    (out : Slice Std.U8) (hout : out.length = M.val) :
+    encode.SszEncode.ssz_write_fixed.default I x out ⦃ out' =>
+      bytes out'.val = uintBytes M.val (limbsValue limbs.val) ⦄ := by
+  refine ssz_write_fixed.default.spec I _ x out (fun b hb => ?_) (by rw [uintBytes_size, hout])
+  rw [happ]
+  apply WP.spec_mono (uint_append.spec M hM limbs b (by simp [hb]; scalar_tac))
+  intro b' h
+  simpa [hb, bytes] using h
 
 /-- The loop of the default `ssz_append_fixed_slice`: the encodings of the items from `i` on,
 one after the other, if each item encodes to `w` bytes. -/
@@ -698,6 +731,16 @@ theorem EthU64.ssz_append.spec (x : ethereum_types.uint.U64) (buf : alloc.vec.Ve
   unfold ethereum_types.uint.U64.Insts.LibsszEncodeSszEncode.ssz_append ethereum_types.uint.U64.to_little_endian
   exact uint_append_serialize.spec 8#usize (by rfl) x buf hb
 
+/-- **In-place encode `U64`** (`ssz_write_fixed`, the default): overwrites `out`, of length
+8, with the encoding as a `uint64`. -/
+theorem EthU64.ssz_write_fixed.spec (x : ethereum_types.uint.U64) (out : Slice Std.U8) (h : out.length = 8) :
+    ethereum_types.uint.U64.Insts.LibsszEncodeSszEncode.ssz_write_fixed x out ⦃ out' =>
+      ∃ enc, serialize Desc.uint64 (.uint (limbsValue x.val)) = .ok enc ∧ bytes out'.val = enc ⦄ :=
+  WP.spec_mono
+    (uint_write_fixed.spec ethereum_types.uint.U64.Insts.LibsszEncodeSszEncode 8#usize (by rfl) x x
+      (fun _ => rfl) out h)
+    (fun _ h' => ⟨_, uint_serialize_eq 8#usize (by rfl) x, h'⟩)
+
 /-- **Decode `U64`** against `uint64`. -/
 theorem EthU64.from_ssz_bytes.spec (s : Slice Std.U8) :
     ethereum_types.uint.U64.Insts.LibsszDecodeSszDecode.from_ssz_bytes s ⦃ r =>
@@ -713,6 +756,16 @@ theorem EthU128.ssz_append.spec (x : primitive_types.U128) (buf : alloc.vec.Vec 
         bytes buf'.val = bytes buf.val ++ enc ⦄ := by
   unfold primitive_types.U128.Insts.LibsszEncodeSszEncode.ssz_append primitive_types.U128.to_little_endian
   exact uint_append_serialize.spec 16#usize (by rfl) x buf hb
+
+/-- **In-place encode `U128`** (`ssz_write_fixed`, the default): overwrites `out`, of length
+16, with the encoding as a `uint128`. -/
+theorem EthU128.ssz_write_fixed.spec (x : primitive_types.U128) (out : Slice Std.U8) (h : out.length = 16) :
+    primitive_types.U128.Insts.LibsszEncodeSszEncode.ssz_write_fixed x out ⦃ out' =>
+      ∃ enc, serialize Desc.uint128 (.uint (limbsValue x.val)) = .ok enc ∧ bytes out'.val = enc ⦄ :=
+  WP.spec_mono
+    (uint_write_fixed.spec primitive_types.U128.Insts.LibsszEncodeSszEncode 16#usize (by rfl) x x
+      (fun _ => rfl) out h)
+    (fun _ h' => ⟨_, uint_serialize_eq 16#usize (by rfl) x, h'⟩)
 
 /-- **Decode `U128`** against `uint128`. -/
 theorem EthU128.from_ssz_bytes.spec (s : Slice Std.U8) :
@@ -730,6 +783,16 @@ theorem EthU256.ssz_append.spec (x : primitive_types.U256) (buf : alloc.vec.Vec 
   unfold primitive_types.U256.Insts.LibsszEncodeSszEncode.ssz_append primitive_types.U256.to_little_endian
   exact uint_append_serialize.spec 32#usize (by rfl) x buf hb
 
+/-- **In-place encode `U256`** (`ssz_write_fixed`, the default): overwrites `out`, of length
+32, with the encoding as a `uint256`. -/
+theorem EthU256.ssz_write_fixed.spec (x : primitive_types.U256) (out : Slice Std.U8) (h : out.length = 32) :
+    primitive_types.U256.Insts.LibsszEncodeSszEncode.ssz_write_fixed x out ⦃ out' =>
+      ∃ enc, serialize Desc.uint256 (.uint (limbsValue x.val)) = .ok enc ∧ bytes out'.val = enc ⦄ :=
+  WP.spec_mono
+    (uint_write_fixed.spec primitive_types.U256.Insts.LibsszEncodeSszEncode 32#usize (by rfl) x x
+      (fun _ => rfl) out h)
+    (fun _ h' => ⟨_, uint_serialize_eq 32#usize (by rfl) x, h'⟩)
+
 /-- **Decode `U256`** against `uint256`. -/
 theorem EthU256.from_ssz_bytes.spec (s : Slice Std.U8) :
     primitive_types.U256.Insts.LibsszDecodeSszDecode.from_ssz_bytes s ⦃ r =>
@@ -745,6 +808,16 @@ theorem EthU512.ssz_append.spec (x : primitive_types.U512) (buf : alloc.vec.Vec 
         bytes buf'.val = bytes buf.val ++ enc ⦄ := by
   unfold primitive_types.U512.Insts.LibsszEncodeSszEncode.ssz_append primitive_types.U512.to_little_endian
   exact uint512_append.spec x buf hb
+
+/-- **In-place encode `U512`** (`ssz_write_fixed`, the default): overwrites `out`, of length
+64, with its 64 little-endian bytes, the encoding as a `byteVector 64`. -/
+theorem EthU512.ssz_write_fixed.spec (x : primitive_types.U512) (out : Slice Std.U8) (h : out.length = 64) :
+    primitive_types.U512.Insts.LibsszEncodeSszEncode.ssz_write_fixed x out ⦃ out' =>
+      ∃ enc, serialize (.byteVector 64) (.bytes (uintBytes 64 (limbsValue x.val))) = .ok enc ∧ bytes out'.val = enc ⦄ :=
+  WP.spec_mono
+    (uint_write_fixed.spec primitive_types.U512.Insts.LibsszEncodeSszEncode 64#usize (by rfl) x x
+      (fun _ => rfl) out h)
+    (fun _ h' => ⟨_, uint512_serialize_eq x, h'⟩)
 
 /-- **Decode `U512`** against `byteVector 64`: the 64 little-endian bytes of its value, for
 inputs under 2³² bytes; on longer inputs both reject, EthLib with `offsetOverflow`. -/

@@ -20,7 +20,7 @@ terminates without panicking and its result `r` satisfies `P`. `P` compares `r` 
 | containers, on the code `#[derive]` generates | `Example.from_ssz_bytes.spec`, `Example.encode.agrees` | `Libssz/Proofs/Container.lean` |
 | fixed-size consensus containers (`Checkpoint`, `Fork`, `Validator`, …) | `Validator.from_ssz_bytes.spec`, … | `Libssz/Proofs/FixedContainers.lean` |
 | the trait defaults of `ssz_append_fixed_slice`, `ssz_fixed_slice_to_vec`, `ssz_write_fixed` and `ssz_decode_fixed_vec`, generic in the item; lists of fixed-size items that keep the default decode | `decode_fixed_list_default.spec`, `ssz_append_fixed_slice.default.spec`, `Bool.ssz_fixed_slice_to_vec.spec`, … | `Libssz/Proofs/Defaults.lean` |
-| `ethereum_types`: the hashes `H32`…`H520` as `byteVector n`, `U64`…`U256` as `uint64`…`uint256`, and `U512` as `byteVector 64`: encode and decode of single values, and encode of slices (`ssz_append_fixed_slice`) | `EthH256.ssz_append.spec`, `EthU256.from_ssz_bytes.spec`, `EthH256.ssz_append_fixed_slice.spec`, … | `Libssz/Proofs/EthTypes.lean` |
+| `ethereum_types`: the hashes `H32`…`H520` as `byteVector n`, `U64`…`U256` as `uint64`…`uint256`, and `U512` as `byteVector 64`: encode and decode of single values, in-place encode (`ssz_write_fixed`, the trait default for the integers), and encode of slices (`ssz_append_fixed_slice`) | `EthH256.ssz_append.spec`, `EthU256.from_ssz_bytes.spec`, `EthU256.ssz_write_fixed.spec`, `uint_write_fixed.spec`, `EthH256.ssz_append_fixed_slice.spec`, … | `Libssz/Proofs/EthTypes.lean` |
 | the SHA-NI kernel (x86-64) computes `combine` | `hash_pair.spec`, `hash_pairs_x2.spec`, `hash_pairs_x4.spec`, `hash_layer.spec` | `Libssz/Merkle/Proofs/Kernel.lean` |
 | the same kernel for AArch64 | the same names | `Libssz/MerkleNeon/Proofs/Kernel.lean` |
 | the tree: `merkleize`, `pack`, `mix_in_length`, progressive | `merkleize.spec`, `pack.spec`, `mix_in_length.spec`, … | `Libssz/Merkle/Proofs/Tree.lean`, `Pack.lean`, `Zero.lean` |
@@ -39,7 +39,7 @@ terminates without panicking and its result `r` satisfies `P`. `P` compares `r` 
 | encode of `IndexedAttestation`, `Attestation`, `PendingAttestation`, `AttesterSlashing`, `DepositData` and `Deposit` (phase0); `SszVector` of any item written in place | `Attestation.encode.agrees`, `Deposit.encode.agrees`, `SszVector.write_spec`, … | `Libssz/SszTypes/Proofs/AttCodec.lean` |
 | constructors and mutators of `SszList`, `SszVector` and the bitfields keep their invariants (at most `N` items, exactly `N`, canonical bytes), and `get`, `set`, `push` and `count_ones` read, change, append and count bits; `ProgressiveBitlist::push` panics at `usize::MAX` bits | `SszBitlist.push.spec`, `ProgressiveBitlist.push.fails_of_max`, `SszBitlist.set.spec`, `SszBitlist.count_ones.spec`, `SszList.push.spec_ok`, … | `Libssz/SszTypes/Proofs/Invariants.lean` |
 
-`Axioms.lean` lists the main theorems (668) and prints their axioms: only Lean's standard ones
+`Axioms.lean` lists the main theorems (673) and prints their axioms: only Lean's standard ones
 (`propext`, `Classical.choice`, `Quot.sound`), no `sorry`. `make proofs` runs it and fails if
 any theorem is missing, replaced, repeated or uses another axiom (`scripts/check_axioms.py`).
 
@@ -255,9 +255,8 @@ other `axiom` is left.
   any input when the items have a variable size.
 * Unions, the encode and decode of the other progressive containers, `mix_in_active_fields`
   (the derive computes the `active_fields` node itself).
-* `ethereum_types`: the in-place encode (`ssz_write_fixed`) of the integers, which is the
-  default; the decode of lists and vectors of these types (`ssz_decode_fixed_vec`), and
-  `to_ssz`; and the root of lists of `U64`…`U256`, which are packed. The
+* `ethereum_types`: the decode of lists and vectors of these types (`ssz_decode_fixed_vec`),
+  and `to_ssz`; and the root of lists of `U64`…`U256`, which are packed. The
   `ssz_decode_fixed_vec_eq` theorems only show that the rewrite of the extraction keeps the
   default.
 * The two overlapping cases of `copy_within` (`ContainerEncoder::append_fixed` only uses the
