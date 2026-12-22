@@ -569,37 +569,6 @@ theorem SszVectorU128.hash_tree_root.spec {N : Std.Usize}
 /-! ## `Vec<T>` of basic items -/
 
 include hl in
-/-- The basic path of `Vec<T>` for items that EthLib encodes as `encOf`, `k` bytes each:
-EthLib's root for `List[elem, len]`, the list whose limit is its own length. -/
-private theorem Vec.basic_root {T : Type}
-    (HI : libssz_merkle.HashTreeRoot T) (EI : libssz_codec.encode.SszEncode T)
-    (hbasic : HI.is_basic_type = ok true)
-    (elem : Desc) (he : elem.isBasic = true) (hn : elem.nesting = 1) (k : Nat)
-    (hil : elem.itemLength = k) (toV : T → Value) (encOf : T → Bytes)
-    (hw : ∀ x, (encOf x).size = k) (v : alloc.vec.Vec T)
-    (hser : serializeEach elem (v.val.map toV) = .ok (v.val.map encOf))
-    (hbytes : libssz_merkle.basic_items_bytes EI v.deref
-      ⦃ out => bytes out.val = concatParts (v.val.map encOf) ⦄) :
-    libssz_merkle.alloc.vec.Vec.Insts.Libssz_merkleHashTreeRoot.hash_tree_root HI EI inst v h
-      ⦃ r =>
-        hashTreeRoot (.list elem v.length) (.seq (v.val.map toV)) = .ok (bytes r.val) ⦄ := by
-  set C := concatParts (v.val.map encOf) with hC
-  have hCs : C.size = v.length * k := by
-    rw [hC, concatParts_size k _ (by
-      intro p hp
-      obtain ⟨ x, _, rfl ⟩ := List.mem_map.mp hp
-      exact hw x), List.length_map]
-  apply WP.spec_mono (vec_basic_root inst h hl HI EI hbasic v C hbytes)
-  intro r hr
-  rw [hashTreeRoot_list_basic elem he hn v.length _ _ (by simp) hser, packElements_concat, ← hC,
-    hil]
-  have hcap : chunksForBytes (v.length * k) = (packBytes C).size := by
-    simp [chunksForBytes, packBytes, hCs]
-  rw [hcap, merkleizeBounded_some_self, merkleizeBounded_none]
-  simp only [Except.map, List.length_map]
-  rw [hr]
-
-include hl in
 /-- **`Vec<bool>`**: the `hash_tree_root` is EthLib's for `List[boolean, len]`, the list whose
 limit is its own length (a `Vec` has no limit in its type). A field with a declared limit
 needs `SszList`. -/
