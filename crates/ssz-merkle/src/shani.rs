@@ -32,7 +32,7 @@ use core::arch::x86_64::{
 use crate::Node;
 
 /// The round constants of FIPS 180-4 §4.2.2, four to a row.
-const K: [[u32; 4]; 16] = [
+pub(crate) const K: [[u32; 4]; 16] = [
     [0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5],
     [0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5],
     [0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3],
@@ -53,7 +53,7 @@ const K: [[u32; 4]; 16] = [
 
 /// `W[t] + K[t]` for the second block of every 64-byte message: the byte `0x80`, zeros,
 /// and the bit length 512.
-const PAD_WK: [[u32; 4]; 16] = [
+pub(crate) const PAD_WK: [[u32; 4]; 16] = [
     [0xc28a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5],
     [0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5],
     [0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3],
@@ -352,7 +352,7 @@ pub(crate) fn hash_pairs_x4(
 /// The right sibling of `nodes[2 * k]`: the node after it, or `zero_hash` when it is the
 /// last one.
 #[inline]
-fn sibling<'a>(nodes: &'a [Node], k: usize, zero_hash: &'a Node) -> &'a Node {
+pub(crate) fn sibling<'a>(nodes: &'a [Node], k: usize, zero_hash: &'a Node) -> &'a Node {
     if 2 * k + 1 < nodes.len() {
         &nodes[2 * k + 1]
     } else {
@@ -363,7 +363,7 @@ fn sibling<'a>(nodes: &'a [Node], k: usize, zero_hash: &'a Node) -> &'a Node {
 /// The nodes a level is hashed from: `below`, or the ones in `level` itself when the level
 /// is hashed in place.
 #[inline]
-fn source<'a>(in_place: bool, below: &'a [Node], level: &'a [Node]) -> &'a [Node] {
+pub(crate) fn source<'a>(in_place: bool, below: &'a [Node], level: &'a [Node]) -> &'a [Node] {
     if in_place {
         level
     } else {
@@ -379,16 +379,24 @@ fn source<'a>(in_place: bool, below: &'a [Node], level: &'a [Node]) -> &'a [Node
 /// hashed from. Every one is read before the write that replaces it: a turn reads from
 /// `2 * k` on and writes below `k + 4`, which is at most `2 * k + 4`.
 ///
-/// Four parents at a time while there are four, then two, then one.
+/// The first `start` parents are taken as already written, by a kernel that hashes more at a
+/// time, and `start` is at most how many there are. The others go four at a time while there
+/// are four, then two, then one.
 ///
 /// # Panics
 ///
 /// If `level` is shorter than what is written.
 #[target_feature(enable = "sha,sse2,ssse3,sse4.1")]
-pub(crate) fn hash_layer(below: &[Node], level: &mut [Node], in_place: bool, zero_hash: &Node) {
+pub(crate) fn hash_layer(
+    below: &[Node],
+    level: &mut [Node],
+    in_place: bool,
+    zero_hash: &Node,
+    start: usize,
+) {
     let len = source(in_place, below, level).len();
     let total = len / 2 + len % 2;
-    let mut k = 0;
+    let mut k = start;
     while total - k >= 4 {
         let nodes = source(in_place, below, level);
         let (x, y, z, w) = hash_pairs_x4(
@@ -429,17 +437,10 @@ pub(crate) fn hash_layer(below: &[Node], level: &mut [Node], in_place: bool, zer
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{merkleize, merkleize_in_place, Sha256Hasher, Sha2Hasher, ZERO_HASHES};
-    use sha2::{Digest, Sha256};
+    use crate::{merkleize, merkleize_in_place, Plain, Sha256Hasher, Sha2Hasher, ZERO_HASHES};
 
-    /// The `sha2` crate alone: the trait's provided methods, with no kernel.
-    struct Plain;
-
-    impl Sha256Hasher for Plain {
-        fn hash(&self, data: &[u8]) -> [u8; 32] {
-            Sha256::digest(data).into()
-        }
-    }
+    /// How many pseudo-random nodes a test hashes. Miri interprets the kernels, so it gets few.
+    const RANDOM: usize = if cfg!(miri) { 16 } else { 4096 };
 
     fn nodes(count: usize, mut seed: u64) -> Vec<Node> {
         let mut out = Vec::with_capacity(count);
@@ -459,7 +460,7 @@ mod tests {
     /// Nodes that put each byte value, and a lone set bit, at each position of the block.
     fn edge_nodes() -> Vec<Node> {
         let mut out = vec![[0u8; 32], [0xff; 32], [0x80; 32], [0x7f; 32]];
-        for at in 0..32 {
+        for at in (0..32).step_by(if cfg!(miri) { 15 } else { 1 }) {
             let mut node = [0u8; 32];
             node[at] = 0x80;
             out.push(node);
@@ -486,7 +487,7 @@ mod tests {
     fn hash_pair_is_sha256() {
         assert!(available());
         let mut all = edge_nodes();
-        all.extend(nodes(4096, 0x9e37_79b9_7f4a_7c15));
+        all.extend(nodes(RANDOM, 0x9e37_79b9_7f4a_7c15));
         for pair in all.as_chunks::<2>().0 {
             assert_eq!(
                 unsafe { hash_pair(&pair[0], &pair[1]) },
@@ -497,7 +498,8 @@ mod tests {
                 Plain.hash_pair(&pair[1], &pair[0])
             );
         }
-        let edges = edge_nodes();
+        // Every edge node with every other.
+        let edges = if cfg!(miri) { Vec::new() } else { edge_nodes() };
         for a in &edges {
             for b in &edges {
                 assert_eq!(unsafe { hash_pair(a, b) }, Plain.hash_pair(a, b));
@@ -509,7 +511,7 @@ mod tests {
     fn hash_pairs_x2_is_two_hash_pairs() {
         assert!(available());
         let mut all = edge_nodes();
-        all.extend(nodes(4096, 0x0123_4567_89ab_cdef));
+        all.extend(nodes(RANDOM, 0x0123_4567_89ab_cdef));
         for four in all.as_chunks::<4>().0 {
             let (x, y) = unsafe { hash_pairs_x2(&four[0], &four[1], &four[2], &four[3]) };
             assert_eq!(x, Plain.hash_pair(&four[0], &four[1]));
@@ -521,7 +523,7 @@ mod tests {
     fn hash_pairs_x4_is_four_hash_pairs() {
         assert!(available());
         let mut all = edge_nodes();
-        all.extend(nodes(4096, 0x0f1e_2d3c_4b5a_6978));
+        all.extend(nodes(RANDOM, 0x0f1e_2d3c_4b5a_6978));
         for e in all.as_chunks::<8>().0 {
             let (x, y, z, w) =
                 unsafe { hash_pairs_x4(&e[0], &e[1], &e[2], &e[3], &e[4], &e[5], &e[6], &e[7]) };
@@ -535,14 +537,14 @@ mod tests {
     #[test]
     fn hash_layer_is_the_plain_level() {
         assert!(available());
-        let all = nodes(131, 0xdead_beef_cafe_f00d);
+        let all = nodes(if cfg!(miri) { 9 } else { 131 }, 0xdead_beef_cafe_f00d);
         let zero_hash = ZERO_HASHES[5];
         for len in 0..=all.len() {
             let level = len.div_ceil(2);
             for spare in [0, 1, 3] {
                 let mut got = vec![[0xaa; 32]; level + spare];
                 let mut want = got.clone();
-                unsafe { hash_layer(&all[..len], &mut got, false, &zero_hash) };
+                unsafe { hash_layer(&all[..len], &mut got, false, &zero_hash, 0) };
                 Plain.hash_layer(&all[..len], &mut want, &zero_hash);
                 assert_eq!(got, want, "{len} nodes, {spare} spare");
                 for (k, pair) in all[..len].chunks(2).enumerate() {
@@ -554,7 +556,7 @@ mod tests {
 
             let mut got = all[..len].to_vec();
             let mut want = got.clone();
-            unsafe { hash_layer(&[], &mut got, true, &zero_hash) };
+            unsafe { hash_layer(&[], &mut got, true, &zero_hash, 0) };
             Plain.hash_layer_in_place(&mut want, &zero_hash);
             assert_eq!(got, want, "{len} nodes, in place");
             for (k, pair) in all[..len].chunks(2).enumerate() {
@@ -565,20 +567,47 @@ mod tests {
         }
     }
 
+    /// The first `start` parents are left as they are, and the nodes under them unread.
+    #[test]
+    fn hash_layer_from_a_start() {
+        assert!(available());
+        let all = nodes(23, 0x0bad_5eed_0bad_5eed);
+        let zero_hash = ZERO_HASHES[5];
+        for len in [0usize, 1, 9, 22, 23] {
+            let mut want = vec![[0xaa; 32]; len.div_ceil(2)];
+            Plain.hash_layer(&all[..len], &mut want, &zero_hash);
+            for start in 0..=want.len() {
+                let mut below = all[..len].to_vec();
+                below[..(2 * start).min(len)].fill([0xbb; 32]);
+                let mut got = vec![[0xaa; 32]; want.len()];
+                unsafe { hash_layer(&below, &mut got, false, &zero_hash, start) };
+                assert_eq!(got[start..], want[start..], "{len} nodes from {start}");
+                assert!(got[..start].iter().all(|node| *node == [0xaa; 32]));
+            }
+        }
+    }
+
     #[test]
     #[should_panic]
     fn hash_layer_panics_on_a_short_output() {
         assert!(available());
         let all = nodes(7, 1);
         let mut out = vec![[0u8; 32]; 3];
-        unsafe { hash_layer(&all, &mut out, false, &ZERO_HASHES[0]) };
+        unsafe { hash_layer(&all, &mut out, false, &ZERO_HASHES[0], 0) };
     }
 
     #[test]
     fn merkleize_agrees_with_the_sha2_crate() {
         assert!(available());
         let all = nodes(1100, 0x1357_9bdf_0246_8ace);
-        for len in (0..=140).chain([255, 256, 257, 511, 512, 513, 1023, 1024, 1025, 1100]) {
+        let lens: Vec<usize> = if cfg!(miri) {
+            vec![0, 1, 2, 5, 9]
+        } else {
+            (0..=140)
+                .chain([255, 256, 257, 511, 512, 513, 1023, 1024, 1025, 1100])
+                .collect()
+        };
+        for len in lens {
             let chunks = &all[..len];
             for limit in [
                 None,
