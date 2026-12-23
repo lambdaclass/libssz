@@ -253,8 +253,9 @@ other `axiom` is left.
 
 ## Out of scope
 
-* Encode and decode of other containers with lists (`BeaconBlock`, `BeaconState`): only their
-  roots are proven.
+* The codec of `BeaconBlockBody`, `BeaconBlock` and `BeaconState`, which has no code to verify:
+  in `crates/ssz-types/src/verif_example.rs` they derive only `HashTreeRoot` (their roots are
+  proven).
 * `SszList`, `SszVector` and `ProgressiveList` of `Deposit`: the generic encode needs an
   encoding of one width for every value of the item type, and the theorems of `Deposit` assume
   that its `proof` holds 33 roots, which the type does not enforce. Their decode is not stated
@@ -265,8 +266,7 @@ other `axiom` is left.
   containers, and the test containers `Uints`, `Lists`, `BasicLists` and `StateLists`).
 * Vectors of length 0, which SSZ does not have: libssz accepts only the empty input, and EthLib
   any input when the items have a variable size.
-* Unions ([#11](https://github.com/lambdaclass/libssz/issues/11) proposes removing them), and
-  `mix_in_active_fields` (the derive computes the `active_fields` node itself).
+* Unions ([#11](https://github.com/lambdaclass/libssz/issues/11) proposes removing them).
 * The codec of the other progressive containers, which has no code to verify: in
   `crates/ssz-types/src/verif_example.rs`, `ProgressiveSingleField` and `ProgressiveSingleList`
   derive only `HashTreeRoot` (their roots are proven). `ExecutionPayloadBid` is the only one that
