@@ -19,8 +19,9 @@ Up to 32 bytes the root is the bytes padded with zeros, for any hasher; past 32 
 
 `is_basic_type` is EthLib's `isBasic` of the type of the root theorem: false for the hashes and
 `U512`, true for the other integers. The rows of the hashes and of `U512` give the root of a
-`Vec` of them, a `List[byteVector n, len]`. The functions of `ethereum-types` have
-hand-written models (`Libssz/EthTypesModel.lean`).
+`Vec` of them, a `List[byteVector n, len]`. A `Vec` of `U64`, `U128` or `U256` is packed: its
+root is that of `List[uint64, len]` and so on (`vec_uint_root.spec`). The functions of
+`ethereum-types` have hand-written models (`Libssz/EthTypesModel.lean`).
 -/
 
 open Aeneas Aeneas.Std Result
@@ -384,6 +385,87 @@ theorem VecEthU512.hash_tree_root.spec (v : alloc.vec.Vec primitive_types.U512) 
           .ok (bytes r.val) ⦄ :=
   vec_composite_root inst h hl _ _ rfl (.byteVector 64) rfl _ _ 0 (EthU512.rows inst h hl) v
     (fun _ _ => trivial)
+
+/-! ## Lists: the packed integers -/
+
+include hl in
+/-- The root of a `Vec` of integers of `K` limbs and `M = 8 · K` bytes, which are basic: the
+items are packed, through the codec's default `ssz_fixed_slice_to_vec`. It is EthLib's root
+for `List[uint M, len]`, for a lawful hasher. -/
+theorem vec_uint_root.spec {K : Std.Usize} (HI : HashTreeRoot (Std.Array Std.U64 K))
+    (EI : libssz_codec.encode.SszEncode (Std.Array Std.U64 K)) (M : Std.Usize)
+    (hM : M.val = 8 * K.val) (hbasic : HI.is_basic_type = ok true)
+    (hfix : EI.is_fixed_size = ok true) (hw : EI.fixed_size = ok M)
+    (hdef : EI.ssz_fixed_slice_to_vec =
+      libssz_codec.encode.SszEncode.ssz_fixed_slice_to_vec.default EI)
+    -- the slice encode appends the little-endian bytes of the items
+    (hslice : ∀ (s : Slice (Std.Array Std.U64 K)) (b : alloc.vec.Vec Std.U8),
+      b.length + M.val * s.length ≤ Usize.max →
+      EI.ssz_append_fixed_slice s b ⦃ b' =>
+        bytes b'.val = bytes b.val ++
+          concatParts (s.val.map fun x => uintBytes M.val (limbsValue x.val)) ⦄)
+    (v : alloc.vec.Vec (Std.Array Std.U64 K)) (hsz : M.val * v.length ≤ Usize.max) :
+    alloc.vec.Vec.Insts.Libssz_merkleHashTreeRoot.hash_tree_root HI EI inst v h ⦃ r =>
+      hashTreeRoot (.list (.uint M.val) v.length)
+        (.seq (v.val.map fun x => .uint (limbsValue x.val))) = .ok (bytes r.val) ⦄ := by
+  have hb : basic_items_bytes EI v.deref ⦃ out =>
+      bytes out.val = concatParts (v.val.map fun x => uintBytes M.val (limbsValue x.val)) ⦄ := by
+    unfold basic_items_bytes
+    simp only [hfix, bind_ok, ↓reduceIte, hdef]
+    have h' := Libssz.Proofs.ssz_fixed_slice_to_vec.default.spec EI _ M hw hslice v.deref
+      (by simpa [alloc.vec.Vec.deref] using hsz)
+    simpa [alloc.vec.Vec.deref] using h'
+  have hser : serializeEach (.uint M.val) (v.val.map fun x => .uint (limbsValue x.val)) =
+      .ok (v.val.map fun x => uintBytes M.val (limbsValue x.val)) := by
+    have h' := Libssz.Proofs.serializeEach_uint M.val (v.val.map fun x => limbsValue x.val) (by
+      simp only [List.mem_map]
+      rintro _ ⟨x, _, rfl⟩
+      have := Libssz.Proofs.limbsValue_lt x.val
+      rw [Array.length_eq] at this
+      rw [hM, ← Nat.mul_assoc]; exact this)
+    rw [List.map_map, List.map_map] at h'
+    exact h'
+  exact Vec.basic_root inst h hl HI EI hbasic (.uint M.val) rfl rfl M.val rfl _ _
+    (fun x => uintBytes_size _ _) v hser hb
+
+include hl in
+/-- **`Vec<U64>`**: the `hash_tree_root` is the EthLib one for `List[uint64, len]`, for a
+lawful hasher, when the `8 · len` bytes of the items fit in a `usize`. -/
+theorem VecEthU64.hash_tree_root.spec (v : alloc.vec.Vec ethereum_types.uint.U64)
+    (hsz : 8 * v.length ≤ Usize.max) :
+    alloc.vec.Vec.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
+      ethereum_types.uint.U64.Insts.Libssz_merkleHashTreeRoot
+      libssz_codec.ethereum_types.uint.U64.Insts.LibsszEncodeSszEncode inst v h ⦃ r =>
+      hashTreeRoot (.list Desc.uint64 v.length)
+        (.seq (v.val.map fun x => .uint (limbsValue x.val))) = .ok (bytes r.val) ⦄ :=
+  vec_uint_root.spec inst h hl _ _ 8#usize (by rfl) rfl rfl rfl rfl
+    (fun s b hb => Libssz.Proofs.EthU64.ssz_append_fixed_slice.spec s b hb) v hsz
+
+include hl in
+/-- **`Vec<U128>`**: the `hash_tree_root` is the EthLib one for `List[uint128, len]`, for a
+lawful hasher, when the `16 · len` bytes of the items fit in a `usize`. -/
+theorem VecEthU128.hash_tree_root.spec (v : alloc.vec.Vec primitive_types.U128)
+    (hsz : 16 * v.length ≤ Usize.max) :
+    alloc.vec.Vec.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
+      primitive_types.U128.Insts.Libssz_merkleHashTreeRoot
+      libssz_codec.primitive_types.U128.Insts.LibsszEncodeSszEncode inst v h ⦃ r =>
+      hashTreeRoot (.list Desc.uint128 v.length)
+        (.seq (v.val.map fun x => .uint (limbsValue x.val))) = .ok (bytes r.val) ⦄ :=
+  vec_uint_root.spec inst h hl _ _ 16#usize (by rfl) rfl rfl rfl rfl
+    (fun s b hb => Libssz.Proofs.EthU128.ssz_append_fixed_slice.spec s b hb) v hsz
+
+include hl in
+/-- **`Vec<U256>`**: the `hash_tree_root` is the EthLib one for `List[uint256, len]`, for a
+lawful hasher, when the `32 · len` bytes of the items fit in a `usize`. -/
+theorem VecEthU256.hash_tree_root.spec (v : alloc.vec.Vec primitive_types.U256)
+    (hsz : 32 * v.length ≤ Usize.max) :
+    alloc.vec.Vec.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
+      primitive_types.U256.Insts.Libssz_merkleHashTreeRoot
+      libssz_codec.primitive_types.U256.Insts.LibsszEncodeSszEncode inst v h ⦃ r =>
+      hashTreeRoot (.list Desc.uint256 v.length)
+        (.seq (v.val.map fun x => .uint (limbsValue x.val))) = .ok (bytes r.val) ⦄ :=
+  vec_uint_root.spec inst h hl _ _ 32#usize (by rfl) rfl rfl rfl rfl
+    (fun s b hb => Libssz.Proofs.EthU256.ssz_append_fixed_slice.spec s b hb) v hsz
 
 end Roots
 

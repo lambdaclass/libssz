@@ -2,6 +2,7 @@ module
 public import Libssz.Proofs.Lists
 public import Libssz.Proofs.Uint
 public import Libssz.Proofs.Defaults
+public import Libssz.Proofs.Vectors
 @[expose] public section
 
 /-!
@@ -23,7 +24,12 @@ prove that each such field is the default applied to the implementation itself.
 `append_fixed_slice_default.spec` proves the default `ssz_append_fixed_slice` for any
 implementation, which gives the encode of a slice of each type. The integers also keep the
 default `ssz_write_fixed`, the in-place encode; `uint_write_fixed.spec` proves it from their
-`ssz_append`. The decode of a list (`ssz_decode_fixed_vec`) is not proven.
+`ssz_append`.
+
+The lists and vectors of these types decode through the default `ssz_decode_fixed_vec`:
+`decode_fixed_list_default.spec` and `decode_fixed_vector.spec` give `EthX.decode_list.spec`
+and `EthX.decode_vector.spec`. Their `to_ssz` is the default too (`to_ssz_default.spec`), and a
+`Vec` of them goes through the default `ssz_fixed_slice_to_vec` (`vec_to_ssz_fixed_slice.spec`).
 -/
 
 open Aeneas Aeneas.Std Result
@@ -1083,5 +1089,641 @@ theorem EthU512.ssz_append_fixed_slice.spec (items : Slice primitive_types.U512)
     items buf hb
   intro x buf1 hb1
   exact uint_append.spec 64#usize (by rfl) x buf1 hb1
+
+/-! ## Lists and vectors of items: the default `ssz_decode_fixed_vec` -/
+
+/-- **Decode a list of `H32`** (`decode_list_with_max`, through the default
+`ssz_decode_fixed_vec`) against `List[byteVector 4, max]`. -/
+theorem EthH32.decode_list.spec (s : Slice Std.U8) (max : Std.Usize) (hs : s.length < 2 ^ 32) :
+    decode.decode_list_with_max ethereum_types.hash.H32.Insts.LibsszDecodeSszDecode s max ⦃ r =>
+      Agrees (fun v : alloc.vec.Vec ethereum_types.hash.H32 => .seq (v.val.map (fun a => .bytes (bytes a.val)))) r
+        (deserialize (.list (.byteVector 4) max.val) (bytes s.val)) ⦄ :=
+  decode_fixed_list_default.spec _ (.byteVector 4) _ 4#usize rfl rfl rfl (by decide)
+    EthH32.ssz_decode_fixed_vec_eq (fun s' h' => EthH32.from_ssz_bytes.spec s' (by rw [h']; decide)) s max hs
+
+/-- **`Vec<H32>::from_ssz_bytes`**: `decode_list_with_max` without a limit (`usize::MAX`). -/
+theorem EthH32.vec_from_ssz_bytes.spec (s : Slice Std.U8) (hs : s.length < 2 ^ 32) :
+    alloc.vec.Vec.Insts.LibsszDecodeSszDecode.from_ssz_bytes ethereum_types.hash.H32.Insts.LibsszDecodeSszDecode s ⦃ r =>
+      Agrees (fun v : alloc.vec.Vec ethereum_types.hash.H32 => .seq (v.val.map (fun a => .bytes (bytes a.val)))) r
+        (deserialize (.list (.byteVector 4) core.num.Usize.MAX.val) (bytes s.val)) ⦄ := by
+  unfold alloc.vec.Vec.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  exact EthH32.decode_list.spec s _ hs
+
+/-- **Decode a vector of `n` `H32`** (`decode_vector`), for `0 < n` and `4 · n` within
+`usize`. -/
+theorem EthH32.decode_vector.spec (s : Slice Std.U8) (n : Std.Usize) (hn : 0 < n.val)
+    (hkn : 4 * n.val ≤ Usize.max) (hs : s.length < 2 ^ 32) :
+    decode.decode_vector ethereum_types.hash.H32.Insts.LibsszDecodeSszDecode s n ⦃ r =>
+      Agrees (fun v : alloc.vec.Vec ethereum_types.hash.H32 => .seq (v.val.map (fun a => .bytes (bytes a.val)))) r
+        (deserialize (.vector (.byteVector 4) n.val) (bytes s.val)) ⦄ :=
+  decode_fixed_vector.spec _ (.byteVector 4) _ 4#usize rfl (by decide) rfl rfl
+    (fun s max hs => EthH32.decode_list.spec s max hs) s n hn hkn hs
+
+/-- **Decode a list of `H64`** (`decode_list_with_max`, through the default
+`ssz_decode_fixed_vec`) against `List[byteVector 8, max]`. -/
+theorem EthH64.decode_list.spec (s : Slice Std.U8) (max : Std.Usize) (hs : s.length < 2 ^ 32) :
+    decode.decode_list_with_max ethereum_types.hash.H64.Insts.LibsszDecodeSszDecode s max ⦃ r =>
+      Agrees (fun v : alloc.vec.Vec ethereum_types.hash.H64 => .seq (v.val.map (fun a => .bytes (bytes a.val)))) r
+        (deserialize (.list (.byteVector 8) max.val) (bytes s.val)) ⦄ :=
+  decode_fixed_list_default.spec _ (.byteVector 8) _ 8#usize rfl rfl rfl (by decide)
+    EthH64.ssz_decode_fixed_vec_eq (fun s' h' => EthH64.from_ssz_bytes.spec s' (by rw [h']; decide)) s max hs
+
+/-- **`Vec<H64>::from_ssz_bytes`**: `decode_list_with_max` without a limit (`usize::MAX`). -/
+theorem EthH64.vec_from_ssz_bytes.spec (s : Slice Std.U8) (hs : s.length < 2 ^ 32) :
+    alloc.vec.Vec.Insts.LibsszDecodeSszDecode.from_ssz_bytes ethereum_types.hash.H64.Insts.LibsszDecodeSszDecode s ⦃ r =>
+      Agrees (fun v : alloc.vec.Vec ethereum_types.hash.H64 => .seq (v.val.map (fun a => .bytes (bytes a.val)))) r
+        (deserialize (.list (.byteVector 8) core.num.Usize.MAX.val) (bytes s.val)) ⦄ := by
+  unfold alloc.vec.Vec.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  exact EthH64.decode_list.spec s _ hs
+
+/-- **Decode a vector of `n` `H64`** (`decode_vector`), for `0 < n` and `8 · n` within
+`usize`. -/
+theorem EthH64.decode_vector.spec (s : Slice Std.U8) (n : Std.Usize) (hn : 0 < n.val)
+    (hkn : 8 * n.val ≤ Usize.max) (hs : s.length < 2 ^ 32) :
+    decode.decode_vector ethereum_types.hash.H64.Insts.LibsszDecodeSszDecode s n ⦃ r =>
+      Agrees (fun v : alloc.vec.Vec ethereum_types.hash.H64 => .seq (v.val.map (fun a => .bytes (bytes a.val)))) r
+        (deserialize (.vector (.byteVector 8) n.val) (bytes s.val)) ⦄ :=
+  decode_fixed_vector.spec _ (.byteVector 8) _ 8#usize rfl (by decide) rfl rfl
+    (fun s max hs => EthH64.decode_list.spec s max hs) s n hn hkn hs
+
+/-- **Decode a list of `H128`** (`decode_list_with_max`, through the default
+`ssz_decode_fixed_vec`) against `List[byteVector 16, max]`. -/
+theorem EthH128.decode_list.spec (s : Slice Std.U8) (max : Std.Usize) (hs : s.length < 2 ^ 32) :
+    decode.decode_list_with_max primitive_types.H128.Insts.LibsszDecodeSszDecode s max ⦃ r =>
+      Agrees (fun v : alloc.vec.Vec primitive_types.H128 => .seq (v.val.map (fun a => .bytes (bytes a.val)))) r
+        (deserialize (.list (.byteVector 16) max.val) (bytes s.val)) ⦄ :=
+  decode_fixed_list_default.spec _ (.byteVector 16) _ 16#usize rfl rfl rfl (by decide)
+    EthH128.ssz_decode_fixed_vec_eq (fun s' h' => EthH128.from_ssz_bytes.spec s' (by rw [h']; decide)) s max hs
+
+/-- **`Vec<H128>::from_ssz_bytes`**: `decode_list_with_max` without a limit (`usize::MAX`). -/
+theorem EthH128.vec_from_ssz_bytes.spec (s : Slice Std.U8) (hs : s.length < 2 ^ 32) :
+    alloc.vec.Vec.Insts.LibsszDecodeSszDecode.from_ssz_bytes primitive_types.H128.Insts.LibsszDecodeSszDecode s ⦃ r =>
+      Agrees (fun v : alloc.vec.Vec primitive_types.H128 => .seq (v.val.map (fun a => .bytes (bytes a.val)))) r
+        (deserialize (.list (.byteVector 16) core.num.Usize.MAX.val) (bytes s.val)) ⦄ := by
+  unfold alloc.vec.Vec.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  exact EthH128.decode_list.spec s _ hs
+
+/-- **Decode a vector of `n` `H128`** (`decode_vector`), for `0 < n` and `16 · n` within
+`usize`. -/
+theorem EthH128.decode_vector.spec (s : Slice Std.U8) (n : Std.Usize) (hn : 0 < n.val)
+    (hkn : 16 * n.val ≤ Usize.max) (hs : s.length < 2 ^ 32) :
+    decode.decode_vector primitive_types.H128.Insts.LibsszDecodeSszDecode s n ⦃ r =>
+      Agrees (fun v : alloc.vec.Vec primitive_types.H128 => .seq (v.val.map (fun a => .bytes (bytes a.val)))) r
+        (deserialize (.vector (.byteVector 16) n.val) (bytes s.val)) ⦄ :=
+  decode_fixed_vector.spec _ (.byteVector 16) _ 16#usize rfl (by decide) rfl rfl
+    (fun s max hs => EthH128.decode_list.spec s max hs) s n hn hkn hs
+
+/-- **Decode a list of `H160`** (`decode_list_with_max`, through the default
+`ssz_decode_fixed_vec`) against `List[byteVector 20, max]`. -/
+theorem EthH160.decode_list.spec (s : Slice Std.U8) (max : Std.Usize) (hs : s.length < 2 ^ 32) :
+    decode.decode_list_with_max primitive_types.H160.Insts.LibsszDecodeSszDecode s max ⦃ r =>
+      Agrees (fun v : alloc.vec.Vec primitive_types.H160 => .seq (v.val.map (fun a => .bytes (bytes a.val)))) r
+        (deserialize (.list (.byteVector 20) max.val) (bytes s.val)) ⦄ :=
+  decode_fixed_list_default.spec _ (.byteVector 20) _ 20#usize rfl rfl rfl (by decide)
+    EthH160.ssz_decode_fixed_vec_eq (fun s' h' => EthH160.from_ssz_bytes.spec s' (by rw [h']; decide)) s max hs
+
+/-- **`Vec<H160>::from_ssz_bytes`**: `decode_list_with_max` without a limit (`usize::MAX`). -/
+theorem EthH160.vec_from_ssz_bytes.spec (s : Slice Std.U8) (hs : s.length < 2 ^ 32) :
+    alloc.vec.Vec.Insts.LibsszDecodeSszDecode.from_ssz_bytes primitive_types.H160.Insts.LibsszDecodeSszDecode s ⦃ r =>
+      Agrees (fun v : alloc.vec.Vec primitive_types.H160 => .seq (v.val.map (fun a => .bytes (bytes a.val)))) r
+        (deserialize (.list (.byteVector 20) core.num.Usize.MAX.val) (bytes s.val)) ⦄ := by
+  unfold alloc.vec.Vec.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  exact EthH160.decode_list.spec s _ hs
+
+/-- **Decode a vector of `n` `H160`** (`decode_vector`), for `0 < n` and `20 · n` within
+`usize`. -/
+theorem EthH160.decode_vector.spec (s : Slice Std.U8) (n : Std.Usize) (hn : 0 < n.val)
+    (hkn : 20 * n.val ≤ Usize.max) (hs : s.length < 2 ^ 32) :
+    decode.decode_vector primitive_types.H160.Insts.LibsszDecodeSszDecode s n ⦃ r =>
+      Agrees (fun v : alloc.vec.Vec primitive_types.H160 => .seq (v.val.map (fun a => .bytes (bytes a.val)))) r
+        (deserialize (.vector (.byteVector 20) n.val) (bytes s.val)) ⦄ :=
+  decode_fixed_vector.spec _ (.byteVector 20) _ 20#usize rfl (by decide) rfl rfl
+    (fun s max hs => EthH160.decode_list.spec s max hs) s n hn hkn hs
+
+/-- **Decode a list of `H256`** (`decode_list_with_max`, through the default
+`ssz_decode_fixed_vec`) against `List[byteVector 32, max]`. -/
+theorem EthH256.decode_list.spec (s : Slice Std.U8) (max : Std.Usize) (hs : s.length < 2 ^ 32) :
+    decode.decode_list_with_max primitive_types.H256.Insts.LibsszDecodeSszDecode s max ⦃ r =>
+      Agrees (fun v : alloc.vec.Vec primitive_types.H256 => .seq (v.val.map (fun a => .bytes (bytes a.val)))) r
+        (deserialize (.list (.byteVector 32) max.val) (bytes s.val)) ⦄ :=
+  decode_fixed_list_default.spec _ (.byteVector 32) _ 32#usize rfl rfl rfl (by decide)
+    EthH256.ssz_decode_fixed_vec_eq (fun s' h' => EthH256.from_ssz_bytes.spec s' (by rw [h']; decide)) s max hs
+
+/-- **`Vec<H256>::from_ssz_bytes`**: `decode_list_with_max` without a limit (`usize::MAX`). -/
+theorem EthH256.vec_from_ssz_bytes.spec (s : Slice Std.U8) (hs : s.length < 2 ^ 32) :
+    alloc.vec.Vec.Insts.LibsszDecodeSszDecode.from_ssz_bytes primitive_types.H256.Insts.LibsszDecodeSszDecode s ⦃ r =>
+      Agrees (fun v : alloc.vec.Vec primitive_types.H256 => .seq (v.val.map (fun a => .bytes (bytes a.val)))) r
+        (deserialize (.list (.byteVector 32) core.num.Usize.MAX.val) (bytes s.val)) ⦄ := by
+  unfold alloc.vec.Vec.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  exact EthH256.decode_list.spec s _ hs
+
+/-- **Decode a vector of `n` `H256`** (`decode_vector`), for `0 < n` and `32 · n` within
+`usize`. -/
+theorem EthH256.decode_vector.spec (s : Slice Std.U8) (n : Std.Usize) (hn : 0 < n.val)
+    (hkn : 32 * n.val ≤ Usize.max) (hs : s.length < 2 ^ 32) :
+    decode.decode_vector primitive_types.H256.Insts.LibsszDecodeSszDecode s n ⦃ r =>
+      Agrees (fun v : alloc.vec.Vec primitive_types.H256 => .seq (v.val.map (fun a => .bytes (bytes a.val)))) r
+        (deserialize (.vector (.byteVector 32) n.val) (bytes s.val)) ⦄ :=
+  decode_fixed_vector.spec _ (.byteVector 32) _ 32#usize rfl (by decide) rfl rfl
+    (fun s max hs => EthH256.decode_list.spec s max hs) s n hn hkn hs
+
+/-- **Decode a list of `H264`** (`decode_list_with_max`, through the default
+`ssz_decode_fixed_vec`) against `List[byteVector 33, max]`. -/
+theorem EthH264.decode_list.spec (s : Slice Std.U8) (max : Std.Usize) (hs : s.length < 2 ^ 32) :
+    decode.decode_list_with_max ethereum_types.hash.H264.Insts.LibsszDecodeSszDecode s max ⦃ r =>
+      Agrees (fun v : alloc.vec.Vec ethereum_types.hash.H264 => .seq (v.val.map (fun a => .bytes (bytes a.val)))) r
+        (deserialize (.list (.byteVector 33) max.val) (bytes s.val)) ⦄ :=
+  decode_fixed_list_default.spec _ (.byteVector 33) _ 33#usize rfl rfl rfl (by decide)
+    EthH264.ssz_decode_fixed_vec_eq (fun s' h' => EthH264.from_ssz_bytes.spec s' (by rw [h']; decide)) s max hs
+
+/-- **`Vec<H264>::from_ssz_bytes`**: `decode_list_with_max` without a limit (`usize::MAX`). -/
+theorem EthH264.vec_from_ssz_bytes.spec (s : Slice Std.U8) (hs : s.length < 2 ^ 32) :
+    alloc.vec.Vec.Insts.LibsszDecodeSszDecode.from_ssz_bytes ethereum_types.hash.H264.Insts.LibsszDecodeSszDecode s ⦃ r =>
+      Agrees (fun v : alloc.vec.Vec ethereum_types.hash.H264 => .seq (v.val.map (fun a => .bytes (bytes a.val)))) r
+        (deserialize (.list (.byteVector 33) core.num.Usize.MAX.val) (bytes s.val)) ⦄ := by
+  unfold alloc.vec.Vec.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  exact EthH264.decode_list.spec s _ hs
+
+/-- **Decode a vector of `n` `H264`** (`decode_vector`), for `0 < n` and `33 · n` within
+`usize`. -/
+theorem EthH264.decode_vector.spec (s : Slice Std.U8) (n : Std.Usize) (hn : 0 < n.val)
+    (hkn : 33 * n.val ≤ Usize.max) (hs : s.length < 2 ^ 32) :
+    decode.decode_vector ethereum_types.hash.H264.Insts.LibsszDecodeSszDecode s n ⦃ r =>
+      Agrees (fun v : alloc.vec.Vec ethereum_types.hash.H264 => .seq (v.val.map (fun a => .bytes (bytes a.val)))) r
+        (deserialize (.vector (.byteVector 33) n.val) (bytes s.val)) ⦄ :=
+  decode_fixed_vector.spec _ (.byteVector 33) _ 33#usize rfl (by decide) rfl rfl
+    (fun s max hs => EthH264.decode_list.spec s max hs) s n hn hkn hs
+
+/-- **Decode a list of `H512`** (`decode_list_with_max`, through the default
+`ssz_decode_fixed_vec`) against `List[byteVector 64, max]`. -/
+theorem EthH512.decode_list.spec (s : Slice Std.U8) (max : Std.Usize) (hs : s.length < 2 ^ 32) :
+    decode.decode_list_with_max primitive_types.H512.Insts.LibsszDecodeSszDecode s max ⦃ r =>
+      Agrees (fun v : alloc.vec.Vec primitive_types.H512 => .seq (v.val.map (fun a => .bytes (bytes a.val)))) r
+        (deserialize (.list (.byteVector 64) max.val) (bytes s.val)) ⦄ :=
+  decode_fixed_list_default.spec _ (.byteVector 64) _ 64#usize rfl rfl rfl (by decide)
+    EthH512.ssz_decode_fixed_vec_eq (fun s' h' => EthH512.from_ssz_bytes.spec s' (by rw [h']; decide)) s max hs
+
+/-- **`Vec<H512>::from_ssz_bytes`**: `decode_list_with_max` without a limit (`usize::MAX`). -/
+theorem EthH512.vec_from_ssz_bytes.spec (s : Slice Std.U8) (hs : s.length < 2 ^ 32) :
+    alloc.vec.Vec.Insts.LibsszDecodeSszDecode.from_ssz_bytes primitive_types.H512.Insts.LibsszDecodeSszDecode s ⦃ r =>
+      Agrees (fun v : alloc.vec.Vec primitive_types.H512 => .seq (v.val.map (fun a => .bytes (bytes a.val)))) r
+        (deserialize (.list (.byteVector 64) core.num.Usize.MAX.val) (bytes s.val)) ⦄ := by
+  unfold alloc.vec.Vec.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  exact EthH512.decode_list.spec s _ hs
+
+/-- **Decode a vector of `n` `H512`** (`decode_vector`), for `0 < n` and `64 · n` within
+`usize`. -/
+theorem EthH512.decode_vector.spec (s : Slice Std.U8) (n : Std.Usize) (hn : 0 < n.val)
+    (hkn : 64 * n.val ≤ Usize.max) (hs : s.length < 2 ^ 32) :
+    decode.decode_vector primitive_types.H512.Insts.LibsszDecodeSszDecode s n ⦃ r =>
+      Agrees (fun v : alloc.vec.Vec primitive_types.H512 => .seq (v.val.map (fun a => .bytes (bytes a.val)))) r
+        (deserialize (.vector (.byteVector 64) n.val) (bytes s.val)) ⦄ :=
+  decode_fixed_vector.spec _ (.byteVector 64) _ 64#usize rfl (by decide) rfl rfl
+    (fun s max hs => EthH512.decode_list.spec s max hs) s n hn hkn hs
+
+/-- **Decode a list of `H520`** (`decode_list_with_max`, through the default
+`ssz_decode_fixed_vec`) against `List[byteVector 65, max]`. -/
+theorem EthH520.decode_list.spec (s : Slice Std.U8) (max : Std.Usize) (hs : s.length < 2 ^ 32) :
+    decode.decode_list_with_max ethereum_types.hash.H520.Insts.LibsszDecodeSszDecode s max ⦃ r =>
+      Agrees (fun v : alloc.vec.Vec ethereum_types.hash.H520 => .seq (v.val.map (fun a => .bytes (bytes a.val)))) r
+        (deserialize (.list (.byteVector 65) max.val) (bytes s.val)) ⦄ :=
+  decode_fixed_list_default.spec _ (.byteVector 65) _ 65#usize rfl rfl rfl (by decide)
+    EthH520.ssz_decode_fixed_vec_eq (fun s' h' => EthH520.from_ssz_bytes.spec s' (by rw [h']; decide)) s max hs
+
+/-- **`Vec<H520>::from_ssz_bytes`**: `decode_list_with_max` without a limit (`usize::MAX`). -/
+theorem EthH520.vec_from_ssz_bytes.spec (s : Slice Std.U8) (hs : s.length < 2 ^ 32) :
+    alloc.vec.Vec.Insts.LibsszDecodeSszDecode.from_ssz_bytes ethereum_types.hash.H520.Insts.LibsszDecodeSszDecode s ⦃ r =>
+      Agrees (fun v : alloc.vec.Vec ethereum_types.hash.H520 => .seq (v.val.map (fun a => .bytes (bytes a.val)))) r
+        (deserialize (.list (.byteVector 65) core.num.Usize.MAX.val) (bytes s.val)) ⦄ := by
+  unfold alloc.vec.Vec.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  exact EthH520.decode_list.spec s _ hs
+
+/-- **Decode a vector of `n` `H520`** (`decode_vector`), for `0 < n` and `65 · n` within
+`usize`. -/
+theorem EthH520.decode_vector.spec (s : Slice Std.U8) (n : Std.Usize) (hn : 0 < n.val)
+    (hkn : 65 * n.val ≤ Usize.max) (hs : s.length < 2 ^ 32) :
+    decode.decode_vector ethereum_types.hash.H520.Insts.LibsszDecodeSszDecode s n ⦃ r =>
+      Agrees (fun v : alloc.vec.Vec ethereum_types.hash.H520 => .seq (v.val.map (fun a => .bytes (bytes a.val)))) r
+        (deserialize (.vector (.byteVector 65) n.val) (bytes s.val)) ⦄ :=
+  decode_fixed_vector.spec _ (.byteVector 65) _ 65#usize rfl (by decide) rfl rfl
+    (fun s max hs => EthH520.decode_list.spec s max hs) s n hn hkn hs
+
+/-- **Decode a list of `U64`** (`decode_list_with_max`, through the default
+`ssz_decode_fixed_vec`) against `List[uint64, max]`. -/
+theorem EthU64.decode_list.spec (s : Slice Std.U8) (max : Std.Usize) (hs : s.length < 2 ^ 32) :
+    decode.decode_list_with_max ethereum_types.uint.U64.Insts.LibsszDecodeSszDecode s max ⦃ r =>
+      Agrees (fun v : alloc.vec.Vec ethereum_types.uint.U64 => .seq (v.val.map (fun x => .uint (limbsValue x.val)))) r
+        (deserialize (.list Desc.uint64 max.val) (bytes s.val)) ⦄ :=
+  decode_fixed_list_default.spec _ Desc.uint64 _ 8#usize rfl rfl rfl (by decide)
+    EthU64.ssz_decode_fixed_vec_eq (fun s' _ => EthU64.from_ssz_bytes.spec s') s max hs
+
+/-- **`Vec<U64>::from_ssz_bytes`**: `decode_list_with_max` without a limit (`usize::MAX`). -/
+theorem EthU64.vec_from_ssz_bytes.spec (s : Slice Std.U8) (hs : s.length < 2 ^ 32) :
+    alloc.vec.Vec.Insts.LibsszDecodeSszDecode.from_ssz_bytes ethereum_types.uint.U64.Insts.LibsszDecodeSszDecode s ⦃ r =>
+      Agrees (fun v : alloc.vec.Vec ethereum_types.uint.U64 => .seq (v.val.map (fun x => .uint (limbsValue x.val)))) r
+        (deserialize (.list Desc.uint64 core.num.Usize.MAX.val) (bytes s.val)) ⦄ := by
+  unfold alloc.vec.Vec.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  exact EthU64.decode_list.spec s _ hs
+
+/-- **Decode a vector of `n` `U64`** (`decode_vector`), for `0 < n` and `8 · n` within
+`usize`. -/
+theorem EthU64.decode_vector.spec (s : Slice Std.U8) (n : Std.Usize) (hn : 0 < n.val)
+    (hkn : 8 * n.val ≤ Usize.max) (hs : s.length < 2 ^ 32) :
+    decode.decode_vector ethereum_types.uint.U64.Insts.LibsszDecodeSszDecode s n ⦃ r =>
+      Agrees (fun v : alloc.vec.Vec ethereum_types.uint.U64 => .seq (v.val.map (fun x => .uint (limbsValue x.val)))) r
+        (deserialize (.vector Desc.uint64 n.val) (bytes s.val)) ⦄ :=
+  decode_fixed_vector.spec _ Desc.uint64 _ 8#usize rfl (by decide) rfl rfl
+    (fun s max hs => EthU64.decode_list.spec s max hs) s n hn hkn hs
+
+/-- **Decode a list of `U128`** (`decode_list_with_max`, through the default
+`ssz_decode_fixed_vec`) against `List[uint128, max]`. -/
+theorem EthU128.decode_list.spec (s : Slice Std.U8) (max : Std.Usize) (hs : s.length < 2 ^ 32) :
+    decode.decode_list_with_max primitive_types.U128.Insts.LibsszDecodeSszDecode s max ⦃ r =>
+      Agrees (fun v : alloc.vec.Vec primitive_types.U128 => .seq (v.val.map (fun x => .uint (limbsValue x.val)))) r
+        (deserialize (.list Desc.uint128 max.val) (bytes s.val)) ⦄ :=
+  decode_fixed_list_default.spec _ Desc.uint128 _ 16#usize rfl rfl rfl (by decide)
+    EthU128.ssz_decode_fixed_vec_eq (fun s' _ => EthU128.from_ssz_bytes.spec s') s max hs
+
+/-- **`Vec<U128>::from_ssz_bytes`**: `decode_list_with_max` without a limit (`usize::MAX`). -/
+theorem EthU128.vec_from_ssz_bytes.spec (s : Slice Std.U8) (hs : s.length < 2 ^ 32) :
+    alloc.vec.Vec.Insts.LibsszDecodeSszDecode.from_ssz_bytes primitive_types.U128.Insts.LibsszDecodeSszDecode s ⦃ r =>
+      Agrees (fun v : alloc.vec.Vec primitive_types.U128 => .seq (v.val.map (fun x => .uint (limbsValue x.val)))) r
+        (deserialize (.list Desc.uint128 core.num.Usize.MAX.val) (bytes s.val)) ⦄ := by
+  unfold alloc.vec.Vec.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  exact EthU128.decode_list.spec s _ hs
+
+/-- **Decode a vector of `n` `U128`** (`decode_vector`), for `0 < n` and `16 · n` within
+`usize`. -/
+theorem EthU128.decode_vector.spec (s : Slice Std.U8) (n : Std.Usize) (hn : 0 < n.val)
+    (hkn : 16 * n.val ≤ Usize.max) (hs : s.length < 2 ^ 32) :
+    decode.decode_vector primitive_types.U128.Insts.LibsszDecodeSszDecode s n ⦃ r =>
+      Agrees (fun v : alloc.vec.Vec primitive_types.U128 => .seq (v.val.map (fun x => .uint (limbsValue x.val)))) r
+        (deserialize (.vector Desc.uint128 n.val) (bytes s.val)) ⦄ :=
+  decode_fixed_vector.spec _ Desc.uint128 _ 16#usize rfl (by decide) rfl rfl
+    (fun s max hs => EthU128.decode_list.spec s max hs) s n hn hkn hs
+
+/-- **Decode a list of `U256`** (`decode_list_with_max`, through the default
+`ssz_decode_fixed_vec`) against `List[uint256, max]`. -/
+theorem EthU256.decode_list.spec (s : Slice Std.U8) (max : Std.Usize) (hs : s.length < 2 ^ 32) :
+    decode.decode_list_with_max primitive_types.U256.Insts.LibsszDecodeSszDecode s max ⦃ r =>
+      Agrees (fun v : alloc.vec.Vec primitive_types.U256 => .seq (v.val.map (fun x => .uint (limbsValue x.val)))) r
+        (deserialize (.list Desc.uint256 max.val) (bytes s.val)) ⦄ :=
+  decode_fixed_list_default.spec _ Desc.uint256 _ 32#usize rfl rfl rfl (by decide)
+    EthU256.ssz_decode_fixed_vec_eq (fun s' _ => EthU256.from_ssz_bytes.spec s') s max hs
+
+/-- **`Vec<U256>::from_ssz_bytes`**: `decode_list_with_max` without a limit (`usize::MAX`). -/
+theorem EthU256.vec_from_ssz_bytes.spec (s : Slice Std.U8) (hs : s.length < 2 ^ 32) :
+    alloc.vec.Vec.Insts.LibsszDecodeSszDecode.from_ssz_bytes primitive_types.U256.Insts.LibsszDecodeSszDecode s ⦃ r =>
+      Agrees (fun v : alloc.vec.Vec primitive_types.U256 => .seq (v.val.map (fun x => .uint (limbsValue x.val)))) r
+        (deserialize (.list Desc.uint256 core.num.Usize.MAX.val) (bytes s.val)) ⦄ := by
+  unfold alloc.vec.Vec.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  exact EthU256.decode_list.spec s _ hs
+
+/-- **Decode a vector of `n` `U256`** (`decode_vector`), for `0 < n` and `32 · n` within
+`usize`. -/
+theorem EthU256.decode_vector.spec (s : Slice Std.U8) (n : Std.Usize) (hn : 0 < n.val)
+    (hkn : 32 * n.val ≤ Usize.max) (hs : s.length < 2 ^ 32) :
+    decode.decode_vector primitive_types.U256.Insts.LibsszDecodeSszDecode s n ⦃ r =>
+      Agrees (fun v : alloc.vec.Vec primitive_types.U256 => .seq (v.val.map (fun x => .uint (limbsValue x.val)))) r
+        (deserialize (.vector Desc.uint256 n.val) (bytes s.val)) ⦄ :=
+  decode_fixed_vector.spec _ Desc.uint256 _ 32#usize rfl (by decide) rfl rfl
+    (fun s max hs => EthU256.decode_list.spec s max hs) s n hn hkn hs
+
+/-- **Decode a list of `U512`** (`decode_list_with_max`, through the default
+`ssz_decode_fixed_vec`) against `List[byteVector 64, max]`. -/
+theorem EthU512.decode_list.spec (s : Slice Std.U8) (max : Std.Usize) (hs : s.length < 2 ^ 32) :
+    decode.decode_list_with_max primitive_types.U512.Insts.LibsszDecodeSszDecode s max ⦃ r =>
+      Agrees (fun v : alloc.vec.Vec primitive_types.U512 => .seq (v.val.map (fun x => .bytes (uintBytes 64 (limbsValue x.val))))) r
+        (deserialize (.list (.byteVector 64) max.val) (bytes s.val)) ⦄ :=
+  decode_fixed_list_default.spec _ (.byteVector 64) _ 64#usize rfl rfl rfl (by decide)
+    EthU512.ssz_decode_fixed_vec_eq (fun s' h' => EthU512.from_ssz_bytes.spec s' (by rw [h']; decide)) s max hs
+
+/-- **`Vec<U512>::from_ssz_bytes`**: `decode_list_with_max` without a limit (`usize::MAX`). -/
+theorem EthU512.vec_from_ssz_bytes.spec (s : Slice Std.U8) (hs : s.length < 2 ^ 32) :
+    alloc.vec.Vec.Insts.LibsszDecodeSszDecode.from_ssz_bytes primitive_types.U512.Insts.LibsszDecodeSszDecode s ⦃ r =>
+      Agrees (fun v : alloc.vec.Vec primitive_types.U512 => .seq (v.val.map (fun x => .bytes (uintBytes 64 (limbsValue x.val))))) r
+        (deserialize (.list (.byteVector 64) core.num.Usize.MAX.val) (bytes s.val)) ⦄ := by
+  unfold alloc.vec.Vec.Insts.LibsszDecodeSszDecode.from_ssz_bytes
+  exact EthU512.decode_list.spec s _ hs
+
+/-- **Decode a vector of `n` `U512`** (`decode_vector`), for `0 < n` and `64 · n` within
+`usize`. -/
+theorem EthU512.decode_vector.spec (s : Slice Std.U8) (n : Std.Usize) (hn : 0 < n.val)
+    (hkn : 64 * n.val ≤ Usize.max) (hs : s.length < 2 ^ 32) :
+    decode.decode_vector primitive_types.U512.Insts.LibsszDecodeSszDecode s n ⦃ r =>
+      Agrees (fun v : alloc.vec.Vec primitive_types.U512 => .seq (v.val.map (fun x => .bytes (uintBytes 64 (limbsValue x.val))))) r
+        (deserialize (.vector (.byteVector 64) n.val) (bytes s.val)) ⦄ :=
+  decode_fixed_vector.spec _ (.byteVector 64) _ 64#usize rfl (by decide) rfl rfl
+    (fun s max hs => EthU512.decode_list.spec s max hs) s n hn hkn hs
+
+
+/-! ## `to_ssz`: the defaults -/
+
+/-- The default `to_ssz`: `ssz_append` on a new, empty `Vec`, so the encoding alone, for any
+implementation whose `ssz_append` appends EthLib's encoding of `v` as a `d` to any buffer with
+room for `w` more bytes. -/
+theorem to_ssz_default.spec {T : Type} (inst : encode.SszEncode T) (x : T) (n : Std.Usize)
+    (hlen : inst.encoded_len x = ok n) (d : Desc) (v : Value) (w : Nat) (hw : w ≤ Usize.max)
+    (happ : ∀ buf : alloc.vec.Vec Std.U8, buf.length + w ≤ Usize.max →
+      inst.ssz_append x buf ⦃ buf' =>
+        ∃ enc, serialize d v = .ok enc ∧ bytes buf'.val = bytes buf.val ++ enc ⦄) :
+    encode.SszEncode.to_ssz.default inst x ⦃ out =>
+      ∃ enc, serialize d v = .ok enc ∧ bytes out.val = enc ⦄ := by
+  unfold encode.SszEncode.to_ssz.default
+  rw [hlen, bind_ok]
+  apply WP.spec_mono (happ _ (by simpa [alloc.vec.Vec.with_capacity] using hw))
+  rintro out ⟨enc, he, hb⟩
+  exact ⟨enc, he, by simpa [alloc.vec.Vec.with_capacity, bytes] using hb⟩
+
+/-- `Vec<T>::to_ssz` for a fixed-size `T` of `w` bytes that keeps the default
+`ssz_fixed_slice_to_vec`: the encodings of the items, one after the other. -/
+theorem vec_to_ssz_fixed_slice.spec {T : Type} (inst : encode.SszEncode T) (w : Std.Usize)
+    (encOf : T → Bytes) (hfix : inst.is_fixed_size = ok true) (hw : inst.fixed_size = ok w)
+    (hdef : inst.ssz_fixed_slice_to_vec = encode.SszEncode.ssz_fixed_slice_to_vec.default inst)
+    -- the slice encode of `T` appends the encodings of the items
+    (hslice : ∀ (s : Slice T) (b : alloc.vec.Vec Std.U8),
+      b.length + w.val * s.length ≤ Usize.max →
+      inst.ssz_append_fixed_slice s b ⦃ b' =>
+        bytes b'.val = bytes b.val ++ concatParts (s.val.map encOf) ⦄)
+    (v : alloc.vec.Vec T) (hsz : w.val * v.length ≤ Usize.max) :
+    alloc.vec.Vec.Insts.LibsszEncodeSszEncode.to_ssz inst v ⦃ out =>
+      bytes out.val = concatParts (v.val.map encOf) ⦄ := by
+  unfold alloc.vec.Vec.Insts.LibsszEncodeSszEncode.to_ssz
+  simp only [hfix, bind_ok, ↓reduceIte, hdef]
+  have h := ssz_fixed_slice_to_vec.default.spec inst encOf w hw hslice (alloc.vec.Vec.deref v)
+    (by simpa [alloc.vec.Vec.deref] using hsz)
+  simpa [alloc.vec.Vec.deref] using h
+
+/-- `Vec<T>::to_ssz` for items that encode as a `byteVector N` of their bytes `bytesOf`:
+EthLib's encoding of a list of `byteVector N` within its limit. -/
+theorem bytes_vec_to_ssz.spec {T : Type} (inst : encode.SszEncode T) (N : Std.Usize)
+    (bytesOf : T → Bytes) (hsize : ∀ x, (bytesOf x).size = N.val)
+    (hfix : inst.is_fixed_size = ok true) (hw : inst.fixed_size = ok N)
+    (hdef : inst.ssz_fixed_slice_to_vec = encode.SszEncode.ssz_fixed_slice_to_vec.default inst)
+    (hN : N.val < 2 ^ 32)
+    -- the slice encode of `T` appends the bytes of the items
+    (hslice : ∀ (s : Slice T) (b : alloc.vec.Vec Std.U8),
+      b.length + N.val * s.length ≤ Usize.max →
+      inst.ssz_append_fixed_slice s b ⦃ b' =>
+        bytes b'.val = bytes b.val ++ concatParts (s.val.map bytesOf) ⦄)
+    (v : alloc.vec.Vec T) (limit : Nat) (hl : v.length ≤ limit)
+    (hsz : N.val * v.length < 2 ^ 32) :
+    alloc.vec.Vec.Insts.LibsszEncodeSszEncode.to_ssz inst v ⦃ out =>
+      ∃ enc, serialize (.list (.byteVector N.val) limit)
+        (.seq (v.val.map fun x => .bytes (bytesOf x))) = .ok enc ∧ bytes out.val = enc ⦄ := by
+  apply WP.spec_mono (vec_to_ssz_fixed_slice.spec inst N bytesOf hfix hw hdef hslice v
+    (by scalar_tac))
+  intro out h
+  refine ⟨_, ?_, h⟩
+  have hs := serialize_list_byteVector N.val limit (v.val.map bytesOf)
+    (by simp only [List.mem_map]; rintro _ ⟨x, _, rfl⟩; exact hsize x) hN
+    (by simpa using hl) (by simpa using hsz)
+  rw [List.map_map] at hs
+  exact hs
+
+/-- `Vec<T>::to_ssz` for a hash type, the `N` bytes `a.val`: EthLib's encoding of a list of
+`byteVector N` within its limit. -/
+theorem hash_vec_to_ssz.spec {N : Std.Usize} (inst : encode.SszEncode (Array Std.U8 N))
+    (hfix : inst.is_fixed_size = ok true) (hw : inst.fixed_size = ok N)
+    (hdef : inst.ssz_fixed_slice_to_vec = encode.SszEncode.ssz_fixed_slice_to_vec.default inst)
+    (hN : N.val < 2 ^ 32)
+    -- the slice encode appends the bytes of the items
+    (hslice : ∀ (s : Slice (Array Std.U8 N)) (b : alloc.vec.Vec Std.U8),
+      b.length + N.val * s.length ≤ Usize.max →
+      inst.ssz_append_fixed_slice s b ⦃ b' =>
+        bytes b'.val = bytes b.val ++ concatParts (s.val.map fun a => bytes a.val) ⦄)
+    (v : alloc.vec.Vec (Array Std.U8 N)) (limit : Nat) (hl : v.length ≤ limit)
+    (hsz : N.val * v.length < 2 ^ 32) :
+    alloc.vec.Vec.Insts.LibsszEncodeSszEncode.to_ssz inst v ⦃ out =>
+      ∃ enc, serialize (.list (.byteVector N.val) limit)
+        (.seq (v.val.map fun a => .bytes (bytes a.val))) = .ok enc ∧ bytes out.val = enc ⦄ :=
+  bytes_vec_to_ssz.spec inst N (fun a => bytes a.val) (fun a => by simp) hfix hw hdef hN hslice
+    v limit hl hsz
+
+/-- `Vec<T>::to_ssz` for an integer type of `K` limbs and `M = 8 · K` bytes: EthLib's encoding
+of a list of `uint M` within its limit. -/
+theorem uint_vec_to_ssz.spec {K : Std.Usize} (inst : encode.SszEncode (Array Std.U64 K))
+    (M : Std.Usize) (hM : M.val = 8 * K.val)
+    (hfix : inst.is_fixed_size = ok true) (hw : inst.fixed_size = ok M)
+    (hdef : inst.ssz_fixed_slice_to_vec = encode.SszEncode.ssz_fixed_slice_to_vec.default inst)
+    -- the slice encode appends the little-endian bytes of the items
+    (hslice : ∀ (s : Slice (Array Std.U64 K)) (b : alloc.vec.Vec Std.U8),
+      b.length + M.val * s.length ≤ Usize.max →
+      inst.ssz_append_fixed_slice s b ⦃ b' =>
+        bytes b'.val = bytes b.val ++
+          concatParts (s.val.map fun x => uintBytes M.val (limbsValue x.val)) ⦄)
+    (v : alloc.vec.Vec (Array Std.U64 K)) (limit : Nat) (hl : v.length ≤ limit)
+    (hsz : M.val * v.length < 2 ^ 32) :
+    alloc.vec.Vec.Insts.LibsszEncodeSszEncode.to_ssz inst v ⦃ out =>
+      ∃ enc, serialize (.list (.uint M.val) limit)
+        (.seq (v.val.map fun x => .uint (limbsValue x.val))) = .ok enc ∧
+        bytes out.val = enc ⦄ := by
+  apply WP.spec_mono (vec_to_ssz_fixed_slice.spec inst M _ hfix hw hdef hslice v (by scalar_tac))
+  intro out h
+  refine ⟨_, ?_, h⟩
+  have hfit : ∀ n ∈ v.val.map (fun x => limbsValue x.val), n < 2 ^ (8 * M.val) := by
+    simp only [List.mem_map]
+    rintro _ ⟨x, _, rfl⟩
+    have := limbsValue_lt x.val
+    rw [Array.length_eq] at this
+    rw [hM, ← Nat.mul_assoc]; exact this
+  have hs := serialize_list_uint M.val limit _ hfit (by simpa using hl) (by simpa using hsz)
+  simp only [List.map_map] at hs
+  exact hs
+
+/-! ## `to_ssz` of the items and of `Vec`s of them -/
+
+/-- **`H32::to_ssz`** (the default): a new `Vec` that holds the encoding as a `byteVector 4`. -/
+theorem EthH32.to_ssz.spec (a : ethereum_types.hash.H32) :
+    ethereum_types.hash.H32.Insts.LibsszEncodeSszEncode.to_ssz a ⦃ out =>
+      ∃ enc, serialize (.byteVector 4) (.bytes (bytes a.val)) = .ok enc ∧ bytes out.val = enc ⦄ :=
+  to_ssz_default.spec ethereum_types.hash.H32.Insts.LibsszEncodeSszEncode a _ rfl _ _ 4 (by scalar_tac) (EthH32.ssz_append.spec a)
+
+/-- **`Vec<H32>::to_ssz`** (the default `ssz_fixed_slice_to_vec`): EthLib's encoding of a list
+within its limit. -/
+theorem EthH32.vec_to_ssz.spec (v : alloc.vec.Vec ethereum_types.hash.H32) (limit : Nat) (hl : v.length ≤ limit)
+    (hsz : 4 * v.length < 2 ^ 32) :
+    alloc.vec.Vec.Insts.LibsszEncodeSszEncode.to_ssz ethereum_types.hash.H32.Insts.LibsszEncodeSszEncode v ⦃ out =>
+      ∃ enc, serialize (.list (.byteVector 4) limit) (.seq (v.val.map (fun a => .bytes (bytes a.val)))) = .ok enc ∧
+        bytes out.val = enc ⦄ :=
+  hash_vec_to_ssz.spec ethereum_types.hash.H32.Insts.LibsszEncodeSszEncode rfl rfl rfl (by decide)
+    (fun s b hb => EthH32.ssz_append_fixed_slice.spec s b hb) v limit hl hsz
+
+/-- **`H64::to_ssz`** (the default): a new `Vec` that holds the encoding as a `byteVector 8`. -/
+theorem EthH64.to_ssz.spec (a : ethereum_types.hash.H64) :
+    ethereum_types.hash.H64.Insts.LibsszEncodeSszEncode.to_ssz a ⦃ out =>
+      ∃ enc, serialize (.byteVector 8) (.bytes (bytes a.val)) = .ok enc ∧ bytes out.val = enc ⦄ :=
+  to_ssz_default.spec ethereum_types.hash.H64.Insts.LibsszEncodeSszEncode a _ rfl _ _ 8 (by scalar_tac) (EthH64.ssz_append.spec a)
+
+/-- **`Vec<H64>::to_ssz`** (the default `ssz_fixed_slice_to_vec`): EthLib's encoding of a list
+within its limit. -/
+theorem EthH64.vec_to_ssz.spec (v : alloc.vec.Vec ethereum_types.hash.H64) (limit : Nat) (hl : v.length ≤ limit)
+    (hsz : 8 * v.length < 2 ^ 32) :
+    alloc.vec.Vec.Insts.LibsszEncodeSszEncode.to_ssz ethereum_types.hash.H64.Insts.LibsszEncodeSszEncode v ⦃ out =>
+      ∃ enc, serialize (.list (.byteVector 8) limit) (.seq (v.val.map (fun a => .bytes (bytes a.val)))) = .ok enc ∧
+        bytes out.val = enc ⦄ :=
+  hash_vec_to_ssz.spec ethereum_types.hash.H64.Insts.LibsszEncodeSszEncode rfl rfl rfl (by decide)
+    (fun s b hb => EthH64.ssz_append_fixed_slice.spec s b hb) v limit hl hsz
+
+/-- **`H128::to_ssz`** (the default): a new `Vec` that holds the encoding as a `byteVector 16`. -/
+theorem EthH128.to_ssz.spec (a : primitive_types.H128) :
+    primitive_types.H128.Insts.LibsszEncodeSszEncode.to_ssz a ⦃ out =>
+      ∃ enc, serialize (.byteVector 16) (.bytes (bytes a.val)) = .ok enc ∧ bytes out.val = enc ⦄ :=
+  to_ssz_default.spec primitive_types.H128.Insts.LibsszEncodeSszEncode a _ rfl _ _ 16 (by scalar_tac) (EthH128.ssz_append.spec a)
+
+/-- **`Vec<H128>::to_ssz`** (the default `ssz_fixed_slice_to_vec`): EthLib's encoding of a list
+within its limit. -/
+theorem EthH128.vec_to_ssz.spec (v : alloc.vec.Vec primitive_types.H128) (limit : Nat) (hl : v.length ≤ limit)
+    (hsz : 16 * v.length < 2 ^ 32) :
+    alloc.vec.Vec.Insts.LibsszEncodeSszEncode.to_ssz primitive_types.H128.Insts.LibsszEncodeSszEncode v ⦃ out =>
+      ∃ enc, serialize (.list (.byteVector 16) limit) (.seq (v.val.map (fun a => .bytes (bytes a.val)))) = .ok enc ∧
+        bytes out.val = enc ⦄ :=
+  hash_vec_to_ssz.spec primitive_types.H128.Insts.LibsszEncodeSszEncode rfl rfl rfl (by decide)
+    (fun s b hb => EthH128.ssz_append_fixed_slice.spec s b hb) v limit hl hsz
+
+/-- **`H160::to_ssz`** (the default): a new `Vec` that holds the encoding as a `byteVector 20`. -/
+theorem EthH160.to_ssz.spec (a : primitive_types.H160) :
+    primitive_types.H160.Insts.LibsszEncodeSszEncode.to_ssz a ⦃ out =>
+      ∃ enc, serialize (.byteVector 20) (.bytes (bytes a.val)) = .ok enc ∧ bytes out.val = enc ⦄ :=
+  to_ssz_default.spec primitive_types.H160.Insts.LibsszEncodeSszEncode a _ rfl _ _ 20 (by scalar_tac) (EthH160.ssz_append.spec a)
+
+/-- **`Vec<H160>::to_ssz`** (the default `ssz_fixed_slice_to_vec`): EthLib's encoding of a list
+within its limit. -/
+theorem EthH160.vec_to_ssz.spec (v : alloc.vec.Vec primitive_types.H160) (limit : Nat) (hl : v.length ≤ limit)
+    (hsz : 20 * v.length < 2 ^ 32) :
+    alloc.vec.Vec.Insts.LibsszEncodeSszEncode.to_ssz primitive_types.H160.Insts.LibsszEncodeSszEncode v ⦃ out =>
+      ∃ enc, serialize (.list (.byteVector 20) limit) (.seq (v.val.map (fun a => .bytes (bytes a.val)))) = .ok enc ∧
+        bytes out.val = enc ⦄ :=
+  hash_vec_to_ssz.spec primitive_types.H160.Insts.LibsszEncodeSszEncode rfl rfl rfl (by decide)
+    (fun s b hb => EthH160.ssz_append_fixed_slice.spec s b hb) v limit hl hsz
+
+/-- **`H256::to_ssz`** (the default): a new `Vec` that holds the encoding as a `byteVector 32`. -/
+theorem EthH256.to_ssz.spec (a : primitive_types.H256) :
+    primitive_types.H256.Insts.LibsszEncodeSszEncode.to_ssz a ⦃ out =>
+      ∃ enc, serialize (.byteVector 32) (.bytes (bytes a.val)) = .ok enc ∧ bytes out.val = enc ⦄ :=
+  to_ssz_default.spec primitive_types.H256.Insts.LibsszEncodeSszEncode a _ rfl _ _ 32 (by scalar_tac) (EthH256.ssz_append.spec a)
+
+/-- **`Vec<H256>::to_ssz`** (the default `ssz_fixed_slice_to_vec`): EthLib's encoding of a list
+within its limit. -/
+theorem EthH256.vec_to_ssz.spec (v : alloc.vec.Vec primitive_types.H256) (limit : Nat) (hl : v.length ≤ limit)
+    (hsz : 32 * v.length < 2 ^ 32) :
+    alloc.vec.Vec.Insts.LibsszEncodeSszEncode.to_ssz primitive_types.H256.Insts.LibsszEncodeSszEncode v ⦃ out =>
+      ∃ enc, serialize (.list (.byteVector 32) limit) (.seq (v.val.map (fun a => .bytes (bytes a.val)))) = .ok enc ∧
+        bytes out.val = enc ⦄ :=
+  hash_vec_to_ssz.spec primitive_types.H256.Insts.LibsszEncodeSszEncode rfl rfl rfl (by decide)
+    (fun s b hb => EthH256.ssz_append_fixed_slice.spec s b hb) v limit hl hsz
+
+/-- **`H264::to_ssz`** (the default): a new `Vec` that holds the encoding as a `byteVector 33`. -/
+theorem EthH264.to_ssz.spec (a : ethereum_types.hash.H264) :
+    ethereum_types.hash.H264.Insts.LibsszEncodeSszEncode.to_ssz a ⦃ out =>
+      ∃ enc, serialize (.byteVector 33) (.bytes (bytes a.val)) = .ok enc ∧ bytes out.val = enc ⦄ :=
+  to_ssz_default.spec ethereum_types.hash.H264.Insts.LibsszEncodeSszEncode a _ rfl _ _ 33 (by scalar_tac) (EthH264.ssz_append.spec a)
+
+/-- **`Vec<H264>::to_ssz`** (the default `ssz_fixed_slice_to_vec`): EthLib's encoding of a list
+within its limit. -/
+theorem EthH264.vec_to_ssz.spec (v : alloc.vec.Vec ethereum_types.hash.H264) (limit : Nat) (hl : v.length ≤ limit)
+    (hsz : 33 * v.length < 2 ^ 32) :
+    alloc.vec.Vec.Insts.LibsszEncodeSszEncode.to_ssz ethereum_types.hash.H264.Insts.LibsszEncodeSszEncode v ⦃ out =>
+      ∃ enc, serialize (.list (.byteVector 33) limit) (.seq (v.val.map (fun a => .bytes (bytes a.val)))) = .ok enc ∧
+        bytes out.val = enc ⦄ :=
+  hash_vec_to_ssz.spec ethereum_types.hash.H264.Insts.LibsszEncodeSszEncode rfl rfl rfl (by decide)
+    (fun s b hb => EthH264.ssz_append_fixed_slice.spec s b hb) v limit hl hsz
+
+/-- **`H512::to_ssz`** (the default): a new `Vec` that holds the encoding as a `byteVector 64`. -/
+theorem EthH512.to_ssz.spec (a : primitive_types.H512) :
+    primitive_types.H512.Insts.LibsszEncodeSszEncode.to_ssz a ⦃ out =>
+      ∃ enc, serialize (.byteVector 64) (.bytes (bytes a.val)) = .ok enc ∧ bytes out.val = enc ⦄ :=
+  to_ssz_default.spec primitive_types.H512.Insts.LibsszEncodeSszEncode a _ rfl _ _ 64 (by scalar_tac) (EthH512.ssz_append.spec a)
+
+/-- **`Vec<H512>::to_ssz`** (the default `ssz_fixed_slice_to_vec`): EthLib's encoding of a list
+within its limit. -/
+theorem EthH512.vec_to_ssz.spec (v : alloc.vec.Vec primitive_types.H512) (limit : Nat) (hl : v.length ≤ limit)
+    (hsz : 64 * v.length < 2 ^ 32) :
+    alloc.vec.Vec.Insts.LibsszEncodeSszEncode.to_ssz primitive_types.H512.Insts.LibsszEncodeSszEncode v ⦃ out =>
+      ∃ enc, serialize (.list (.byteVector 64) limit) (.seq (v.val.map (fun a => .bytes (bytes a.val)))) = .ok enc ∧
+        bytes out.val = enc ⦄ :=
+  hash_vec_to_ssz.spec primitive_types.H512.Insts.LibsszEncodeSszEncode rfl rfl rfl (by decide)
+    (fun s b hb => EthH512.ssz_append_fixed_slice.spec s b hb) v limit hl hsz
+
+/-- **`H520::to_ssz`** (the default): a new `Vec` that holds the encoding as a `byteVector 65`. -/
+theorem EthH520.to_ssz.spec (a : ethereum_types.hash.H520) :
+    ethereum_types.hash.H520.Insts.LibsszEncodeSszEncode.to_ssz a ⦃ out =>
+      ∃ enc, serialize (.byteVector 65) (.bytes (bytes a.val)) = .ok enc ∧ bytes out.val = enc ⦄ :=
+  to_ssz_default.spec ethereum_types.hash.H520.Insts.LibsszEncodeSszEncode a _ rfl _ _ 65 (by scalar_tac) (EthH520.ssz_append.spec a)
+
+/-- **`Vec<H520>::to_ssz`** (the default `ssz_fixed_slice_to_vec`): EthLib's encoding of a list
+within its limit. -/
+theorem EthH520.vec_to_ssz.spec (v : alloc.vec.Vec ethereum_types.hash.H520) (limit : Nat) (hl : v.length ≤ limit)
+    (hsz : 65 * v.length < 2 ^ 32) :
+    alloc.vec.Vec.Insts.LibsszEncodeSszEncode.to_ssz ethereum_types.hash.H520.Insts.LibsszEncodeSszEncode v ⦃ out =>
+      ∃ enc, serialize (.list (.byteVector 65) limit) (.seq (v.val.map (fun a => .bytes (bytes a.val)))) = .ok enc ∧
+        bytes out.val = enc ⦄ :=
+  hash_vec_to_ssz.spec ethereum_types.hash.H520.Insts.LibsszEncodeSszEncode rfl rfl rfl (by decide)
+    (fun s b hb => EthH520.ssz_append_fixed_slice.spec s b hb) v limit hl hsz
+
+/-- **`U64::to_ssz`** (the default): a new `Vec` that holds the encoding as a `uint64`. -/
+theorem EthU64.to_ssz.spec (x : ethereum_types.uint.U64) :
+    ethereum_types.uint.U64.Insts.LibsszEncodeSszEncode.to_ssz x ⦃ out =>
+      ∃ enc, serialize Desc.uint64 (.uint (limbsValue x.val)) = .ok enc ∧ bytes out.val = enc ⦄ :=
+  to_ssz_default.spec ethereum_types.uint.U64.Insts.LibsszEncodeSszEncode x _ rfl _ _ 8 (by scalar_tac) (EthU64.ssz_append.spec x)
+
+/-- **`Vec<U64>::to_ssz`** (the default `ssz_fixed_slice_to_vec`): EthLib's encoding of a list
+within its limit. -/
+theorem EthU64.vec_to_ssz.spec (v : alloc.vec.Vec ethereum_types.uint.U64) (limit : Nat) (hl : v.length ≤ limit)
+    (hsz : 8 * v.length < 2 ^ 32) :
+    alloc.vec.Vec.Insts.LibsszEncodeSszEncode.to_ssz ethereum_types.uint.U64.Insts.LibsszEncodeSszEncode v ⦃ out =>
+      ∃ enc, serialize (.list Desc.uint64 limit) (.seq (v.val.map (fun x => .uint (limbsValue x.val)))) = .ok enc ∧
+        bytes out.val = enc ⦄ :=
+  uint_vec_to_ssz.spec ethereum_types.uint.U64.Insts.LibsszEncodeSszEncode 8#usize (by rfl) rfl rfl rfl
+    (fun s b hb => EthU64.ssz_append_fixed_slice.spec s b hb) v limit hl hsz
+
+/-- **`U128::to_ssz`** (the default): a new `Vec` that holds the encoding as a `uint128`. -/
+theorem EthU128.to_ssz.spec (x : primitive_types.U128) :
+    primitive_types.U128.Insts.LibsszEncodeSszEncode.to_ssz x ⦃ out =>
+      ∃ enc, serialize Desc.uint128 (.uint (limbsValue x.val)) = .ok enc ∧ bytes out.val = enc ⦄ :=
+  to_ssz_default.spec primitive_types.U128.Insts.LibsszEncodeSszEncode x _ rfl _ _ 16 (by scalar_tac) (EthU128.ssz_append.spec x)
+
+/-- **`Vec<U128>::to_ssz`** (the default `ssz_fixed_slice_to_vec`): EthLib's encoding of a list
+within its limit. -/
+theorem EthU128.vec_to_ssz.spec (v : alloc.vec.Vec primitive_types.U128) (limit : Nat) (hl : v.length ≤ limit)
+    (hsz : 16 * v.length < 2 ^ 32) :
+    alloc.vec.Vec.Insts.LibsszEncodeSszEncode.to_ssz primitive_types.U128.Insts.LibsszEncodeSszEncode v ⦃ out =>
+      ∃ enc, serialize (.list Desc.uint128 limit) (.seq (v.val.map (fun x => .uint (limbsValue x.val)))) = .ok enc ∧
+        bytes out.val = enc ⦄ :=
+  uint_vec_to_ssz.spec primitive_types.U128.Insts.LibsszEncodeSszEncode 16#usize (by rfl) rfl rfl rfl
+    (fun s b hb => EthU128.ssz_append_fixed_slice.spec s b hb) v limit hl hsz
+
+/-- **`U256::to_ssz`** (the default): a new `Vec` that holds the encoding as a `uint256`. -/
+theorem EthU256.to_ssz.spec (x : primitive_types.U256) :
+    primitive_types.U256.Insts.LibsszEncodeSszEncode.to_ssz x ⦃ out =>
+      ∃ enc, serialize Desc.uint256 (.uint (limbsValue x.val)) = .ok enc ∧ bytes out.val = enc ⦄ :=
+  to_ssz_default.spec primitive_types.U256.Insts.LibsszEncodeSszEncode x _ rfl _ _ 32 (by scalar_tac) (EthU256.ssz_append.spec x)
+
+/-- **`Vec<U256>::to_ssz`** (the default `ssz_fixed_slice_to_vec`): EthLib's encoding of a list
+within its limit. -/
+theorem EthU256.vec_to_ssz.spec (v : alloc.vec.Vec primitive_types.U256) (limit : Nat) (hl : v.length ≤ limit)
+    (hsz : 32 * v.length < 2 ^ 32) :
+    alloc.vec.Vec.Insts.LibsszEncodeSszEncode.to_ssz primitive_types.U256.Insts.LibsszEncodeSszEncode v ⦃ out =>
+      ∃ enc, serialize (.list Desc.uint256 limit) (.seq (v.val.map (fun x => .uint (limbsValue x.val)))) = .ok enc ∧
+        bytes out.val = enc ⦄ :=
+  uint_vec_to_ssz.spec primitive_types.U256.Insts.LibsszEncodeSszEncode 32#usize (by rfl) rfl rfl rfl
+    (fun s b hb => EthU256.ssz_append_fixed_slice.spec s b hb) v limit hl hsz
+
+/-- **`U512::to_ssz`** (the default): a new `Vec` that holds the encoding as a `byteVector 64`. -/
+theorem EthU512.to_ssz.spec (x : primitive_types.U512) :
+    primitive_types.U512.Insts.LibsszEncodeSszEncode.to_ssz x ⦃ out =>
+      ∃ enc, serialize (.byteVector 64) (.bytes (uintBytes 64 (limbsValue x.val))) = .ok enc ∧ bytes out.val = enc ⦄ :=
+  to_ssz_default.spec primitive_types.U512.Insts.LibsszEncodeSszEncode x _ rfl _ _ 64 (by scalar_tac) (EthU512.ssz_append.spec x)
+
+/-- **`Vec<U512>::to_ssz`** (the default `ssz_fixed_slice_to_vec`): EthLib's encoding of a list
+within its limit. -/
+theorem EthU512.vec_to_ssz.spec (v : alloc.vec.Vec primitive_types.U512) (limit : Nat) (hl : v.length ≤ limit)
+    (hsz : 64 * v.length < 2 ^ 32) :
+    alloc.vec.Vec.Insts.LibsszEncodeSszEncode.to_ssz primitive_types.U512.Insts.LibsszEncodeSszEncode v ⦃ out =>
+      ∃ enc, serialize (.list (.byteVector 64) limit) (.seq (v.val.map (fun x => .bytes (uintBytes 64 (limbsValue x.val))))) = .ok enc ∧
+        bytes out.val = enc ⦄ :=
+  bytes_vec_to_ssz.spec primitive_types.U512.Insts.LibsszEncodeSszEncode 64#usize _ (fun x => uintBytes_size 64 _) rfl rfl rfl
+    (by decide) (fun s b hb => EthU512.ssz_append_fixed_slice.spec s b hb) v limit hl hsz
+
 
 end Libssz.Proofs
