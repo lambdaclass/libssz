@@ -20,6 +20,14 @@
 //! Vectors are named by their lanes from the top one down, as Intel's documentation names
 //! them: `_mm_sha256rnds2_epu32` keeps the state as ABEF and CDGH.
 //!
+//! The SHA instructions exist only in the legacy SSE encoding, which some CPUs run very
+//! slowly while a 256-bit register is in use. In a build that enables AVX2
+//! (`-Ctarget-cpu=x86-64-v3`), the compiler swaps the bytes of a whole digest with a
+//! 256-bit mask. If the message is loaded in the same function, it takes the mask for
+//! that from the same register, and so holds it across every round between the two: one
+//! pair took 4.7 µs on an AMD Zen 2 instead of 52 ns. [`hash_pair`] therefore leaves the
+//! digest to a function that is not inlined, [`digest_apart`].
+//!
 //! The code is written to be translated by Aeneas, after the `crypto_simd` crate of
 //! gattaca-com/silver: `while` loops, and only intrinsics that take and return values, so
 //! there is no raw pointer and no `unsafe` here. The caller checks [`available`].
@@ -199,6 +207,13 @@ fn digest(abef0: __m128i, cdgh0: __m128i, abef: __m128i, cdgh: __m128i) -> Node 
     ]
 }
 
+/// [`digest`] in a function of its own, for [`hash_pair`]: see the module documentation.
+#[inline(never)]
+#[target_feature(enable = "sha,sse2,ssse3,sse4.1")]
+fn digest_apart(abef0: __m128i, cdgh0: __m128i, abef: __m128i, cdgh: __m128i) -> Node {
+    digest(abef0, cdgh0, abef, cdgh)
+}
+
 /// SHA-256 of `a ‖ b`.
 #[inline]
 #[target_feature(enable = "sha,sse2,ssse3,sse4.1")]
@@ -216,7 +231,7 @@ pub(crate) fn hash_pair(a: &Node, b: &Node) -> Node {
         (abef, cdgh) = four_rounds(abef, cdgh, row(&PAD_WK[quad]));
         quad += 1;
     }
-    digest(abef0, cdgh0, abef, cdgh)
+    digest_apart(abef0, cdgh0, abef, cdgh)
 }
 
 /// SHA-256 of `a0 ‖ b0` and of `a1 ‖ b1`, the two computed in step.
