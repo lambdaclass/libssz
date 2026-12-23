@@ -328,7 +328,7 @@ private theorem bool_items_bytes (items : Slice Bool) :
 include hl in
 /-- The basic path of `SszList<T, N>` for items that EthLib encodes as `encOf`, `k` bytes each:
 EthLib's root for `List[elem, N]`. -/
-private theorem SszList.basic_root {T : Type} {N : Std.Usize}
+theorem SszList.basic_root {T : Type} {N : Std.Usize}
     (HI : libssz_merkle.HashTreeRoot T) (EI : libssz_codec.encode.SszEncode T)
     (hbasic : HI.is_basic_type = ok true) (hfix : EI.is_fixed_size = ok true)
     (k : Std.Usize) (hk : EI.fixed_size = ok k) (hk32 : k.val ≤ 32)
@@ -358,7 +358,7 @@ private theorem SszList.basic_root {T : Type} {N : Std.Usize}
 include hl in
 /-- The basic path of `SszVector<T, N>`, as `SszList.basic_root`: EthLib's root for
 `Vector[elem, N]`. -/
-private theorem SszVector.basic_root {T : Type} {N : Std.Usize}
+theorem SszVector.basic_root {T : Type} {N : Std.Usize}
     (HI : libssz_merkle.HashTreeRoot T) (EI : libssz_codec.encode.SszEncode T)
     (hbasic : HI.is_basic_type = ok true) (hfix : EI.is_fixed_size = ok true)
     (k : Std.Usize) (hk : EI.fixed_size = ok k) (hk32 : k.val ≤ 32)

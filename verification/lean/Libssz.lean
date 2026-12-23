@@ -14,6 +14,7 @@ public import Libssz.Proofs.Vectors
 public import Libssz.Proofs.Container
 public import Libssz.Proofs.FixedContainers
 public import Libssz.Proofs.Defaults
+public import Libssz.Proofs.DerivedSlice
 public import Libssz.Proofs.EthTypes
 public import Libssz.Merkle.Code.Funs
 public import Libssz.Merkle.Intrinsics
@@ -48,4 +49,5 @@ public import Libssz.SszTypes.Proofs.AttDecode
 public import Libssz.SszTypes.Proofs.Instances
 public import Libssz.SszTypes.Proofs.AttCodec
 public import Libssz.SszTypes.Proofs.Invariants
+public import Libssz.SszTypes.Proofs.FixedItems
 public import Libssz.MerkleNeon.Proofs.Hasher

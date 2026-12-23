@@ -3,6 +3,7 @@ public import Libssz.SszTypes.Proofs.Payload
 public import Libssz.SszTypes.Proofs.Codec
 public import Libssz.Proofs.FixedContainers
 public import Libssz.Proofs.Defaults
+public import Libssz.Proofs.DerivedSlice
 public import EthLib.Consensus.Containers.Execution
 
 @[expose] public section
@@ -180,128 +181,20 @@ private theorem wdEnc_concat_size (l : List libssz_types.verif_example.Withdrawa
     simp only [List.mem_map]; rintro _ ⟨x, _, rfl⟩; exact wdEnc_size x)]
   simp [Nat.mul_comm]
 
-/-- The inner loop of the chunked path: writes items `i + j, …, i + m - 1` into their segments
-of the zone grown by the outer loop. -/
-private theorem wd_inner.spec (items : Slice libssz_types.verif_example.Withdrawal)
-    (buf : alloc.vec.Vec Std.U8) (i m start j : Std.Usize) (L W R : List Std.U8)
-    (hbuf : buf.val = L ++ W ++ R) (hL : L.length = start.val)
-    (hW : bytes W = concatParts (((items.val.drop i.val).take j.val).map wdEnc))
-    (hR : R.length = 44 * (m.val - j.val)) (hj : j.val ≤ m.val)
-    (him : i.val + m.val ≤ items.length) (hmax : start.val + 44 * m.val ≤ Usize.max) :
-    libssz_types.verif_example.Withdrawal.Insts.LibsszEncodeSszEncode.ssz_append_fixed_slice_loop0_loop0
-      items buf 44#usize i m start j ⦃ buf' =>
-      bytes buf'.val =
-        bytes L ++ concatParts (((items.val.drop i.val).take m.val).map wdEnc) ⦄ := by
-  unfold
-    libssz_types.verif_example.Withdrawal.Insts.LibsszEncodeSszEncode.ssz_append_fixed_slice_loop0_loop0
-  have hWl : W.length = 44 * j.val := by
-    have := congrArg Array.size hW
-    rw [bytes_size, wdEnc_concat_size] at this
-    rw [this]; simp only [Slice.length] at him; simp; omega
-  have hbl : buf.length = start.val + 44 * m.val := by
-    simp only [alloc.vec.Vec.length, hbuf, List.length_append, hL, hWl, hR]
-    have : 44 * j.val + 44 * (m.val - j.val) = 44 * m.val := by omega
-    omega
-  spec_split
-  · step as ⟨ i0, hi0 ⟩
-    step as ⟨ at', hat ⟩
-    step as ⟨ i1, hi1 ⟩
-    step as ⟨ w, hw ⟩
-    step as ⟨ i2, hi2 ⟩
-    step as ⟨ s, back, hs, hsl, hback ⟩
-    step with Withdrawal.ssz_write_fixed.bytes_spec w s (by scalar_tac) as ⟨ s1, hs1 ⟩
-    step as ⟨ j1, hj1 ⟩
-    have hs1l : s1.val.length = 44 := by
-      have := slice_len_of_bytes hs1; simpa [wdEnc_size] using this
-    apply wd_inner.spec items _ i m start j1 L (W ++ s1.val) (R.drop 44) ?_ hL ?_ ?_ (by scalar_tac)
-      him hmax
-    · rw [hback, vec_setSlice_val, hbuf, show at'.val = (L ++ W).length by
-        simp only [List.length_append, hL, hWl]; scalar_tac, setSlice!_append _ _ _ (by
-        rw [hs1l, hR]; scalar_tac), hs1l]
-      simp only [List.append_assoc]
-    · have hlt : j.val < (items.val.drop i.val).length := by
-        simp only [List.length_drop]; simp only [Slice.length] at him; scalar_tac
-      rw [bytes_append, hW, hs1, hj1, List.take_succ_eq_append_getElem hlt, List.map_append,
-        concatParts_append]
-      simp only [List.getElem_drop, List.map_cons, List.map_nil, concatParts, Array.append_empty]
-      rw [hw]
-      congr 3
-    · simp only [List.length_drop, hR]; scalar_tac
-  · have hjm : j.val = m.val := by scalar_tac
-    have hR0 : R = [] := by apply List.eq_nil_of_length_eq_zero; rw [hR, hjm]; simp
-    rw [WP.spec_ok, hbuf, hR0, List.append_nil, bytes_append, hW, hjm]
-termination_by m.val - j.val
-decreasing_by scalar_decr_tac
-
-/-- The outer loop of the chunked path: grows the buffer by the next chunk of at most `per`
-items and writes them in place. -/
-private theorem wd_outer.spec (items : Slice libssz_types.verif_example.Withdrawal)
-    (buf : alloc.vec.Vec Std.U8) (per i : Std.Usize) (hper : 0 < per.val)
-    (hi : i.val ≤ items.length) (hb : buf.length + 44 * (items.length - i.val) ≤ Usize.max) :
-    libssz_types.verif_example.Withdrawal.Insts.LibsszEncodeSszEncode.ssz_append_fixed_slice_loop0
-      items buf 44#usize per i ⦃ buf' =>
-      bytes buf'.val = bytes buf.val ++ concatParts ((items.val.drop i.val).map wdEnc) ⦄ := by
-  unfold
-    libssz_types.verif_example.Withdrawal.Insts.LibsszEncodeSszEncode.ssz_append_fixed_slice_loop0
-  simp only [step_simps]
-  spec_split
-  · step as ⟨ i2, hi2 ⟩
-    have hm : (if i2 < per then Slice.len items - i else ok per) =
-        ok (if i2 < per then i2 else per) := by
-      split
-      · rw [show Slice.len items - i = ok i2 from ok_of_spec (by step; scalar_tac)]
-      · rfl
-    simp only [hm, bind_ok]
-    generalize hmdef : (if i2 < per then i2 else per) = m
-    have hm1 : 0 < m.val ∧ m.val ≤ items.length - i.val := by
-      rw [← hmdef]; split <;> scalar_tac
-    have hbl : buf.len.val = buf.length := by simp
-    step as ⟨ i3, hi3 ⟩
-    step as ⟨ i4, hi4 ⟩
-    step with alloc.vec.Vec.resize_spec as ⟨ b1, hb1 ⟩
-    have hb1v : b1.val = buf.val ++ [] ++ List.replicate (44 * m.val) 255#u8 := by
-      rw [hb1, resize_grow _ _ _ (by simp only [alloc.vec.Vec.length] at *; scalar_tac)]
-      simp only [List.append_nil]
-      congr 2; simp only [alloc.vec.Vec.length] at *; scalar_tac
-    step with wd_inner.spec items b1 i m buf.len 0#usize buf.val [] _ hb1v hbl.symm (by
-      simp [bytes, concatParts]) (by simp) (by simp) (by scalar_tac) (by scalar_tac)
-      as ⟨ b2, hb2 ⟩
-    step as ⟨ i5, hi5 ⟩
-    have hb2l : b2.length = buf.length + 44 * m.val := by
-      have := congrArg Array.size hb2
-      rw [bytes_size, Array.size_append, bytes_size, wdEnc_concat_size] at this
-      simp only [alloc.vec.Vec.length, this, List.length_take, List.length_drop]
-      simp only [Slice.length] at hm1
-      omega
-    apply WP.spec_mono (wd_outer.spec items b2 per i5 hper (by scalar_tac) (by
-      rw [hb2l]; simp only [Slice.length] at hm1 hb ⊢; scalar_tac))
-    intro b' h
-    rw [h, hb2, Array.append_assoc, ← concatParts_append, ← List.map_append, hi5,
-      ← List.drop_drop, List.take_append_drop]
-  · have hil : i.val = items.length := by scalar_tac
-    rw [WP.spec_ok, hil, List.drop_eq_nil_of_le (by simp [Slice.length])]
-    simp [concatParts]
-termination_by items.length - i.val
-decreasing_by scalar_decr_tac
-
+open libssz_types.verif_example.Withdrawal.Insts.LibsszEncodeSszEncode in
 /-- `Withdrawal::ssz_append_fixed_slice` appends the encodings of the withdrawals, one after the
 other. -/
 theorem Withdrawal.ssz_append_fixed_slice.spec (s : Slice libssz_types.verif_example.Withdrawal)
     (buf : alloc.vec.Vec Std.U8) (h : buf.length + 44 * s.length ≤ Usize.max) :
     libssz_types.verif_example.Withdrawal.Insts.LibsszEncodeSszEncode.ssz_append_fixed_slice s buf
-      ⦃ buf' => bytes buf'.val = bytes buf.val ++ concatParts (s.val.map wdEnc) ⦄ := by
-  unfold libssz_types.verif_example.Withdrawal.Insts.LibsszEncodeSszEncode.ssz_append_fixed_slice
-  simp only [Withdrawal.fixed_size, Withdrawal.has_write_fixed, libssz_types.alloc.vec.Vec.reserve,
-    alloc.vec.Vec.reserve, bind_ok, ↓reduceIte]
-  step as ⟨ n, hn ⟩
-  have hper : (if 44#usize = 0#usize then ok 1#usize else if 44#usize >= 1024#usize then ok 1#usize
-      else 1024#usize / 44#usize) = ok 23#usize := by
-    simp only [show ¬ (44#usize = 0#usize) by decide, show ¬ (44#usize ≥ 1024#usize) by decide,
-      ↓reduceIte]
-    rfl
-  simp only [hper, bind_ok]
-  exact WP.spec_mono (wd_outer.spec s buf 23#usize 0#usize (by decide) (by simp) (by simpa using h))
-    (fun b' hb' => by simpa using hb')
+      ⦃ buf' => bytes buf'.val = bytes buf.val ++ concatParts (s.val.map wdEnc) ⦄ :=
+  derived_append_fixed_slice.spec _ wdEnc 44#usize wdEnc_size
+    (fun x out ho => Withdrawal.ssz_write_fixed.bytes_spec x out ho) _ _ Withdrawal.fixed_size
+    Withdrawal.has_write_fixed ssz_append_fixed_slice_loop0_loop0
+    (fun _ _ _ _ _ _ _ => by rw [ssz_append_fixed_slice_loop0_loop0]; rfl)
+    ssz_append_fixed_slice_loop0 (fun _ _ _ _ _ => by rw [ssz_append_fixed_slice_loop0]; rfl)
+    ssz_append_fixed_slice_loop1 ssz_append_fixed_slice
+    (fun _ _ => by rw [ssz_append_fixed_slice]; rfl) s buf h
 
 /-- **`Withdrawal` encode ≡ EthLib.** -/
 theorem Withdrawal.encode.agrees (x : libssz_types.verif_example.Withdrawal)

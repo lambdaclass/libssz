@@ -395,7 +395,7 @@ theorem ProgressiveListU8N.hash_tree_root.spec {M : Std.Usize}
 
 include hl in
 /-- The basic path of `ProgressiveList<T>` for items that are `w`-byte integers `f x`. -/
-private theorem ProgressiveList.basic_uint {T : Type} (HI : libssz_merkle.HashTreeRoot T)
+theorem ProgressiveList.basic_uint {T : Type} (HI : libssz_merkle.HashTreeRoot T)
     (EI : libssz_codec.encode.SszEncode T) (hbasic : HI.is_basic_type = ok true)
     (w : Nat) (f : T → Nat) (hf : ∀ x, f x < 2 ^ (8 * w))
     (l : libssz_types.progressive_list.ProgressiveList T)
