@@ -38,10 +38,11 @@ terminates without panicking and its result `r` satisfies `P`. `P` compares `r` 
 | `SszList`, `SszVector` and `ProgressiveList` encode of `bool`, `u16`, `u32`, `u128` and of any fixed-size item (`Withdrawal`); `SszList` and `SszVector` `hash_tree_root` of `bool` to `u128`; `Vec<T>` `hash_tree_root` of `bool` and `u8` to `u128` | `SszListU16.ssz_append.spec`, `SszList.ssz_append_fixed.spec`, `SszVectorBool.hash_tree_root.spec`, `VecU128.hash_tree_root.spec`, … | `Libssz/SszTypes/Proofs/Instances.lean` |
 | encode of `IndexedAttestation`, `Attestation`, `PendingAttestation`, `AttesterSlashing`, `DepositData` and `Deposit` (phase0); `SszVector` of any item written in place | `Attestation.encode.agrees`, `Deposit.encode.agrees`, `SszVector.write_spec`, … | `Libssz/SszTypes/Proofs/AttCodec.lean` |
 | the `ssz_append_fixed_slice` that `ssz-derive` writes, generic in the container, from the item's `ssz_write_fixed`; for `Checkpoint`, `Fork`, `BeaconBlockHeader`, `Validator` and `AttestationData` of the codec | `derived_append_fixed_slice.spec`, `Validator.ssz_append_fixed_slice.spec`, … | `Libssz/Proofs/DerivedSlice.lean` |
-| `SszList`, `SszVector` and `ProgressiveList` encode of the fixed-size containers (`Checkpoint`, `Fork`, `BeaconBlockHeader`, `Validator`, `AttestationData` of the codec and of the tree, `DepositData`, `Withdrawal`) and of the `ethereum_types`; decode and `hash_tree_root` of the `ethereum_types` in them, packed for `U64`…`U256` | `SszListValidator.ssz_append.spec`, `SszVectorEthH256.from_ssz_bytes.spec`, `ProgressiveListEthU256.hash_tree_root.spec`, `SszList.limbs_root`, … | `Libssz/SszTypes/Proofs/FixedItems.lean` |
+| `SszList`, `SszVector` and `ProgressiveList` encode of the fixed-size containers (`Checkpoint`, `Fork`, `BeaconBlockHeader` and `Validator` of the codec, `AttestationData` of the codec and of the tree, `DepositData`, `Withdrawal`) and of the `ethereum_types`; decode and `hash_tree_root` of the `ethereum_types` in them, packed for `U64`…`U256` | `SszListValidator.ssz_append.spec`, `SszVectorEthH256.from_ssz_bytes.spec`, `ProgressiveListEthU256.hash_tree_root.spec`, `SszList.limbs_root`, … | `Libssz/SszTypes/Proofs/FixedItems.lean` |
+| encode of the other derived fixed-size containers: `Checkpoint`, `Fork`, `BeaconBlockHeader` and `Validator` of the tree, `Eth1Data`, `VoluntaryExit`, `SignedVoluntaryExit`, `SignedBeaconBlockHeader` and `ProposerSlashing`; their `ssz_append_fixed_slice`, and `SszList`, `SszVector` and `ProgressiveList` encode of them | `mValidator.encode.agrees`, `ProposerSlashing.encode.agrees`, `Eth1Data.ssz_append_fixed_slice.spec`, `SszListMerkleValidator.ssz_append.spec`, `SszListEth1Data.ssz_append.spec`, … | `Libssz/SszTypes/Proofs/DerivedEncode.lean` |
 | constructors and mutators of `SszList`, `SszVector` and the bitfields keep their invariants (at most `N` items, exactly `N`, canonical bytes), and `get`, `set`, `push` and `count_ones` read, change, append and count bits; `ProgressiveBitlist::push` panics at `usize::MAX` bits | `SszBitlist.push.spec`, `ProgressiveBitlist.push.fails_of_max`, `SszBitlist.set.spec`, `SszBitlist.count_ones.spec`, `SszList.push.spec_ok`, … | `Libssz/SszTypes/Proofs/Invariants.lean` |
 
-`Axioms.lean` lists the main theorems (892) and prints their axioms: only Lean's standard ones
+`Axioms.lean` lists the main theorems (984) and prints their axioms: only Lean's standard ones
 (`propext`, `Classical.choice`, `Quot.sound`), no `sorry`. `make proofs` runs it and fails if
 any theorem is missing, replaced, repeated or uses another axiom (`scripts/check_axioms.py`).
 
@@ -257,14 +258,14 @@ other `axiom` is left.
 * Decode of `SszList`, `SszVector` and `ProgressiveList` of the derived containers: each one
   overrides `ssz_decode_fixed_vec`, and only `Withdrawal` has a theorem for it, private to the
   proof of `ExecutionPayload`. The roots of these lists are stated only for `SszList<Validator>`.
-* The containers that derive `SszEncode` without an encode theorem (`Eth1Data`,
-  `SignedBeaconBlockHeader`, `ProposerSlashing`, `VoluntaryExit`, `SignedVoluntaryExit`, and
-  the tree's `Checkpoint`, `Fork`, `BeaconBlockHeader`, `Validator` and `Uints`), and so the
-  lists of them.
 * Vectors of length 0, which SSZ does not have: libssz accepts only the empty input, and EthLib
   any input when the items have a variable size.
-* Unions, the encode and decode of the other progressive containers, `mix_in_active_fields`
-  (the derive computes the `active_fields` node itself).
+* Unions ([#11](https://github.com/lambdaclass/libssz/issues/11) proposes removing them), and
+  `mix_in_active_fields` (the derive computes the `active_fields` node itself).
+* The codec of the other progressive containers, which has no code to verify: in
+  `crates/ssz-types/src/verif_example.rs`, `ProgressiveSingleField` and `ProgressiveSingleList`
+  derive only `HashTreeRoot` (their roots are proven). `ExecutionPayloadBid` is the only one that
+  derives the codec, and its encode and decode are proven.
 * The two overlapping cases of `copy_within` (`ContainerEncoder::append_fixed` only uses the
   non-overlapping one, which is proven).
 * `Vec<[u8; 0]>`: the theorems assume `N > 0`.

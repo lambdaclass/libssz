@@ -50,4 +50,5 @@ public import Libssz.SszTypes.Proofs.Instances
 public import Libssz.SszTypes.Proofs.AttCodec
 public import Libssz.SszTypes.Proofs.Invariants
 public import Libssz.SszTypes.Proofs.FixedItems
+public import Libssz.SszTypes.Proofs.DerivedEncode
 public import Libssz.MerkleNeon.Proofs.Hasher
