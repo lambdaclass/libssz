@@ -20,6 +20,8 @@ runs:
         CPU: ${{ inputs.cpu }}
       run: |
         # SDE attaches to the program that it runs, which the default setting forbids.
-        echo 0 | sudo tee /proc/sys/kernel/yama/ptrace_scope
+        sudo sysctl kernel.yama.ptrace_scope=0
+        # With the default 32 bits, the program's memory can land on SDE's own.
+        sudo sysctl vm.mmap_rnd_bits=28
         "$SDE_PATH/sde64" "-$CPU" -- /bin/true
         echo "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER=$SDE_PATH/sde64 -$CPU --" >> "$GITHUB_ENV"
