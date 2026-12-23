@@ -1,5 +1,8 @@
 /target
-Cargo.lock
+# Cargo.lock is committed for the root and fuzz workspaces: CI keys its
+# caches on them. The verification harnesses are workspaces CI does not
+# build, and their lockfiles stay local.
+verification/*/Cargo.lock
 fuzz/target/
 fuzz/corpus/
 fuzz/artifacts/

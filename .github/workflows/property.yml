@@ -23,16 +23,18 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
+      - id: rustc
+        run: echo "version=$(rustc -V | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@v6
         with:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
             target
-          # Cargo.lock is not committed, so there is nothing to hash: save a
-          # new cache every run and restore the latest one.
-          key: property-${{ github.run_id }}
-          restore-keys: property-
+          key: property-${{ steps.rustc.outputs.version }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: |
+            property-${{ steps.rustc.outputs.version }}-
+            property-
       - name: Run property tests
         env:
           PROPERTY_BUDGET_MS: ${{ inputs.budget_ms || '30000' }}
