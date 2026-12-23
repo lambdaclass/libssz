@@ -38,19 +38,21 @@ jobs:
           - name: a CPU with SHA-NI, AVX2 and AVX-512
             cpu: gnr
             kernels: sha,avx2,avx512
-          # AVX-512 without the SHA instructions.
+          # The tests of the SHA-NI kernel alone need its instructions: these two skip them.
           - name: a CPU with AVX2 and AVX-512
             cpu: skx
             kernels: avx2,avx512
+            args: --skip shani::tests
           - name: a CPU with AVX2 only
             cpu: hsw
             kernels: avx2
+            args: --skip shani::tests
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-sde
         with:
           cpu: ${{ matrix.cpu }}
-      - run: cargo test -p libssz-merkle --lib
+      - run: cargo test -p libssz-merkle --lib -- ${{ matrix.args }}
         env:
           # The tests fail if the CPU does not have these kernels.
           LIBSSZ_REQUIRE_KERNELS: ${{ matrix.kernels }}
