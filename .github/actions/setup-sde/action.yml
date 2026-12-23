@@ -1,0 +1,25 @@
+name: Set up Intel SDE
+description: >
+  Makes Cargo run x86-64 programs in Intel's emulator, on a CPU with every kernel of
+  libssz-merkle. The CPUs of GitHub's runners differ, and not all have AVX-512.
+
+inputs:
+  cpu:
+    description: The emulated CPU, as an option of sde64. Granite Rapids has SHA-NI, AVX2 and AVX-512.
+    default: gnr
+
+runs:
+  using: composite
+  steps:
+    - uses: petarpetrovt/setup-sde@88f87005bd9adf38850e3393f7cd7484f88c1859 # v7.0
+      with:
+        sdeVersion: 10.17.0
+    - name: Run Cargo's programs in SDE
+      shell: bash
+      env:
+        CPU: ${{ inputs.cpu }}
+      run: |
+        # SDE attaches to the program that it runs, which the default setting forbids.
+        echo 0 | sudo tee /proc/sys/kernel/yama/ptrace_scope
+        "$SDE_PATH/sde64" "-$CPU" -- /bin/true
+        echo "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER=$SDE_PATH/sde64 -$CPU --" >> "$GITHUB_ENV"
