@@ -520,7 +520,7 @@ fn kernel_matches_its_lean_model_and_the_spec() {
         }
     }
     println!(
-        "{pairs} pairs, {quads} double pairs, {octs} quadruple pairs, {layers} layers ({panics} panicking on both sides)"
+        "{pairs} pairs, {quads} double pairs, {hexes} triple pairs, {octs} quadruple pairs, {layers} layers ({panics} panicking on both sides)"
     );
     let bad = compare("kernel: Rust vs Aeneas model vs EthLib", cases);
     assert_eq!(bad, 0, "{bad} mismatches");
@@ -723,7 +723,7 @@ fn wide_intrinsics_match_their_lean_models() {
     }
     assert_eq!(
         names.len(),
-        31,
+        32,
         "an instruction or a memory access is missing"
     );
     println!("cases per intrinsic: {names:?}");
