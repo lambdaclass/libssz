@@ -3,7 +3,7 @@
 //!
 //! | The CPU has | Groups | What is left |
 //! |---|---|---|
-//! | AVX-512 and the SHA extensions | [`avx512`], from 11 pairs on | [`shani`] |
+//! | AVX-512 and the SHA extensions | [`avx512`], from 9 pairs on | [`shani`] |
 //! | the SHA extensions | none | [`shani`] |
 //! | AVX-512 | [`avx512`], from 2 pairs on | one pair, `sha2` |
 //! | AVX2 | [`avx2`], from 2 pairs on | one pair, `sha2` |
@@ -25,9 +25,9 @@ pub(crate) const INITIAL_ABCD: [u32; 4] = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0
 pub(crate) const INITIAL_EFGH: [u32; 4] = [0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
 
 /// The fewest pairs worth an AVX-512 group when the SHA extensions could hash them. A group
-/// costs the same however many of its lanes are used: on an AMD Zen 5, about 260 ns, against
-/// 26 ns a pair for `shani`.
-const AVX512_MIN_WITH_SHA: usize = 11;
+/// costs the same however many of its lanes are used: on an AMD Zen 5, about 225 ns, against
+/// 26 to 28 ns a pair for `shani`.
+const AVX512_MIN_WITH_SHA: usize = 9;
 
 /// The fewest pairs worth a group when the `sha2` crate would hash them one by one, without
 /// any SHA instruction: about 315 ns each.
@@ -93,6 +93,12 @@ pub(crate) struct Cpu {
 }
 
 impl Cpu {
+    /// Whether it has every feature of `shani.rs`.
+    #[inline]
+    pub(crate) fn has_sha(&self) -> bool {
+        self.sha
+    }
+
     /// What this CPU has. Kept after the first call: asking the standard library for the seven
     /// features at every level is 5% of hashing a single pair.
     #[inline]
@@ -156,7 +162,27 @@ fn one_by_one<H: Sha256Hasher>(
 /// # Panics
 ///
 /// If `level` is shorter than what is written.
+#[inline]
 pub(crate) fn hash_layer<H: Sha256Hasher>(
+    plain: &H,
+    cpu: &Cpu,
+    below: &[Node],
+    level: &mut [Node],
+    in_place: bool,
+    zero_hash: &Node,
+) {
+    if source(in_place, below, level).len() == 2 && cpu.sha {
+        // SAFETY: `cpu` says that the CPU has every feature the kernel enables.
+        unsafe { shani::hash_one(below, level, in_place) }
+    } else {
+        hash_any_layer(plain, cpu, below, level, in_place, zero_hash)
+    }
+}
+
+/// [`hash_layer`] for any number of nodes. Kept out of it because of the registers it saves and
+/// restores: with the other steps on the way to the kernel, a tenth of the time of one pair.
+#[inline(never)]
+fn hash_any_layer<H: Sha256Hasher>(
     plain: &H,
     cpu: &Cpu,
     below: &[Node],
@@ -258,7 +284,7 @@ mod tests {
     fn the_groups_are_the_ones_of_the_table() {
         let groups = |sha, avx2, avx512| choose_groups(&Cpu { sha, avx2, avx512 });
         for avx2 in [false, true] {
-            assert_eq!(groups(true, avx2, true), (Groups::Avx512, 11));
+            assert_eq!(groups(true, avx2, true), (Groups::Avx512, 9));
             assert_eq!(groups(true, avx2, false).0, Groups::None);
             assert_eq!(groups(false, avx2, true), (Groups::Avx512, 2));
         }
@@ -278,7 +304,7 @@ mod tests {
         for total in totals {
             let all = nodes(2 * total, 7);
             let want = level_of(&all);
-            for min in [1, 2, 8, 11] {
+            for min in [1, 2, 8, 9] {
                 let mut out = vec![[0xaa; 32]; total];
                 if cpu.avx512 {
                     let k = unsafe { avx512::hash_layer(&all, &mut out, false, &ZERO_HASH, min) };

@@ -30,6 +30,14 @@ theorem add.spec (x y : M512) :
   simp only [Wide.lane_eq _ _ hl, Wide.add_get]
 
 @[step]
+theorem sub.spec (x y : M512) :
+    avx512.sub x y ⦃ r => ∀ l, l < 16 → lane r l = lane x l - lane y l ⦄ := by
+  have e : avx512.sub x y = ok (Wide.sub x y) := rfl
+  rw [e, WP.spec_ok]
+  intro l hl
+  simp only [Wide.lane_eq _ _ hl, Wide.sub_get]
+
+@[step]
 theorem splat.spec (x : Std.U32) : avx512.splat x ⦃ r => ∀ l, l < 16 → lane r l = u32 x ⦄ := by
   have e : avx512.splat x = ok (Wide.splat (Int32.ofBitVec (UScalar.hcast IScalarTy.I32 x).bv)) := by
     simp only [avx512.splat, lift, bind_ok]
@@ -403,15 +411,20 @@ theorem round.spec (a b c d e f g h wk : M512) :
   step as ⟨ v1, h1 ⟩
   step as ⟨ v2, h2 ⟩
   step as ⟨ v3, h3 ⟩
-  step as ⟨ t1, ht1 ⟩
   step as ⟨ v4, h4 ⟩
+  step as ⟨ next, hnext ⟩
+  step as ⟨ t1, ht1 ⟩
   step as ⟨ v5, h5 ⟩
-  step as ⟨ t2, ht2 ⟩
-  step as ⟨ a', ha' ⟩
-  step as ⟨ e', he' ⟩
+  step as ⟨ v6, h6 ⟩
+  step as ⟨ v7, h7 ⟩
+  step as ⟨ v8, h8 ⟩
   intro l hl
-  simp only [ha' l hl, he' l hl, ht2 l hl, h5 l hl, h4 l hl, ht1 l hl, h3 l hl, h2 l hl, h1 l hl,
-    h0 l hl, laneRound, State.mk.injEq, and_true]
+  -- Taking `d` out of the new `e` leaves `T1`.
+  have hsub : ∀ d x ch s1 : UInt32, d + x + ch + s1 - d = x + ch + s1 := by
+    intro d x ch s1
+    rw [show d + x + ch + s1 = x + ch + s1 + d by ac_rfl, UInt32.add_sub_cancel]
+  simp only [h8 l hl, h7 l hl, h6 l hl, h5 l hl, ht1 l hl, hnext l hl, h4 l hl, h3 l hl, h2 l hl,
+    h1 l hl, h0 l hl, hsub, laneRound, State.mk.injEq, and_true]
   constructor <;> ac_rfl
 
 /-- What four rounds leave, with the sums of their words and constants in `wk`. -/

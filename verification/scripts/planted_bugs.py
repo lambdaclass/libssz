@@ -25,6 +25,7 @@ WIDE = "lean/Libssz/Merkle/WideIntrinsics.lean"
 # (what, file, text, replacement). The text must be there; every occurrence is replaced.
 RUST = [
     ("AVX2: Σ1 rotates by 24, not 25", f"{SRC}/avx2.rs", "rotate::<25, 7>", "rotate::<24, 8>"),
+    ("AVX-512: `T1` keeps the `d` of the round", f"{SRC}/avx512.rs", "sub(next, d)", "sub(next, c)"),
     ("AVX2: a group starts at node k, not 2k", f"{SRC}/avx2.rs", "[2 * k..]", "[k..]"),
     ("AVX2: the last digests are swapped", f"{SRC}/avx2.rs",
      "_mm256_extracti128_si256::<1>(f3)", "_mm256_extracti128_si256::<1>(f2)"),
@@ -39,6 +40,9 @@ RUST = [
     ("the SHA-NI kernel starts one parent late", f"{SRC}/x86.rs",
      "shani::hash_layer(below, level, in_place, zero_hash, k)",
      "shani::hash_layer(below, level, in_place, zero_hash, k + 1)"),
+    ("SHA-NI: the third pair reads the second", f"{SRC}/shani.rs", "start(a2, b2)", "start(a2, b1)"),
+    ("a level of three nodes is taken for a single pair", f"{SRC}/x86.rs", ".len() == 2 && cpu.sha",
+     ".len() / 2 == 1 && cpu.sha"),
 ]
 PROOF = [
     ("AVX2: σ0 shifts by 4, not 3", FUNS, "avx2._mm256_srli_epi32 3#i32", "avx2._mm256_srli_epi32 4#i32"),
@@ -54,6 +58,7 @@ PROOF = [
 MODEL = [
     ("the shuffle takes the bytes of the first block", WIDE, "/ 16 * 16", "* 0"),
     ("the high unpack is the low one", WIDE, "Wide.unpackHi32 a b", "Wide.unpackLo32 a b"),
+    ("a subtraction the other way round", WIDE, "a[l] - b[l]", "b[l] - a[l]"),
     ("a rotation by one more", WIDE, "(UInt32.ofNat (imm % 32))", "(UInt32.ofNat (imm % 32 + 1))"),
     ("the halves of `_mm256_set_m128i` are swapped", WIDE,
      "def _mm256_set_m128i (hi lo : M128)", "def _mm256_set_m128i (lo hi : M128)"),

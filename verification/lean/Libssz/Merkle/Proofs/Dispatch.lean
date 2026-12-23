@@ -100,14 +100,13 @@ theorem choose_groups.spec (cpu : x86.Cpu) : x86.choose_groups cpu ⦃ _ min => 
   have h2 : 0 < x86.MIN_WITHOUT_SHA.val := by simp [x86.MIN_WITHOUT_SHA]
   split_ifs <;> simp only [WP.spec_ok, WP.uncurry'_pair] <;> assumption
 
-/-- **A layer, whatever the CPU has.** `level` gets the parents according to the specification
-for every value of `cpu`, and does not fail. -/
-theorem x86_hash_layer.spec {H : Type} (inst : Sha256Hasher H) (plain : H)
+/-- A layer of any length, whatever the CPU has. -/
+theorem x86_hash_any_layer.spec {H : Type} (inst : Sha256Hasher H) (plain : H)
     (hp : LawfulPair inst plain) (cpu : x86.Cpu) (below level : Slice Node) (in_place : Bool)
     (zero : Node)
     (h : (sourceOf in_place below level).length / 2 +
       (sourceOf in_place below level).length % 2 ≤ level.length) :
-    x86.hash_layer inst plain cpu below level in_place zero ⦃ r =>
+    x86.hash_any_layer inst plain cpu below level in_place zero ⦃ r =>
       r.length = level.length ∧
       (∀ j, j < (sourceOf in_place below level).length / 2 +
             (sourceOf in_place below level).length % 2 →
@@ -116,7 +115,7 @@ theorem x86_hash_layer.spec {H : Type} (inst : Sha256Hasher H) (plain : H)
       (∀ j, (sourceOf in_place below level).length / 2 +
             (sourceOf in_place below level).length % 2 ≤ j →
           r.val[j]? = level.val[j]?) ⦄ := by
-  unfold x86.hash_layer
+  unfold x86.hash_any_layer
   simp only [source_eq, bind_ok]
   step as ⟨ groups, min, hmin ⟩
   step as ⟨ i, hi ⟩
@@ -191,6 +190,40 @@ theorem x86_hash_layer.spec {H : Type} (inst : Sha256Hasher H) (plain : H)
       (sourceOf in_place below level).val hslen hsame (by omega) (by omega) (by omega)
     rw [htotal] at hloop
     exact WP.spec_mono hloop finish
+
+/-- **A layer, whatever the CPU has.** `level` gets the parents according to the specification
+for every value of `cpu`, and does not fail. -/
+theorem x86_hash_layer.spec {H : Type} (inst : Sha256Hasher H) (plain : H)
+    (hp : LawfulPair inst plain) (cpu : x86.Cpu) (below level : Slice Node) (in_place : Bool)
+    (zero : Node)
+    (h : (sourceOf in_place below level).length / 2 +
+      (sourceOf in_place below level).length % 2 ≤ level.length) :
+    x86.hash_layer inst plain cpu below level in_place zero ⦃ r =>
+      r.length = level.length ∧
+      (∀ j, j < (sourceOf in_place below level).length / 2 +
+            (sourceOf in_place below level).length % 2 →
+          (r.val[j]?.map fun n => bytes n.val) =
+            some (parentOf (sourceOf in_place below level).val zero j)) ∧
+      (∀ j, (sourceOf in_place below level).length / 2 +
+            (sourceOf in_place below level).length % 2 ≤ j →
+          r.val[j]? = level.val[j]?) ⦄ := by
+  unfold x86.hash_layer
+  simp only [source_eq, bind_ok]
+  split
+  · rename_i htwo
+    have hlen : (sourceOf in_place below level).length = 2 := by
+      have := congrArg (·.val) htwo
+      simpa using this
+    split
+    · apply WP.spec_mono (hash_one.spec below level in_place zero hlen (by omega))
+      intro r ⟨ hl, hfirst, hrest ⟩
+      refine ⟨ hl, ?_, fun j hj => hrest j (by omega) ⟩
+      intro j hj
+      have hj0 : j = 0 := by omega
+      rw [hj0]
+      exact hfirst
+    · exact x86_hash_any_layer.spec inst plain hp cpu below level in_place zero h
+  · exact x86_hash_any_layer.spec inst plain hp cpu below level in_place zero h
 
 /-! ## The hasher -/
 

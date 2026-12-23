@@ -20,6 +20,7 @@ Reads one operation per line from stdin and answers one line for each:
 * `pair A B`: `hash_pair` from the Aeneas model and, separated by a tab, EthLib's
   `combine`;
 * `pairs2 A0 B0 A1 B1`: the two nodes of `hash_pairs_x2`, separated by a comma;
+* `pairs3 A0 B0 A1 B1 A2 B2`: the three nodes of `hash_pairs_x3`, separated by commas;
 * `pairs4 A0 B0 A1 B1 A2 B2 A3 B3`: the four nodes of `hash_pairs_x4`, separated by commas;
 * `layer <0|1> ZERO BELOW LEVEL`: the `level` that `shani::hash_layer` leaves (`-` if empty), or
   `PANIC`;
@@ -148,6 +149,8 @@ def wide (op imm : String) (args : List String) : Option String :=
     some (run (core.core_arch.x86.avx2._mm256_xor_si256 (← parse256 a) (← parse256 b)) showVec)
   | "_mm512_add_epi32", [a, b] => do
     some (run (core.core_arch.x86.avx512f._mm512_add_epi32 (← parse512 a) (← parse512 b)) showVec)
+  | "_mm512_sub_epi32", [a, b] => do
+    some (run (core.core_arch.x86.avx512f._mm512_sub_epi32 (← parse512 a) (← parse512 b)) showVec)
   | "_mm512_unpacklo_epi32", [a, b] => do
     some (run (core.core_arch.x86.avx512f._mm512_unpacklo_epi32 (← parse512 a) (← parse512 b)) showVec)
   | "_mm512_unpackhi_epi32", [a, b] => do
@@ -244,6 +247,10 @@ def answer (line : String) : Option String :=
   | ["pairs2", a0, b0, a1, b1] => do
     some (run (shani.hash_pairs_x2 (← parseNode a0) (← parseNode b0) (← parseNode a1)
       (← parseNode b1)) fun (x, y) => showNode x ++ "," ++ showNode y)
+  | ["pairs3", a0, b0, a1, b1, a2, b2] => do
+    some (run (shani.hash_pairs_x3 (← parseNode a0) (← parseNode b0) (← parseNode a1)
+      (← parseNode b1) (← parseNode a2) (← parseNode b2))
+      fun (x, y, z) => showNode x ++ "," ++ showNode y ++ "," ++ showNode z)
   | ["pairs4", a0, b0, a1, b1, a2, b2, a3, b3] => do
     some (run (shani.hash_pairs_x4 (← parseNode a0) (← parseNode b0) (← parseNode a1)
       (← parseNode b1) (← parseNode a2) (← parseNode b2) (← parseNode a3) (← parseNode b3))

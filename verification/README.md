@@ -21,7 +21,7 @@ terminates without panicking and its result `r` satisfies `P`. `P` compares `r` 
 | fixed-size consensus containers (`Checkpoint`, `Fork`, `Validator`, …) | `Validator.from_ssz_bytes.spec`, … | `Libssz/Proofs/FixedContainers.lean` |
 | the trait defaults of `ssz_append_fixed_slice`, `ssz_fixed_slice_to_vec`, `ssz_write_fixed` and `ssz_decode_fixed_vec`, generic in the item; lists of fixed-size items that keep the default decode | `decode_fixed_list_default.spec`, `ssz_append_fixed_slice.default.spec`, `Bool.ssz_fixed_slice_to_vec.spec`, … | `Libssz/Proofs/Defaults.lean` |
 | `ethereum_types`: the hashes `H32`…`H520` as `byteVector n`, `U64`…`U256` as `uint64`…`uint256`, and `U512` as `byteVector 64`: encode and decode of single values, in-place encode (`ssz_write_fixed`, the trait default for the integers), encode of slices (`ssz_append_fixed_slice`), decode of lists and vectors (the default `ssz_decode_fixed_vec`), and `to_ssz` of single values and of `Vec`s | `EthH256.ssz_append.spec`, `EthU256.from_ssz_bytes.spec`, `EthU256.ssz_write_fixed.spec`, `uint_write_fixed.spec`, `EthH256.ssz_append_fixed_slice.spec`, `EthU256.decode_list.spec`, `EthU256.decode_vector.spec`, `EthH256.to_ssz.spec`, `EthU256.vec_to_ssz.spec`, … | `Libssz/Proofs/EthTypes.lean` |
-| the SHA-NI kernel (x86-64) computes `combine` | `hash_pair.spec`, `hash_pairs_x2.spec`, `hash_pairs_x4.spec`, `hash_layer.spec` | `Libssz/Merkle/Proofs/Kernel.lean` |
+| the SHA-NI kernel (x86-64) computes `combine` | `hash_pair.spec`, `hash_one.spec`, `hash_pairs_x2.spec`, `hash_pairs_x3.spec`, `hash_pairs_x4.spec`, `hash_layer.spec` | `Libssz/Merkle/Proofs/Kernel.lean` |
 | the AVX2 and AVX-512 kernels compute `combine` in every lane, also in a group that is not full | `Avx2.hash_pairs.spec`, `Avx2.hash_layer.spec`, `Avx512.hash_pairs.spec`, `Avx512.hash_layer.spec` | `Libssz/Merkle/Proofs/Avx2.lean`, `Avx512.lean` |
 | the choice between them gives the layer of the specification, whatever features the CPU has | `x86_hash_layer.spec`, `cpu_lawful` | `Libssz/Merkle/Proofs/Dispatch.lean` |
 | the same kernel for AArch64 | the same names | `Libssz/MerkleNeon/Proofs/Kernel.lean` |
@@ -188,8 +188,8 @@ needs a CPU with SHA-NI, AVX2 and AVX-512, or Intel SDE. CI runs it every week.
     `--opaque`; Aeneas runs with
     `-filter-trait-methods` so unused `Iterator` methods are left out;
   * Merkleization is extracted starting from the x86-64 kernels (`shani::hash_pair`,
-    `hash_pairs_x2`, `hash_pairs_x4`, and the `hash_layer` of `shani`, `avx2`, `avx512` and
-    `x86`), the tree functions, the containers of
+    `hash_one`, `hash_pairs_x2`, `hash_pairs_x3`, `hash_pairs_x4`, and the `hash_layer` of
+    `shani`, `avx2`, `avx512` and `x86`), the tree functions, the containers of
     `verif_example.rs` and, with the `ethereum_types` feature, the implementations of
     `ethereum_types.rs`; `shani::available` (CPU feature detection) and the two memory accesses
     of `x86.rs` are opaque. The AArch64 kernel
@@ -236,7 +236,7 @@ needs a CPU with SHA-NI, AVX2 and AVX-512, or Intel SDE. CI runs it every week.
     `_mm_sha256rnds2_epu32`), from Intel's manual and `stdarch`; six come from
     [gattaca-com/silver](https://github.com/gattaca-com/silver). `black_box` is the identity;
   * `Libssz/Merkle/WideIntrinsics.lean`: `__m256i` and `__m512i` as eight and sixteen 32-bit
-    lanes, 15 AVX2 and 14 AVX-512 intrinsics, from Intel's manual, and `x86::load_bytes` and
+    lanes, 15 AVX2 and 15 AVX-512 intrinsics, from Intel's manual, and `x86::load_bytes` and
     `x86::store_bytes`: the sixteen bytes of a `&[u8; 16]` as a vector, and back. These two are
     the only `unsafe` memory accesses of the kernels. Their models do not speak of alignment
     or bounds, which Miri and tests at 64 different offsets check;
@@ -264,7 +264,7 @@ needs a CPU with SHA-NI, AVX2 and AVX-512, or Intel SDE. CI runs it every week.
   the theorems would say something else.
 
 Checked by Lean, so they need no trust: the proofs; the `K` and `PAD_WK` tables of the kernels
-(compared with the specification); that interleaving two or four hashes, or
+(compared with the specification); that interleaving two, three or four hashes, or
 computing eight or sixteen in lanes, does not mix them;
 that hashing a level in place does not overwrite a node before reading it; the
 `ZERO_HASHES` table that `build.rs` generates (the Lean kernel recomputes its 64 hashes); and

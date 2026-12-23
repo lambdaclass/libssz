@@ -694,7 +694,7 @@ def avx2.hash_pairs
   avx2.digests q2 q3
 
 /-- [libssz_merkle::shani::source]:
-    Source: 'crates/ssz-merkle/src/shani.rs', lines 366:0-372:1 -/
+    Source: 'crates/ssz-merkle/src/shani.rs', lines 454:0-460:1 -/
 def shani.source
   (in_place : Bool) (below : Slice (Array Std.U8 32#usize))
   (level : Slice (Array Std.U8 32#usize)) :
@@ -768,25 +768,33 @@ def avx2.hash_layer
   avx2.hash_layer_loop0 below level in_place zero_hash min total 0#usize
 
 /-- [libssz_merkle::avx512::LANES]
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 36:0-36:24 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 37:0-37:24 -/
 @[global_simps, irreducible] def avx512.LANES : Std.Usize := 16#usize
 
 /-- [libssz_merkle::avx512::add]:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 59:0-61:1 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 60:0-62:1 -/
 def avx512.add
   (x : core.core_arch.x86.__m512i) (y : core.core_arch.x86.__m512i) :
   Result core.core_arch.x86.__m512i
   := do
   core.core_arch.x86.avx512f._mm512_add_epi32 x y
 
+/-- [libssz_merkle::avx512::sub]:
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 67:0-69:1 -/
+def avx512.sub
+  (x : core.core_arch.x86.__m512i) (y : core.core_arch.x86.__m512i) :
+  Result core.core_arch.x86.__m512i
+  := do
+  core.core_arch.x86.avx512f._mm512_sub_epi32 x y
+
 /-- [libssz_merkle::avx512::splat]:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 66:0-68:1 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 74:0-76:1 -/
 def avx512.splat (x : Std.U32) : Result core.core_arch.x86.__m512i := do
   let i ← lift (UScalar.hcast .I32 x)
   core.core_arch.x86.avx512f._mm512_set1_epi32 i
 
 /-- [libssz_merkle::avx512::xor3]:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 73:0-75:1 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 81:0-83:1 -/
 def avx512.xor3
   (x : core.core_arch.x86.__m512i) (y : core.core_arch.x86.__m512i)
   (z : core.core_arch.x86.__m512i) :
@@ -795,7 +803,7 @@ def avx512.xor3
   core.core_arch.x86.avx512f._mm512_ternarylogic_epi32 150#i32 x y z
 
 /-- [libssz_merkle::avx512::choose]:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 80:0-82:1 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 88:0-90:1 -/
 def avx512.choose
   (x : core.core_arch.x86.__m512i) (y : core.core_arch.x86.__m512i)
   (z : core.core_arch.x86.__m512i) :
@@ -804,7 +812,7 @@ def avx512.choose
   core.core_arch.x86.avx512f._mm512_ternarylogic_epi32 202#i32 x y z
 
 /-- [libssz_merkle::avx512::majority]:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 87:0-89:1 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 95:0-97:1 -/
 def avx512.majority
   (x : core.core_arch.x86.__m512i) (y : core.core_arch.x86.__m512i)
   (z : core.core_arch.x86.__m512i) :
@@ -813,7 +821,7 @@ def avx512.majority
   core.core_arch.x86.avx512f._mm512_ternarylogic_epi32 232#i32 x y z
 
 /-- [libssz_merkle::avx512::big_sigma0]:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 94:0-100:1 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 102:0-108:1 -/
 def avx512.big_sigma0
   (x : core.core_arch.x86.__m512i) : Result core.core_arch.x86.__m512i := do
   let mi ← core.core_arch.x86.avx512f._mm512_ror_epi32 2#i32 x
@@ -822,7 +830,7 @@ def avx512.big_sigma0
   avx512.xor3 mi mi1 mi2
 
 /-- [libssz_merkle::avx512::big_sigma1]:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 105:0-111:1 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 113:0-119:1 -/
 def avx512.big_sigma1
   (x : core.core_arch.x86.__m512i) : Result core.core_arch.x86.__m512i := do
   let mi ← core.core_arch.x86.avx512f._mm512_ror_epi32 6#i32 x
@@ -831,7 +839,7 @@ def avx512.big_sigma1
   avx512.xor3 mi mi1 mi2
 
 /-- [libssz_merkle::avx512::small_sigma0]:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 116:0-122:1 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 124:0-130:1 -/
 def avx512.small_sigma0
   (x : core.core_arch.x86.__m512i) : Result core.core_arch.x86.__m512i := do
   let mi ← core.core_arch.x86.avx512f._mm512_ror_epi32 7#i32 x
@@ -840,7 +848,7 @@ def avx512.small_sigma0
   avx512.xor3 mi mi1 mi2
 
 /-- [libssz_merkle::avx512::small_sigma1]:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 127:0-133:1 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 135:0-141:1 -/
 def avx512.small_sigma1
   (x : core.core_arch.x86.__m512i) : Result core.core_arch.x86.__m512i := do
   let mi ← core.core_arch.x86.avx512f._mm512_ror_epi32 17#i32 x
@@ -849,12 +857,12 @@ def avx512.small_sigma1
   avx512.xor3 mi mi1 mi2
 
 /-- [libssz_merkle::avx512::copy_quad]:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 138:0-145:1 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 146:0-153:1 -/
 def avx512.copy_quad (q : avx512.Quad) : Result avx512.Quad := do
   ok q
 
 /-- [libssz_merkle::avx512::swap_bytes]:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 150:0-155:1 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 158:0-163:1 -/
 def avx512.swap_bytes
   (x : core.core_arch.x86.__m512i) : Result core.core_arch.x86.__m512i := do
   let mi ←
@@ -864,7 +872,7 @@ def avx512.swap_bytes
   core.core_arch.x86.avx512bw._mm512_shuffle_epi8 x order
 
 /-- [libssz_merkle::avx512::splat_quad]:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 160:0-167:1 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 168:0-175:1 -/
 def avx512.splat_quad (k : Array Std.U32 4#usize) : Result avx512.Quad := do
   let i ← Array.index_usize k 0#usize
   let mi ← avx512.splat i
@@ -877,7 +885,7 @@ def avx512.splat_quad (k : Array Std.U32 4#usize) : Result avx512.Quad := do
   ok { x0 := mi, x1 := mi1, x2 := mi2, x3 := mi3 }
 
 /-- [libssz_merkle::avx512::add_quad]:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 172:0-179:1 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 180:0-187:1 -/
 def avx512.add_quad
   (x : avx512.Quad) (y : avx512.Quad) : Result avx512.Quad := do
   let mi ← avx512.add x.x0 y.x0
@@ -887,7 +895,7 @@ def avx512.add_quad
   ok { x0 := mi, x1 := mi1, x2 := mi2, x3 := mi3 }
 
 /-- [libssz_merkle::avx512::transpose]:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 184:0-195:1 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 192:0-203:1 -/
 def avx512.transpose (m : avx512.Quad) : Result avx512.Quad := do
   let lo01 ← core.core_arch.x86.avx512f._mm512_unpacklo_epi32 m.x0 m.x1
   let hi01 ← core.core_arch.x86.avx512f._mm512_unpackhi_epi32 m.x0 m.x1
@@ -900,7 +908,7 @@ def avx512.transpose (m : avx512.Quad) : Result avx512.Quad := do
   ok { x0 := mi, x1 := mi1, x2 := mi2, x3 := mi3 }
 
 /-- [libssz_merkle::avx512::row]:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 200:0-205:1 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 208:0-213:1 -/
 def avx512.row
   (nodes : Slice (Array Std.U8 32#usize)) (i : Std.Usize) (half : Std.Usize)
   (zero_hash : Array Std.U8 32#usize) :
@@ -923,7 +931,7 @@ def avx512.row
   core.core_arch.x86.avx512f._mm512_inserti32x4 3#i32 x2 mi3
 
 /-- [libssz_merkle::avx512::load_quad]:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 211:0-218:1 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 219:0-226:1 -/
 def avx512.load_quad
   (nodes : Slice (Array Std.U8 32#usize)) (side : Std.Usize) (half : Std.Usize)
   (zero_hash : Array Std.U8 32#usize) :
@@ -943,7 +951,7 @@ def avx512.load_quad
   avx512.transpose { x0 := mi1, x1 := mi3, x2 := mi5, x3 := mi7 }
 
 /-- [libssz_merkle::avx512::start]:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 224:0-233:1 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 232:0-241:1 -/
 def avx512.start
   (nodes : Slice (Array Std.U8 32#usize)) (zero_hash : Array Std.U8 32#usize) :
   Result avx512.Stream
@@ -957,7 +965,7 @@ def avx512.start
   ok { abcd := q, efgh := q1, w0 := q2, w1 := q3, w2 := q4, w3 := q5 }
 
 /-- [libssz_merkle::avx512::round]:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 239:0-253:1 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 254:0-268:1 -/
 def avx512.round
   (a : core.core_arch.x86.__m512i) (b : core.core_arch.x86.__m512i)
   (c : core.core_arch.x86.__m512i) (d : core.core_arch.x86.__m512i)
@@ -967,19 +975,20 @@ def avx512.round
   Result (core.core_arch.x86.__m512i × core.core_arch.x86.__m512i)
   := do
   let mi ← avx512.add h wk
-  let mi1 ← avx512.choose e f g
-  let mi2 ← avx512.add mi mi1
-  let mi3 ← avx512.big_sigma1 e
-  let t1 ← avx512.add mi2 mi3
-  let mi4 ← avx512.big_sigma0 a
+  let mi1 ← avx512.add d mi
+  let mi2 ← avx512.choose e f g
+  let mi3 ← avx512.add mi1 mi2
+  let mi4 ← avx512.big_sigma1 e
+  let next ← avx512.add mi3 mi4
+  let t1 ← avx512.sub next d
   let mi5 ← avx512.majority a b c
-  let t2 ← avx512.add mi4 mi5
-  let mi6 ← avx512.add t1 t2
-  let mi7 ← avx512.add d t1
-  ok (mi6, mi7)
+  let mi6 ← avx512.add t1 mi5
+  let mi7 ← avx512.big_sigma0 a
+  let mi8 ← avx512.add mi6 mi7
+  ok (mi8, next)
 
 /-- [libssz_merkle::avx512::padding_rounds]:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 258:0-279:1 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 273:0-294:1 -/
 def avx512.padding_rounds
   (abcd : avx512.Quad) (efgh : avx512.Quad) (k : Array Std.U32 4#usize) :
   Result (avx512.Quad × avx512.Quad)
@@ -1003,7 +1012,7 @@ def avx512.padding_rounds
     { x0 := e4, x1 := e3, x2 := e2, x3 := e1 })
 
 /-- [libssz_merkle::avx512::four_rounds]:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 284:0-305:1 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 299:0-320:1 -/
 def avx512.four_rounds
   (abcd : avx512.Quad) (efgh : avx512.Quad) (w : avx512.Quad)
   (k : Array Std.U32 4#usize) :
@@ -1032,7 +1041,7 @@ def avx512.four_rounds
     { x0 := e4, x1 := e3, x2 := e2, x3 := e1 })
 
 /-- [libssz_merkle::avx512::next_word]:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 310:0-312:1 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 325:0-327:1 -/
 def avx512.next_word
   (w16 : core.core_arch.x86.__m512i) (w15 : core.core_arch.x86.__m512i)
   (w7 : core.core_arch.x86.__m512i) (w2 : core.core_arch.x86.__m512i) :
@@ -1045,7 +1054,7 @@ def avx512.next_word
   avx512.add mi2 mi3
 
 /-- [libssz_merkle::avx512::scheduled_quad]:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 317:0-331:1 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 332:0-346:1 -/
 def avx512.scheduled_quad
   (s : avx512.Stream) (quad : Std.Usize) : Result avx512.Stream := do
   let a ← Array.index_usize shani.K quad
@@ -1059,7 +1068,7 @@ def avx512.scheduled_quad
     }
 
 /-- [libssz_merkle::avx512::finish_block]:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 337:0-346:1 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 352:0-361:1 -/
 def avx512.finish_block
   (s : avx512.Stream) : Result (avx512.Quad × avx512.Quad) := do
   let a ← Array.index_usize shani.K 12#usize
@@ -1077,7 +1086,7 @@ def avx512.finish_block
   ok (q1, q3)
 
 /-- [libssz_merkle::avx512::padding_block]: loop 0:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 354:4-360:5 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 369:4-375:5 -/
 @[rust_loop]
 def avx512.padding_block_loop
   (abcd : avx512.Quad) (efgh : avx512.Quad) (turn : Std.Usize) :
@@ -1103,7 +1112,7 @@ def avx512.padding_block_loop
 partial_fixpoint
 
 /-- [libssz_merkle::avx512::padding_block]:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 351:0-362:1 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 366:0-377:1 -/
 @[reducible]
 def avx512.padding_block
   (abcd : avx512.Quad) (efgh : avx512.Quad) :
@@ -1112,7 +1121,7 @@ def avx512.padding_block
   avx512.padding_block_loop abcd efgh 0#usize
 
 /-- [libssz_merkle::avx512::digests]:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 367:0-440:1 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 382:0-455:1 -/
 def avx512.digests
   (abcd : avx512.Quad) (efgh : avx512.Quad) :
   Result (Array (Array Std.U8 32#usize) 16#usize)
@@ -1181,7 +1190,7 @@ def avx512.digests
       ])
 
 /-- [libssz_merkle::avx512::hash_pairs]: loop 0:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 449:4-455:5 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 464:4-470:5 -/
 @[rust_loop]
 def avx512.hash_pairs_loop
   (s : avx512.Stream) (turn : Std.Usize) : Result avx512.Stream := do
@@ -1201,7 +1210,7 @@ def avx512.hash_pairs_loop
 partial_fixpoint
 
 /-- [libssz_merkle::avx512::hash_pairs]:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 446:0-459:1 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 461:0-474:1 -/
 def avx512.hash_pairs
   (nodes : Slice (Array Std.U8 32#usize)) (zero_hash : Array Std.U8 32#usize) :
   Result (Array (Array Std.U8 32#usize) 16#usize)
@@ -1217,7 +1226,7 @@ def avx512.hash_pairs
   avx512.digests q2 q3
 
 /-- [libssz_merkle::avx512::hash_layer]: loop 1:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 482:8-486:9 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 497:8-501:9 -/
 @[rust_loop]
 def avx512.hash_layer_loop0_loop0
   (level : Slice (Array Std.U8 32#usize)) (k : Std.Usize)
@@ -1236,7 +1245,7 @@ def avx512.hash_layer_loop0_loop0
 partial_fixpoint
 
 /-- [libssz_merkle::avx512::hash_layer]: loop 0:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 478:4-487:5 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 493:4-502:5 -/
 @[rust_loop]
 def avx512.hash_layer_loop0
   (below : Slice (Array Std.U8 32#usize))
@@ -1265,7 +1274,7 @@ def avx512.hash_layer_loop0
 partial_fixpoint
 
 /-- [libssz_merkle::avx512::hash_layer]:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 468:0-489:1 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 483:0-504:1 -/
 def avx512.hash_layer
   (below : Slice (Array Std.U8 32#usize))
   (level : Slice (Array Std.U8 32#usize)) (in_place : Bool)
@@ -3636,7 +3645,7 @@ def shani.digest
       ])
 
 /-- [libssz_merkle::shani::hash_pair]: loop 0:
-    Source: 'crates/ssz-merkle/src/shani.rs', lines 208:4-211:5 -/
+    Source: 'crates/ssz-merkle/src/shani.rs', lines 227:4-227:15 -/
 @[rust_loop]
 def shani.hash_pair_loop0
   (s : shani.Stream) (quad : Std.Usize) : Result shani.Stream := do
@@ -3649,7 +3658,7 @@ def shani.hash_pair_loop0
 partial_fixpoint
 
 /-- [libssz_merkle::shani::hash_pair]: loop 1:
-    Source: 'crates/ssz-merkle/src/shani.rs', lines 215:4-218:5 -/
+    Source: 'crates/ssz-merkle/src/shani.rs', lines 227:4-227:15 -/
 @[rust_loop]
 def shani.hash_pair_loop1
   (abef : core.core_arch.x86.__m128i) (cdgh : core.core_arch.x86.__m128i)
@@ -3667,7 +3676,7 @@ def shani.hash_pair_loop1
 partial_fixpoint
 
 /-- [libssz_merkle::shani::hash_pair]:
-    Source: 'crates/ssz-merkle/src/shani.rs', lines 205:0-220:1 -/
+    Source: 'crates/ssz-merkle/src/shani.rs', lines 226:0-228:1 -/
 def shani.hash_pair
   (a : Array Std.U8 32#usize) (b : Array Std.U8 32#usize) :
   Result (Array Std.U8 32#usize)
@@ -3678,8 +3687,56 @@ def shani.hash_pair
   let (abef, cdgh) ← shani.hash_pair_loop1 abef0 cdgh0 0#usize
   shani.digest abef0 cdgh0 abef cdgh
 
+/-- [libssz_merkle::shani::hash_one]: loop 0:
+    Source: 'crates/ssz-merkle/src/shani.rs', lines 239:17-239:44 -/
+@[rust_loop]
+def shani.hash_one_loop0
+  (s : shani.Stream) (quad : Std.Usize) : Result shani.Stream := do
+  if quad < 12#usize
+  then
+    let s1 ← shani.scheduled_quad s quad
+    let quad1 ← quad + 1#usize
+    shani.hash_one_loop0 s1 quad1
+  else ok s
+partial_fixpoint
+
+/-- [libssz_merkle::shani::hash_one]: loop 1:
+    Source: 'crates/ssz-merkle/src/shani.rs', lines 239:17-239:44 -/
+@[rust_loop]
+def shani.hash_one_loop1
+  (abef : core.core_arch.x86.__m128i) (cdgh : core.core_arch.x86.__m128i)
+  (quad : Std.Usize) :
+  Result (core.core_arch.x86.__m128i × core.core_arch.x86.__m128i)
+  := do
+  if quad < 16#usize
+  then
+    let a ← Array.index_usize shani.PAD_WK quad
+    let mi ← shani.row a
+    let (abef1, cdgh1) ← shani.four_rounds abef cdgh mi
+    let quad1 ← quad + 1#usize
+    shani.hash_one_loop1 abef1 cdgh1 quad1
+  else ok (abef, cdgh)
+partial_fixpoint
+
+/-- [libssz_merkle::shani::hash_one]:
+    Source: 'crates/ssz-merkle/src/shani.rs', lines 237:0-241:1 -/
+def shani.hash_one
+  (below : Slice (Array Std.U8 32#usize))
+  (level : Slice (Array Std.U8 32#usize)) (in_place : Bool) :
+  Result (Slice (Array Std.U8 32#usize))
+  := do
+  let nodes ← shani.source in_place below level
+  let a ← Slice.index_usize nodes 0#usize
+  let a1 ← Slice.index_usize nodes 1#usize
+  let s ← shani.start a a1
+  let s1 ← shani.hash_one_loop0 s 0#usize
+  let (abef0, cdgh0) ← shani.finish_block s1
+  let (abef, cdgh) ← shani.hash_one_loop1 abef0 cdgh0 0#usize
+  let parent ← shani.digest abef0 cdgh0 abef cdgh
+  Slice.update level 0#usize parent
+
 /-- [libssz_merkle::shani::hash_pairs_x2]: loop 0:
-    Source: 'crates/ssz-merkle/src/shani.rs', lines 233:4-243:5 -/
+    Source: 'crates/ssz-merkle/src/shani.rs', lines 254:4-264:5 -/
 @[rust_loop]
 def shani.hash_pairs_x2_loop0
   (scheduled : Std.Usize) (s0 : shani.Stream) (s1 : shani.Stream)
@@ -3709,7 +3766,7 @@ def shani.hash_pairs_x2_loop0
 partial_fixpoint
 
 /-- [libssz_merkle::shani::hash_pairs_x2]: loop 1:
-    Source: 'crates/ssz-merkle/src/shani.rs', lines 249:4-263:5 -/
+    Source: 'crates/ssz-merkle/src/shani.rs', lines 270:4-284:5 -/
 @[rust_loop]
 def shani.hash_pairs_x2_loop1
   (padded : Std.Usize) (abef0 : core.core_arch.x86.__m128i)
@@ -3746,7 +3803,7 @@ def shani.hash_pairs_x2_loop1
 partial_fixpoint
 
 /-- [libssz_merkle::shani::hash_pairs_x2]:
-    Source: 'crates/ssz-merkle/src/shani.rs', lines 225:0-268:1 -/
+    Source: 'crates/ssz-merkle/src/shani.rs', lines 246:0-289:1 -/
 def shani.hash_pairs_x2
   (a0 : Array Std.U8 32#usize) (b0 : Array Std.U8 32#usize)
   (a1 : Array Std.U8 32#usize) (b1 : Array Std.U8 32#usize) :
@@ -3765,8 +3822,115 @@ def shani.hash_pairs_x2
   let a2 ← shani.digest abef10 cdgh10 abef1 cdgh1
   ok (a, a2)
 
+/-- [libssz_merkle::shani::hash_pairs_x3]: loop 0:
+    Source: 'crates/ssz-merkle/src/shani.rs', lines 310:4-324:5 -/
+@[rust_loop]
+def shani.hash_pairs_x3_loop0
+  (scheduled : Std.Usize) (s0 : shani.Stream) (s1 : shani.Stream)
+  (s2 : shani.Stream) (turn : Std.Usize) :
+  Result (shani.Stream × shani.Stream × shani.Stream)
+  := do
+  if turn < scheduled
+  then
+    let i ← 4#usize * turn
+    let s01 ← shani.scheduled_quad s0 i
+    let s11 ← shani.scheduled_quad s1 i
+    let s21 ← shani.scheduled_quad s2 i
+    let i1 ← i + 1#usize
+    let s02 ← shani.scheduled_quad s01 i1
+    let i2 ← i + 1#usize
+    let s12 ← shani.scheduled_quad s11 i2
+    let i3 ← i + 1#usize
+    let s22 ← shani.scheduled_quad s21 i3
+    let i4 ← i + 2#usize
+    let s03 ← shani.scheduled_quad s02 i4
+    let i5 ← i + 2#usize
+    let s13 ← shani.scheduled_quad s12 i5
+    let i6 ← i + 2#usize
+    let s23 ← shani.scheduled_quad s22 i6
+    let i7 ← i + 3#usize
+    let s04 ← shani.scheduled_quad s03 i7
+    let i8 ← i + 3#usize
+    let s14 ← shani.scheduled_quad s13 i8
+    let i9 ← i + 3#usize
+    let s24 ← shani.scheduled_quad s23 i9
+    let turn1 ← turn + 1#usize
+    shani.hash_pairs_x3_loop0 scheduled s04 s14 s24 turn1
+  else ok (s0, s1, s2)
+partial_fixpoint
+
+/-- [libssz_merkle::shani::hash_pairs_x3]: loop 1:
+    Source: 'crates/ssz-merkle/src/shani.rs', lines 332:4-350:5 -/
+@[rust_loop]
+def shani.hash_pairs_x3_loop1
+  (padded : Std.Usize) (abef0 : core.core_arch.x86.__m128i)
+  (cdgh0 : core.core_arch.x86.__m128i) (abef1 : core.core_arch.x86.__m128i)
+  (cdgh1 : core.core_arch.x86.__m128i) (abef2 : core.core_arch.x86.__m128i)
+  (cdgh2 : core.core_arch.x86.__m128i) (turn : Std.Usize) :
+  Result (core.core_arch.x86.__m128i × core.core_arch.x86.__m128i ×
+    core.core_arch.x86.__m128i × core.core_arch.x86.__m128i ×
+    core.core_arch.x86.__m128i × core.core_arch.x86.__m128i)
+  := do
+  if turn < padded
+  then
+    let i ← 4#usize * turn
+    let a ← Array.index_usize shani.PAD_WK i
+    let wk ← shani.row a
+    let (abef01, cdgh01) ← shani.four_rounds abef0 cdgh0 wk
+    let (abef11, cdgh11) ← shani.four_rounds abef1 cdgh1 wk
+    let (abef21, cdgh21) ← shani.four_rounds abef2 cdgh2 wk
+    let i1 ← i + 1#usize
+    let a1 ← Array.index_usize shani.PAD_WK i1
+    let wk1 ← shani.row a1
+    let (abef02, cdgh02) ← shani.four_rounds abef01 cdgh01 wk1
+    let (abef12, cdgh12) ← shani.four_rounds abef11 cdgh11 wk1
+    let (abef22, cdgh22) ← shani.four_rounds abef21 cdgh21 wk1
+    let i2 ← i + 2#usize
+    let a2 ← Array.index_usize shani.PAD_WK i2
+    let wk2 ← shani.row a2
+    let (abef03, cdgh03) ← shani.four_rounds abef02 cdgh02 wk2
+    let (abef13, cdgh13) ← shani.four_rounds abef12 cdgh12 wk2
+    let (abef23, cdgh23) ← shani.four_rounds abef22 cdgh22 wk2
+    let i3 ← i + 3#usize
+    let a3 ← Array.index_usize shani.PAD_WK i3
+    let wk3 ← shani.row a3
+    let (abef04, cdgh04) ← shani.four_rounds abef03 cdgh03 wk3
+    let (abef14, cdgh14) ← shani.four_rounds abef13 cdgh13 wk3
+    let (abef24, cdgh24) ← shani.four_rounds abef23 cdgh23 wk3
+    let turn1 ← turn + 1#usize
+    shani.hash_pairs_x3_loop1 padded abef04 cdgh04 abef14 cdgh14 abef24 cdgh24
+      turn1
+  else ok (abef0, cdgh0, abef1, cdgh1, abef2, cdgh2)
+partial_fixpoint
+
+/-- [libssz_merkle::shani::hash_pairs_x3]:
+    Source: 'crates/ssz-merkle/src/shani.rs', lines 294:0-356:1 -/
+def shani.hash_pairs_x3
+  (a0 : Array Std.U8 32#usize) (b0 : Array Std.U8 32#usize)
+  (a1 : Array Std.U8 32#usize) (b1 : Array Std.U8 32#usize)
+  (a2 : Array Std.U8 32#usize) (b2 : Array Std.U8 32#usize) :
+  Result ((Array Std.U8 32#usize) × (Array Std.U8 32#usize) × (Array Std.U8
+    32#usize))
+  := do
+  let scheduled ← core.hint.black_box 3#usize
+  let padded ← core.hint.black_box 4#usize
+  let s0 ← shani.start a0 b0
+  let s1 ← shani.start a1 b1
+  let s2 ← shani.start a2 b2
+  let (s01, s11, s21) ← shani.hash_pairs_x3_loop0 scheduled s0 s1 s2 0#usize
+  let (abef00, cdgh00) ← shani.finish_block s01
+  let (abef10, cdgh10) ← shani.finish_block s11
+  let (abef20, cdgh20) ← shani.finish_block s21
+  let (abef0, cdgh0, abef1, cdgh1, abef2, cdgh2) ←
+    shani.hash_pairs_x3_loop1 padded abef00 cdgh00 abef10 cdgh10 abef20 cdgh20
+      0#usize
+  let a ← shani.digest abef00 cdgh00 abef0 cdgh0
+  let a3 ← shani.digest abef10 cdgh10 abef1 cdgh1
+  let a4 ← shani.digest abef20 cdgh20 abef2 cdgh2
+  ok (a, a3, a4)
+
 /-- [libssz_merkle::shani::hash_pairs_x4]: loop 0:
-    Source: 'crates/ssz-merkle/src/shani.rs', lines 293:4-311:5 -/
+    Source: 'crates/ssz-merkle/src/shani.rs', lines 381:4-399:5 -/
 @[rust_loop]
 def shani.hash_pairs_x4_loop0
   (scheduled : Std.Usize) (s0 : shani.Stream) (s1 : shani.Stream)
@@ -3810,7 +3974,7 @@ def shani.hash_pairs_x4_loop0
 partial_fixpoint
 
 /-- [libssz_merkle::shani::hash_pairs_x4]: loop 1:
-    Source: 'crates/ssz-merkle/src/shani.rs', lines 321:4-343:5 -/
+    Source: 'crates/ssz-merkle/src/shani.rs', lines 409:4-431:5 -/
 @[rust_loop]
 def shani.hash_pairs_x4_loop1
   (padded : Std.Usize) (abef0 : core.core_arch.x86.__m128i)
@@ -3860,7 +4024,7 @@ def shani.hash_pairs_x4_loop1
 partial_fixpoint
 
 /-- [libssz_merkle::shani::hash_pairs_x4]:
-    Source: 'crates/ssz-merkle/src/shani.rs', lines 274:0-350:1 -/
+    Source: 'crates/ssz-merkle/src/shani.rs', lines 362:0-438:1 -/
 def shani.hash_pairs_x4
   (a0 : Array Std.U8 32#usize) (b0 : Array Std.U8 32#usize)
   (a1 : Array Std.U8 32#usize) (b1 : Array Std.U8 32#usize)
@@ -3891,7 +4055,7 @@ def shani.hash_pairs_x4
   ok (a, a4, a5, a6)
 
 /-- [libssz_merkle::shani::sibling]:
-    Source: 'crates/ssz-merkle/src/shani.rs', lines 355:0-361:1 -/
+    Source: 'crates/ssz-merkle/src/shani.rs', lines 443:0-449:1 -/
 def shani.sibling
   (nodes : Slice (Array Std.U8 32#usize)) (k : Std.Usize)
   (zero_hash : Array Std.U8 32#usize) :
@@ -3906,7 +4070,7 @@ def shani.sibling
   else ok zero_hash
 
 /-- [libssz_merkle::shani::hash_layer]: loop 0:
-    Source: 'crates/ssz-merkle/src/shani.rs', lines 400:4-417:5 -/
+    Source: 'crates/ssz-merkle/src/shani.rs', lines 489:4-506:5 -/
 @[rust_loop]
 def shani.hash_layer_loop
   (below : Slice (Array Std.U8 32#usize))
@@ -3917,37 +4081,40 @@ def shani.hash_layer_loop
   let i ← total - k
   if i >= 4#usize
   then
-    let nodes ← shani.source in_place below level
-    let i1 ← 2#usize * k
-    let a ← Slice.index_usize nodes i1
-    let i2 ← i1 + 1#usize
-    let a1 ← Slice.index_usize nodes i2
-    let i3 ← i1 + 2#usize
-    let a2 ← Slice.index_usize nodes i3
-    let i4 ← i1 + 3#usize
-    let a3 ← Slice.index_usize nodes i4
-    let i5 ← i1 + 4#usize
-    let a4 ← Slice.index_usize nodes i5
-    let i6 ← i1 + 5#usize
-    let a5 ← Slice.index_usize nodes i6
-    let i7 ← i1 + 6#usize
-    let a6 ← Slice.index_usize nodes i7
-    let i8 ← k + 3#usize
-    let a7 ← shani.sibling nodes i8 zero_hash
-    let (x, y, z, w) ← shani.hash_pairs_x4 a a1 a2 a3 a4 a5 a6 a7
-    let level1 ← Slice.update level k x
-    let i9 ← k + 1#usize
-    let level2 ← Slice.update level1 i9 y
-    let i10 ← k + 2#usize
-    let level3 ← Slice.update level2 i10 z
-    let s ← Slice.update level3 i8 w
-    let k1 ← k + 4#usize
-    shani.hash_layer_loop below s in_place zero_hash total k1
+    if i != 5#usize
+    then
+      let nodes ← shani.source in_place below level
+      let i1 ← 2#usize * k
+      let a ← Slice.index_usize nodes i1
+      let i2 ← i1 + 1#usize
+      let a1 ← Slice.index_usize nodes i2
+      let i3 ← i1 + 2#usize
+      let a2 ← Slice.index_usize nodes i3
+      let i4 ← i1 + 3#usize
+      let a3 ← Slice.index_usize nodes i4
+      let i5 ← i1 + 4#usize
+      let a4 ← Slice.index_usize nodes i5
+      let i6 ← i1 + 5#usize
+      let a5 ← Slice.index_usize nodes i6
+      let i7 ← i1 + 6#usize
+      let a6 ← Slice.index_usize nodes i7
+      let i8 ← k + 3#usize
+      let a7 ← shani.sibling nodes i8 zero_hash
+      let (x, y, z, w) ← shani.hash_pairs_x4 a a1 a2 a3 a4 a5 a6 a7
+      let level1 ← Slice.update level k x
+      let i9 ← k + 1#usize
+      let level2 ← Slice.update level1 i9 y
+      let i10 ← k + 2#usize
+      let level3 ← Slice.update level2 i10 z
+      let s ← Slice.update level3 i8 w
+      let k1 ← k + 4#usize
+      shani.hash_layer_loop below s in_place zero_hash total k1
+    else ok (level, k)
   else ok (level, k)
 partial_fixpoint
 
 /-- [libssz_merkle::shani::hash_layer]:
-    Source: 'crates/ssz-merkle/src/shani.rs', lines 390:0-435:1 -/
+    Source: 'crates/ssz-merkle/src/shani.rs', lines 479:0-539:1 -/
 def shani.hash_layer
   (below : Slice (Array Std.U8 32#usize))
   (level : Slice (Array Std.U8 32#usize)) (in_place : Bool)
@@ -3963,7 +4130,7 @@ def shani.hash_layer
     shani.hash_layer_loop below level in_place zero_hash total start
   let i2 ← total - k
   let (level2, k1) ←
-    if i2 >= 2#usize
+    if i2 >= 3#usize
     then
       do
       let nodes ← shani.source in_place below level1
@@ -3973,24 +4140,50 @@ def shani.hash_layer
       let a1 ← Slice.index_usize nodes i4
       let i5 ← i3 + 2#usize
       let a2 ← Slice.index_usize nodes i5
-      let i6 ← k + 1#usize
-      let a3 ← shani.sibling nodes i6 zero_hash
-      let (x, y) ← shani.hash_pairs_x2 a a1 a2 a3
+      let i6 ← i3 + 3#usize
+      let a3 ← Slice.index_usize nodes i6
+      let i7 ← i3 + 4#usize
+      let a4 ← Slice.index_usize nodes i7
+      let i8 ← k + 2#usize
+      let a5 ← shani.sibling nodes i8 zero_hash
+      let (x, y, z) ← shani.hash_pairs_x3 a a1 a2 a3 a4 a5
       let level3 ← Slice.update level1 k x
-      let s1 ← Slice.update level3 i6 y
-      let k2 ← k + 2#usize
+      let i9 ← k + 1#usize
+      let level4 ← Slice.update level3 i9 y
+      let s1 ← Slice.update level4 i8 z
+      let k2 ← k + 3#usize
       ok (s1, k2)
     else ok (level1, k)
   let i3 ← total - k1
-  if i3 = 1#usize
+  let (level3, k2) ←
+    if i3 >= 2#usize
+    then
+      do
+      let nodes ← shani.source in_place below level2
+      let i4 ← 2#usize * k1
+      let a ← Slice.index_usize nodes i4
+      let i5 ← i4 + 1#usize
+      let a1 ← Slice.index_usize nodes i5
+      let i6 ← i4 + 2#usize
+      let a2 ← Slice.index_usize nodes i6
+      let i7 ← k1 + 1#usize
+      let a3 ← shani.sibling nodes i7 zero_hash
+      let (x, y) ← shani.hash_pairs_x2 a a1 a2 a3
+      let level4 ← Slice.update level2 k1 x
+      let s1 ← Slice.update level4 i7 y
+      let k3 ← k1 + 2#usize
+      ok (s1, k3)
+    else ok (level2, k1)
+  let i4 ← total - k2
+  if i4 = 1#usize
   then
-    let nodes ← shani.source in_place below level2
-    let i4 ← 2#usize * k1
-    let a ← Slice.index_usize nodes i4
-    let a1 ← shani.sibling nodes k1 zero_hash
+    let nodes ← shani.source in_place below level3
+    let i5 ← 2#usize * k2
+    let a ← Slice.index_usize nodes i5
+    let a1 ← shani.sibling nodes k2 zero_hash
     let x ← shani.hash_pair a a1
-    Slice.update level2 k1 x
-  else ok level2
+    Slice.update level3 k2 x
+  else ok level3
 
 /-- [libssz_merkle::verif_example::{impl libssz_merkle::HashTreeRoot for libssz_merkle::verif_example::Checkpoint}::hash_tree_root_row]:
     Source: 'crates/ssz-merkle/src/verif_example.rs', lines 25:9-25:21
@@ -7683,16 +7876,15 @@ def verif_example.ssz_encode_methods
   ok (buf2, out1)
 
 /-- [libssz_merkle::x86::AVX512_MIN_WITH_SHA]
-    Source: 'crates/ssz-merkle/src/x86.rs', lines 30:0-30:38 -/
-@[global_simps, irreducible]
-def x86.AVX512_MIN_WITH_SHA : Std.Usize := 11#usize
+    Source: 'crates/ssz-merkle/src/x86.rs', lines 30:0-30:37 -/
+@[global_simps, irreducible] def x86.AVX512_MIN_WITH_SHA : Std.Usize := 9#usize
 
 /-- [libssz_merkle::x86::MIN_WITHOUT_SHA]
     Source: 'crates/ssz-merkle/src/x86.rs', lines 34:0-34:33 -/
 @[global_simps, irreducible] def x86.MIN_WITHOUT_SHA : Std.Usize := 2#usize
 
 /-- [libssz_merkle::x86::choose_groups]:
-    Source: 'crates/ssz-merkle/src/x86.rs', lines 119:0-131:1 -/
+    Source: 'crates/ssz-merkle/src/x86.rs', lines 125:0-137:1 -/
 def x86.choose_groups (cpu : x86.Cpu) : Result (x86.Groups × Std.Usize) := do
   if cpu.avx512
   then
@@ -7708,7 +7900,7 @@ def x86.choose_groups (cpu : x86.Cpu) : Result (x86.Groups × Std.Usize) := do
     else ok (x86.Groups.None, x86.MIN_WITHOUT_SHA)
 
 /-- [libssz_merkle::x86::one_by_one]: loop 0:
-    Source: 'crates/ssz-merkle/src/x86.rs', lines 145:4-150:5 -/
+    Source: 'crates/ssz-merkle/src/x86.rs', lines 151:4-156:5 -/
 @[rust_loop]
 def x86.one_by_one_loop
   {H : Type _} (Sha256HasherInst : Sha256Hasher H) (plain : H)
@@ -7732,7 +7924,7 @@ def x86.one_by_one_loop
 partial_fixpoint
 
 /-- [libssz_merkle::x86::one_by_one]:
-    Source: 'crates/ssz-merkle/src/x86.rs', lines 134:0-151:1 -/
+    Source: 'crates/ssz-merkle/src/x86.rs', lines 140:0-157:1 -/
 def x86.one_by_one
   {H : Type _} (Sha256HasherInst : Sha256Hasher H) (plain : H)
   (below : Slice (Array Std.U8 32#usize))
@@ -7748,9 +7940,9 @@ def x86.one_by_one
   x86.one_by_one_loop Sha256HasherInst plain below level in_place zero_hash
     total k
 
-/-- [libssz_merkle::x86::hash_layer]:
-    Source: 'crates/ssz-merkle/src/x86.rs', lines 159:0-188:1 -/
-def x86.hash_layer
+/-- [libssz_merkle::x86::hash_any_layer]:
+    Source: 'crates/ssz-merkle/src/x86.rs', lines 185:0-214:1 -/
+def x86.hash_any_layer
   {H : Type _} (Sha256HasherInst : Sha256Hasher H) (plain : H) (cpu : x86.Cpu)
   (below : Slice (Array Std.U8 32#usize))
   (level : Slice (Array Std.U8 32#usize)) (in_place : Bool)
@@ -7781,5 +7973,27 @@ def x86.hash_layer
   if cpu.sha
   then shani.hash_layer below level1 in_place zero_hash k
   else x86.one_by_one Sha256HasherInst plain below level1 in_place zero_hash k
+
+/-- [libssz_merkle::x86::hash_layer]:
+    Source: 'crates/ssz-merkle/src/x86.rs', lines 166:0-180:1 -/
+def x86.hash_layer
+  {H : Type _} (Sha256HasherInst : Sha256Hasher H) (plain : H) (cpu : x86.Cpu)
+  (below : Slice (Array Std.U8 32#usize))
+  (level : Slice (Array Std.U8 32#usize)) (in_place : Bool)
+  (zero_hash : Array Std.U8 32#usize) :
+  Result (Slice (Array Std.U8 32#usize))
+  := do
+  let s ← shani.source in_place below level
+  let i := Slice.len s
+  if i = 2#usize
+  then
+    if cpu.sha
+    then shani.hash_one below level in_place
+    else
+      x86.hash_any_layer Sha256HasherInst plain cpu below level in_place
+        zero_hash
+  else
+    x86.hash_any_layer Sha256HasherInst plain cpu below level in_place
+      zero_hash
 
 end libssz_merkle

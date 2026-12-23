@@ -42,6 +42,8 @@ def lane (a : Vector UInt32 n) (i : Nat) : UInt32 := a[i]?.getD 0
 
 /-- Lane-wise addition, modulo 2³². -/
 def add (a b : Vector UInt32 n) : Vector UInt32 n := .ofFn fun l => a[l] + b[l]
+/-- Lane-wise subtraction, modulo 2³². -/
+def sub (a b : Vector UInt32 n) : Vector UInt32 n := .ofFn fun l => a[l] - b[l]
 /-- Bitwise and. -/
 def and (a b : Vector UInt32 n) : Vector UInt32 n := .ofFn fun l => a[l] &&& b[l]
 /-- Bitwise or. -/
@@ -159,6 +161,8 @@ def _mm256_extracti128_si256 (imm : Nat) (a : M256) : M128 := Wide.block a (imm 
 
 /-- `_mm512_add_epi32(a, b)` (`VPADDD`). -/
 def _mm512_add_epi32 (a b : M512) : M512 := Wide.add a b
+/-- `_mm512_sub_epi32(a, b)` (`VPSUBD`). -/
+def _mm512_sub_epi32 (a b : M512) : M512 := Wide.sub a b
 /-- `_mm512_srli_epi32::<imm>(a)` (`VPSRLD`). -/
 def _mm512_srli_epi32 (imm : Nat) (a : M512) : M512 := Wide.srli imm a
 /-- `_mm512_ror_epi32::<imm>(a)` (`VPRORD`). -/

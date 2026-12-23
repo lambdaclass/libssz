@@ -7,7 +7,7 @@ Usage: python3 complete_externals_merkle.py DIR
      shape of the `ZERO_HASHES` table in Funs.lean: see below)
 
 `crates/ssz-merkle/src/shani.rs` uses eight intrinsics from `core::arch::x86_64`, the type
-`__m128i` and `core::hint::black_box`; `avx2.rs` and `avx512.rs` use 29 more intrinsics, the
+`__m128i` and `core::hint::black_box`; `avx2.rs` and `avx512.rs` use 30 more intrinsics, the
 types `__m256i` and `__m512i`, and the two memory accesses of `x86.rs`; and `src/lib.rs` uses
 three slice and `Option` functions.
 None of them has a Rust body Aeneas can translate, so it leaves them as `axiom`. Here each one
@@ -185,8 +185,8 @@ WIDE = (
        wide("avx2", "_mm256_broadcastsi128_si256", [M128], M256),
        wide("avx2", "_mm256_extracti128_si256", [M256], M128, ("IMM1", I32))]
     + [wide("avx512f", f"_mm512_{op}", [M512, M512], M512)
-       for op in ("add_epi32", "unpacklo_epi32", "unpackhi_epi32", "unpacklo_epi64",
-                  "unpackhi_epi64")]
+       for op in ("add_epi32", "sub_epi32", "unpacklo_epi32", "unpackhi_epi32",
+                  "unpacklo_epi64", "unpackhi_epi64")]
     + [wide("avx512bw", "_mm512_shuffle_epi8", [M512, M512], M512),
        wide("avx512f", "_mm512_ternarylogic_epi32", [M512, M512, M512], M512, IMM8),
        wide("avx512f", "_mm512_ror_epi32", [M512], M512, IMM8),

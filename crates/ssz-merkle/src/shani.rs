@@ -6,12 +6,12 @@
 //!
 //! One `sha256rnds2` takes four cycles to give its result, but a core can start a new one
 //! every cycle (measured on an AMD Zen 3+: one chain, 4 cycles per instruction; two, 2;
-//! four, 1). [`hash_pairs_x2`] and [`hash_pairs_x4`] interleave two and four independent
-//! pairs, so that the processor works on one while it waits for the others. That holds
-//! only while the chains stay interleaved in the machine code. Their loops therefore run
+//! four, 1). [`hash_pairs_x2`], [`hash_pairs_x3`] and [`hash_pairs_x4`] interleave that many
+//! independent pairs, so that the processor works on one while it waits for the others. That
+//! holds only while the chains stay interleaved in the machine code. Their loops therefore run
 //! sixteen rounds of each pair per turn, with bounds the compiler cannot see: unrolled
 //! into a single block, the compiler puts one pair's rounds after the other's, too far
-//! apart for the processor to overlap them, and the pairs take the time of two or four.
+//! apart for the processor to overlap them, and the pairs take the time they take one by one.
 //!
 //! Four pairs do not take the time of one: SSE has sixteen vector registers and four
 //! pairs need more, so part of the state goes to the stack. Measured, a hash costs about
@@ -199,24 +199,45 @@ fn digest(abef0: __m128i, cdgh0: __m128i, abef: __m128i, cdgh: __m128i) -> Node 
     ]
 }
 
+/// SHA-256 of `$a ‖ $b`. A macro, because the compiler does not inline a function of this size:
+/// the call and the copy of its result are 7% of the time of [`hash_one`].
+macro_rules! pair {
+    ($a:expr, $b:expr) => {{
+        let mut s = start($a, $b);
+        let mut quad = 0;
+        while quad < 12 {
+            s = scheduled_quad(&s, quad);
+            quad += 1;
+        }
+        let (abef0, cdgh0) = finish_block(&s);
+        let (mut abef, mut cdgh) = (abef0, cdgh0);
+        let mut quad = 0;
+        while quad < 16 {
+            (abef, cdgh) = four_rounds(abef, cdgh, row(&PAD_WK[quad]));
+            quad += 1;
+        }
+        digest(abef0, cdgh0, abef, cdgh)
+    }};
+}
+
 /// SHA-256 of `a ‖ b`.
 #[inline]
 #[target_feature(enable = "sha,sse2,ssse3,sse4.1")]
 pub(crate) fn hash_pair(a: &Node, b: &Node) -> Node {
-    let mut s = start(a, b);
-    let mut quad = 0;
-    while quad < 12 {
-        s = scheduled_quad(&s, quad);
-        quad += 1;
-    }
-    let (abef0, cdgh0) = finish_block(&s);
-    let (mut abef, mut cdgh) = (abef0, cdgh0);
-    let mut quad = 0;
-    while quad < 16 {
-        (abef, cdgh) = four_rounds(abef, cdgh, row(&PAD_WK[quad]));
-        quad += 1;
-    }
-    digest(abef0, cdgh0, abef, cdgh)
+    pair!(a, b)
+}
+
+/// The parent of the first two nodes of [`source`], in the first slot of `level`: a level of one
+/// pair, without what [`hash_layer`] does to find out how many there are.
+///
+/// # Panics
+///
+/// If there are not two nodes, or `level` is empty.
+#[target_feature(enable = "sha,sse2,ssse3,sse4.1")]
+pub(crate) fn hash_one(below: &[Node], level: &mut [Node], in_place: bool) {
+    let nodes = source(in_place, below, level);
+    let parent = pair!(&nodes[0], &nodes[1]);
+    level[0] = parent;
 }
 
 /// SHA-256 of `a0 ‖ b0` and of `a1 ‖ b1`, the two computed in step.
@@ -264,6 +285,73 @@ pub(crate) fn hash_pairs_x2(a0: &Node, b0: &Node, a1: &Node, b1: &Node) -> (Node
     (
         digest(abef00, cdgh00, abef0, cdgh0),
         digest(abef10, cdgh10, abef1, cdgh1),
+    )
+}
+
+/// SHA-256 of `a0 ‖ b0`, `a1 ‖ b1` and `a2 ‖ b2`, the three computed in step.
+#[inline]
+#[target_feature(enable = "sha,sse2,ssse3,sse4.1")]
+pub(crate) fn hash_pairs_x3(
+    a0: &Node,
+    b0: &Node,
+    a1: &Node,
+    b1: &Node,
+    a2: &Node,
+    b2: &Node,
+) -> (Node, Node, Node) {
+    // How many turns of sixteen rounds each loop takes. The values are hidden from the
+    // compiler so that it keeps the loops: see the module documentation.
+    let scheduled = core::hint::black_box(3);
+    let padded = core::hint::black_box(4);
+    let mut s0 = start(a0, b0);
+    let mut s1 = start(a1, b1);
+    let mut s2 = start(a2, b2);
+    let mut turn = 0;
+    while turn < scheduled {
+        s0 = scheduled_quad(&s0, 4 * turn);
+        s1 = scheduled_quad(&s1, 4 * turn);
+        s2 = scheduled_quad(&s2, 4 * turn);
+        s0 = scheduled_quad(&s0, 4 * turn + 1);
+        s1 = scheduled_quad(&s1, 4 * turn + 1);
+        s2 = scheduled_quad(&s2, 4 * turn + 1);
+        s0 = scheduled_quad(&s0, 4 * turn + 2);
+        s1 = scheduled_quad(&s1, 4 * turn + 2);
+        s2 = scheduled_quad(&s2, 4 * turn + 2);
+        s0 = scheduled_quad(&s0, 4 * turn + 3);
+        s1 = scheduled_quad(&s1, 4 * turn + 3);
+        s2 = scheduled_quad(&s2, 4 * turn + 3);
+        turn += 1;
+    }
+    let (abef00, cdgh00) = finish_block(&s0);
+    let (abef10, cdgh10) = finish_block(&s1);
+    let (abef20, cdgh20) = finish_block(&s2);
+    let (mut abef0, mut cdgh0) = (abef00, cdgh00);
+    let (mut abef1, mut cdgh1) = (abef10, cdgh10);
+    let (mut abef2, mut cdgh2) = (abef20, cdgh20);
+    let mut turn = 0;
+    while turn < padded {
+        let wk = row(&PAD_WK[4 * turn]);
+        (abef0, cdgh0) = four_rounds(abef0, cdgh0, wk);
+        (abef1, cdgh1) = four_rounds(abef1, cdgh1, wk);
+        (abef2, cdgh2) = four_rounds(abef2, cdgh2, wk);
+        let wk = row(&PAD_WK[4 * turn + 1]);
+        (abef0, cdgh0) = four_rounds(abef0, cdgh0, wk);
+        (abef1, cdgh1) = four_rounds(abef1, cdgh1, wk);
+        (abef2, cdgh2) = four_rounds(abef2, cdgh2, wk);
+        let wk = row(&PAD_WK[4 * turn + 2]);
+        (abef0, cdgh0) = four_rounds(abef0, cdgh0, wk);
+        (abef1, cdgh1) = four_rounds(abef1, cdgh1, wk);
+        (abef2, cdgh2) = four_rounds(abef2, cdgh2, wk);
+        let wk = row(&PAD_WK[4 * turn + 3]);
+        (abef0, cdgh0) = four_rounds(abef0, cdgh0, wk);
+        (abef1, cdgh1) = four_rounds(abef1, cdgh1, wk);
+        (abef2, cdgh2) = four_rounds(abef2, cdgh2, wk);
+        turn += 1;
+    }
+    (
+        digest(abef00, cdgh00, abef0, cdgh0),
+        digest(abef10, cdgh10, abef1, cdgh1),
+        digest(abef20, cdgh20, abef2, cdgh2),
     )
 }
 
@@ -380,8 +468,9 @@ pub(crate) fn source<'a>(in_place: bool, below: &'a [Node], level: &'a [Node]) -
 /// `2 * k` on and writes below `k + 4`, which is at most `2 * k + 4`.
 ///
 /// The first `start` parents are taken as already written, by a kernel that hashes more at a
-/// time, and `start` is at most how many there are. The others go four at a time while there
-/// are four, then two, then one.
+/// time, and `start` is at most how many there are. The others go four at a time, and the last
+/// ones three or two at a time: five are three and two, so that none is hashed alone, which
+/// costs more, unless it is the only one.
 ///
 /// # Panics
 ///
@@ -397,7 +486,7 @@ pub(crate) fn hash_layer(
     let len = source(in_place, below, level).len();
     let total = len / 2 + len % 2;
     let mut k = start;
-    while total - k >= 4 {
+    while total - k >= 4 && total - k != 5 {
         let nodes = source(in_place, below, level);
         let (x, y, z, w) = hash_pairs_x4(
             &nodes[2 * k],
@@ -414,6 +503,21 @@ pub(crate) fn hash_layer(
         level[k + 2] = z;
         level[k + 3] = w;
         k += 4;
+    }
+    if total - k >= 3 {
+        let nodes = source(in_place, below, level);
+        let (x, y, z) = hash_pairs_x3(
+            &nodes[2 * k],
+            &nodes[2 * k + 1],
+            &nodes[2 * k + 2],
+            &nodes[2 * k + 3],
+            &nodes[2 * k + 4],
+            sibling(nodes, k + 2, zero_hash),
+        );
+        level[k] = x;
+        level[k + 1] = y;
+        level[k + 2] = z;
+        k += 3;
     }
     if total - k >= 2 {
         let nodes = source(in_place, below, level);
@@ -516,6 +620,35 @@ mod tests {
             let (x, y) = unsafe { hash_pairs_x2(&four[0], &four[1], &four[2], &four[3]) };
             assert_eq!(x, Plain.hash_pair(&four[0], &four[1]));
             assert_eq!(y, Plain.hash_pair(&four[2], &four[3]));
+        }
+    }
+
+    #[test]
+    fn hash_pairs_x3_is_three_hash_pairs() {
+        assert!(available());
+        let mut all = edge_nodes();
+        all.extend(nodes(RANDOM, 0x7766_5544_3322_1100));
+        for e in all.as_chunks::<6>().0 {
+            let (x, y, z) = unsafe { hash_pairs_x3(&e[0], &e[1], &e[2], &e[3], &e[4], &e[5]) };
+            assert_eq!(x, Plain.hash_pair(&e[0], &e[1]));
+            assert_eq!(y, Plain.hash_pair(&e[2], &e[3]));
+            assert_eq!(z, Plain.hash_pair(&e[4], &e[5]));
+        }
+    }
+
+    #[test]
+    fn hash_one_writes_the_first_slot_and_nothing_else() {
+        assert!(available());
+        let mut all = edge_nodes();
+        all.extend(nodes(RANDOM, 0x1357_9bdf_0246_8ace));
+        for e in all.as_chunks::<2>().0 {
+            let want = Plain.hash_pair(&e[0], &e[1]);
+            let mut level = [[0xaa; 32]; 2];
+            unsafe { hash_one(e, &mut level, false) };
+            assert_eq!(level, [want, [0xaa; 32]]);
+            let mut level = *e;
+            unsafe { hash_one(&[], &mut level, true) };
+            assert_eq!(level, [want, e[1]]);
         }
     }
 

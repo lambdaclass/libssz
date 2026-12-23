@@ -23,6 +23,8 @@ theorem lane_eq (a : Vector UInt32 n) (l : Nat) (h : l < n) : lane a l = a[l] :=
 
 theorem add_get (a b : Vector UInt32 n) (l : Nat) (h : l < n) : (add a b)[l] = a[l] + b[l] := by
   simp [add]
+theorem sub_get (a b : Vector UInt32 n) (l : Nat) (h : l < n) : (sub a b)[l] = a[l] - b[l] := by
+  simp [sub]
 theorem and_get (a b : Vector UInt32 n) (l : Nat) (h : l < n) :
     (and a b)[l] = a[l] &&& b[l] := by simp [and]
 theorem or_get (a b : Vector UInt32 n) (l : Nat) (h : l < n) :

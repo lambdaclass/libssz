@@ -125,8 +125,8 @@ impl Sha256Hasher for Sha2Hasher {
     #[inline]
     fn hash_pair(&self, a: &Node, b: &Node) -> Node {
         #[cfg(all(feature = "std", target_arch = "x86_64"))]
-        if shani::available() {
-            // SAFETY: `available` has just confirmed every CPU feature the kernel enables.
+        if x86::Cpu::detect().has_sha() {
+            // SAFETY: `Cpu` has just confirmed every CPU feature the kernel enables.
             return unsafe { shani::hash_pair(a, b) };
         }
         #[cfg(all(feature = "std", target_arch = "aarch64", target_endian = "little"))]

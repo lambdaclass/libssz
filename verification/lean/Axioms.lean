@@ -394,7 +394,7 @@ open libssz_codec in
 #print axioms decode.ContainerDecoder.offset_at
 
 /-! The SHA-NI core of merkleization (`ssz-merkle/src/shani.rs`): hashing a pair of nodes,
-two interleaved pairs and a whole tree layer gives the same as EthLib's `combine` (SHA-256 of
+two, three and four interleaved pairs and a whole tree layer gives the same as EthLib's `combine` (SHA-256 of
 the 64 bytes). -/
 
 open Libssz.Merkle in
@@ -404,11 +404,21 @@ open Libssz.Merkle in
 open Libssz.Merkle in
 #print axioms hash_pairs_x2.spec
 open Libssz.Merkle in
+#print axioms hash_pairs_x3_loop0.spec
+open Libssz.Merkle in
+#print axioms hash_pairs_x3_loop1.spec
+open Libssz.Merkle in
+#print axioms hash_pairs_x3.spec
+open Libssz.Merkle in
 #print axioms hash_pairs_x4_loop0.spec
 open Libssz.Merkle in
 #print axioms hash_pairs_x4_loop1.spec
 open Libssz.Merkle in
 #print axioms hash_pairs_x4.spec
+open Libssz.Merkle in
+#print axioms hash_one.spec
+open Libssz.Merkle in
+#print axioms set3_getElem?
 open Libssz.Merkle in
 #print axioms set4_getElem?
 open Libssz.Merkle in

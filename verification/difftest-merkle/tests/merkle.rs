@@ -421,6 +421,27 @@ fn kernel_matches_its_lean_model_and_the_spec() {
         quads += 1;
     }
 
+    // Three interleaved pairs: the model against sha2 of each pair.
+    let mut hexes = 0;
+    for i in 0..nodes.len() {
+        let s: Vec<Node> = (0..6)
+            .map(|j| nodes[(17 * i + 5 * j + j * j) % nodes.len()])
+            .collect();
+        cases.push((
+            format!(
+                "pairs3 {}",
+                s.iter().map(|n| hex(n)).collect::<Vec<_>>().join(" ")
+            ),
+            format!(
+                "{},{},{}",
+                hex(&sha2_pair(&s[0], &s[1])),
+                hex(&sha2_pair(&s[2], &s[3])),
+                hex(&sha2_pair(&s[4], &s[5]))
+            ),
+        ));
+        hexes += 1;
+    }
+
     // Four interleaved pairs: the model against sha2 of each pair.
     let mut octs = 0;
     for i in 0..nodes.len() {
@@ -580,6 +601,7 @@ mod wide {
             op!("avx2", _mm256_set_m128i, 16 0 16 1),
             op!("avx2", _mm256_broadcastsi128_si256, 16 0),
             op!("avx512f,avx512bw", _mm512_add_epi32, 64 0 64 1),
+            op!("avx512f,avx512bw", _mm512_sub_epi32, 64 0 64 1),
             op!("avx512f,avx512bw", _mm512_shuffle_epi8, 64 0 64 1),
             op!("avx512f,avx512bw", _mm512_unpacklo_epi32, 64 0 64 1),
             op!("avx512f,avx512bw", _mm512_unpackhi_epi32, 64 0 64 1),

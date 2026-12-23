@@ -63,8 +63,8 @@ $(LLBC_CODEC): $(wildcard $(CRATE_CODEC)/src/*.rs) $(CRATE_CODEC)/Cargo.toml $(D
 $(LLBC_MERKLE): $(wildcard $(CRATE_MERKLE)/src/*.rs) $(CRATE_MERKLE)/Cargo.toml $(DERIVE) Makefile
 	cd $(CRATE_MERKLE) && $(CHARON) cargo --preset=aeneas \
 	  --start-from crate::shani::hash_pair --start-from crate::shani::hash_pairs_x2 \
-	  --start-from crate::shani::hash_pairs_x4 \
-	  --start-from crate::shani::hash_layer --opaque crate::shani::available \
+	  --start-from crate::shani::hash_pairs_x3 --start-from crate::shani::hash_pairs_x4 \
+	  --start-from crate::shani::hash_one --start-from crate::shani::hash_layer --opaque crate::shani::available \
 	  --start-from crate::avx2::hash_layer --start-from crate::avx512::hash_layer \
 	  --start-from crate::x86::hash_layer \
 	  --opaque crate::x86::load_bytes --opaque crate::x86::store_bytes \
@@ -112,7 +112,7 @@ extract-codec: $(LLBC_CODEC)
 # The SHA-NI kernel uses eight intrinsics from `core::arch::x86_64`, the `__m128i` type and
 # `black_box`. Aeneas leaves them external; scripts/complete_externals_merkle.py plugs in the
 # hand-written models from lean/Libssz/Merkle/Intrinsics.lean (and fails if any other axiom
-# appears). This is the technique of gattaca-com/silver. The same goes for the 29 intrinsics of
+# appears). This is the technique of gattaca-com/silver. The same goes for the 30 intrinsics of
 # the AVX2 and AVX-512 kernels, the types `__m256i` and `__m512i` and the two memory accesses of
 # `x86.rs`, with the models from lean/Libssz/Merkle/WideIntrinsics.lean. `pack` also uses `as_chunks`, which
 # gets the same model as in the codec (lean/Libssz/StdModel.lean).
