@@ -1,0 +1,398 @@
+name: Release
+
+# Cuts release candidates:
+#
+#   push tag vX.Y.Z-rc.N -> packages the four crates, attests the archives and creates a
+#                           GitHub pre-release with them attached.
+#   workflow_dispatch    -> a dry run of the `rc_tag` input on the chosen ref: everything a
+#                           push of that tag would run, publishing nothing. Run it on
+#                           `release/vX.Y.Z` before tagging.
+#
+# Nothing here reaches crates.io: publish.yml does that when the candidate is promoted to a
+# final release. See RELEASE.md for the whole procedure.
+
+on:
+  push:
+    tags: ["v*.*.*-rc.*"]
+  workflow_dispatch:
+    inputs:
+      rc_tag:
+        description: "Release-candidate tag to dry-run on the chosen ref, e.g. v1.0.0-rc.1. Nothing is published."
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+# A second push of the same tag waits for the running one. Every dry run has its own group.
+concurrency:
+  group: ${{ github.event_name == 'workflow_dispatch' && format('{0}-dispatch-{1}', github.workflow, github.run_id) || format('{0}-{1}', github.workflow, github.ref) }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+  # In dependency order, as in publish.yml.
+  CRATES: libssz-derive libssz libssz-merkle libssz-types
+
+jobs:
+  meta:
+    name: Check the tag and the versions
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+      version: ${{ steps.meta.outputs.version }}
+      publish: ${{ steps.meta.outputs.publish }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Resolve the tag and the version
+        id: meta
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.rc_tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          number='(0|[1-9][0-9]*)'
+          if ! [[ "$TAG" =~ ^v($number\.$number\.$number)-rc\.[1-9][0-9]*$ ]]; then
+            echo "::error::'$TAG' is not a release-candidate tag (vX.Y.Z-rc.N)"
+            exit 1
+          fi
+          {
+            echo "tag=$TAG"
+            echo "version=${BASH_REMATCH[1]}"
+            echo "publish=$([ "$EVENT_NAME" = push ] && echo true || echo false)"
+          } | tee -a "$GITHUB_OUTPUT"
+
+      - name: Check that every manifest is at that version
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: .github/scripts/check-release-version.sh "$VERSION"
+
+  package:
+    name: Package the crates
+    needs: meta
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.meta.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # publish.yml packages with the latest stable Cargo too. The bytes of an archive can depend
+      # on the version of Cargo.
+      - name: Update Rust
+        run: rustup update stable --no-self-update
+
+      # One command for the four crates: Cargo then builds each archive against the archives of
+      # the others, so this works before any of them is on crates.io (Cargo 1.90 or later).
+      # Cargo.lock is not committed, and every archive contains the versions it resolves to.
+      # publish.yml reuses this one, so that crates.io gets the same archives.
+      - name: Package and build the archives
+        run: |
+          set -euo pipefail
+          cargo generate-lockfile
+          packages=()
+          for crate in $CRATES; do packages+=(--package "$crate"); done
+          cargo package --locked "${packages[@]}"
+          mkdir dist
+          cp Cargo.lock dist/
+          for crate in $CRATES; do cp "target/package/$crate-$VERSION.crate" dist/; done
+
+      # An allowlist, so that anything new in an archive is a decision.
+      - name: Check the contents of the archives
+        working-directory: dist
+        run: |
+          set -euo pipefail
+          allowed='\.cargo_vcs_info\.json|Cargo\.(lock|toml|toml\.orig)|README\.md|LICENSE-(APACHE|MIT)|build\.rs|(src|tests)/([a-z0-9_]+/)*[a-z0-9_]+\.rs'
+          max_bytes=262144 # about eight times the largest archive
+          failed=false
+          for crate in $CRATES; do
+            archive="$crate-$VERSION.crate"
+            files=$(tar -tzf "$archive")
+            size=$(wc -c < "$archive")
+            printf '%s (%d bytes)\n%s\n\n' "$archive" "$size" "$files"
+            # grep exits with 1 when every file is allowed, and with 2 on an error.
+            unexpected=$(grep -vxE "$crate-$VERSION/($allowed)" <<< "$files" || [ $? -eq 1 ])
+            if [ -n "$unexpected" ]; then
+              echo "::error::unexpected files in $archive: ${unexpected//$'\n'/, }"
+              failed=true
+            fi
+            if [ "$size" -gt "$max_bytes" ]; then
+              echo "::error::$archive is $size bytes, over the limit of $max_bytes"
+              failed=true
+            fi
+          done
+          [ "$failed" = false ]
+
+      - name: Compute the checksums
+        working-directory: dist
+        run: |
+          set -euo pipefail
+          sha256sum -- *.crate Cargo.lock | LC_ALL=C sort -k 2 > SHA256SUMS
+          cat SHA256SUMS
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-assets
+          path: dist
+          if-no-files-found: error
+
+  changelog:
+    name: Generate the changelog
+    needs: meta
+    runs-on: ubuntu-latest
+    # Read-only: only github-release holds a token that can publish.
+    permissions:
+      contents: read
+    outputs:
+      changes: ${{ steps.changelog.outputs.changes }}
+      summary: ${{ steps.changelog.outputs.summary }}
+      last: ${{ steps.changelog.outputs.last }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Group the commits since the last final release
+        id: changelog
+        env:
+          VERSION: ${{ needs.meta.outputs.version }}
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          set -euo pipefail
+          # The highest final version below this one. Never a candidate: the notes of rc.2 cover
+          # everything since the last release, not since rc.1.
+          last=$( { git tag --list; echo "v$VERSION"; } \
+            | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -Vu \
+            | awk -v tag="v$VERSION" '$0 == tag { found = 1 } !found { last = $0 } END { print last }')
+          if [ -z "$last" ]; then
+            echo "::error::found no final release before v$VERSION"
+            exit 1
+          fi
+          # main only squash-merges, so a tag on a release branch never enters its history.
+          range="$(git merge-base HEAD "$last")..HEAD"
+
+          # The commits with a `BREAKING CHANGE:` footer. A squashed message can have it in a list.
+          footers=$(git log --no-merges --extended-regexp \
+            --grep='^[[:space:]*-]*BREAKING[ -]CHANGE:' --format=%H "$range" | tr '\n' ' ')
+
+          # Every commit is listed, whatever its subject: an unknown type goes under Other.
+          git log --no-merges --format='%h%x09%H%x09%an%x09%s' "$range" \
+            | awk -F '\t' -v url="$REPO_URL" -v footers="$footers" '
+            BEGIN {
+              total = split(footers, hashes, " ")
+              for (i = 1; i <= total; i++) footer[hashes[i]] = 1
+              count = split("Breaking Changes|Features|Bug Fixes|Performance|Refactoring|Formal Verification|Documentation|Tests|CI and Build|Other", order, "|")
+              group["feat"] = "Features"; group["fix"] = "Bug Fixes"; group["perf"] = "Performance"
+              group["refactor"] = "Refactoring"; group["verification"] = "Formal Verification"
+              group["docs"] = "Documentation"; group["test"] = "Tests"
+              group["ci"] = group["build"] = group["chore"] = "CI and Build"
+            }
+            {
+              type = $4
+              breaking = type ~ /^[a-z]+(\([^)]*\))?!:/ || ($2 in footer)
+              if (!sub(/(\([^)]*\))?!?:.*/, "", type)) type = ""
+              name = breaking ? "Breaking Changes" : (type in group) ? group[type] : "Other"
+              lines[name] = lines[name] sprintf("- [`%s`](%s/commit/%s) %s (%s)\n", $1, url, $2, $4, $3)
+            }
+            END {
+              for (i = 1; i <= count; i++)
+                if (order[i] in lines) print "### " order[i] "\n\n" lines[order[i]]
+            }' > changes.md
+
+          commits=$(git rev-list --no-merges --count "$range")
+          listed=$(grep -c '^- ' changes.md || true)
+          if [ "$listed" != "$commits" ]; then
+            echo "::error::the changelog lists $listed of the $commits commits in $range"
+            exit 1
+          fi
+          contributors=$(git log --no-merges --format=%an "$range" | sort -u | wc -l | tr -d ' ')
+          summary="All commits since $last ($commits commits, $contributors contributors)"
+
+          { echo "## $summary"; echo; cat changes.md; } >> "$GITHUB_STEP_SUMMARY"
+          delimiter="CHANGELOG_$(openssl rand -hex 16)"
+          {
+            echo "last=$last"
+            echo "summary=$summary"
+            echo "changes<<$delimiter"
+            cat changes.md
+            echo "$delimiter"
+          } >> "$GITHUB_OUTPUT"
+
+  github-release:
+    name: ${{ needs.meta.outputs.publish == 'true' && 'Create the GitHub pre-release' || 'Dry-run the GitHub pre-release' }}
+    needs: [meta, package, changelog]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    env:
+      TAG: ${{ needs.meta.outputs.tag }}
+      VERSION: ${{ needs.meta.outputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-assets
+          path: dist
+
+      - name: Check the assets
+        working-directory: dist
+        run: sha256sum --check --strict SHA256SUMS
+
+      # The files of a pre-release may have been tested, so a re-run never changes them. Running
+      # every job again can do that: it packages with a new Cargo.lock. This comes before the
+      # attestation, which would vouch for the new files.
+      - name: Check that a re-run does not change released files
+        if: needs.meta.outputs.publish == 'true'
+        run: |
+          set -euo pipefail
+          if ! gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets \
+              --jq '.assets[] | "\(.digest)  \(.name)"' > released.txt 2> error.txt; then
+            if grep -qx 'release not found' error.txt; then
+              echo "$TAG has no release yet"
+              exit 0
+            fi
+            cat error.txt >&2
+            exit 1
+          fi
+          : > missing.txt
+          failed=false
+          for file in dist/*; do
+            name=${file##*/}
+            digest="sha256:$(sha256sum < "$file" | cut -d ' ' -f 1)"
+            if grep -qxF "$digest  $name" released.txt; then
+              echo "$name is already released"
+            elif grep -qE "  $name\$" released.txt; then
+              echo "::error::$TAG already has another $name. Re-run only the failed jobs, or tag the next candidate"
+              failed=true
+            else
+              echo "$file" >> missing.txt
+            fi
+          done
+          [ "$failed" = false ]
+
+      # Not in a dry run: an attestation is public as soon as it is made.
+      - name: Attest the build provenance of every file in SHA256SUMS
+        if: needs.meta.outputs.publish == 'true'
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-checksums: dist/SHA256SUMS
+
+      - name: Verify the attestations as a consumer would
+        if: needs.meta.outputs.publish == 'true'
+        run: |
+          set -euo pipefail
+          for file in dist/*.crate dist/Cargo.lock; do
+            gh attestation verify "$file" --repo "$GITHUB_REPOSITORY"
+          done
+
+      # The generated blocks of the notes. RELEASE.md says which ones are written by hand, and
+      # how these become the notes of the final release. Backticks are escaped for the shell, and
+      # GitHub renders Markdown inside <details> only between blank lines.
+      - name: Write the release notes
+        env:
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+          LAST: ${{ needs.changelog.outputs.last }}
+          SUMMARY: ${{ needs.changelog.outputs.summary }}
+          CHANGES: ${{ needs.changelog.outputs.changes }}
+        run: |
+          set -euo pipefail
+          download="$REPO_URL/releases/download/$TAG"
+          {
+            cat <<EOF
+          > [!NOTE]
+          > **Release Candidate for \`libssz v$VERSION\`.** It becomes the final release once promoted, and only then reaches crates.io. See [RELEASE.md]($REPO_URL/blob/main/RELEASE.md).
+
+          ## Quick Upgrade
+
+          \`\`\`toml
+          [dependencies]
+          EOF
+            for crate in $CRATES; do
+              echo "$crate = { git = \"$REPO_URL\", tag = \"$TAG\" }"
+            done
+            cat <<EOF
+          \`\`\`
+
+          For \`no_std\`, add \`default-features = false, features = ["alloc"]\` to every crate but \`libssz-derive\`.
+
+          ## Crates, Tarballs & Verification
+
+          | Crate | Archive | crates.io |
+          | --- | --- | --- |
+          EOF
+            for crate in $CRATES; do
+              echo "| \`$crate\` | [\`$crate-$VERSION.crate\`]($download/$crate-$VERSION.crate) | [\`$VERSION\`](https://crates.io/crates/$crate/$VERSION) |"
+            done
+            cat <<EOF
+          | Dependency versions of the archives | [\`Cargo.lock\`]($download/Cargo.lock) | |
+          | Checksums | [\`SHA256SUMS\`]($download/SHA256SUMS) | |
+
+          <details>
+          <summary>Verify the archives (SHA-256 and build provenance)</summary>
+
+          Download the files above into one directory and run:
+
+          \`\`\`bash
+          sha256sum --check SHA256SUMS   # macOS: shasum -a 256 --check SHA256SUMS
+          \`\`\`
+
+          Each \`.crate\` archive and \`Cargo.lock\` also has a GitHub build provenance attestation, which ties it to the workflow run and the commit that built it (\`SHA256SUMS\` has none). Check it with the [GitHub CLI](https://cli.github.com/):
+
+          \`\`\`bash
+          gh attestation verify libssz-$VERSION.crate --repo $GITHUB_REPOSITORY
+          \`\`\`
+
+          </details>
+
+          ## Full Changelog & Contributors
+
+          <details>
+          <summary>$SUMMARY</summary>
+
+          EOF
+            printf '%s\n\n</details>\n\n' "$CHANGES"
+            echo "**Full Changelog:** $REPO_URL/compare/$LAST...$TAG"
+          } > notes.md
+          cat notes.md
+
+      # A re-run finds the pre-release there: add the files it lacks, and leave the others and the
+      # notes, which may have been edited since.
+      - name: Create or update the pre-release
+        if: needs.meta.outputs.publish == 'true'
+        run: |
+          set -euo pipefail
+          if [ -f missing.txt ]; then
+            mapfile -t missing < missing.txt
+            if [ "${#missing[@]}" -gt 0 ]; then
+              gh release upload "$TAG" "${missing[@]}" --repo "$GITHUB_REPOSITORY"
+            fi
+          else
+            gh release create "$TAG" dist/* \
+              --repo "$GITHUB_REPOSITORY" \
+              --verify-tag \
+              --prerelease \
+              --title "libssz $TAG" \
+              --notes-file notes.md
+          fi
+
+      - name: Show the pre-release that the tag would create
+        if: needs.meta.outputs.publish != 'true'
+        run: |
+          {
+            echo "## Dry run of $TAG: nothing was published"
+            echo
+            echo "The assets are in the release-assets artifact of this run:"
+            echo
+            echo '```'
+            cat dist/SHA256SUMS
+            echo '```'
+            echo
+            cat notes.md
+          } >> "$GITHUB_STEP_SUMMARY"
