@@ -308,6 +308,7 @@ A failure prints a shrunk counterexample and an `EPHYRA_REPLAY=<seed>:<iteration
 - [Architecture](docs/architecture.md) — crate layout, dependency graph, design rationale
 - [Technical Design](docs/technical-design.md) — trait design, encoding/decoding algorithms
 - [SSZ Spec Summary](docs/ssz-spec-summary.md) — concise reference of the spec as implemented
+- [Releasing](RELEASE.md) — how a version is tested, tagged and published
 
 ## License
 

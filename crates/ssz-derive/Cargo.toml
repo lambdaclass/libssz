@@ -17,6 +17,9 @@ syn = { version = "2", features = ["full", "extra-traits"] }
 quote = "1"
 proc-macro2 = "1"
 
+# No `version` here: `libssz` and `libssz-merkle` depend on this crate, and Cargo drops a
+# path-only dev-dependency when it publishes. With a version, neither side of the cycle could
+# be published first (see RELEASE.md).
 [dev-dependencies]
-libssz = { version = "0.3.0", path = "../ssz" }
-libssz-merkle = { version = "0.3.0", path = "../ssz-merkle" }
+libssz = { path = "../ssz" }
+libssz-merkle = { path = "../ssz-merkle" }
