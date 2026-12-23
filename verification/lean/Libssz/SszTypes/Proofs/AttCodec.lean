@@ -37,7 +37,8 @@ def adC (x : libssz_merkle.verif_example.AttestationData) :
 theorem adV_eq (x : libssz_merkle.verif_example.AttestationData) :
     Libssz.Merkle.adV x = adToV (adC x) := rfl
 
-private theorem mCheckpoint.write_fixed_eq (c : libssz_merkle.verif_example.Checkpoint)
+/-- `ssz_write_fixed` of a tree `Checkpoint` is that of its codec copy. -/
+theorem mCheckpoint.write_fixed_eq (c : libssz_merkle.verif_example.Checkpoint)
     (out : Slice Std.U8) :
     libssz_merkle.verif_example.Checkpoint.Insts.LibsszEncodeSszEncode.ssz_write_fixed c out =
     libssz_codec.verif_example.Checkpoint.Insts.LibsszEncodeSszEncode.ssz_write_fixed (cpC c)
