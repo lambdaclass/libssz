@@ -1,0 +1,56 @@
+name: Verification
+
+# Checks the Lean proofs in verification/ as its README says: `make proofs` and
+# `make test-scripts`. The Aeneas model of the Rust code is committed, so this needs
+# Lean only, not Charon or Aeneas, and a change to crates/ alone does not change it.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "verification/**"
+      - ".github/workflows/verification.yml"
+  pull_request:
+    paths:
+      - "verification/**"
+      - ".github/workflows/verification.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scripts:
+    name: Verification scripts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: make -C verification test-scripts
+
+  proofs:
+    name: Verification proofs
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      # elan installs the Lean version that verification/lean/lean-toolchain pins.
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      # Keeps the dependencies and their builds (EthLib, Aeneas), which have no build cache
+      # of their own. Mathlib's build is left out: `lake exe cache get` downloads it. So is
+      # verification/lean/.lake/build, so that every proof is checked from source.
+      - uses: actions/cache@v6
+        with:
+          path: |
+            verification/lean/.lake/packages
+            !verification/lean/.lake/packages/mathlib/.lake
+          key: lean-deps-${{ hashFiles('verification/lean/lean-toolchain', 'verification/lean/lake-manifest.json', 'verification/lean/lakefile.lean') }}
+      # Clones the dependencies at the commits of lake-manifest.json, if the cache missed,
+      # and downloads Mathlib's build.
+      - name: Fetch the dependencies
+        working-directory: verification/lean
+        run: lake exe cache get
+      - run: make -C verification proofs
