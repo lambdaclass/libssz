@@ -4,6 +4,7 @@ public import Libssz.SszTypes.Proofs.Codec
 public import Libssz.Proofs.FixedContainers
 public import Libssz.Proofs.Defaults
 public import Libssz.Proofs.DerivedSlice
+public import Libssz.Proofs.DerivedDecode
 public import EthLib.Consensus.Containers.Execution
 
 @[expose] public section
@@ -692,13 +693,15 @@ theorem ExecutionPayload.encode.agrees (x : libssz_types.verif_example.Execution
 
 /-! ## Decode -/
 
-private theorem Withdrawal.dec_is_fixed_size :
+/-- A `Withdrawal` is fixed-size. -/
+theorem Withdrawal.dec_is_fixed_size :
     libssz_types.verif_example.Withdrawal.Insts.LibsszDecodeSszDecode.is_fixed_size = ok true := by
   simp [libssz_types.verif_example.Withdrawal.Insts.LibsszDecodeSszDecode.is_fixed_size,
     libssz_codec.U64.Insts.LibsszDecodeSszDecode.is_fixed_size,
     libssz_codec.ArrayU8N.Insts.LibsszDecodeSszDecode.is_fixed_size]
 
-private theorem Withdrawal.dec_fixed_size :
+/-- A `Withdrawal` takes 44 bytes. -/
+theorem Withdrawal.dec_fixed_size :
     libssz_types.verif_example.Withdrawal.Insts.LibsszDecodeSszDecode.fixed_size =
       ok 44#usize := by
   simp only [libssz_types.verif_example.Withdrawal.Insts.LibsszDecodeSszDecode.fixed_size,
@@ -874,190 +877,49 @@ theorem ArrayU8N.dec_ok (N : Std.Usize) (hN : N.val < 2 ^ 32) (s : Slice Std.U8)
   simp only [deserialize, h1, hlt, bne_self_eq_false, Bool.false_eq_true, ↓reduceIte]
   rfl
 
-/-- EthLib on items that each decode to the value of a Rust item. -/
-private theorem deserializeEach_forall₂ {α : Type} (d : Desc) (f : α → Value) :
-    ∀ (cs : List Bytes) (ws : List α),
-      List.Forall₂ (fun c w => deserialize d c = .ok (f w)) cs ws →
-      deserializeEach d cs = .ok (ws.map f)
-  | [], [], _ => deserializeEach_nil d
-  | c :: cs, w :: ws, h => by
-    obtain ⟨h1, h2⟩ := List.forall₂_cons.mp h
-    rw [deserializeEach_cons, h1, ex_ok_bind, deserializeEach_forall₂ d f cs ws h2]
-    rfl
+open libssz_types.verif_example.Withdrawal.Insts.LibsszDecodeSszDecode in
+/-- One turn of the loop of `Withdrawal::ssz_decode_fixed_vec`: the four fields of the chunk
+decode as EthLib decodes them. -/
+theorem Withdrawal.decode_step :
+    DecodeStep (.container wdNames wdFields) wdV 44#usize ssz_decode_fixed_vec_loop0 := by
+  intro s count result i P hlt hend hrl hok herr
+  loop_chunk ssz_decode_fixed_vec_loop0, 44, [8, 8, 20, 8], wdFields
+  simp only [libssz_codec.U64.Insts.LibsszDecodeSszDecode.fixed_size,
+    libssz_codec.ArrayU8N.Insts.LibsszDecodeSszDecode.fixed_size, bind_ok]
+  loop_field s1 r1 hr1 := rem, 8#usize from (List.drop_zero (l := rem.val)).symm using U64.dec
+  loop_field s2 r2 hr2 := r1, 8#usize from hr1 using U64.dec
+  loop_field s3 r3 hr3 := r2, 20#usize from hr2 using ArrayU8N.from_ssz_bytes.spec 20#usize
+  loop_field s4 r4 hr4 := r3, 8#usize from hr3 using U64.dec
+  loop_push
 
-/-- EthLib on a 44-byte withdrawal whose four fields decode to `v1`, `v2`, `v3`, `v4`. -/
-private theorem wd_chunk (c : List Std.U8) (hc : c.length = 44) (v1 v2 : Std.U64)
-    (v3 : Std.Array Std.U8 20#usize) (v4 : Std.U64)
-    (h1 : deserialize Desc.uint64 (bytes (c.take 8)) = .ok (.uint v1.val))
-    (h2 : deserialize Desc.uint64 (bytes ((c.drop 8).take 8)) = .ok (.uint v2.val))
-    (h3 : deserialize (.byteVector 20) (bytes ((c.drop 16).take 20)) =
-      .ok (.bytes (bytes v3.val)))
-    (h4 : deserialize Desc.uint64 (bytes ((c.drop 36).take 8)) = .ok (.uint v4.val)) :
-    deserialize (.container wdNames wdFields) (bytes c) =
-      .ok (wdV { index := v1, validator_index := v2, address := v3, amount := v4 }) := by
-  rw [eth_decode_fixed wdNames wdFields [8, 8, 20, 8] rfl _ (by rw [bytes_size]; omega)]
-  simp only [bytes_size, hc, cuts, wdFields, List.sum_cons, List.sum_nil, Nat.reduceAdd,
-    ne_eq, not_true_eq_false, ↓reduceIte]
-  simp only [bytes_extract, Nat.reduceSub, List.drop_zero]
-  rw [deserializeFields, deserializeFields, deserializeFields, deserializeFields,
-    deserializeFields, h1, h2, h3, h4]
-  rfl
-
-/-- The loop of `Withdrawal::ssz_decode_fixed_vec`: from chunk `i` on, each 44-byte chunk
-decodes, to the value EthLib gives for it. -/
-private theorem wd_loop0.spec (s : Slice Std.U8) (count : Std.Usize)
-    (result : alloc.vec.Vec libssz_types.verif_example.Withdrawal) (i : Std.Usize)
-    (hc : count.val * 44 = s.length) (hi : i.val ≤ count.val) (hrl : result.length = i.val) :
-    libssz_types.verif_example.Withdrawal.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop0
-      s 44#usize count result i ⦃ r => ∃ v, r = .Ok v ∧ ∃ ws, v.val = result.val ++ ws ∧
-        List.Forall₂ (fun c w => deserialize (.container wdNames wdFields) c = .ok (wdV w))
-          ((List.range' i.val (count.val - i.val)).map
-            fun k => bytes ((s.val.drop (k * 44)).take 44)) ws ⦄ := by
-  unfold libssz_types.verif_example.Withdrawal.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec_loop0
-  spec_split
-  · have hlt : i.val < count.val := by scalar_tac
-    step as ⟨ a, ha ⟩
-    step as ⟨ i1, hi1 ⟩
-    step as ⟨ b, hb ⟩
-    step as ⟨ rem, hrem, hreml ⟩
-    have hremv : rem.val = (s.val.drop (i.val * 44)).take 44 := by
-      rw [hrem, List.slice, ha, hb, hi1]
-      congr 1
-      simp only [Nat.add_mul, Nat.one_mul]; omega
-    have hrl44 : rem.val.length = 44 := by
-      rw [hremv, List.length_take, List.length_drop]
-      have : (i.val + 1) * 44 ≤ s.length := by rw [← hc]; nlinarith
-      simp only [Slice.length] at this
-      rw [Nat.add_mul] at this
-      omega
-    simp only [libssz_types.U64.Insts.LibsszDecodeSszDecode.fixed_size,
-      libssz_codec.U64.Insts.LibsszDecodeSszDecode.fixed_size,
-      libssz_types.ArrayU8N.Insts.LibsszDecodeSszDecode.fixed_size,
-      libssz_codec.ArrayU8N.Insts.LibsszDecodeSszDecode.fixed_size, bind_ok]
-    step with core.slice.Slice.split_at.spec rem 8#usize (by simp [Slice.length, hrl44])
-      as ⟨ s1, r1, _, _, hs1, hr1 ⟩
-    step with U64.dec_ok s1 (by simp [Slice.length, hs1, hrl44]) as ⟨ x1, v1, hx1e, hv1 ⟩
-    simp only [hx1e, core.result.Result.Insts.CoreOpsTry.branch, bind_ok]
-    step with core.slice.Slice.split_at.spec r1 8#usize
-      (by simp [Slice.length, hr1, hrl44]) as ⟨ s2, r2, _, _, hs2, hr2 ⟩
-    step with U64.dec_ok s2 (by simp [Slice.length, hs2, hr1, hrl44]) as ⟨ x2, v2, hx2e, hv2 ⟩
-    simp only [hx2e, bind_ok]
-    step with core.slice.Slice.split_at.spec r2 20#usize
-      (by simp [Slice.length, hr2, hr1, hrl44]) as ⟨ s3, r3, _, _, hs3, hr3 ⟩
-    step with ArrayU8N.dec_ok 20#usize (by decide) s3
-      (by simp [Slice.length, hs3, hr2, hr1, hrl44]) as ⟨ x3, v3, hx3e, hv3 ⟩
-    simp only [hx3e, bind_ok]
-    step with core.slice.Slice.split_at.spec r3 8#usize
-      (by simp [Slice.length, hr3, hr2, hr1, hrl44]) as ⟨ s4, r4, _, _, hs4, hr4 ⟩
-    step with U64.dec_ok s4 (by simp [Slice.length, hs4, hr3, hr2, hr1, hrl44])
-      as ⟨ x4, v4, hx4e, hv4 ⟩
-    simp only [hx4e, bind_ok]
-    step as ⟨ result1, hres1 ⟩
-    have hch := wd_chunk rem.val hrl44 v1 v2 v3 v4 (by rw [← hs1]; exact hv1)
-      (by rw [← hr1, ← hs2]; exact hv2)
-      (by rw [show 16 = 8 + 8 from rfl, ← List.drop_drop, ← hr1, ← hr2, ← hs3]; exact hv3)
-      (by rw [show 36 = 8 + 8 + 20 from rfl, ← List.drop_drop, ← List.drop_drop, ← hr1,
-        ← hr2, ← hr3, ← hs4]; exact hv4)
-    apply WP.spec_mono (wd_loop0.spec s count result1 i1 hc (by scalar_tac)
-      (by simp [hres1, hrl]; scalar_tac))
-    rintro r ⟨v, rfl, ws, hv, hf⟩
-    refine ⟨v, rfl, { index := v1, validator_index := v2, address := v3, amount := v4 } :: ws,
-      by simp [hv, hres1], ?_⟩
-    rw [show count.val - i.val = (count.val - (i.val + 1)) + 1 by omega, List.range'_succ,
-      List.map_cons]
-    rw [hi1] at hf
-    rw [hremv] at hch
-    exact List.Forall₂.cons hch hf
-  · simp only [WP.spec_ok]
-    have : i.val = count.val := by scalar_tac
-    refine ⟨result, rfl, [], by simp, ?_⟩
-    rw [this, Nat.sub_self, List.range'_zero, List.map_nil]
-    exact List.Forall₂.nil
-termination_by count.val - i.val
-decreasing_by scalar_decr_tac
-
-/-- `Withdrawal::ssz_decode_fixed_vec` on a whole number of withdrawals: each 44-byte chunk
+open libssz_types.verif_example.Withdrawal.Insts.LibsszDecodeSszDecode in
+/-- **`Withdrawal::ssz_decode_fixed_vec`** on a whole number of withdrawals: each 44-byte chunk
 decodes, to the value EthLib gives. -/
-private theorem Withdrawal.ssz_decode_fixed_vec.spec (s : Slice Std.U8)
-    (hm : s.length % 44 = 0) :
-    libssz_types.verif_example.Withdrawal.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec s
-      ⦃ r => ∃ v, r = .Ok v ∧
-        List.Forall₂ (fun c w => deserialize (.container wdNames wdFields) c = .ok (wdV w))
-          ((List.range (s.length / 44)).map fun k => bytes ((s.val.drop (k * 44)).take 44))
-          v.val ⦄ := by
-  unfold libssz_types.verif_example.Withdrawal.Insts.LibsszDecodeSszDecode.ssz_decode_fixed_vec
-  simp only [Withdrawal.dec_is_fixed_size, Withdrawal.dec_fixed_size, bind_ok, ↓reduceIte,
-    show (44#usize > 0#usize) by decide]
-  have hlen := Slice.len_val s
-  step as ⟨ i1, hi1 ⟩
-  have hi1' : ¬ (i1 != 0#usize) = true := by
-    simp only [bne_iff_ne, ne_eq, not_not]
-    apply UScalar.eq_of_val_eq
-    rw [hi1, hlen]; simpa using hm
-  simp only [hi1', Bool.false_eq_true, ↓reduceIte]
-  step as ⟨ count, hcount ⟩
-  simp only [massert, show (44#usize != 0#usize) = true by decide, ↓reduceIte, bind_ok]
-  have hcv : count.val * 44 = s.length := by
-    rw [hcount, hlen]
-    omega
-  apply WP.spec_mono (wd_loop0.spec s count _ 0#usize hcv (by simp)
-    (by simp [alloc.vec.Vec.with_capacity]))
-  rintro r ⟨v, rfl, ws, hv, hf⟩
-  refine ⟨v, rfl, ?_⟩
-  have hc' : count.val = s.length / 44 := by omega
-  rw [hv]
-  simpa [alloc.vec.Vec.with_capacity, ← List.range_eq_range', hc'] using hf
+theorem Withdrawal.ssz_decode_fixed_vec.spec (s : Slice Std.U8) (hm : s.length % 44 = 0) :
+    ssz_decode_fixed_vec s ⦃ r =>
+      Agrees (fun v : alloc.vec.Vec libssz_types.verif_example.Withdrawal =>
+          .seq (v.val.map wdV)) r
+        (Value.seq <$> deserializeEach (.container wdNames wdFields)
+          ((List.range (s.length / 44)).map
+            (fun j => bytes (Libssz.StdModel.chunk 44 s.val j)))) ⦄ :=
+  derived_decode_fixed_vec.spec _ wdV 44#usize (by decide) _ _ Withdrawal.dec_is_fixed_size
+    Withdrawal.dec_fixed_size ssz_decode_fixed_vec_loop0 ssz_decode_fixed_vec_loop1
+    ssz_decode_fixed_vec_loop2 Withdrawal.decode_step
+    (fun _ _ _ _ h => by
+      rw [ssz_decode_fixed_vec_loop0]; simp [show ¬ _ < _ from Nat.not_lt.mpr h])
+    ssz_decode_fixed_vec (fun _ => by rw [ssz_decode_fixed_vec]; rfl) s hm
 
 /-- **Decode of `Vec<Withdrawal>`** (and so of `SszList<Withdrawal, N>`). -/
-private theorem Withdrawal.decode_list.spec (s : Slice Std.U8) (max : Std.Usize)
+theorem Withdrawal.decode_list.spec (s : Slice Std.U8) (max : Std.Usize)
     (hs : s.length < 2 ^ 32) :
     libssz_codec.decode.decode_list_with_max
       libssz_types.verif_example.Withdrawal.Insts.LibsszDecodeSszDecode s max ⦃ r =>
       Agrees (fun v : alloc.vec.Vec libssz_types.verif_example.Withdrawal =>
           .seq (v.val.map wdV)) r
-        (deserialize (.list (.container wdNames wdFields) max.val) (bytes s.val)) ⦄ := by
-  unfold libssz_codec.decode.decode_list_with_max
-  simp only [libssz_types.verif_example.Withdrawal.Insts.LibsszDecodeSszDecode,
-    Withdrawal.dec_is_fixed_size, Withdrawal.dec_fixed_size, step_simps]
-  have hlen := Slice.len_val s
-  rw [deserialize_list_fixed _ 44 max.val rfl (by decide) s.val (by simpa using hs)]
-  step as ⟨ b, hb ⟩
-  by_cases h0 : s.length = 0
-  · have hb' : b = true := by simpa [h0] using hb
-    have h0' : (↑s : List Std.U8).length = 0 := h0
-    simp only [hb', ↓reduceIte, WP.spec_ok, h0', Agrees]
-    rfl
-  have hb' : b = false := by simpa [h0] using hb
-  have h0' : (↑s : List Std.U8).length ≠ 0 := h0
-  simp only [hb', Bool.false_eq_true, ↓reduceIte, h0', show ¬ (44#usize = 0#usize) by decide,
-    core.num.Usize.is_multiple_of, UScalar.is_multiple_of, bind_ok]
-  by_cases hm : s.length % 44 = 0
-  · have hm' : (s.len.val % (44#usize).val == 0) = true := by simp [hlen, hm]
-    have hm'' : ¬ ((↑s : List Std.U8).length % 44 ≠ 0) := by simpa using hm
-    simp only [hm', hm'', ↓reduceIte]
-    step as ⟨ len, hl ⟩
-    have hlv : len.val = (↑s : List Std.U8).length / 44 := by rw [hl, hlen]
-    split
-    · rename_i hgt
-      have hgt' : (↑s : List Std.U8).length / 44 > max.val := by rw [← hlv]; scalar_tac
-      simp only [WP.spec_ok, hgt', ↓reduceIte, Agrees]
-      rw [← hlv]
-      exact ErrMatch.overLimit max len
-    · rename_i hle
-      have hle' : ¬ ((↑s : List Std.U8).length / 44 > max.val) := by rw [← hlv]; scalar_tac
-      simp only [hle', ↓reduceIte]
-      apply WP.spec_mono (Withdrawal.ssz_decode_fixed_vec.spec s hm)
-      rintro r ⟨v, rfl, hf⟩
-      rw [deserializeEach_forall₂ _ wdV _ _ hf]
-      rfl
-  · have hm' : (s.len.val % (44#usize).val == 0) = false := by simp [hlen, hm]
-    have hm'' : (↑s : List Std.U8).length % 44 ≠ 0 := hm
-    simp only [hm', Bool.false_eq_true, ↓reduceIte, WP.spec_ok, ne_eq, hm'',
-      not_false_eq_true]
-    simp only [Agrees]
-    have := ErrMatch.undivided 44#usize s.len
-    rw [hlen] at this
-    exact this
+        (deserialize (.list (.container wdNames wdFields) max.val) (bytes s.val)) ⦄ :=
+  decode_fixed_list.spec _ _ wdV 44#usize rfl Withdrawal.dec_is_fixed_size
+    Withdrawal.dec_fixed_size (by decide) (fun s hm => Withdrawal.ssz_decode_fixed_vec.spec s hm)
+    s max hs
 
 /-- A computation equal to `ok v` returns `v`: a step that evaluates a bind without `simp`. -/
 theorem _root_.Libssz.Proofs.spec_of_eq {α : Type} {m : Result α} {v : α} (h : m = ok v) :

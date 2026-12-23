@@ -318,15 +318,18 @@ theorem deserialize_list_fixed (d : Desc) (w cap : Nat) (hd : d.fixedSize = some
   have hw' : (i + 1) * w - i * w = w := by rw [Nat.add_mul, Nat.one_mul]; omega
   simp only [bytes_extract, hw']
 
-/-- **`decode_list_with_max` on an item that keeps the default `ssz_decode_fixed_vec`**: it agrees
-with EthLib's `List[d, max]`, for any fixed-size `T` of `fixed_size` `k > 0` whose
-`from_ssz_bytes` agrees with EthLib on `k`-byte inputs, and every input shorter than 2³² bytes. -/
-theorem decode_fixed_list_default.spec {T : Type} (inst : decode.SszDecode T)
+/-- **`decode_list_with_max` on a fixed-size item**: it agrees with EthLib's `List[d, max]`,
+for any fixed-size `T` of `fixed_size` `k > 0` whose `ssz_decode_fixed_vec` agrees, on a whole
+number of `k`-byte chunks, with EthLib's decode of each chunk, and every input shorter than
+2³² bytes. -/
+theorem decode_fixed_list.spec {T : Type} (inst : decode.SszDecode T)
     (d : Desc) (toV : T → Value) (k : Std.Usize) (hd : d.fixedSize = some k.val)
     (hfix : inst.is_fixed_size = ok true) (hk : inst.fixed_size = ok k) (hk0 : 0 < k.val)
-    (hdef : inst.ssz_decode_fixed_vec = decode.SszDecode.ssz_decode_fixed_vec.default inst)
-    (hdec : ∀ s : Slice Std.U8, s.length = k.val →
-      inst.from_ssz_bytes s ⦃ r => Agrees toV r (deserialize d (bytes s.val)) ⦄)
+    (hvec : ∀ s : Slice Std.U8, s.length % k.val = 0 →
+      inst.ssz_decode_fixed_vec s ⦃ r =>
+        Agrees (fun v : alloc.vec.Vec T => .seq (v.val.map toV)) r
+          (Value.seq <$> deserializeEach d
+            ((List.range (s.length / k.val)).map (fun j => bytes (chunk k.val s.val j)))) ⦄)
     (s : Slice Std.U8) (max : Std.Usize) (hs : s.length < 2 ^ 32) :
     decode.decode_list_with_max inst s max ⦃ r =>
       Agrees (fun v : alloc.vec.Vec T => .seq (v.val.map toV)) r
@@ -361,8 +364,8 @@ theorem decode_fixed_list_default.spec {T : Type} (inst : decode.SszDecode T)
     · rename_i hle
       have hle' : ¬ ((↑s : List Std.U8).length / k.val > max.val) := by
         rw [← hlv]; scalar_tac
-      simp only [hle', ↓reduceIte, hdef]
-      exact ssz_decode_fixed_vec.default.spec inst d toV k hk hk0 hdec s
+      simp only [hle', ↓reduceIte]
+      exact hvec s hm
   · have hm' : (s.len.val % k.val == 0) = false := by simp [hlen, hm]
     have hm'' : (↑s : List Std.U8).length % k.val ≠ 0 := hm
     simp only [hm', Bool.false_eq_true, ↓reduceIte, WP.spec_ok, ne_eq, hm'',
@@ -371,6 +374,23 @@ theorem decode_fixed_list_default.spec {T : Type} (inst : decode.SszDecode T)
     have := ErrMatch.undivided k s.len
     rw [hlen] at this
     exact this
+
+/-- **`decode_list_with_max` on an item that keeps the default `ssz_decode_fixed_vec`**: it agrees
+with EthLib's `List[d, max]`, for any fixed-size `T` of `fixed_size` `k > 0` whose
+`from_ssz_bytes` agrees with EthLib on `k`-byte inputs, and every input shorter than 2³² bytes. -/
+theorem decode_fixed_list_default.spec {T : Type} (inst : decode.SszDecode T)
+    (d : Desc) (toV : T → Value) (k : Std.Usize) (hd : d.fixedSize = some k.val)
+    (hfix : inst.is_fixed_size = ok true) (hk : inst.fixed_size = ok k) (hk0 : 0 < k.val)
+    (hdef : inst.ssz_decode_fixed_vec = decode.SszDecode.ssz_decode_fixed_vec.default inst)
+    (hdec : ∀ s : Slice Std.U8, s.length = k.val →
+      inst.from_ssz_bytes s ⦃ r => Agrees toV r (deserialize d (bytes s.val)) ⦄)
+    (s : Slice Std.U8) (max : Std.Usize) (hs : s.length < 2 ^ 32) :
+    decode.decode_list_with_max inst s max ⦃ r =>
+      Agrees (fun v : alloc.vec.Vec T => .seq (v.val.map toV)) r
+        (deserialize (.list d max.val) (bytes s.val)) ⦄ :=
+  decode_fixed_list.spec inst d toV k hd hfix hk hk0
+    (fun s' _ => by rw [hdef]; exact ssz_decode_fixed_vec.default.spec inst d toV k hk hk0 hdec s')
+    s max hs
 
 /-! ## Real instances of the default `ssz_fixed_slice_to_vec` -/
 
