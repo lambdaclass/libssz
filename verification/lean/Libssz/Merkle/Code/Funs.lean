@@ -2258,7 +2258,7 @@ def alloc.vec.Vec.Insts.Libssz_merkleHashTreeRoot.hash_tree_root
   mix_in_length Sha256HasherInst hasher root i
 
 /-- [libssz_merkle::shani::K]
-    Source: 'crates/ssz-merkle/src/shani.rs', lines 35:0-52:2 -/
+    Source: 'crates/ssz-merkle/src/shani.rs', lines 43:0-60:2 -/
 @[global_simps, irreducible]
 def shani.K : Array (Array Std.U32 4#usize) 16#usize :=
   Array.make 16#usize [
@@ -2313,7 +2313,7 @@ def shani.K : Array (Array Std.U32 4#usize) 16#usize :=
     ]
 
 /-- [libssz_merkle::shani::PAD_WK]
-    Source: 'crates/ssz-merkle/src/shani.rs', lines 56:0-73:2 -/
+    Source: 'crates/ssz-merkle/src/shani.rs', lines 64:0-81:2 -/
 @[global_simps, irreducible]
 def shani.PAD_WK : Array (Array Std.U32 4#usize) 16#usize :=
   Array.make 16#usize [
@@ -2368,7 +2368,7 @@ def shani.PAD_WK : Array (Array Std.U32 4#usize) 16#usize :=
     ]
 
 /-- [libssz_merkle::shani::words]:
-    Source: 'crates/ssz-merkle/src/shani.rs', lines 97:0-99:1 -/
+    Source: 'crates/ssz-merkle/src/shani.rs', lines 105:0-107:1 -/
 def shani.words
   (w3 : Std.U32) (w2 : Std.U32) (w1 : Std.U32) (w0 : Std.U32) :
   Result core.core_arch.x86.__m128i
@@ -2380,7 +2380,7 @@ def shani.words
   core.core_arch.x86.sse2._mm_set_epi32 i i1 i2 i3
 
 /-- [libssz_merkle::shani::row]:
-    Source: 'crates/ssz-merkle/src/shani.rs', lines 104:0-106:1 -/
+    Source: 'crates/ssz-merkle/src/shani.rs', lines 112:0-114:1 -/
 def shani.row
   (r : Array Std.U32 4#usize) : Result core.core_arch.x86.__m128i := do
   let i ← Array.index_usize r 3#usize
@@ -2390,7 +2390,7 @@ def shani.row
   shani.words i i1 i2 i3
 
 /-- [libssz_merkle::shani::be_word]:
-    Source: 'crates/ssz-merkle/src/shani.rs', lines 110:0-112:1 -/
+    Source: 'crates/ssz-merkle/src/shani.rs', lines 118:0-120:1 -/
 def shani.be_word
   (d : Array Std.U8 32#usize) («at» : Std.Usize) : Result Std.U32 := do
   let i ← Array.index_usize d «at»
@@ -2403,7 +2403,7 @@ def shani.be_word
   ok (core.num.U32.from_be_bytes (Array.make 4#usize [ i, i2, i4, i6 ]))
 
 /-- [libssz_merkle::shani::be_words]:
-    Source: 'crates/ssz-merkle/src/shani.rs', lines 117:0-124:1 -/
+    Source: 'crates/ssz-merkle/src/shani.rs', lines 125:0-132:1 -/
 def shani.be_words
   (d : Array Std.U8 32#usize) («at» : Std.Usize) :
   Result core.core_arch.x86.__m128i
@@ -2418,7 +2418,7 @@ def shani.be_words
   shani.words i1 i3 i5 i6
 
 /-- [libssz_merkle::shani::start]:
-    Source: 'crates/ssz-merkle/src/shani.rs', lines 129:0-138:1 -/
+    Source: 'crates/ssz-merkle/src/shani.rs', lines 137:0-146:1 -/
 def shani.start
   (a : Array Std.U8 32#usize) (b : Array Std.U8 32#usize) :
   Result shani.Stream
@@ -2434,7 +2434,7 @@ def shani.start
   ok { abef := mi, cdgh := mi1, w0 := mi2, w1 := mi3, w2 := mi4, w3 := mi5 }
 
 /-- [libssz_merkle::shani::four_rounds]:
-    Source: 'crates/ssz-merkle/src/shani.rs', lines 143:0-147:1 -/
+    Source: 'crates/ssz-merkle/src/shani.rs', lines 151:0-155:1 -/
 def shani.four_rounds
   (abef : core.core_arch.x86.__m128i) (cdgh : core.core_arch.x86.__m128i)
   (wk : core.core_arch.x86.__m128i) :
@@ -2446,7 +2446,7 @@ def shani.four_rounds
   ok (abef1, cdgh1)
 
 /-- [libssz_merkle::shani::scheduled_quad]:
-    Source: 'crates/ssz-merkle/src/shani.rs', lines 152:0-164:1 -/
+    Source: 'crates/ssz-merkle/src/shani.rs', lines 160:0-172:1 -/
 def shani.scheduled_quad
   (s : shani.Stream) (quad : Std.Usize) : Result shani.Stream := do
   let a ← Array.index_usize shani.K quad
@@ -2460,7 +2460,7 @@ def shani.scheduled_quad
   ok { abef, cdgh, w0 := s.w1, w1 := s.w2, w2 := s.w3, w3 := next }
 
 /-- [libssz_merkle::shani::finish_block]:
-    Source: 'crates/ssz-merkle/src/shani.rs', lines 170:0-179:1 -/
+    Source: 'crates/ssz-merkle/src/shani.rs', lines 178:0-187:1 -/
 def shani.finish_block
   (s : shani.Stream) :
   Result (core.core_arch.x86.__m128i × core.core_arch.x86.__m128i)
@@ -2490,7 +2490,7 @@ def shani.finish_block
   ok (mi9, mi11)
 
 /-- [libssz_merkle::shani::digest]:
-    Source: 'crates/ssz-merkle/src/shani.rs', lines 184:0-200:1 -/
+    Source: 'crates/ssz-merkle/src/shani.rs', lines 192:0-208:1 -/
 def shani.digest
   (abef0 : core.core_arch.x86.__m128i) (cdgh0 : core.core_arch.x86.__m128i)
   (abef : core.core_arch.x86.__m128i) (cdgh : core.core_arch.x86.__m128i) :
@@ -2561,8 +2561,17 @@ def shani.digest
       i44, i45, i46, i47
       ])
 
+/-- [libssz_merkle::shani::digest_apart]:
+    Source: 'crates/ssz-merkle/src/shani.rs', lines 213:0-215:1 -/
+def shani.digest_apart
+  (abef0 : core.core_arch.x86.__m128i) (cdgh0 : core.core_arch.x86.__m128i)
+  (abef : core.core_arch.x86.__m128i) (cdgh : core.core_arch.x86.__m128i) :
+  Result (Array Std.U8 32#usize)
+  := do
+  shani.digest abef0 cdgh0 abef cdgh
+
 /-- [libssz_merkle::shani::hash_pair]: loop 0:
-    Source: 'crates/ssz-merkle/src/shani.rs', lines 208:4-211:5 -/
+    Source: 'crates/ssz-merkle/src/shani.rs', lines 223:4-226:5 -/
 @[rust_loop]
 def shani.hash_pair_loop0
   (s : shani.Stream) (quad : Std.Usize) : Result shani.Stream := do
@@ -2575,7 +2584,7 @@ def shani.hash_pair_loop0
 partial_fixpoint
 
 /-- [libssz_merkle::shani::hash_pair]: loop 1:
-    Source: 'crates/ssz-merkle/src/shani.rs', lines 215:4-218:5 -/
+    Source: 'crates/ssz-merkle/src/shani.rs', lines 230:4-233:5 -/
 @[rust_loop]
 def shani.hash_pair_loop1
   (abef : core.core_arch.x86.__m128i) (cdgh : core.core_arch.x86.__m128i)
@@ -2593,7 +2602,7 @@ def shani.hash_pair_loop1
 partial_fixpoint
 
 /-- [libssz_merkle::shani::hash_pair]:
-    Source: 'crates/ssz-merkle/src/shani.rs', lines 205:0-220:1 -/
+    Source: 'crates/ssz-merkle/src/shani.rs', lines 220:0-235:1 -/
 def shani.hash_pair
   (a : Array Std.U8 32#usize) (b : Array Std.U8 32#usize) :
   Result (Array Std.U8 32#usize)
@@ -2602,10 +2611,10 @@ def shani.hash_pair
   let s1 ← shani.hash_pair_loop0 s 0#usize
   let (abef0, cdgh0) ← shani.finish_block s1
   let (abef, cdgh) ← shani.hash_pair_loop1 abef0 cdgh0 0#usize
-  shani.digest abef0 cdgh0 abef cdgh
+  shani.digest_apart abef0 cdgh0 abef cdgh
 
 /-- [libssz_merkle::shani::hash_pairs_x2]: loop 0:
-    Source: 'crates/ssz-merkle/src/shani.rs', lines 233:4-243:5 -/
+    Source: 'crates/ssz-merkle/src/shani.rs', lines 248:4-258:5 -/
 @[rust_loop]
 def shani.hash_pairs_x2_loop0
   (scheduled : Std.Usize) (s0 : shani.Stream) (s1 : shani.Stream)
@@ -2635,7 +2644,7 @@ def shani.hash_pairs_x2_loop0
 partial_fixpoint
 
 /-- [libssz_merkle::shani::hash_pairs_x2]: loop 1:
-    Source: 'crates/ssz-merkle/src/shani.rs', lines 249:4-263:5 -/
+    Source: 'crates/ssz-merkle/src/shani.rs', lines 264:4-278:5 -/
 @[rust_loop]
 def shani.hash_pairs_x2_loop1
   (padded : Std.Usize) (abef0 : core.core_arch.x86.__m128i)
@@ -2672,7 +2681,7 @@ def shani.hash_pairs_x2_loop1
 partial_fixpoint
 
 /-- [libssz_merkle::shani::hash_pairs_x2]:
-    Source: 'crates/ssz-merkle/src/shani.rs', lines 225:0-268:1 -/
+    Source: 'crates/ssz-merkle/src/shani.rs', lines 240:0-283:1 -/
 def shani.hash_pairs_x2
   (a0 : Array Std.U8 32#usize) (b0 : Array Std.U8 32#usize)
   (a1 : Array Std.U8 32#usize) (b1 : Array Std.U8 32#usize) :
@@ -2692,7 +2701,7 @@ def shani.hash_pairs_x2
   ok (a, a2)
 
 /-- [libssz_merkle::shani::hash_pairs_x4]: loop 0:
-    Source: 'crates/ssz-merkle/src/shani.rs', lines 293:4-311:5 -/
+    Source: 'crates/ssz-merkle/src/shani.rs', lines 308:4-326:5 -/
 @[rust_loop]
 def shani.hash_pairs_x4_loop0
   (scheduled : Std.Usize) (s0 : shani.Stream) (s1 : shani.Stream)
@@ -2736,7 +2745,7 @@ def shani.hash_pairs_x4_loop0
 partial_fixpoint
 
 /-- [libssz_merkle::shani::hash_pairs_x4]: loop 1:
-    Source: 'crates/ssz-merkle/src/shani.rs', lines 321:4-343:5 -/
+    Source: 'crates/ssz-merkle/src/shani.rs', lines 336:4-358:5 -/
 @[rust_loop]
 def shani.hash_pairs_x4_loop1
   (padded : Std.Usize) (abef0 : core.core_arch.x86.__m128i)
@@ -2786,7 +2795,7 @@ def shani.hash_pairs_x4_loop1
 partial_fixpoint
 
 /-- [libssz_merkle::shani::hash_pairs_x4]:
-    Source: 'crates/ssz-merkle/src/shani.rs', lines 274:0-350:1 -/
+    Source: 'crates/ssz-merkle/src/shani.rs', lines 289:0-365:1 -/
 def shani.hash_pairs_x4
   (a0 : Array Std.U8 32#usize) (b0 : Array Std.U8 32#usize)
   (a1 : Array Std.U8 32#usize) (b1 : Array Std.U8 32#usize)
@@ -2817,7 +2826,7 @@ def shani.hash_pairs_x4
   ok (a, a4, a5, a6)
 
 /-- [libssz_merkle::shani::sibling]:
-    Source: 'crates/ssz-merkle/src/shani.rs', lines 355:0-361:1 -/
+    Source: 'crates/ssz-merkle/src/shani.rs', lines 370:0-376:1 -/
 def shani.sibling
   (nodes : Slice (Array Std.U8 32#usize)) (k : Std.Usize)
   (zero_hash : Array Std.U8 32#usize) :
@@ -2832,7 +2841,7 @@ def shani.sibling
   else ok zero_hash
 
 /-- [libssz_merkle::shani::source]:
-    Source: 'crates/ssz-merkle/src/shani.rs', lines 366:0-372:1 -/
+    Source: 'crates/ssz-merkle/src/shani.rs', lines 381:0-387:1 -/
 def shani.source
   (in_place : Bool) (below : Slice (Array Std.U8 32#usize))
   (level : Slice (Array Std.U8 32#usize)) :
@@ -2843,7 +2852,7 @@ def shani.source
   else ok below
 
 /-- [libssz_merkle::shani::hash_layer]: loop 0:
-    Source: 'crates/ssz-merkle/src/shani.rs', lines 392:4-409:5 -/
+    Source: 'crates/ssz-merkle/src/shani.rs', lines 407:4-424:5 -/
 @[rust_loop]
 def shani.hash_layer_loop
   (below : Slice (Array Std.U8 32#usize))
@@ -2884,7 +2893,7 @@ def shani.hash_layer_loop
 partial_fixpoint
 
 /-- [libssz_merkle::shani::hash_layer]:
-    Source: 'crates/ssz-merkle/src/shani.rs', lines 388:0-427:1 -/
+    Source: 'crates/ssz-merkle/src/shani.rs', lines 403:0-442:1 -/
 def shani.hash_layer
   (below : Slice (Array Std.U8 32#usize))
   (level : Slice (Array Std.U8 32#usize)) (in_place : Bool)
