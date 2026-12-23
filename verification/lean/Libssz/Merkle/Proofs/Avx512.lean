@@ -30,12 +30,21 @@ theorem add.spec (x y : M512) :
   simp only [Wide.lane_eq _ _ hl, Wide.add_get]
 
 @[step]
-theorem sub.spec (x y : M512) :
-    avx512.sub x y ⦃ r => ∀ l, l < 16 → lane r l = lane x l - lane y l ⦄ := by
-  have e : avx512.sub x y = ok (Wide.sub x y) := rfl
+theorem not.spec (x : M512) : avx512.not x ⦃ r => ∀ l, l < 16 → lane r l = ~~~lane x l ⦄ := by
+  have e : avx512.not x = ok (Wide.ternary 0x55 x x x) := rfl
   rw [e, WP.spec_ok]
   intro l hl
-  simp only [Wide.lane_eq _ _ hl, Wide.sub_get]
+  simp only [Wide.lane_eq _ _ hl, Wide.ternary_get, Wide.ternary_not]
+
+@[step]
+theorem sub.spec (x y : M512) :
+    avx512.sub x y ⦃ r => ∀ l, l < 16 → lane r l = lane x l - lane y l ⦄ := by
+  unfold avx512.sub
+  step as ⟨nx, hnx⟩
+  step as ⟨s, hs⟩
+  step as ⟨r, hr⟩
+  rename_i l hl
+  rw [hr l hl, hs l hl, hnx l hl, Wide.not_add_not]
 
 @[step]
 theorem splat.spec (x : Std.U32) : avx512.splat x ⦃ r => ∀ l, l < 16 → lane r l = u32 x ⦄ := by

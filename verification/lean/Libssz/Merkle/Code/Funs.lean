@@ -768,33 +768,41 @@ def avx2.hash_layer
   avx2.hash_layer_loop0 below level in_place zero_hash min total 0#usize
 
 /-- [libssz_merkle::avx512::LANES]
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 37:0-37:24 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 36:0-36:24 -/
 @[global_simps, irreducible] def avx512.LANES : Std.Usize := 16#usize
 
 /-- [libssz_merkle::avx512::add]:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 60:0-62:1 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 59:0-61:1 -/
 def avx512.add
   (x : core.core_arch.x86.__m512i) (y : core.core_arch.x86.__m512i) :
   Result core.core_arch.x86.__m512i
   := do
   core.core_arch.x86.avx512f._mm512_add_epi32 x y
 
+/-- [libssz_merkle::avx512::not]:
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 66:0-68:1 -/
+def avx512.not
+  (x : core.core_arch.x86.__m512i) : Result core.core_arch.x86.__m512i := do
+  core.core_arch.x86.avx512f._mm512_ternarylogic_epi32 85#i32 x x x
+
 /-- [libssz_merkle::avx512::sub]:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 67:0-69:1 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 73:0-76:1 -/
 def avx512.sub
   (x : core.core_arch.x86.__m512i) (y : core.core_arch.x86.__m512i) :
   Result core.core_arch.x86.__m512i
   := do
-  core.core_arch.x86.avx512f._mm512_sub_epi32 x y
+  let mi ← avx512.not x
+  let mi1 ← avx512.add mi y
+  avx512.not mi1
 
 /-- [libssz_merkle::avx512::splat]:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 74:0-76:1 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 81:0-83:1 -/
 def avx512.splat (x : Std.U32) : Result core.core_arch.x86.__m512i := do
   let i ← lift (UScalar.hcast .I32 x)
   core.core_arch.x86.avx512f._mm512_set1_epi32 i
 
 /-- [libssz_merkle::avx512::xor3]:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 81:0-83:1 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 88:0-90:1 -/
 def avx512.xor3
   (x : core.core_arch.x86.__m512i) (y : core.core_arch.x86.__m512i)
   (z : core.core_arch.x86.__m512i) :
@@ -803,7 +811,7 @@ def avx512.xor3
   core.core_arch.x86.avx512f._mm512_ternarylogic_epi32 150#i32 x y z
 
 /-- [libssz_merkle::avx512::choose]:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 88:0-90:1 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 95:0-97:1 -/
 def avx512.choose
   (x : core.core_arch.x86.__m512i) (y : core.core_arch.x86.__m512i)
   (z : core.core_arch.x86.__m512i) :
@@ -812,7 +820,7 @@ def avx512.choose
   core.core_arch.x86.avx512f._mm512_ternarylogic_epi32 202#i32 x y z
 
 /-- [libssz_merkle::avx512::majority]:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 95:0-97:1 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 102:0-104:1 -/
 def avx512.majority
   (x : core.core_arch.x86.__m512i) (y : core.core_arch.x86.__m512i)
   (z : core.core_arch.x86.__m512i) :
@@ -821,7 +829,7 @@ def avx512.majority
   core.core_arch.x86.avx512f._mm512_ternarylogic_epi32 232#i32 x y z
 
 /-- [libssz_merkle::avx512::big_sigma0]:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 102:0-108:1 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 109:0-115:1 -/
 def avx512.big_sigma0
   (x : core.core_arch.x86.__m512i) : Result core.core_arch.x86.__m512i := do
   let mi ← core.core_arch.x86.avx512f._mm512_ror_epi32 2#i32 x
@@ -830,7 +838,7 @@ def avx512.big_sigma0
   avx512.xor3 mi mi1 mi2
 
 /-- [libssz_merkle::avx512::big_sigma1]:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 113:0-119:1 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 120:0-126:1 -/
 def avx512.big_sigma1
   (x : core.core_arch.x86.__m512i) : Result core.core_arch.x86.__m512i := do
   let mi ← core.core_arch.x86.avx512f._mm512_ror_epi32 6#i32 x
@@ -839,7 +847,7 @@ def avx512.big_sigma1
   avx512.xor3 mi mi1 mi2
 
 /-- [libssz_merkle::avx512::small_sigma0]:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 124:0-130:1 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 131:0-137:1 -/
 def avx512.small_sigma0
   (x : core.core_arch.x86.__m512i) : Result core.core_arch.x86.__m512i := do
   let mi ← core.core_arch.x86.avx512f._mm512_ror_epi32 7#i32 x
@@ -848,7 +856,7 @@ def avx512.small_sigma0
   avx512.xor3 mi mi1 mi2
 
 /-- [libssz_merkle::avx512::small_sigma1]:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 135:0-141:1 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 142:0-148:1 -/
 def avx512.small_sigma1
   (x : core.core_arch.x86.__m512i) : Result core.core_arch.x86.__m512i := do
   let mi ← core.core_arch.x86.avx512f._mm512_ror_epi32 17#i32 x
@@ -857,12 +865,12 @@ def avx512.small_sigma1
   avx512.xor3 mi mi1 mi2
 
 /-- [libssz_merkle::avx512::copy_quad]:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 146:0-153:1 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 153:0-160:1 -/
 def avx512.copy_quad (q : avx512.Quad) : Result avx512.Quad := do
   ok q
 
 /-- [libssz_merkle::avx512::swap_bytes]:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 158:0-163:1 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 165:0-170:1 -/
 def avx512.swap_bytes
   (x : core.core_arch.x86.__m512i) : Result core.core_arch.x86.__m512i := do
   let mi ←
@@ -872,7 +880,7 @@ def avx512.swap_bytes
   core.core_arch.x86.avx512bw._mm512_shuffle_epi8 x order
 
 /-- [libssz_merkle::avx512::splat_quad]:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 168:0-175:1 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 175:0-182:1 -/
 def avx512.splat_quad (k : Array Std.U32 4#usize) : Result avx512.Quad := do
   let i ← Array.index_usize k 0#usize
   let mi ← avx512.splat i
@@ -885,7 +893,7 @@ def avx512.splat_quad (k : Array Std.U32 4#usize) : Result avx512.Quad := do
   ok { x0 := mi, x1 := mi1, x2 := mi2, x3 := mi3 }
 
 /-- [libssz_merkle::avx512::add_quad]:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 180:0-187:1 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 187:0-194:1 -/
 def avx512.add_quad
   (x : avx512.Quad) (y : avx512.Quad) : Result avx512.Quad := do
   let mi ← avx512.add x.x0 y.x0
@@ -895,7 +903,7 @@ def avx512.add_quad
   ok { x0 := mi, x1 := mi1, x2 := mi2, x3 := mi3 }
 
 /-- [libssz_merkle::avx512::transpose]:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 192:0-203:1 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 199:0-210:1 -/
 def avx512.transpose (m : avx512.Quad) : Result avx512.Quad := do
   let lo01 ← core.core_arch.x86.avx512f._mm512_unpacklo_epi32 m.x0 m.x1
   let hi01 ← core.core_arch.x86.avx512f._mm512_unpackhi_epi32 m.x0 m.x1
@@ -908,7 +916,7 @@ def avx512.transpose (m : avx512.Quad) : Result avx512.Quad := do
   ok { x0 := mi, x1 := mi1, x2 := mi2, x3 := mi3 }
 
 /-- [libssz_merkle::avx512::row]:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 208:0-213:1 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 215:0-220:1 -/
 def avx512.row
   (nodes : Slice (Array Std.U8 32#usize)) (i : Std.Usize) (half : Std.Usize)
   (zero_hash : Array Std.U8 32#usize) :
@@ -931,7 +939,7 @@ def avx512.row
   core.core_arch.x86.avx512f._mm512_inserti32x4 3#i32 x2 mi3
 
 /-- [libssz_merkle::avx512::load_quad]:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 219:0-226:1 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 226:0-233:1 -/
 def avx512.load_quad
   (nodes : Slice (Array Std.U8 32#usize)) (side : Std.Usize) (half : Std.Usize)
   (zero_hash : Array Std.U8 32#usize) :
@@ -951,7 +959,7 @@ def avx512.load_quad
   avx512.transpose { x0 := mi1, x1 := mi3, x2 := mi5, x3 := mi7 }
 
 /-- [libssz_merkle::avx512::start]:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 232:0-241:1 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 239:0-248:1 -/
 def avx512.start
   (nodes : Slice (Array Std.U8 32#usize)) (zero_hash : Array Std.U8 32#usize) :
   Result avx512.Stream
@@ -965,7 +973,7 @@ def avx512.start
   ok { abcd := q, efgh := q1, w0 := q2, w1 := q3, w2 := q4, w3 := q5 }
 
 /-- [libssz_merkle::avx512::round]:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 254:0-268:1 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 261:0-275:1 -/
 def avx512.round
   (a : core.core_arch.x86.__m512i) (b : core.core_arch.x86.__m512i)
   (c : core.core_arch.x86.__m512i) (d : core.core_arch.x86.__m512i)
@@ -988,7 +996,7 @@ def avx512.round
   ok (mi8, next)
 
 /-- [libssz_merkle::avx512::padding_rounds]:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 273:0-294:1 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 280:0-301:1 -/
 def avx512.padding_rounds
   (abcd : avx512.Quad) (efgh : avx512.Quad) (k : Array Std.U32 4#usize) :
   Result (avx512.Quad × avx512.Quad)
@@ -1012,7 +1020,7 @@ def avx512.padding_rounds
     { x0 := e4, x1 := e3, x2 := e2, x3 := e1 })
 
 /-- [libssz_merkle::avx512::four_rounds]:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 299:0-320:1 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 306:0-327:1 -/
 def avx512.four_rounds
   (abcd : avx512.Quad) (efgh : avx512.Quad) (w : avx512.Quad)
   (k : Array Std.U32 4#usize) :
@@ -1041,7 +1049,7 @@ def avx512.four_rounds
     { x0 := e4, x1 := e3, x2 := e2, x3 := e1 })
 
 /-- [libssz_merkle::avx512::next_word]:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 325:0-327:1 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 332:0-334:1 -/
 def avx512.next_word
   (w16 : core.core_arch.x86.__m512i) (w15 : core.core_arch.x86.__m512i)
   (w7 : core.core_arch.x86.__m512i) (w2 : core.core_arch.x86.__m512i) :
@@ -1054,7 +1062,7 @@ def avx512.next_word
   avx512.add mi2 mi3
 
 /-- [libssz_merkle::avx512::scheduled_quad]:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 332:0-346:1 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 339:0-353:1 -/
 def avx512.scheduled_quad
   (s : avx512.Stream) (quad : Std.Usize) : Result avx512.Stream := do
   let a ← Array.index_usize shani.K quad
@@ -1068,7 +1076,7 @@ def avx512.scheduled_quad
     }
 
 /-- [libssz_merkle::avx512::finish_block]:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 352:0-361:1 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 359:0-368:1 -/
 def avx512.finish_block
   (s : avx512.Stream) : Result (avx512.Quad × avx512.Quad) := do
   let a ← Array.index_usize shani.K 12#usize
@@ -1086,7 +1094,7 @@ def avx512.finish_block
   ok (q1, q3)
 
 /-- [libssz_merkle::avx512::padding_block]: loop 0:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 369:4-375:5 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 376:4-382:5 -/
 @[rust_loop]
 def avx512.padding_block_loop
   (abcd : avx512.Quad) (efgh : avx512.Quad) (turn : Std.Usize) :
@@ -1112,7 +1120,7 @@ def avx512.padding_block_loop
 partial_fixpoint
 
 /-- [libssz_merkle::avx512::padding_block]:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 366:0-377:1 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 373:0-384:1 -/
 @[reducible]
 def avx512.padding_block
   (abcd : avx512.Quad) (efgh : avx512.Quad) :
@@ -1121,7 +1129,7 @@ def avx512.padding_block
   avx512.padding_block_loop abcd efgh 0#usize
 
 /-- [libssz_merkle::avx512::digests]:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 382:0-455:1 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 389:0-462:1 -/
 def avx512.digests
   (abcd : avx512.Quad) (efgh : avx512.Quad) :
   Result (Array (Array Std.U8 32#usize) 16#usize)
@@ -1190,7 +1198,7 @@ def avx512.digests
       ])
 
 /-- [libssz_merkle::avx512::hash_pairs]: loop 0:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 464:4-470:5 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 471:4-477:5 -/
 @[rust_loop]
 def avx512.hash_pairs_loop
   (s : avx512.Stream) (turn : Std.Usize) : Result avx512.Stream := do
@@ -1210,7 +1218,7 @@ def avx512.hash_pairs_loop
 partial_fixpoint
 
 /-- [libssz_merkle::avx512::hash_pairs]:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 461:0-474:1 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 468:0-481:1 -/
 def avx512.hash_pairs
   (nodes : Slice (Array Std.U8 32#usize)) (zero_hash : Array Std.U8 32#usize) :
   Result (Array (Array Std.U8 32#usize) 16#usize)
@@ -1226,7 +1234,7 @@ def avx512.hash_pairs
   avx512.digests q2 q3
 
 /-- [libssz_merkle::avx512::hash_layer]: loop 1:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 497:8-501:9 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 504:8-508:9 -/
 @[rust_loop]
 def avx512.hash_layer_loop0_loop0
   (level : Slice (Array Std.U8 32#usize)) (k : Std.Usize)
@@ -1245,7 +1253,7 @@ def avx512.hash_layer_loop0_loop0
 partial_fixpoint
 
 /-- [libssz_merkle::avx512::hash_layer]: loop 0:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 493:4-502:5 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 500:4-509:5 -/
 @[rust_loop]
 def avx512.hash_layer_loop0
   (below : Slice (Array Std.U8 32#usize))
@@ -1274,7 +1282,7 @@ def avx512.hash_layer_loop0
 partial_fixpoint
 
 /-- [libssz_merkle::avx512::hash_layer]:
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 483:0-504:1 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 490:0-511:1 -/
 def avx512.hash_layer
   (below : Slice (Array Std.U8 32#usize))
   (level : Slice (Array Std.U8 32#usize)) (in_place : Bool)

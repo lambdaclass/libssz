@@ -221,18 +221,6 @@ def core.core_arch.x86.avx512f._mm512_add_epi32
   fun a b => ok (Libssz.Merkle._mm512_add_epi32 a b)
 
 /- Hand-written model: see `Libssz/Merkle/WideIntrinsics.lean`. -/
-/-- [core::core_arch::x86::avx512f::_mm512_sub_epi32]:
-    Source: '/rustc/library/core/src/../../stdarch/crates/core_arch/src/x86/avx512f.rs', lines 1085:0-1085:64
-    Name pattern: [core::core_arch::x86::avx512f::_mm512_sub_epi32]
-    Visibility: public -/
-@[rust_fun "core::core_arch::x86::avx512f::_mm512_sub_epi32"]
-def core.core_arch.x86.avx512f._mm512_sub_epi32
-  :
-  core.core_arch.x86.__m512i → core.core_arch.x86.__m512i → Result
-    core.core_arch.x86.__m512i :=
-  fun a b => ok (Libssz.Merkle._mm512_sub_epi32 a b)
-
-/- Hand-written model: see `Libssz/Merkle/WideIntrinsics.lean`. -/
 /-- [core::core_arch::x86::avx512f::_mm512_ternarylogic_epi32]:
     Source: '/rustc/library/core/src/../../stdarch/crates/core_arch/src/x86/avx512f.rs', lines 6923:0-6923:96
     Name pattern: [core::core_arch::x86::avx512f::_mm512_ternarylogic_epi32]

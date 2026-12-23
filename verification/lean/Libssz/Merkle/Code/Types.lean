@@ -143,7 +143,7 @@ structure avx2.Stream where
   w3 : avx2.Quad
 
 /-- [libssz_merkle::avx512::Quad]
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 40:0-45:1 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 39:0-44:1 -/
 structure avx512.Quad where
   x0 : core.core_arch.x86.__m512i
   x1 : core.core_arch.x86.__m512i
@@ -151,7 +151,7 @@ structure avx512.Quad where
   x3 : core.core_arch.x86.__m512i
 
 /-- [libssz_merkle::avx512::Stream]
-    Source: 'crates/ssz-merkle/src/avx512.rs', lines 48:0-55:1 -/
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 47:0-54:1 -/
 structure avx512.Stream where
   abcd : avx512.Quad
   efgh : avx512.Quad

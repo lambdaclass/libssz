@@ -58,7 +58,6 @@ PROOF = [
 MODEL = [
     ("the shuffle takes the bytes of the first block", WIDE, "/ 16 * 16", "* 0"),
     ("the high unpack is the low one", WIDE, "Wide.unpackHi32 a b", "Wide.unpackLo32 a b"),
-    ("a subtraction the other way round", WIDE, "a[l] - b[l]", "b[l] - a[l]"),
     ("a rotation by one more", WIDE, "(UInt32.ofNat (imm % 32))", "(UInt32.ofNat (imm % 32 + 1))"),
     ("the halves of `_mm256_set_m128i` are swapped", WIDE,
      "def _mm256_set_m128i (hi lo : M128)", "def _mm256_set_m128i (lo hi : M128)"),

@@ -23,8 +23,6 @@ theorem lane_eq (a : Vector UInt32 n) (l : Nat) (h : l < n) : lane a l = a[l] :=
 
 theorem add_get (a b : Vector UInt32 n) (l : Nat) (h : l < n) : (add a b)[l] = a[l] + b[l] := by
   simp [add]
-theorem sub_get (a b : Vector UInt32 n) (l : Nat) (h : l < n) : (sub a b)[l] = a[l] - b[l] := by
-  simp [sub]
 theorem and_get (a b : Vector UInt32 n) (l : Nat) (h : l < n) :
     (and a b)[l] = a[l] &&& b[l] := by simp [and]
 theorem or_get (a b : Vector UInt32 n) (l : Nat) (h : l < n) :
@@ -83,6 +81,23 @@ theorem ternaryWord_bit (imm : Nat) (a b c : UInt32) (i : Nat) (hi : i < 32) :
     BitVec.getLsbD_and, row, lit]
   cases a.toBitVec.getLsbD i <;> cases b.toBitVec.getLsbD i <;> cases c.toBitVec.getLsbD i <;>
     simp [Nat.testBit_succ]
+
+theorem ternary_not (x : UInt32) : ternaryWord 0x55 x x x = ~~~x := by
+  apply word_ext
+  intro i hi
+  rw [ternaryWord_bit _ _ _ _ _ hi]
+  simp only [UInt32.toBitVec_not, BitVec.getLsbD_not, hi, decide_true, Bool.true_and]
+  cases x.toBitVec.getLsbD i <;> rfl
+
+/-- The subtraction of `avx512.rs`, which has no subtraction instruction to trust. -/
+theorem not_add_not (x y : UInt32) : ~~~(~~~x + y) = x - y := by
+  apply UInt32.toBitVec_inj.mp
+  apply BitVec.eq_of_toNat_eq
+  have hx := x.toBitVec.isLt
+  have hy := y.toBitVec.isLt
+  simp only [UInt32.toBitVec_not, UInt32.toBitVec_add, UInt32.toBitVec_sub, BitVec.toNat_not,
+    BitVec.toNat_add, BitVec.toNat_sub]
+  omega
 
 theorem ternary_ch (x y z : UInt32) : ternaryWord 0xca x y z = ch x y z := by
   apply word_ext

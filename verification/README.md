@@ -236,7 +236,7 @@ needs a CPU with SHA-NI, AVX2 and AVX-512, or Intel SDE. CI runs it every week.
     `_mm_sha256rnds2_epu32`), from Intel's manual and `stdarch`; six come from
     [gattaca-com/silver](https://github.com/gattaca-com/silver). `black_box` is the identity;
   * `Libssz/Merkle/WideIntrinsics.lean`: `__m256i` and `__m512i` as eight and sixteen 32-bit
-    lanes, 15 AVX2 and 15 AVX-512 intrinsics, from Intel's manual, and `x86::load_bytes` and
+    lanes, 15 AVX2 and 14 AVX-512 intrinsics, from Intel's manual, and `x86::load_bytes` and
     `x86::store_bytes`: the sixteen bytes of a `&[u8; 16]` as a vector, and back. These two are
     the only `unsafe` memory accesses of the kernels. Their models do not speak of alignment
     or bounds, which Miri and tests at 64 different offsets check;

@@ -149,8 +149,6 @@ def wide (op imm : String) (args : List String) : Option String :=
     some (run (core.core_arch.x86.avx2._mm256_xor_si256 (← parse256 a) (← parse256 b)) showVec)
   | "_mm512_add_epi32", [a, b] => do
     some (run (core.core_arch.x86.avx512f._mm512_add_epi32 (← parse512 a) (← parse512 b)) showVec)
-  | "_mm512_sub_epi32", [a, b] => do
-    some (run (core.core_arch.x86.avx512f._mm512_sub_epi32 (← parse512 a) (← parse512 b)) showVec)
   | "_mm512_unpacklo_epi32", [a, b] => do
     some (run (core.core_arch.x86.avx512f._mm512_unpacklo_epi32 (← parse512 a) (← parse512 b)) showVec)
   | "_mm512_unpackhi_epi32", [a, b] => do

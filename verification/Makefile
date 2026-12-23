@@ -112,7 +112,7 @@ extract-codec: $(LLBC_CODEC)
 # The SHA-NI kernel uses eight intrinsics from `core::arch::x86_64`, the `__m128i` type and
 # `black_box`. Aeneas leaves them external; scripts/complete_externals_merkle.py plugs in the
 # hand-written models from lean/Libssz/Merkle/Intrinsics.lean (and fails if any other axiom
-# appears). This is the technique of gattaca-com/silver. The same goes for the 30 intrinsics of
+# appears). This is the technique of gattaca-com/silver. The same goes for the 29 intrinsics of
 # the AVX2 and AVX-512 kernels, the types `__m256i` and `__m512i` and the two memory accesses of
 # `x86.rs`, with the models from lean/Libssz/Merkle/WideIntrinsics.lean. `pack` also uses `as_chunks`, which
 # gets the same model as in the codec (lean/Libssz/StdModel.lean).

@@ -24,9 +24,8 @@
 use core::arch::x86_64::{
     __m512i, _mm512_add_epi32, _mm512_broadcast_i32x4, _mm512_extracti32x4_epi32,
     _mm512_inserti32x4, _mm512_ror_epi32, _mm512_set1_epi32, _mm512_shuffle_epi8,
-    _mm512_srli_epi32, _mm512_sub_epi32, _mm512_ternarylogic_epi32, _mm512_unpackhi_epi32,
-    _mm512_unpackhi_epi64, _mm512_unpacklo_epi32, _mm512_unpacklo_epi64, _mm512_zextsi128_si512,
-    _mm_set_epi32,
+    _mm512_srli_epi32, _mm512_ternarylogic_epi32, _mm512_unpackhi_epi32, _mm512_unpackhi_epi64,
+    _mm512_unpacklo_epi32, _mm512_unpacklo_epi64, _mm512_zextsi128_si512, _mm_set_epi32,
 };
 
 use crate::shani::{source, K, PAD_WK};
@@ -61,11 +60,19 @@ fn add(x: __m512i, y: __m512i) -> __m512i {
     _mm512_add_epi32(x, y)
 }
 
+/// `!x`.
+#[inline]
+#[target_feature(enable = "avx512f,avx512bw")]
+fn not(x: __m512i) -> __m512i {
+    _mm512_ternarylogic_epi32::<0x55>(x, x, x)
+}
+
 /// `x - y` in every lane.
 #[inline]
 #[target_feature(enable = "avx512f,avx512bw")]
 fn sub(x: __m512i, y: __m512i) -> __m512i {
-    _mm512_sub_epi32(x, y)
+    // The compiler turns this into one `vpsubd`. Written so, the proofs need no model of it.
+    not(add(not(x), y))
 }
 
 /// `x` in every lane.

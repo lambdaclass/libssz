@@ -601,7 +601,6 @@ mod wide {
             op!("avx2", _mm256_set_m128i, 16 0 16 1),
             op!("avx2", _mm256_broadcastsi128_si256, 16 0),
             op!("avx512f,avx512bw", _mm512_add_epi32, 64 0 64 1),
-            op!("avx512f,avx512bw", _mm512_sub_epi32, 64 0 64 1),
             op!("avx512f,avx512bw", _mm512_shuffle_epi8, 64 0 64 1),
             op!("avx512f,avx512bw", _mm512_unpacklo_epi32, 64 0 64 1),
             op!("avx512f,avx512bw", _mm512_unpackhi_epi32, 64 0 64 1),
@@ -620,7 +619,7 @@ mod wide {
         imms!(out, "avx512f,avx512bw", _mm512_ror_epi32,
             [0 1 2 6 7 11 13 17 18 19 22 25 31 32 33 255], [64 0]);
         imms!(out, "avx512f,avx512bw", _mm512_ternarylogic_epi32,
-            [0 1 2 4 8 16 32 64 128 0x96 0xca 0xe8 0xf0 0xcc 0xaa 0x1b 255], [64 0 64 1 64 2]);
+            [0 1 2 4 8 16 32 64 128 0x55 0x96 0xca 0xe8 0xf0 0xcc 0xaa 0x1b 255], [64 0 64 1 64 2]);
         imms!(out, "avx512f,avx512bw", _mm512_extracti32x4_epi32, [0 1 2 3], [64 0]);
         imms!(out, "avx512f,avx512bw", _mm512_inserti32x4, [0 1 2 3], [64 0 16 1]);
         out
@@ -723,7 +722,7 @@ fn wide_intrinsics_match_their_lean_models() {
     }
     assert_eq!(
         names.len(),
-        32,
+        31,
         "an instruction or a memory access is missing"
     );
     println!("cases per intrinsic: {names:?}");

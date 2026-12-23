@@ -7,7 +7,7 @@ Usage: python3 complete_externals_merkle.py DIR
      shape of the `ZERO_HASHES` table in Funs.lean: see below)
 
 `crates/ssz-merkle/src/shani.rs` uses eight intrinsics from `core::arch::x86_64`, the type
-`__m128i` and `core::hint::black_box`; `avx2.rs` and `avx512.rs` use 30 more intrinsics, the
+`__m128i` and `core::hint::black_box`; `avx2.rs` and `avx512.rs` use 29 more intrinsics, the
 types `__m256i` and `__m512i`, and the two memory accesses of `x86.rs`; and `src/lib.rs` uses
 three slice and `Option` functions.
 None of them has a Rust body Aeneas can translate, so it leaves them as `axiom`. Here each one
@@ -18,7 +18,7 @@ is replaced by a hand-written definition:
   The immediates (`IMM8`, a Rust const generic) arrive as a first `Std.I32` argument and are
   passed to the model as a natural number;
 * `__m256i` and `__m512i`: eight and sixteen 32-bit lanes (`M256`, `M512`);
-* the thirty intrinsics of the wide kernels: the models in `Libssz/Merkle/WideIntrinsics.lean`;
+* the 29 intrinsics of the wide kernels: the models in `Libssz/Merkle/WideIntrinsics.lean`;
 * `x86::load_bytes` and `x86::store_bytes`, which Charon leaves opaque because they go through a
   raw pointer: sixteen bytes as a vector and back (same file);
 * `black_box`: the identity. Rust documents it that way: it only hides the value from the
@@ -185,7 +185,7 @@ WIDE = (
        wide("avx2", "_mm256_broadcastsi128_si256", [M128], M256),
        wide("avx2", "_mm256_extracti128_si256", [M256], M128, ("IMM1", I32))]
     + [wide("avx512f", f"_mm512_{op}", [M512, M512], M512)
-       for op in ("add_epi32", "sub_epi32", "unpacklo_epi32", "unpackhi_epi32",
+       for op in ("add_epi32", "unpacklo_epi32", "unpackhi_epi32",
                   "unpacklo_epi64", "unpackhi_epi64")]
     + [wide("avx512bw", "_mm512_shuffle_epi8", [M512, M512], M512),
        wide("avx512f", "_mm512_ternarylogic_epi32", [M512, M512, M512], M512, IMM8),
