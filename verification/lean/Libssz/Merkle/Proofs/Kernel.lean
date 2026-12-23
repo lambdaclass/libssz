@@ -985,44 +985,45 @@ theorem hash_layer_loop.spec (below level : Slice Node) (in_place : Bool) (zero 
 termination_by total.val - k.val
 decreasing_by scalar_decr_tac
 
-/-- **A tree layer.** `hash_layer` reads the nodes of `level` (when hashing in place) or of
-`below`, and leaves in the first `⌈n / 2⌉` slots of `level` the parents according to EthLib's
-specification (`combine`, with `zero` as the sibling of the last node when `n` is odd). The
-rest of `level` is unchanged. It does not fail. -/
-theorem hash_layer.spec (below level : Slice Node) (in_place : Bool) (zero : Node)
-    (h : (sourceOf in_place below level).length / 2 +
-      (sourceOf in_place below level).length % 2 ≤ level.length) :
-    shani.hash_layer below level in_place zero ⦃ r =>
+/-- **A tree layer, from parent `start` on.** `src` is the layer below as it was at the start:
+what `hash_layer` still reads (from node `start` on, when hashing in place) is intact. It leaves
+in the slots `start` to `⌈n / 2⌉ - 1` of `level` the parents according to EthLib's
+specification (`combine`, with `zero` as the sibling of the last node when `n` is odd). The rest
+of `level` is unchanged. It does not fail. -/
+theorem hash_layer_from.spec (below level : Slice Node) (in_place : Bool) (zero : Node)
+    (start : Std.Usize) (src : List Node)
+    (hlen : (sourceOf in_place below level).length = src.length)
+    (hsrc : ∀ j, start.val ≤ j → (sourceOf in_place below level).val[j]? = src[j]?)
+    (hstart : start.val ≤ src.length / 2 + src.length % 2)
+    (h : src.length / 2 + src.length % 2 ≤ level.length) :
+    shani.hash_layer below level in_place zero start ⦃ r =>
       r.length = level.length ∧
-      (∀ j, j < (sourceOf in_place below level).length / 2 +
-            (sourceOf in_place below level).length % 2 →
-          (r.val[j]?.map fun n => bytes n.val) =
-            some (parentOf (sourceOf in_place below level).val zero j)) ∧
-      (∀ j, (sourceOf in_place below level).length / 2 +
-            (sourceOf in_place below level).length % 2 ≤ j →
+      (∀ j, start.val ≤ j → j < src.length / 2 + src.length % 2 →
+          (r.val[j]?.map fun n => bytes n.val) = some (parentOf src zero j)) ∧
+      (∀ j, j < start.val ∨ src.length / 2 + src.length % 2 ≤ j →
           r.val[j]? = level.val[j]?) ⦄ := by
   unfold shani.hash_layer
   simp only [source_eq, bind_ok]
   step as ⟨ i, hi ⟩
   step as ⟨ i1, hi1 ⟩
   step as ⟨ total, htotal ⟩
-  step with hash_layer_loop.spec below level in_place zero total 0#usize
-    (sourceOf in_place below level).val as
+  step with hash_layer_loop.spec below level in_place zero total start src as
     ⟨ r1, rk, level1, k, hr1, hrk, hl1, hkt, htk, hk0, hpar, hrest ⟩
   subst hr1 hrk
   have hsame : ∀ j, rk.val ≤ j →
-      (sourceOf in_place below r1).val[j]? = (sourceOf in_place below level).val[j]? :=
-    fun j hj => sourceOf_getElem? in_place below level r1 j (hrest j (Or.inr hj))
+      (sourceOf in_place below r1).val[j]? = src[j]? :=
+    fun j hj => (sourceOf_getElem? in_place below level r1 j (hrest j (Or.inr hj))).trans
+      (hsrc j (by omega))
   have hsl1 : (sourceOf in_place below r1).length = (sourceOf in_place below level).length :=
     sourceOf_length in_place below level r1 hl1
   step as ⟨ i2, hi2 ⟩
   -- After the groups of four: one pair of parents, if two or three remain.
   apply WP.spec_bind (Pₘ := fun p : Slice Node × Std.Usize =>
-    p.1.length = level.length ∧ rk.val ≤ p.2.val ∧ p.2.val ≤ total.val ∧
+    p.1.length = level.length ∧ start.val ≤ p.2.val ∧ rk.val ≤ p.2.val ∧ p.2.val ≤ total.val ∧
     total.val < p.2.val + 2 ∧
-    (∀ j, j < p.2.val → (p.1.val[j]?.map fun n => bytes n.val) =
-      some (parentOf (sourceOf in_place below level).val zero j)) ∧
-    (∀ j, p.2.val ≤ j → p.1.val[j]? = level.val[j]?))
+    (∀ j, start.val ≤ j → j < p.2.val → (p.1.val[j]?.map fun n => bytes n.val) =
+      some (parentOf src zero j)) ∧
+    (∀ j, j < start.val ∨ p.2.val ≤ j → p.1.val[j]? = level.val[j]?))
   · split
     · step as ⟨ i3, hi3 ⟩
       step as ⟨ a, ha ⟩
@@ -1037,10 +1038,10 @@ theorem hash_layer.spec (below level : Slice Node) (in_place : Bool) (zero : Nod
       step as ⟨ s1, hs1 ⟩
       step as ⟨ k2, hk2 ⟩
       have hkt2 : rk.val + 2 ≤ total.val := by scalar_tac
-      have hsrcAt := src_node below r1 in_place (sourceOf in_place below level).val rk hsame
-      refine ⟨ ?_, by scalar_tac, by scalar_tac, by scalar_tac, ?_, ?_ ⟩
+      have hsrcAt := src_node below r1 in_place src rk hsame
+      refine ⟨ ?_, by scalar_tac, by scalar_tac, by scalar_tac, by scalar_tac, ?_, ?_ ⟩
       · rw [hs1, hlevel3]; simp only [Slice.length, Slice.set_val_eq, List.length_set]; exact hl1
-      · intro j hj
+      · intro j hs hj
         by_cases hjk : j = rk.val
         · subst hjk
           rw [hs1, hlevel3, set2_first r1 rk i6 x y (by scalar_tac) (by scalar_tac)]
@@ -1056,19 +1057,20 @@ theorem hash_layer.spec (below level : Slice Node) (in_place : Bool) (zero : Nod
               (hsrcAt i5 _ (by scalar_tac) a2 ha2 (by scalar_tac) (by scalar_tac))
               (by rw [← hsame (2 * (rk.val + 1) + 1) (by omega), ha3, hi6])]
           · rw [hs1, hlevel3, set2_other r1 rk i6 x y j hjk (by scalar_tac)]
-            exact hpar j (Nat.zero_le _) (by scalar_tac)
+            exact hpar j hs (by scalar_tac)
       · intro j hj
         rw [hs1, hlevel3, set2_other r1 rk i6 x y j (by scalar_tac) (by scalar_tac)]
-        exact hrest j (Or.inr (by scalar_tac))
+        exact hrest j (by scalar_tac)
     · simp only [WP.spec_ok]
-      exact ⟨ hl1, Nat.le_refl _, htk, by scalar_tac,
-        fun j hj => hpar j (Nat.zero_le _) hj, fun j hj => hrest j (Or.inr hj) ⟩
+      exact ⟨ hl1, hkt, Nat.le_refl _, htk, by scalar_tac,
+        fun j hs hj => hpar j hs hj, fun j hj => hrest j hj ⟩
   · -- And one last parent, if one remains.
-    intro ⟨ r2, k1 ⟩ ⟨ hl2, hk1a, hk1b, hk1c, hpar2, hrest2 ⟩
-    dsimp only at hl2 hk1a hk1b hk1c hpar2 hrest2
+    intro ⟨ r2, k1 ⟩ ⟨ hl2, hk1s, hk1a, hk1b, hk1c, hpar2, hrest2 ⟩
+    dsimp only at hl2 hk1s hk1a hk1b hk1c hpar2 hrest2
     have hsame2 : ∀ j, k1.val ≤ j →
-        (sourceOf in_place below r2).val[j]? = (sourceOf in_place below level).val[j]? :=
-      fun j hj => sourceOf_getElem? in_place below level r2 j (hrest2 j hj)
+        (sourceOf in_place below r2).val[j]? = src[j]? :=
+      fun j hj => (sourceOf_getElem? in_place below level r2 j (hrest2 j (Or.inr hj))).trans
+        (hsrc j (by omega))
     have hsl2 : (sourceOf in_place below r2).length = (sourceOf in_place below level).length :=
       sourceOf_length in_place below level r2 hl2
     step as ⟨ i3, hi3 ⟩
@@ -1083,7 +1085,7 @@ theorem hash_layer.spec (below level : Slice Node) (in_place : Bool) (zero : Nod
       have hkk : k1.val + 1 = total.val := by omega
       refine ⟨ ?_, ?_, ?_ ⟩
       · rw [hr]; simp only [Slice.length, Slice.set_val_eq, List.length_set]; exact hl2
-      · intro j hj
+      · intro j hs hj
         by_cases hjk : j = k1.val
         · subst hjk
           rw [hr, Slice.set_val_eq, List.getElem?_set_self (by scalar_tac)]
@@ -1093,16 +1095,36 @@ theorem hash_layer.spec (below level : Slice Node) (in_place : Bool) (zero : Nod
             exact getElem?_of_eq _ i4.val _ (by scalar_tac) a ha (by scalar_tac)
           · rw [← hsame2 (2 * k1.val + 1) (by omega), ha1]
         · rw [hr, Slice.set_val_eq, List.getElem?_set_ne (Ne.symm hjk)]
-          exact hpar2 j (by scalar_tac)
+          exact hpar2 j hs (by scalar_tac)
       · intro j hj
         rw [hr, Slice.set_val_eq, List.getElem?_set_ne (by scalar_tac)]
         exact hrest2 j (by scalar_tac)
     · simp only [WP.spec_ok]
       have hkk : k1.val = total.val := by scalar_tac
       refine ⟨ hl2, ?_, ?_ ⟩
-      · intro j hj
-        exact hpar2 j (by scalar_tac)
+      · intro j hs hj
+        exact hpar2 j hs (by scalar_tac)
       · intro j hj
         exact hrest2 j (by scalar_tac)
+
+/-- **A tree layer.** `hash_layer` from the first parent reads the nodes of `level` (when hashing
+in place) or of `below`, and leaves in the first `⌈n / 2⌉` slots of `level` the parents according
+to EthLib's specification. The rest of `level` is unchanged. It does not fail. -/
+theorem hash_layer.spec (below level : Slice Node) (in_place : Bool) (zero : Node)
+    (h : (sourceOf in_place below level).length / 2 +
+      (sourceOf in_place below level).length % 2 ≤ level.length) :
+    shani.hash_layer below level in_place zero 0#usize ⦃ r =>
+      r.length = level.length ∧
+      (∀ j, j < (sourceOf in_place below level).length / 2 +
+            (sourceOf in_place below level).length % 2 →
+          (r.val[j]?.map fun n => bytes n.val) =
+            some (parentOf (sourceOf in_place below level).val zero j)) ∧
+      (∀ j, (sourceOf in_place below level).length / 2 +
+            (sourceOf in_place below level).length % 2 ≤ j →
+          r.val[j]? = level.val[j]?) ⦄ := by
+  apply WP.spec_mono (hash_layer_from.spec below level in_place zero 0#usize
+    (sourceOf in_place below level).val rfl (fun _ _ => rfl) (Nat.zero_le _) h)
+  intro r ⟨ hl, hpar, hrest ⟩
+  exact ⟨ hl, fun j hj => hpar j (Nat.zero_le _) hj, fun j hj => hrest j (Or.inr hj) ⟩
 
 end Libssz.Merkle

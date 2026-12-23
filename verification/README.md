@@ -22,6 +22,8 @@ terminates without panicking and its result `r` satisfies `P`. `P` compares `r` 
 | the trait defaults of `ssz_append_fixed_slice`, `ssz_fixed_slice_to_vec`, `ssz_write_fixed` and `ssz_decode_fixed_vec`, generic in the item; lists of fixed-size items that keep the default decode | `decode_fixed_list_default.spec`, `ssz_append_fixed_slice.default.spec`, `Bool.ssz_fixed_slice_to_vec.spec`, … | `Libssz/Proofs/Defaults.lean` |
 | `ethereum_types`: the hashes `H32`…`H520` as `byteVector n`, `U64`…`U256` as `uint64`…`uint256`, and `U512` as `byteVector 64`: encode and decode of single values, in-place encode (`ssz_write_fixed`, the trait default for the integers), encode of slices (`ssz_append_fixed_slice`), decode of lists and vectors (the default `ssz_decode_fixed_vec`), and `to_ssz` of single values and of `Vec`s | `EthH256.ssz_append.spec`, `EthU256.from_ssz_bytes.spec`, `EthU256.ssz_write_fixed.spec`, `uint_write_fixed.spec`, `EthH256.ssz_append_fixed_slice.spec`, `EthU256.decode_list.spec`, `EthU256.decode_vector.spec`, `EthH256.to_ssz.spec`, `EthU256.vec_to_ssz.spec`, … | `Libssz/Proofs/EthTypes.lean` |
 | the SHA-NI kernel (x86-64) computes `combine` | `hash_pair.spec`, `hash_pairs_x2.spec`, `hash_pairs_x4.spec`, `hash_layer.spec` | `Libssz/Merkle/Proofs/Kernel.lean` |
+| the AVX2 and AVX-512 kernels compute `combine` in every lane, also in a group that is not full | `Avx2.hash_pairs.spec`, `Avx2.hash_layer.spec`, `Avx512.hash_pairs.spec`, `Avx512.hash_layer.spec` | `Libssz/Merkle/Proofs/Avx2.lean`, `Avx512.lean` |
+| the choice between them gives the layer of the specification, whatever features the CPU has | `x86_hash_layer.spec`, `cpu_lawful` | `Libssz/Merkle/Proofs/Dispatch.lean` |
 | the same kernel for AArch64 | the same names | `Libssz/MerkleNeon/Proofs/Kernel.lean` |
 | the tree: `merkleize`, `pack`, `mix_in_length`, progressive | `merkleize.spec`, `pack.spec`, `mix_in_length.spec`, … | `Libssz/Merkle/Proofs/Tree.lean`, `Pack.lean`, `Zero.lean` |
 | `mix_in_active_fields` (EIP-7495): the root with the `active_fields` node mixed in, and the panic on an illegal configuration | `mix_in_active_fields.spec`, `mix_in_active_fields.panics_of_long`, `mix_in_active_fields.fails_of_last` | `Libssz/Merkle/Proofs/ActiveFields.lean` |
@@ -99,13 +101,14 @@ generates for them.
 ```
 lean/
   Libssz/Code/                 Aeneas model of crates/ssz (the codec)
-  Libssz/Merkle/Code/          Aeneas model of crates/ssz-merkle (x86-64: SHA-NI kernel, tree)
+  Libssz/Merkle/Code/          Aeneas model of crates/ssz-merkle (x86-64: the kernels, tree)
   Libssz/MerkleNeon/Code/      Aeneas model of the AArch64 kernel (crates/ssz-merkle/src/neon.rs)
   Libssz/SszTypes/Code/        Aeneas model of crates/ssz-types
   Libssz/**/Proofs/            the proofs
   Libssz/StdModel.lean         hand-written models of nine core/alloc functions
   Libssz/EthTypesModel.lean    hand-written models of the ethereum-types functions libssz calls
-  Libssz/Merkle/Intrinsics.lean, Libssz/MerkleNeon/Intrinsics.lean
+  Libssz/Merkle/Intrinsics.lean, Libssz/Merkle/WideIntrinsics.lean,
+  Libssz/MerkleNeon/Intrinsics.lean
                                hand-written models of the SHA/SIMD instructions
   Libssz/SszTypes/SmallVecModel.lean
                                hand-written model of SmallVec
@@ -165,8 +168,15 @@ make kraken-crosscheck   # lake build in kraken-crosscheck/ + the axioms check
 
 The first run downloads that toolchain and Kraken. It needs neither Mathlib nor Aeneas.
 
+CI does this on every change to the Rust code (`scripts/check_extraction.py`), so the committed
+model cannot fall behind.
+
 `make test-scripts` tests the axioms check itself, with Lean outputs that it must accept or
 reject. It only needs Python.
+
+`python3 -I scripts/planted_bugs.py` plants bugs in the kernels, in their model and in the
+instruction models, one at a time, and fails if the tests or the proofs do not notice one. It
+needs a CPU with SHA-NI, AVX2 and AVX-512, or Intel SDE. CI runs it every week.
 
 ## What has to be trusted
 
@@ -177,10 +187,12 @@ reject. It only needs Python.
   * the codec is extracted with the `verif-example` and `ethereum_types` features and no
     `--opaque`; Aeneas runs with
     `-filter-trait-methods` so unused `Iterator` methods are left out;
-  * Merkleization is extracted starting from the kernel (`shani::hash_pair`, `hash_pairs_x2`,
-    `hash_pairs_x4`, `hash_layer`), the tree functions, the containers of
+  * Merkleization is extracted starting from the x86-64 kernels (`shani::hash_pair`,
+    `hash_pairs_x2`, `hash_pairs_x4`, and the `hash_layer` of `shani`, `avx2`, `avx512` and
+    `x86`), the tree functions, the containers of
     `verif_example.rs` and, with the `ethereum_types` feature, the implementations of
-    `ethereum_types.rs`; `shani::available` (CPU feature detection) is opaque. The AArch64 kernel
+    `ethereum_types.rs`; `shani::available` (CPU feature detection) and the two memory accesses
+    of `x86.rs` are opaque. The AArch64 kernel
     is extracted from the same crate compiled for `aarch64-unknown-linux-gnu`. The tree and the
     types are extracted for x86-64 only; they are the same source on AArch64;
   * **linking between extractions.** What `ssz-merkle` uses from `ssz`, and what `ssz-types`
@@ -223,29 +235,37 @@ reject. It only needs Python.
     `_mm_alignr_epi8`, `_mm_sha256msg1_epu32`, `_mm_sha256msg2_epu32`,
     `_mm_sha256rnds2_epu32`), from Intel's manual and `stdarch`; six come from
     [gattaca-com/silver](https://github.com/gattaca-com/silver). `black_box` is the identity;
+  * `Libssz/Merkle/WideIntrinsics.lean`: `__m256i` and `__m512i` as eight and sixteen 32-bit
+    lanes, 15 AVX2 and 14 AVX-512 intrinsics, from Intel's manual, and `x86::load_bytes` and
+    `x86::store_bytes`: the sixteen bytes of a `&[u8; 16]` as a vector, and back. These two are
+    the only `unsafe` memory accesses of the kernels. Their models do not speak of alignment
+    or bounds, which Miri and tests at 64 different offsets check;
   * `Libssz/MerkleNeon/Intrinsics.lean`: `uint32x4_t` and eight Arm intrinsics (`vaddq_u32`,
     `vdupq_n_u32`, `vsetq_lane_u32`, `vgetq_lane_u32`, `vsha256su0q_u32`, `vsha256su1q_u32`,
     `vsha256hq_u32`, `vsha256h2q_u32`), from Arm's pseudocode, ACLE and `stdarch`.
 
-  `difftest-merkle` runs each instruction model against the real instruction (10,970 cases on
-  x86-64, and it caught 17 of 17 bugs planted in the models). The Arm models are checked
+  `difftest-merkle` runs each instruction model against the real instruction (29,560 cases on
+  x86-64, on an AMD Zen 5; it caught 17 of 17 bugs planted in the SHA-NI models and 6 of 6 in the
+  AVX2 and AVX-512 ones). The Arm models are checked
   against vectors stored in `difftest-merkle/vectors/` by `tests/neon.rs`, which runs on an
   AArch64 machine (3,891 cases, no mismatches, on an Apple M4 Max).
 
-  Six of the eight x86 models are also proven equal, on every input, to the definition of the
+  Six of the eight SHA-NI models are also proven equal, on every input, to the definition of the
   same instruction in Kraken's x64 semantics (see [Cross-check against Kraken](#cross-check-against-kraken)).
   The models stay in the trusted base: Kraken's definitions are written by hand too.
-* **The unverified dispatch to the kernels:** the `unsafe` calls in `Sha2Hasher` are correct if
-  `shani::available()` / `neon::available()` tell the truth about the CPU; the fallback path
-  with the `sha2` crate; and `shaniHasher` / `neonHasher`, the Lean copies of what
-  `Sha2Hasher` does when the CPU has the SHA instructions. The tree theorems hold for any
+* **Around the kernels:** that `x86::Cpu::detect()`, `shani::available()` and
+  `neon::available()` tell the truth about the CPU, which is what makes the `unsafe` calls of
+  the kernels correct; the `sha2` crate, which hashes the pairs that no kernel does; and
+  `cpuHasher` / `shaniHasher` / `neonHasher`, the Lean copies of the methods of `Sha2Hasher`,
+  which only call the functions that are proven. On x86-64, the choice of the kernel is proven. The tree theorems hold for any
   hasher that computes `combine`.
 * **The specification, the bridge and the statements:** EthLib at the commit below (including
   its SHA-256), `bytes`, `Agrees`/`ErrMatch`, and the theorem statements. If those were wrong,
   the theorems would say something else.
 
 Checked by Lean, so they need no trust: the proofs; the `K` and `PAD_WK` tables of the kernels
-(compared with the specification); that interleaving two or four hashes does not mix them;
+(compared with the specification); that interleaving two or four hashes, or
+computing eight or sixteen in lanes, does not mix them;
 that hashing a level in place does not overwrite a node before reading it; the
 `ZERO_HASHES` table that `build.rs` generates (the Lean kernel recomputes its 64 hashes); and
 that `scripts/complete_externals_*.py` replace a fixed list of declarations and fail if any
@@ -274,8 +294,9 @@ other `axiom` is left.
 * The two overlapping cases of `copy_within` (`ContainerEncoder::append_fixed` only uses the
   non-overlapping one, which is proven).
 * `Vec<[u8; 0]>`: the theorems assume `N > 0`.
-* Other architectures: outside x86-64 and little-endian AArch64, or without the SHA
-  instructions, the kernels are not used and the `sha2` path runs.
+* Other architectures: outside x86-64 and little-endian AArch64, or without the instructions of
+  any kernel, the `sha2` path runs.
+* How long the kernels take, and that their time does not depend on the data.
 
 ## Differential tests
 
@@ -283,8 +304,9 @@ other `axiom` is left.
   long lists), (A) libssz before the verification rewrite (upstream `f6c22eb`) against libssz
   now: same values, errors, re-encodings and panics; (B) the Lean model and EthLib against the
   Rust code. (B) checks the Aeneas translation, including functions without a theorem.
-* `difftest-merkle/`: the CPU's SHA and SIMD instructions against their Lean models, and the
-  SHA-NI kernel against its Aeneas model, EthLib and the `sha2` crate.
+* `difftest-merkle/`: the CPU's SHA and SIMD instructions against their Lean models; the
+  kernels against their Aeneas model, EthLib and the `sha2` crate; and the model of
+  `x86::hash_layer` with each of the eight combinations of CPU features.
 
 ## Cross-check against Kraken
 

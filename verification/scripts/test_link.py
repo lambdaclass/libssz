@@ -94,6 +94,8 @@ def template():
            for name, signature, _ in merkle.FUNCTIONS]
     own += [hole(name.replace(".", "::"), f"axiom {name}\n  {signature}")
             for name, signature, _ in merkle.ETH]
+    own += [hole(name.replace(".", "::"), f"axiom {name}\n {signature}")
+            for name, signature, _ in merkle.WIDE]
     return "\n\n".join([HEADER.rstrip("\n")] + own + [REUSED])
 
 
@@ -146,6 +148,12 @@ class ReusedHoles(unittest.TestCase):
         for name in REUSED_NAMES:
             self.assertIn(f"-- `{name}`: defined by another extraction", out)
             self.assertNotIn(f"def {name}\n", out)
+
+    def test_another_signature_of_a_wide_instruction(self):
+        old = "axiom core.core_arch.x86.avx512f._mm512_add_epi32\n  : "
+        src = self.mutated(old, old + "Std.I32 → ")
+        with self.assertRaisesRegex(AssertionError, "_mm512_add_epi32 changed"):
+            merkle.complete_functions(src)
 
     def test_line_breaks_do_not_matter(self):
         src = self.mutated(f"axiom {U512}\n  : {U512_TYPE}",

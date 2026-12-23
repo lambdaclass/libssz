@@ -18,10 +18,10 @@ Two ways to satisfy it, both proved here:
 * **The SHA-NI kernel.** `shaniHasher` has the methods that `Sha2Hasher` uses when the
   processor has the SHA instructions (`shani_lawful`).
 
-`Sha2Hasher` itself is not extracted: its `hash` calls the `sha2` crate, and it chooses
-between the kernel and `sha2` with `shani::available()`, the processor detection.
-`shaniHasher` copies by hand what `Sha2Hasher` does when that detection returns true; see the
-TCB in the README.
+`Sha2Hasher` itself is not extracted: its `hash` calls the `sha2` crate, and it reads the features
+of the processor. `shaniHasher` is the hasher of the SHA-NI kernel alone. What `Sha2Hasher` does on
+x86-64, with the AVX2 and AVX-512 kernels too, is `cpuHasher` in `Dispatch.lean`; see the TCB in
+the README.
 -/
 
 open Aeneas Aeneas.Std Result
@@ -56,15 +56,15 @@ structure Lawful {H : Type} (inst : Sha256Hasher H) (h : H) : Prop where
 /-- The empty slice, the `&[]` that `Sha2Hasher::hash_layer_in_place` passes to the kernel. -/
 def emptyNodes : Slice Node := Slice.new Node
 
-/-- The methods of `Sha2Hasher` when `shani::available()` returns true (`lib.rs`):
+/-- The methods of `Sha2Hasher` with the SHA-NI kernel only:
 `hash_pair` and `hash_layer` are the kernel's, and `hash_layer_in_place` is `hash_layer` with
 `in_place = true`. `hash` is the one from the `sha2` crate, which the tree does not use: it
 stays a parameter. -/
 def shaniHasher (hash : Unit → Slice Std.U8 → Result Node) : Sha256Hasher Unit where
   hash := hash
   hash_pair := fun _ a b => shani.hash_pair a b
-  hash_layer := fun _ nodes out zero => shani.hash_layer nodes out false zero
-  hash_layer_in_place := fun _ nodes zero => shani.hash_layer emptyNodes nodes true zero
+  hash_layer := fun _ nodes out zero => shani.hash_layer nodes out false zero 0#usize
+  hash_layer_in_place := fun _ nodes zero => shani.hash_layer emptyNodes nodes true zero 0#usize
 
 /-- **The SHA-NI kernel satisfies the specification.** -/
 theorem shani_lawful (hash : Unit → Slice Std.U8 → Result Node) :
