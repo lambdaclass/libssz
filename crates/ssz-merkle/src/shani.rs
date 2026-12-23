@@ -520,6 +520,38 @@ mod tests {
         }
     }
 
+    /// One pair must not take several times as long as with the `sha2` crate, which uses the
+    /// same instructions: it took 60 times as long in builds with AVX2 (see the module
+    /// documentation). Only an optimized build has the code this is about, and only some CPUs
+    /// show it. The fastest of many rounds is compared, so that a busy machine does not matter.
+    #[cfg(not(debug_assertions))]
+    #[test]
+    fn hash_pair_is_not_slower_than_the_sha2_crate() {
+        use core::hint::black_box;
+        use std::time::{Duration, Instant};
+
+        fn fastest(all: &[Node], hash: impl Fn(&Node, &Node) -> Node) -> Duration {
+            let mut best = Duration::MAX;
+            for _ in 0..50 {
+                let start = Instant::now();
+                for pair in all.as_chunks::<2>().0 {
+                    black_box(hash(black_box(&pair[0]), black_box(&pair[1])));
+                }
+                best = best.min(start.elapsed());
+            }
+            best
+        }
+
+        assert!(available());
+        let all = nodes(512, 0x2468_ace0_1357_9bdf);
+        let kernel = fastest(&all, |a, b| unsafe { hash_pair(a, b) });
+        let plain = fastest(&all, |a, b| Plain.hash_pair(a, b));
+        assert!(
+            kernel < 5 * plain,
+            "256 pairs took {kernel:?} with the kernel and {plain:?} with the sha2 crate"
+        );
+    }
+
     #[test]
     fn hash_pairs_x2_is_two_hash_pairs() {
         assert!(available());
