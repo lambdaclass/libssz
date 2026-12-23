@@ -65,6 +65,9 @@ MODEL = [
 def run(command, cwd, **env):
     done = subprocess.run(command, cwd=cwd, env=os.environ | env, text=True,
                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    # SDE stopping the program is not a test that fails.
+    if "Pin mapping" in done.stdout:
+        sys.exit(f"{done.stdout[-4000:]}\nthe emulator failed, not the check")
     return done.returncode == 0, done.stdout
 
 
