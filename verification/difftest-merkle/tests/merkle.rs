@@ -1,15 +1,19 @@
-//! Differential tests of the SHA-NI kernel of `ssz-merkle` (libssz).
+//! Differential tests of the x86-64 kernels of `ssz-merkle` (libssz).
 //!
 //! The Lean proofs in `lean/Libssz/Merkle/Proofs/` state that the Aeneas model of
-//! `shani.rs` computes EthLib's `combine` *assuming* that the eight intrinsics of
+//! the kernels computes EthLib's `combine` *assuming* that the intrinsics of
 //! `core::arch::x86_64` do what the hand-written models in
-//! `lean/Libssz/Merkle/Intrinsics.lean` say. This tests that assumption and the rest of the
+//! `lean/Libssz/Merkle/Intrinsics.lean` and `WideIntrinsics.lean` say. This tests that assumption and the rest of the
 //! chain:
 //!
 //! * `intrinsics_match_their_lean_models`: each intrinsic, executed by the processor, against
 //!   its Lean model, on random and edge inputs;
+//! * `wide_intrinsics_match_their_lean_models`: the same for the AVX2 and AVX-512 intrinsics
+//!   and for the two memory accesses of `x86.rs`;
+//! * `dispatch_matches_its_lean_model_on_every_cpu`: whole layers with `Sha2Hasher` against the
+//!   Aeneas model of `x86::hash_layer` on a CPU with each of the eight combinations of features;
 //! * `kernel_matches_its_lean_model_and_the_spec`: `Sha2Hasher` (which on this machine
-//!   dispatches to the SHA-NI kernel) against the Aeneas model, against EthLib's `combine` and
+//!   dispatches to the kernels) against the Aeneas model, against EthLib's `combine` and
 //!   against the `sha2` crate, for one pair, two pairs and whole layers (also in place and
 //!   with short outputs, which must panic on both sides).
 //!
@@ -417,6 +421,27 @@ fn kernel_matches_its_lean_model_and_the_spec() {
         quads += 1;
     }
 
+    // Three interleaved pairs: the model against sha2 of each pair.
+    let mut hexes = 0;
+    for i in 0..nodes.len() {
+        let s: Vec<Node> = (0..6)
+            .map(|j| nodes[(17 * i + 5 * j + j * j) % nodes.len()])
+            .collect();
+        cases.push((
+            format!(
+                "pairs3 {}",
+                s.iter().map(|n| hex(n)).collect::<Vec<_>>().join(" ")
+            ),
+            format!(
+                "{},{},{}",
+                hex(&sha2_pair(&s[0], &s[1])),
+                hex(&sha2_pair(&s[2], &s[3])),
+                hex(&sha2_pair(&s[4], &s[5]))
+            ),
+        ));
+        hexes += 1;
+    }
+
     // Four interleaved pairs: the model against sha2 of each pair.
     let mut octs = 0;
     for i in 0..nodes.len() {
@@ -495,8 +520,261 @@ fn kernel_matches_its_lean_model_and_the_spec() {
         }
     }
     println!(
-        "{pairs} pairs, {quads} double pairs, {octs} quadruple pairs, {layers} layers ({panics} panicking on both sides)"
+        "{pairs} pairs, {quads} double pairs, {hexes} triple pairs, {octs} quadruple pairs, {layers} layers ({panics} panicking on both sides)"
     );
     let bad = compare("kernel: Rust vs Aeneas model vs EthLib", cases);
+    assert_eq!(bad, 0, "{bad} mismatches");
+}
+
+/// The AVX2 and AVX-512 instructions, one function each: a vector goes in and comes out as the
+/// bytes that it has in memory.
+mod wide {
+    use core::arch::x86_64::*;
+
+    /// The bytes of a vector, and back. Does not go through any intrinsic.
+    pub trait Lanes: Copy {
+        fn of(bytes: &[u8]) -> Self;
+        fn bytes(self) -> Vec<u8>;
+    }
+    macro_rules! lanes {
+        ($($t:ty, $n:literal;)*) => {$(
+            impl Lanes for $t {
+                fn of(bytes: &[u8]) -> Self {
+                    let bytes: [u8; $n] = bytes.try_into().unwrap();
+                    unsafe { core::mem::transmute(bytes) }
+                }
+                fn bytes(self) -> Vec<u8> {
+                    let bytes: [u8; $n] = unsafe { core::mem::transmute(self) };
+                    bytes.to_vec()
+                }
+            }
+        )*};
+    }
+    lanes!(__m128i, 16; __m256i, 32; __m512i, 64;);
+
+    /// One tested instruction: its name in `DiffTestMerkle.lean`, its immediate, the sizes of
+    /// its operands and the instruction itself.
+    pub struct Op {
+        pub name: &'static str,
+        pub imm: Option<i32>,
+        pub sizes: &'static [usize],
+        pub run: fn(&[&[u8]]) -> Vec<u8>,
+    }
+
+    macro_rules! op {
+        ($feature:literal, $name:ident $(::<$imm:literal>)?, $($size:literal $i:tt)*) => {{
+            #[target_feature(enable = $feature)]
+            fn run(args: &[&[u8]]) -> Vec<u8> {
+                $name$(::<$imm>)?($(Lanes::of(args[$i])),*).bytes()
+            }
+            Op {
+                name: stringify!($name),
+                imm: [$($imm,)?].first().copied(),
+                sizes: &[$($size),*],
+                // SAFETY: the test checks that the CPU has AVX2 and AVX-512 F and BW.
+                run: |args| unsafe { run(args) },
+            }
+        }};
+    }
+    macro_rules! imms {
+        ($out:ident, $feature:literal, $name:ident, [$($imm:literal)*], $args:tt) => {
+            $(imms!(@one $out, $feature, $name, $imm, $args);)*
+        };
+        (@one $out:ident, $feature:literal, $name:ident, $imm:literal, [$($args:tt)*]) => {
+            $out.push(op!($feature, $name::<$imm>, $($args)*));
+        };
+    }
+
+    /// Every instruction without an immediate but `set1`, which takes an `i32`, and those with
+    /// one, for the values that the kernels use and others.
+    pub fn ops() -> Vec<Op> {
+        let mut out = vec![
+            op!("avx2", _mm256_add_epi32, 32 0 32 1),
+            op!("avx2", _mm256_and_si256, 32 0 32 1),
+            op!("avx2", _mm256_or_si256, 32 0 32 1),
+            op!("avx2", _mm256_xor_si256, 32 0 32 1),
+            op!("avx2", _mm256_shuffle_epi8, 32 0 32 1),
+            op!("avx2", _mm256_unpacklo_epi32, 32 0 32 1),
+            op!("avx2", _mm256_unpackhi_epi32, 32 0 32 1),
+            op!("avx2", _mm256_unpacklo_epi64, 32 0 32 1),
+            op!("avx2", _mm256_unpackhi_epi64, 32 0 32 1),
+            op!("avx2", _mm256_set_m128i, 16 0 16 1),
+            op!("avx2", _mm256_broadcastsi128_si256, 16 0),
+            op!("avx512f,avx512bw", _mm512_add_epi32, 64 0 64 1),
+            op!("avx512f,avx512bw", _mm512_shuffle_epi8, 64 0 64 1),
+            op!("avx512f,avx512bw", _mm512_unpacklo_epi32, 64 0 64 1),
+            op!("avx512f,avx512bw", _mm512_unpackhi_epi32, 64 0 64 1),
+            op!("avx512f,avx512bw", _mm512_unpacklo_epi64, 64 0 64 1),
+            op!("avx512f,avx512bw", _mm512_unpackhi_epi64, 64 0 64 1),
+            op!("avx512f,avx512bw", _mm512_broadcast_i32x4, 16 0),
+            op!("avx512f,avx512bw", _mm512_zextsi128_si512, 16 0),
+        ];
+        imms!(out, "avx2", _mm256_srli_epi32,
+            [0 1 2 3 6 7 10 11 13 17 18 19 22 25 31 32 33 255], [32 0]);
+        imms!(out, "avx2", _mm256_slli_epi32,
+            [0 1 7 10 13 14 15 19 21 25 26 30 31 32 33 255], [32 0]);
+        imms!(out, "avx2", _mm256_extracti128_si256, [0 1], [32 0]);
+        imms!(out, "avx512f,avx512bw", _mm512_srli_epi32,
+            [0 1 3 7 10 31 32 33 255], [64 0]);
+        imms!(out, "avx512f,avx512bw", _mm512_ror_epi32,
+            [0 1 2 6 7 11 13 17 18 19 22 25 31 32 33 255], [64 0]);
+        imms!(out, "avx512f,avx512bw", _mm512_ternarylogic_epi32,
+            [0 1 2 4 8 16 32 64 128 0x55 0x96 0xca 0xe8 0xf0 0xcc 0xaa 0x1b 255], [64 0 64 1 64 2]);
+        imms!(out, "avx512f,avx512bw", _mm512_extracti32x4_epi32, [0 1 2 3], [64 0]);
+        imms!(out, "avx512f,avx512bw", _mm512_inserti32x4, [0 1 2 3], [64 0 16 1]);
+        out
+    }
+
+    #[target_feature(enable = "avx2")]
+    pub fn set1_256(x: i32) -> Vec<u8> {
+        _mm256_set1_epi32(x).bytes()
+    }
+
+    #[target_feature(enable = "avx512f")]
+    pub fn set1_512(x: i32) -> Vec<u8> {
+        _mm512_set1_epi32(x).bytes()
+    }
+}
+
+#[test]
+fn wide_intrinsics_match_their_lean_models() {
+    assert!(
+        is_x86_feature_detected!("avx2")
+            && is_x86_feature_detected!("avx512f")
+            && is_x86_feature_detected!("avx512bw"),
+        "this processor lacks AVX2 or AVX-512: the intrinsics cannot be tested"
+    );
+    let mut r = Rng(0x3141_5926_5358_9793);
+    // Vectors of 64 bytes, of which an operand takes the first ones.
+    let mut vs: Vec<Vec<u8>> = vec![
+        vec![0; 64],
+        vec![0xff; 64],
+        vec![0x80; 64],
+        vec![0x7f; 64],
+        (1..=64).collect(),
+        (0..64).rev().collect(),
+    ];
+    for at in 0..64 {
+        let mut v = vec![0u8; 64];
+        v[at] = if at % 2 == 0 { 0x01 } else { 0x80 };
+        vs.push(v);
+    }
+    for _ in 0..100 {
+        vs.push((0..4).flat_map(|_| r.vec()).collect());
+    }
+    let mut cases = Vec::new();
+    let mut names = std::collections::BTreeMap::new();
+    for op in wide::ops() {
+        for i in 0..vs.len() {
+            let args: Vec<&[u8]> = op
+                .sizes
+                .iter()
+                .enumerate()
+                .map(|(k, size)| &vs[(i * (2 * k + 1) + 7 * k) % vs.len()][..*size])
+                .collect();
+            let imm = op.imm.map_or("-".to_string(), |imm| imm.to_string());
+            let shown: Vec<String> = args.iter().map(|a| hex(a)).collect();
+            cases.push((
+                format!("wide {} {imm} {}", op.name, shown.join(" ")),
+                hex(&(op.run)(&args)),
+            ));
+            *names.entry(op.name).or_insert(0usize) += 1;
+        }
+    }
+    for i in 0..200i32 {
+        let x = match i {
+            0..=31 => 1 << i,
+            32 => -1,
+            33 => 0,
+            _ => r.next() as i32,
+        };
+        for (name, got) in [
+            ("_mm256_set1_epi32", unsafe { wide::set1_256(x) }),
+            ("_mm512_set1_epi32", unsafe { wide::set1_512(x) }),
+        ] {
+            cases.push((format!("wide {name} - {:08x}", x as u32), hex(&got)));
+            *names.entry(name).or_insert(0) += 1;
+        }
+    }
+    // The two accesses of `x86.rs`, on arrays at every offset from a multiple of 64.
+    #[repr(align(64))]
+    struct Aligned([u8; 80]);
+    for (i, v) in vs.iter().enumerate() {
+        let mut memory = Aligned([0; 80]);
+        let at = i % 64;
+        memory.0[at..at + 16].copy_from_slice(&v[..16]);
+        let bytes: &[u8; 16] = memory.0[at..at + 16].try_into().unwrap();
+        let loaded = unsafe { core::arch::x86_64::_mm_loadu_si128(bytes.as_ptr().cast()) };
+        cases.push((
+            format!("wide load_bytes - {}", hex(&v[..16])),
+            hex(&bytes_of(loaded)),
+        ));
+        let mut stored = Aligned([0; 80]);
+        let out: &mut [u8; 16] = (&mut stored.0[at..at + 16]).try_into().unwrap();
+        let v = vec_of(v[..16].try_into().unwrap());
+        unsafe { core::arch::x86_64::_mm_storeu_si128(out.as_mut_ptr().cast(), v) };
+        cases.push((
+            format!("wide store_bytes - {}", hex(&bytes_of(v))),
+            hex(&stored.0[at..at + 16]),
+        ));
+        *names.entry("load_bytes").or_insert(0) += 1;
+        *names.entry("store_bytes").or_insert(0) += 1;
+    }
+    assert_eq!(
+        names.len(),
+        31,
+        "an instruction or a memory access is missing"
+    );
+    println!("cases per intrinsic: {names:?}");
+    let bad = compare("wide intrinsics: processor vs Lean model", cases);
+    assert_eq!(bad, 0, "{bad} mismatches");
+}
+
+#[test]
+fn dispatch_matches_its_lean_model_on_every_cpu() {
+    std::panic::set_hook(Box::new(|_| {}));
+    let mut r = Rng(0x2718_2818_2845_9045);
+    let zero = r.node();
+    let mut cases = Vec::new();
+    // Up to three groups of eight and two of sixteen, full, odd and with a few pairs left.
+    for len in (0..=36usize).chain([47, 48, 49, 53, 63, 64, 65, 67, 86]) {
+        let below: Vec<Node> = (0..len).map(|_| r.node()).collect();
+        let parents = len.div_ceil(2);
+        let mut sizes = vec![parents + 1];
+        if parents > 0 {
+            sizes.push(parents - 1);
+        }
+        let mut wants = Vec::new();
+        for size in sizes {
+            let level = vec![[0xaa; 32]; size];
+            let got = rust_layer(&below, &level, false, &zero);
+            assert_eq!(got.is_some(), size >= parents);
+            wants.push((false, below.clone(), level, got));
+        }
+        let got = rust_layer(&[], &below, true, &zero);
+        wants.push((true, vec![], below.clone(), got));
+        for (in_place, from, level, got) in wants {
+            if let Some(out) = &got {
+                for (k, pair) in below.chunks(2).enumerate() {
+                    let right = pair.get(1).unwrap_or(&zero);
+                    assert_eq!(out[k], sha2_pair(&pair[0], right), "layer ≠ sha2");
+                }
+            }
+            for cpu in 0..8 {
+                cases.push((
+                    format!(
+                        "cpu {cpu:03b} {} {} {} {}",
+                        in_place as u8,
+                        hex(&zero),
+                        hex_nodes(&from),
+                        hex_nodes(&level)
+                    ),
+                    got.as_ref()
+                        .map_or("PANIC".to_string(), |out| hex_nodes(out)),
+                ));
+            }
+        }
+    }
+    let bad = compare("dispatch: Rust vs Aeneas model, on every CPU", cases);
     assert_eq!(bad, 0, "{bad} mismatches");
 }

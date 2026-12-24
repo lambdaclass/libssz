@@ -51,7 +51,7 @@ def ethereum_types.hash.H264 := Array Std.U8 33#usize
 def ethereum_types.hash.H520 := Array Std.U8 65#usize
 
 /-- [ethereum_types::uint::U64]
-    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/uint-0.10.2/src/uint.rs', lines 557:2-557:49; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ethereum-types-0.15.1/src/uint.rs', lines 19:0-22:1
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/uint-0.10.0/src/uint.rs', lines 557:2-557:49; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ethereum-types-0.15.1/src/uint.rs', lines 19:0-22:1
     Name pattern: [ethereum_types::uint::U64]
     Visibility: public -/
 @[reducible, rust_type "ethereum_types::uint::U64"]
@@ -76,21 +76,21 @@ def ethereum_types.uint.U64 := Array Std.U64 1#usize
 /- Link: this is `_root_.libssz_codec.encode.SszEncode`, from the codec extraction; the code below names it that way. -/
 
 /-- [primitive_types::U128]
-    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/uint-0.10.2/src/uint.rs', lines 557:2-557:49; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/primitive-types-0.13.1/src/lib.rs', lines 39:0-43:1
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/uint-0.10.0/src/uint.rs', lines 557:2-557:49; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/primitive-types-0.13.1/src/lib.rs', lines 39:0-43:1
     Name pattern: [primitive_types::U128]
     Visibility: public -/
 @[reducible, rust_type "primitive_types::U128"]
 def primitive_types.U128 := Array Std.U64 2#usize
 
 /-- [primitive_types::U256]
-    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/uint-0.10.2/src/uint.rs', lines 557:2-557:49; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/primitive-types-0.13.1/src/lib.rs', lines 44:0-48:1
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/uint-0.10.0/src/uint.rs', lines 557:2-557:49; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/primitive-types-0.13.1/src/lib.rs', lines 44:0-48:1
     Name pattern: [primitive_types::U256]
     Visibility: public -/
 @[reducible, rust_type "primitive_types::U256"]
 def primitive_types.U256 := Array Std.U64 4#usize
 
 /-- [primitive_types::U512]
-    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/uint-0.10.2/src/uint.rs', lines 557:2-557:49; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/primitive-types-0.13.1/src/lib.rs', lines 49:0-53:1
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/uint-0.10.0/src/uint.rs', lines 557:2-557:49; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/primitive-types-0.13.1/src/lib.rs', lines 49:0-53:1
     Name pattern: [primitive_types::U512]
     Visibility: public -/
 @[reducible, rust_type "primitive_types::U512"]
@@ -124,8 +124,44 @@ def primitive_types.H256 := Array Std.U8 32#usize
 @[reducible, rust_type "primitive_types::H512"]
 def primitive_types.H512 := Array Std.U8 64#usize
 
+/-- [libssz_merkle::avx2::Quad]
+    Source: 'crates/ssz-merkle/src/avx2.rs', lines 40:0-45:1 -/
+structure avx2.Quad where
+  x0 : core.core_arch.x86.__m256i
+  x1 : core.core_arch.x86.__m256i
+  x2 : core.core_arch.x86.__m256i
+  x3 : core.core_arch.x86.__m256i
+
+/-- [libssz_merkle::avx2::Stream]
+    Source: 'crates/ssz-merkle/src/avx2.rs', lines 48:0-55:1 -/
+structure avx2.Stream where
+  abcd : avx2.Quad
+  efgh : avx2.Quad
+  w0 : avx2.Quad
+  w1 : avx2.Quad
+  w2 : avx2.Quad
+  w3 : avx2.Quad
+
+/-- [libssz_merkle::avx512::Quad]
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 39:0-44:1 -/
+structure avx512.Quad where
+  x0 : core.core_arch.x86.__m512i
+  x1 : core.core_arch.x86.__m512i
+  x2 : core.core_arch.x86.__m512i
+  x3 : core.core_arch.x86.__m512i
+
+/-- [libssz_merkle::avx512::Stream]
+    Source: 'crates/ssz-merkle/src/avx512.rs', lines 47:0-54:1 -/
+structure avx512.Stream where
+  abcd : avx512.Quad
+  efgh : avx512.Quad
+  w0 : avx512.Quad
+  w1 : avx512.Quad
+  w2 : avx512.Quad
+  w3 : avx512.Quad
+
 /-- Trait declaration: [libssz_merkle::Sha256Hasher]
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 41:0-72:1
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 47:0-78:1
     Visibility: public -/
 structure Sha256Hasher (Self : Type _) where
   hash : Self → Slice Std.U8 → Result (Array Std.U8 32#usize)
@@ -138,7 +174,7 @@ structure Sha256Hasher (Self : Type _) where
     32#usize → Result (Slice (Array Std.U8 32#usize))
 
 /-- Trait declaration: [libssz_merkle::HashTreeRoot]
-    Source: 'crates/ssz-merkle/src/lib.rs', lines 446:0-483:1
+    Source: 'crates/ssz-merkle/src/lib.rs', lines 462:0-499:1
     Visibility: public -/
 structure HashTreeRoot (Self : Type _) where
   hash_tree_root : forall {T1 : Type} (Sha256HasherInst : Sha256Hasher T1),
@@ -234,5 +270,20 @@ structure verif_example.BasicLists where
   d : alloc.vec.Vec Std.U32
   e : alloc.vec.Vec Std.U64
   f : alloc.vec.Vec Std.U128
+
+/-- [libssz_merkle::x86::Cpu]
+    Source: 'crates/ssz-merkle/src/x86.rs', lines 86:0-93:1 -/
+structure x86.Cpu where
+  sha : Bool
+  avx2 : Bool
+  avx512 : Bool
+
+/-- [libssz_merkle::x86::Groups]
+    Source: 'crates/ssz-merkle/src/x86.rs', lines 117:0-121:1 -/
+@[discriminant isize]
+inductive x86.Groups where
+| None : x86.Groups
+| Avx2 : x86.Groups
+| Avx512 : x86.Groups
 
 end libssz_merkle

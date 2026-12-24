@@ -10,7 +10,13 @@ use alloc::{vec, vec::Vec};
 mod ethereum_types;
 
 #[cfg(all(feature = "std", target_arch = "x86_64"))]
+mod avx2;
+#[cfg(all(feature = "std", target_arch = "x86_64"))]
+mod avx512;
+#[cfg(all(feature = "std", target_arch = "x86_64"))]
 mod shani;
+#[cfg(all(feature = "std", target_arch = "x86_64"))]
+mod x86;
 
 #[cfg(all(feature = "std", target_arch = "aarch64", target_endian = "little"))]
 mod neon;
@@ -102,9 +108,10 @@ fn layer_in_place<H: Sha256Hasher + ?Sized>(hasher: &H, nodes: &mut [Node], zero
 
 /// Default SHA-256 hasher using the `sha2` crate.
 ///
-/// With the `std` feature, pairs of nodes are hashed by this crate's own kernel when the CPU
-/// has the SHA-256 instructions, up to four pairs at a time: the SHA extensions on x86-64,
-/// and `FEAT_SHA256` on little-endian AArch64. The result is the same SHA-256.
+/// With the `std` feature, pairs of nodes are hashed by this crate's own kernels when the CPU
+/// has the instructions: on x86-64, sixteen pairs at a time with AVX-512, up to four with the
+/// SHA extensions, and eight with AVX2 when it has neither; on little-endian AArch64, up to
+/// four with `FEAT_SHA256`. The result is the same SHA-256.
 #[cfg(feature = "sha2-backend")]
 pub struct Sha2Hasher;
 
@@ -118,8 +125,8 @@ impl Sha256Hasher for Sha2Hasher {
     #[inline]
     fn hash_pair(&self, a: &Node, b: &Node) -> Node {
         #[cfg(all(feature = "std", target_arch = "x86_64"))]
-        if shani::available() {
-            // SAFETY: `available` has just confirmed every CPU feature the kernel enables.
+        if x86::Cpu::detect().has_sha() {
+            // SAFETY: `Cpu` has just confirmed every CPU feature the kernel enables.
             return unsafe { shani::hash_pair(a, b) };
         }
         #[cfg(all(feature = "std", target_arch = "aarch64", target_endian = "little"))]
@@ -136,31 +143,40 @@ impl Sha256Hasher for Sha2Hasher {
     #[inline]
     fn hash_layer(&self, nodes: &[Node], out: &mut [Node], zero_hash: &Node) {
         #[cfg(all(feature = "std", target_arch = "x86_64"))]
-        if shani::available() {
-            // SAFETY: `available` has just confirmed every CPU feature the kernel enables.
-            return unsafe { shani::hash_layer(nodes, out, false, zero_hash) };
-        }
+        return x86::hash_layer(&Plain, x86::Cpu::detect(), nodes, out, false, zero_hash);
         #[cfg(all(feature = "std", target_arch = "aarch64", target_endian = "little"))]
         if neon::available() {
             // SAFETY: `available` has just confirmed every CPU feature the kernel enables.
             return unsafe { neon::hash_layer(nodes, out, false, zero_hash) };
         }
+        #[cfg(not(all(feature = "std", target_arch = "x86_64")))]
         layer(self, nodes, out, zero_hash)
     }
 
     #[inline]
     fn hash_layer_in_place(&self, nodes: &mut [Node], zero_hash: &Node) {
         #[cfg(all(feature = "std", target_arch = "x86_64"))]
-        if shani::available() {
-            // SAFETY: `available` has just confirmed every CPU feature the kernel enables.
-            return unsafe { shani::hash_layer(&[], nodes, true, zero_hash) };
-        }
+        return x86::hash_layer(&Plain, x86::Cpu::detect(), &[], nodes, true, zero_hash);
         #[cfg(all(feature = "std", target_arch = "aarch64", target_endian = "little"))]
         if neon::available() {
             // SAFETY: `available` has just confirmed every CPU feature the kernel enables.
             return unsafe { neon::hash_layer(&[], nodes, true, zero_hash) };
         }
+        #[cfg(not(all(feature = "std", target_arch = "x86_64")))]
         layer_in_place(self, nodes, zero_hash)
+    }
+}
+
+/// The `sha2` crate alone, for the pairs that no kernel hashes: the trait's provided methods
+/// over its `hash`.
+#[cfg(all(feature = "std", target_arch = "x86_64"))]
+struct Plain;
+
+#[cfg(all(feature = "std", target_arch = "x86_64"))]
+impl Sha256Hasher for Plain {
+    #[inline]
+    fn hash(&self, data: &[u8]) -> [u8; 32] {
+        Sha2Hasher.hash(data)
     }
 }
 

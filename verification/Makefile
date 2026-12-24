@@ -11,7 +11,7 @@
 #   make extract-types   lean/Libssz/SszTypes/Code/    from ../crates/ssz-types
 #   make proofs          builds the proofs and prints the axioms of the main theorems
 #   make difftest        differential tests: the Lean model and EthLib against the Rust code,
-#                        and the CPU's SHA instructions and the SHA-NI kernel against their
+#                        and the CPU's instructions and the x86-64 kernels against their
 #                        Lean models
 #   make kraken-crosscheck
 #                        proves that the x86 instruction models agree with Kraken's x64
@@ -57,13 +57,17 @@ $(LLBC_CODEC): $(wildcard $(CRATE_CODEC)/src/*.rs) $(CRATE_CODEC)/Cargo.toml $(D
 	cd $(CRATE_CODEC) && $(CHARON) cargo --preset=aeneas --dest-file=$(LLBC_CODEC) \
 	  -- --features verif-example,ethereum_types --target $(X86)
 
-# The SHA-NI kernel's entry points are listed explicitly: `available` (CPU feature detection)
-# stays opaque, and the rest of the crate is reached from the tree functions.
+# The x86 kernels' entry points are listed explicitly. `available` (CPU feature detection) and
+# the two memory accesses of `x86.rs` stay opaque; `x86::hash_layer`, the choice of kernel, takes
+# what the CPU has as an argument. The rest of the crate is reached from the tree functions.
 $(LLBC_MERKLE): $(wildcard $(CRATE_MERKLE)/src/*.rs) $(CRATE_MERKLE)/Cargo.toml $(DERIVE) Makefile
 	cd $(CRATE_MERKLE) && $(CHARON) cargo --preset=aeneas \
 	  --start-from crate::shani::hash_pair --start-from crate::shani::hash_pairs_x2 \
-	  --start-from crate::shani::hash_pairs_x4 \
-	  --start-from crate::shani::hash_layer --opaque crate::shani::available \
+	  --start-from crate::shani::hash_pairs_x3 --start-from crate::shani::hash_pairs_x4 \
+	  --start-from crate::shani::hash_one --start-from crate::shani::hash_layer --opaque crate::shani::available \
+	  --start-from crate::avx2::hash_layer --start-from crate::avx512::hash_layer \
+	  --start-from crate::x86::hash_layer \
+	  --opaque crate::x86::load_bytes --opaque crate::x86::store_bytes \
 	  --start-from crate::merkleize --start-from crate::merkleize_in_place \
 	  --start-from crate::merkleize_groups --start-from crate::hash_tree_roots \
 	  --start-from crate::pack --start-from crate::pack_bits \
@@ -108,7 +112,9 @@ extract-codec: $(LLBC_CODEC)
 # The SHA-NI kernel uses eight intrinsics from `core::arch::x86_64`, the `__m128i` type and
 # `black_box`. Aeneas leaves them external; scripts/complete_externals_merkle.py plugs in the
 # hand-written models from lean/Libssz/Merkle/Intrinsics.lean (and fails if any other axiom
-# appears). This is the technique of gattaca-com/silver. `pack` also uses `as_chunks`, which
+# appears). This is the technique of gattaca-com/silver. The same goes for the 29 intrinsics of
+# the AVX2 and AVX-512 kernels, the types `__m256i` and `__m512i` and the two memory accesses of
+# `x86.rs`, with the models from lean/Libssz/Merkle/WideIntrinsics.lean. `pack` also uses `as_chunks`, which
 # gets the same model as in the codec (lean/Libssz/StdModel.lean).
 extract-merkle: $(LLBC_MERKLE)
 	python3 -I scripts/patch_active_fields.py $(LLBC_MERKLE) $(LLBC_MERKLE_PATCHED)
@@ -136,8 +142,9 @@ proofs:
 	cd lean && lake build && lake env lean Axioms.lean 2>&1 | python3 -I ../scripts/check_axioms.py Axioms.lean
 
 # difftest/ runs the Lean model of the codec and EthLib against the Rust code. difftest-merkle/
-# compares the CPU's real intrinsics with their Lean models, and the SHA-NI kernel with its
-# Aeneas model, with EthLib and with the `sha2` crate (x86-64 with the SHA extensions only).
+# compares the CPU's real intrinsics with their Lean models, and the kernels with their Aeneas
+# model, with EthLib and with the `sha2` crate (x86-64 with SHA-NI, AVX2 and AVX-512, or Intel
+# SDE as Cargo's runner).
 difftest:
 	cd lean && lake build difftest difftest-merkle
 	cd difftest && cargo test --release -- --nocapture --test-threads 1

@@ -1,0 +1,86 @@
+name: Kernels
+
+# Checks of the SHA-256 kernels of libssz-merkle that the tests on the runner's own CPU do not
+# make: every x86-64 kernel runs whatever CPU the runner has, the memory accesses are checked for
+# alignment and bounds, and the compiled AVX-512 kernel keeps its vectors in registers.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "crates/ssz-merkle/**"
+      - "verification/scripts/check_spills.py"
+      - ".github/actions/**"
+      - ".github/workflows/kernels.yml"
+  pull_request:
+    paths:
+      - "crates/ssz-merkle/**"
+      - "verification/scripts/check_spills.py"
+      - ".github/actions/**"
+      - ".github/workflows/kernels.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  emulated:
+    name: Tests on ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: a CPU with SHA-NI, AVX2 and AVX-512
+            cpu: gnr
+            kernels: sha,avx2,avx512
+          # The tests of the SHA-NI kernel alone need its instructions: these two skip them.
+          - name: a CPU with AVX2 and AVX-512
+            cpu: skx
+            kernels: avx2,avx512
+            args: --skip shani::tests
+          - name: a CPU with AVX2 only
+            cpu: hsw
+            kernels: avx2
+            args: --skip shani::tests
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-sde
+        with:
+          cpu: ${{ matrix.cpu }}
+      - run: cargo test -p libssz-merkle --lib -- ${{ matrix.args }}
+        env:
+          # The tests fail if the CPU does not have these kernels.
+          LIBSSZ_REQUIRE_KERNELS: ${{ matrix.kernels }}
+
+  miri:
+    name: Miri
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TOOLCHAIN: nightly-2026-11-30
+      # Miri has the CPU features that the code is compiled with.
+      RUSTFLAGS: "-Ctarget-feature=+sha,+sse4.1,+ssse3,+avx2,+avx512f,+avx512bw"
+      LIBSSZ_REQUIRE_KERNELS: sha,avx2,avx512
+      # The tests read that variable.
+      MIRIFLAGS: "-Zmiri-env-forward=LIBSSZ_REQUIRE_KERNELS"
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install "$TOOLCHAIN" --profile minimal --component miri,rust-src
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-nextest
+      # nextest runs each test in a process of its own, so they run at the same time.
+      - run: cargo "+$TOOLCHAIN" miri nextest run -p libssz-merkle --lib -E 'test(shani::tests) + test(x86::tests)'
+
+  spills:
+    name: Vectors in registers
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 -I scripts/check_spills.py
+        working-directory: verification

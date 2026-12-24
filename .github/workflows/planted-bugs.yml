@@ -1,0 +1,36 @@
+name: Planted bugs
+
+# Checks the checks: with a bug planted in the kernels, in their Lean model or in the
+# instruction models, the tests or the proofs must fail (verification/scripts/planted_bugs.py).
+
+on:
+  schedule:
+    - cron: "17 4 * * 1"
+  pull_request:
+    paths:
+      - "verification/scripts/planted_bugs.py"
+      - ".github/workflows/planted-bugs.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  planted:
+    name: Planted bugs (${{ matrix.check }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [rust, proof, model]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-lean
+        if: matrix.check != 'rust'
+      - uses: ./.github/actions/setup-sde
+        if: matrix.check != 'proof'
+      - run: python3 -I scripts/planted_bugs.py "$CHECK"
+        working-directory: verification
+        env:
+          CHECK: ${{ matrix.check }}

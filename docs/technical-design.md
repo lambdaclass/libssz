@@ -298,4 +298,4 @@ Errors are data, not strings. Each variant carries the numeric values needed to 
 | Derive macros | Separate crate | Separate crate | Integrated |
 | Zero hashes | Build-time precomputed | `lazy_static` | Computed at init |
 | Error types | Flat enum | Flat enum | Flat enum |
-| Hash function | sha2 crate | ring / sha2 | sha2 |
+| Hash function | own SHA-NI, AVX2, AVX-512 and ARM SHA-2 kernels, else the sha2 crate | ring / sha2 | sha2 |
