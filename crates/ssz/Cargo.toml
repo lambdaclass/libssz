@@ -1,6 +1,6 @@
 [package]
 name = "libssz"
-version = "0.3.0"
+version = "1.0.0"
 edition = "2021"
 description = "Simple Serialize (SSZ) encoding/decoding for Ethereum consensus"
 license = "MIT OR Apache-2.0"
@@ -21,4 +21,4 @@ verif-example = ["alloc", "dep:libssz-derive"]
 [dependencies]
 smallvec = { version = "1.13", default-features = false }
 ethereum-types = { version = "0.15", default-features = false, optional = true }
-libssz-derive = { version = "0.3.0", path = "../ssz-derive", optional = true }
+libssz-derive = { version = "1.0.0", path = "../ssz-derive", optional = true }
