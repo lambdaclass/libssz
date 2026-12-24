@@ -1,6 +1,6 @@
 [package]
 name = "libssz-derive"
-version = "0.3.0"
+version = "1.0.0"
 edition = "2021"
 description = "Derive macros for SSZ encoding, decoding, and HashTreeRoot"
 license = "MIT OR Apache-2.0"

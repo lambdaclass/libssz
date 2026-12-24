@@ -7,10 +7,10 @@ license = "MIT OR Apache-2.0"
 description = "Property-based tests for libssz, written with ephyra"
 
 [dependencies]
-libssz = { version = "0.3.0", path = "../crates/ssz" }
-libssz-types = { version = "0.3.0", path = "../crates/ssz-types" }
-libssz-merkle = { version = "0.3.0", path = "../crates/ssz-merkle" }
-libssz-derive = { version = "0.3.0", path = "../crates/ssz-derive" }
+libssz = { version = "1.0.0", path = "../crates/ssz" }
+libssz-types = { version = "1.0.0", path = "../crates/ssz-types" }
+libssz-merkle = { version = "1.0.0", path = "../crates/ssz-merkle" }
+libssz-derive = { version = "1.0.0", path = "../crates/ssz-derive" }
 
 # Pinned exactly: ephyra is at 0.0.x and its API is not frozen.
 ephyra = "=0.0.1"
