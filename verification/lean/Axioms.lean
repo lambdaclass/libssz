@@ -9,9 +9,11 @@ import Libssz
 `Map`). That is why they do not show up in this list. Still, one has to trust that they say
 what `core` and `alloc` do: they are part of the trusted base.
 
-The SHA-NI core of `ssz-merkle` (`Libssz/Merkle/`) adds ten more handwritten definitions, also
-not `axiom`s: the type `__m128i`, eight intrinsics from `core::arch::x86_64` (the models in
-`Libssz/Merkle/Intrinsics.lean`) and `black_box` (the identity). They are also part of the
+The x86-64 cores of `ssz-merkle` (`Libssz/Merkle/`) add more handwritten definitions, also
+not `axiom`s. SHA-NI adds ten: the type `__m128i`, eight intrinsics from `core::arch::x86_64`
+(the models in `Libssz/Merkle/Intrinsics.lean`) and `black_box` (the identity). AVX2 and AVX-512 add 33: the
+types `__m256i` and `__m512i`, 29 intrinsics and the two memory accesses of `x86.rs` (the models
+in `Libssz/Merkle/WideIntrinsics.lean`). They are also part of the
 trusted base: one has to trust that each model says what the processor instruction does.
 
 The tree (`mix_in_active_fields`) adds three more models of `core`, also not `axiom`s:
@@ -392,7 +394,7 @@ open libssz_codec in
 #print axioms decode.ContainerDecoder.offset_at
 
 /-! The SHA-NI core of merkleization (`ssz-merkle/src/shani.rs`): hashing a pair of nodes,
-two interleaved pairs and a whole tree layer gives the same as EthLib's `combine` (SHA-256 of
+two, three and four interleaved pairs and a whole tree layer gives the same as EthLib's `combine` (SHA-256 of
 the 64 bytes). -/
 
 open Libssz.Merkle in
@@ -402,11 +404,21 @@ open Libssz.Merkle in
 open Libssz.Merkle in
 #print axioms hash_pairs_x2.spec
 open Libssz.Merkle in
+#print axioms hash_pairs_x3_loop0.spec
+open Libssz.Merkle in
+#print axioms hash_pairs_x3_loop1.spec
+open Libssz.Merkle in
+#print axioms hash_pairs_x3.spec
+open Libssz.Merkle in
 #print axioms hash_pairs_x4_loop0.spec
 open Libssz.Merkle in
 #print axioms hash_pairs_x4_loop1.spec
 open Libssz.Merkle in
 #print axioms hash_pairs_x4.spec
+open Libssz.Merkle in
+#print axioms hash_one.spec
+open Libssz.Merkle in
+#print axioms set3_getElem?
 open Libssz.Merkle in
 #print axioms set4_getElem?
 open Libssz.Merkle in
@@ -418,8 +430,50 @@ open Libssz.Merkle in
 open libssz_merkle in
 #print axioms shani.hash_layer
 
+/-! The AVX2 and AVX-512 cores (`avx2.rs` and `avx512.rs`): each group of eight or sixteen pairs,
+and the groups of a layer. Then the choice of core in `x86.rs`, for every value of the CPU's
+features, and the hasher `Sha2Hasher` with it (`cpu_lawful`). -/
+
+open Libssz.Merkle in
+#print axioms Avx2.four_rounds.spec
+open Libssz.Merkle in
+#print axioms Avx2.scheduled_quad.spec
+open Libssz.Merkle in
+#print axioms Avx2.finish_block.spec
+open Libssz.Merkle in
+#print axioms Avx2.digests.spec
+open Libssz.Merkle in
+#print axioms Avx2.hash_pairs.spec
+open Libssz.Merkle in
+#print axioms Avx2.hash_layer_loop.spec
+open Libssz.Merkle in
+#print axioms Avx2.hash_layer.spec
+open Libssz.Merkle in
+#print axioms Avx512.four_rounds.spec
+open Libssz.Merkle in
+#print axioms Avx512.scheduled_quad.spec
+open Libssz.Merkle in
+#print axioms Avx512.finish_block.spec
+open Libssz.Merkle in
+#print axioms Avx512.digests.spec
+open Libssz.Merkle in
+#print axioms Avx512.hash_pairs.spec
+open Libssz.Merkle in
+#print axioms Avx512.hash_layer_loop.spec
+open Libssz.Merkle in
+#print axioms Avx512.hash_layer.spec
+open Libssz.Merkle in
+#print axioms hash_layer_from.spec
+open Libssz.Merkle in
+#print axioms one_by_one_loop.spec
+open Libssz.Merkle in
+#print axioms x86_hash_layer.spec
+open Libssz.Merkle in
+#print axioms cpu_lawful
+
 /-! The merkleization tree (`ssz-merkle/src/lib.rs`), for any hasher that satisfies `Lawful`:
-the SHA-NI core satisfies it (`shani_lawful`), and so do the trait's default methods if
+the SHA-NI core satisfies it (`shani_lawful`), and so do the x86-64 cores together
+(`cpu_lawful`) and the trait's default methods if
 `hash_pair` computes `combine` (`Lawful.of_hash_pair`). The `ZERO_HASHES` table is computed by
 Lean's kernel (`zeroRow_eq`). `pack` uses `as_chunks`, with the same model as the codec. -/
 

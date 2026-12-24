@@ -23,6 +23,338 @@ set_option maxHeartbeats 1000000
 set_option maxRecDepth 2048
 open libssz_merkle
 
+/- Hand-written model: see `Libssz/Merkle/WideIntrinsics.lean`. -/
+/-- [core::core_arch::x86::avx::_mm256_set1_epi32]:
+    Source: '/rustc/library/core/src/../../stdarch/crates/core_arch/src/x86/avx.rs', lines 2807:0-2807:49
+    Name pattern: [core::core_arch::x86::avx::_mm256_set1_epi32]
+    Visibility: public -/
+@[rust_fun "core::core_arch::x86::avx::_mm256_set1_epi32"]
+def core.core_arch.x86.avx._mm256_set1_epi32
+  : Std.I32 → Result core.core_arch.x86.__m256i :=
+  fun a => ok (Libssz.Merkle._mm256_set1_epi32 (Int32.ofBitVec a.bv))
+
+/- Hand-written model: see `Libssz/Merkle/WideIntrinsics.lean`. -/
+/-- [core::core_arch::x86::avx::_mm256_set_m128i]:
+    Source: '/rustc/library/core/src/../../stdarch/crates/core_arch/src/x86/avx.rs', lines 3137:0-3137:66
+    Name pattern: [core::core_arch::x86::avx::_mm256_set_m128i]
+    Visibility: public -/
+@[rust_fun "core::core_arch::x86::avx::_mm256_set_m128i"]
+def core.core_arch.x86.avx._mm256_set_m128i
+  :
+  core.core_arch.x86.__m128i → core.core_arch.x86.__m128i → Result
+    core.core_arch.x86.__m256i :=
+  fun a b => ok (Libssz.Merkle._mm256_set_m128i a b)
+
+/- Hand-written model: see `Libssz/Merkle/WideIntrinsics.lean`. -/
+/-- [core::core_arch::x86::avx2::_mm256_add_epi32]:
+    Source: '/rustc/library/core/src/../../stdarch/crates/core_arch/src/x86/avx2.rs', lines 95:0-95:64
+    Name pattern: [core::core_arch::x86::avx2::_mm256_add_epi32]
+    Visibility: public -/
+@[rust_fun "core::core_arch::x86::avx2::_mm256_add_epi32"]
+def core.core_arch.x86.avx2._mm256_add_epi32
+  :
+  core.core_arch.x86.__m256i → core.core_arch.x86.__m256i → Result
+    core.core_arch.x86.__m256i :=
+  fun a b => ok (Libssz.Merkle._mm256_add_epi32 a b)
+
+/- Hand-written model: see `Libssz/Merkle/WideIntrinsics.lean`. -/
+/-- [core::core_arch::x86::avx2::_mm256_and_si256]:
+    Source: '/rustc/library/core/src/../../stdarch/crates/core_arch/src/x86/avx2.rs', lines 263:0-263:64
+    Name pattern: [core::core_arch::x86::avx2::_mm256_and_si256]
+    Visibility: public -/
+@[rust_fun "core::core_arch::x86::avx2::_mm256_and_si256"]
+def core.core_arch.x86.avx2._mm256_and_si256
+  :
+  core.core_arch.x86.__m256i → core.core_arch.x86.__m256i → Result
+    core.core_arch.x86.__m256i :=
+  fun a b => ok (Libssz.Merkle._mm256_and_si256 a b)
+
+/- Hand-written model: see `Libssz/Merkle/WideIntrinsics.lean`. -/
+/-- [core::core_arch::x86::avx2::_mm256_broadcastsi128_si256]:
+    Source: '/rustc/library/core/src/../../stdarch/crates/core_arch/src/x86/avx2.rs', lines 589:0-589:63
+    Name pattern: [core::core_arch::x86::avx2::_mm256_broadcastsi128_si256]
+    Visibility: public -/
+@[rust_fun "core::core_arch::x86::avx2::_mm256_broadcastsi128_si256"]
+def core.core_arch.x86.avx2._mm256_broadcastsi128_si256
+  : core.core_arch.x86.__m128i → Result core.core_arch.x86.__m256i :=
+  fun a => ok (Libssz.Merkle._mm256_broadcastsi128_si256 a)
+
+/- Hand-written model: see `Libssz/Merkle/WideIntrinsics.lean`. -/
+/-- [core::core_arch::x86::avx2::_mm256_extracti128_si256]:
+    Source: '/rustc/library/core/src/../../stdarch/crates/core_arch/src/x86/avx2.rs', lines 931:0-931:77
+    Name pattern: [core::core_arch::x86::avx2::_mm256_extracti128_si256]
+    Visibility: public -/
+@[rust_fun "core::core_arch::x86::avx2::_mm256_extracti128_si256"]
+def core.core_arch.x86.avx2._mm256_extracti128_si256
+  (IMM1 : Std.I32) :
+  core.core_arch.x86.__m256i → Result core.core_arch.x86.__m128i :=
+  fun a => ok (Libssz.Merkle._mm256_extracti128_si256 IMM1.bv.toNat a)
+
+/- Hand-written model: see `Libssz/Merkle/WideIntrinsics.lean`. -/
+/-- [core::core_arch::x86::avx2::_mm256_or_si256]:
+    Source: '/rustc/library/core/src/../../stdarch/crates/core_arch/src/x86/avx2.rs', lines 2314:0-2314:63
+    Name pattern: [core::core_arch::x86::avx2::_mm256_or_si256]
+    Visibility: public -/
+@[rust_fun "core::core_arch::x86::avx2::_mm256_or_si256"]
+def core.core_arch.x86.avx2._mm256_or_si256
+  :
+  core.core_arch.x86.__m256i → core.core_arch.x86.__m256i → Result
+    core.core_arch.x86.__m256i :=
+  fun a b => ok (Libssz.Merkle._mm256_or_si256 a b)
+
+/- Hand-written model: see `Libssz/Merkle/WideIntrinsics.lean`. -/
+/-- [core::core_arch::x86::avx2::_mm256_shuffle_epi8]:
+    Source: '/rustc/library/core/src/../../stdarch/crates/core_arch/src/x86/avx2.rs', lines 2507:0-2507:61
+    Name pattern: [core::core_arch::x86::avx2::_mm256_shuffle_epi8]
+    Visibility: public -/
+@[rust_fun "core::core_arch::x86::avx2::_mm256_shuffle_epi8"]
+def core.core_arch.x86.avx2._mm256_shuffle_epi8
+  :
+  core.core_arch.x86.__m256i → core.core_arch.x86.__m256i → Result
+    core.core_arch.x86.__m256i :=
+  fun a b => ok (Libssz.Merkle._mm256_shuffle_epi8 a b)
+
+/- Hand-written model: see `Libssz/Merkle/WideIntrinsics.lean`. -/
+/-- [core::core_arch::x86::avx2::_mm256_slli_epi32]:
+    Source: '/rustc/library/core/src/../../stdarch/crates/core_arch/src/x86/avx2.rs', lines 2756:0-2756:70
+    Name pattern: [core::core_arch::x86::avx2::_mm256_slli_epi32]
+    Visibility: public -/
+@[rust_fun "core::core_arch::x86::avx2::_mm256_slli_epi32"]
+def core.core_arch.x86.avx2._mm256_slli_epi32
+  (IMM8 : Std.I32) :
+  core.core_arch.x86.__m256i → Result core.core_arch.x86.__m256i :=
+  fun a => ok (Libssz.Merkle._mm256_slli_epi32 IMM8.bv.toNat a)
+
+/- Hand-written model: see `Libssz/Merkle/WideIntrinsics.lean`. -/
+/-- [core::core_arch::x86::avx2::_mm256_srli_epi32]:
+    Source: '/rustc/library/core/src/../../stdarch/crates/core_arch/src/x86/avx2.rs', lines 3175:0-3175:70
+    Name pattern: [core::core_arch::x86::avx2::_mm256_srli_epi32]
+    Visibility: public -/
+@[rust_fun "core::core_arch::x86::avx2::_mm256_srli_epi32"]
+def core.core_arch.x86.avx2._mm256_srli_epi32
+  (IMM8 : Std.I32) :
+  core.core_arch.x86.__m256i → Result core.core_arch.x86.__m256i :=
+  fun a => ok (Libssz.Merkle._mm256_srli_epi32 IMM8.bv.toNat a)
+
+/- Hand-written model: see `Libssz/Merkle/WideIntrinsics.lean`. -/
+/-- [core::core_arch::x86::avx2::_mm256_unpackhi_epi32]:
+    Source: '/rustc/library/core/src/../../stdarch/crates/core_arch/src/x86/avx2.rs', lines 3646:0-3646:69
+    Name pattern: [core::core_arch::x86::avx2::_mm256_unpackhi_epi32]
+    Visibility: public -/
+@[rust_fun "core::core_arch::x86::avx2::_mm256_unpackhi_epi32"]
+def core.core_arch.x86.avx2._mm256_unpackhi_epi32
+  :
+  core.core_arch.x86.__m256i → core.core_arch.x86.__m256i → Result
+    core.core_arch.x86.__m256i :=
+  fun a b => ok (Libssz.Merkle._mm256_unpackhi_epi32 a b)
+
+/- Hand-written model: see `Libssz/Merkle/WideIntrinsics.lean`. -/
+/-- [core::core_arch::x86::avx2::_mm256_unpacklo_epi32]:
+    Source: '/rustc/library/core/src/../../stdarch/crates/core_arch/src/x86/avx2.rs', lines 3686:0-3686:69
+    Name pattern: [core::core_arch::x86::avx2::_mm256_unpacklo_epi32]
+    Visibility: public -/
+@[rust_fun "core::core_arch::x86::avx2::_mm256_unpacklo_epi32"]
+def core.core_arch.x86.avx2._mm256_unpacklo_epi32
+  :
+  core.core_arch.x86.__m256i → core.core_arch.x86.__m256i → Result
+    core.core_arch.x86.__m256i :=
+  fun a b => ok (Libssz.Merkle._mm256_unpacklo_epi32 a b)
+
+/- Hand-written model: see `Libssz/Merkle/WideIntrinsics.lean`. -/
+/-- [core::core_arch::x86::avx2::_mm256_unpackhi_epi64]:
+    Source: '/rustc/library/core/src/../../stdarch/crates/core_arch/src/x86/avx2.rs', lines 3726:0-3726:69
+    Name pattern: [core::core_arch::x86::avx2::_mm256_unpackhi_epi64]
+    Visibility: public -/
+@[rust_fun "core::core_arch::x86::avx2::_mm256_unpackhi_epi64"]
+def core.core_arch.x86.avx2._mm256_unpackhi_epi64
+  :
+  core.core_arch.x86.__m256i → core.core_arch.x86.__m256i → Result
+    core.core_arch.x86.__m256i :=
+  fun a b => ok (Libssz.Merkle._mm256_unpackhi_epi64 a b)
+
+/- Hand-written model: see `Libssz/Merkle/WideIntrinsics.lean`. -/
+/-- [core::core_arch::x86::avx2::_mm256_unpacklo_epi64]:
+    Source: '/rustc/library/core/src/../../stdarch/crates/core_arch/src/x86/avx2.rs', lines 3766:0-3766:69
+    Name pattern: [core::core_arch::x86::avx2::_mm256_unpacklo_epi64]
+    Visibility: public -/
+@[rust_fun "core::core_arch::x86::avx2::_mm256_unpacklo_epi64"]
+def core.core_arch.x86.avx2._mm256_unpacklo_epi64
+  :
+  core.core_arch.x86.__m256i → core.core_arch.x86.__m256i → Result
+    core.core_arch.x86.__m256i :=
+  fun a b => ok (Libssz.Merkle._mm256_unpacklo_epi64 a b)
+
+/- Hand-written model: see `Libssz/Merkle/WideIntrinsics.lean`. -/
+/-- [core::core_arch::x86::avx2::_mm256_xor_si256]:
+    Source: '/rustc/library/core/src/../../stdarch/crates/core_arch/src/x86/avx2.rs', lines 3782:0-3782:64
+    Name pattern: [core::core_arch::x86::avx2::_mm256_xor_si256]
+    Visibility: public -/
+@[rust_fun "core::core_arch::x86::avx2::_mm256_xor_si256"]
+def core.core_arch.x86.avx2._mm256_xor_si256
+  :
+  core.core_arch.x86.__m256i → core.core_arch.x86.__m256i → Result
+    core.core_arch.x86.__m256i :=
+  fun a b => ok (Libssz.Merkle._mm256_xor_si256 a b)
+
+/- Hand-written model: see `Libssz/Merkle/WideIntrinsics.lean`. -/
+/-- [core::core_arch::x86::avx512bw::_mm512_shuffle_epi8]:
+    Source: '/rustc/library/core/src/../../stdarch/crates/core_arch/src/x86/avx512bw.rs', lines 10142:0-10142:61
+    Name pattern: [core::core_arch::x86::avx512bw::_mm512_shuffle_epi8]
+    Visibility: public -/
+@[rust_fun "core::core_arch::x86::avx512bw::_mm512_shuffle_epi8"]
+def core.core_arch.x86.avx512bw._mm512_shuffle_epi8
+  :
+  core.core_arch.x86.__m512i → core.core_arch.x86.__m512i → Result
+    core.core_arch.x86.__m512i :=
+  fun a b => ok (Libssz.Merkle._mm512_shuffle_epi8 a b)
+
+/- Hand-written model: see `Libssz/Merkle/WideIntrinsics.lean`. -/
+/-- [core::core_arch::x86::avx512f::_mm512_add_epi32]:
+    Source: '/rustc/library/core/src/../../stdarch/crates/core_arch/src/x86/avx512f.rs', lines 677:0-677:64
+    Name pattern: [core::core_arch::x86::avx512f::_mm512_add_epi32]
+    Visibility: public -/
+@[rust_fun "core::core_arch::x86::avx512f::_mm512_add_epi32"]
+def core.core_arch.x86.avx512f._mm512_add_epi32
+  :
+  core.core_arch.x86.__m512i → core.core_arch.x86.__m512i → Result
+    core.core_arch.x86.__m512i :=
+  fun a b => ok (Libssz.Merkle._mm512_add_epi32 a b)
+
+/- Hand-written model: see `Libssz/Merkle/WideIntrinsics.lean`. -/
+/-- [core::core_arch::x86::avx512f::_mm512_ternarylogic_epi32]:
+    Source: '/rustc/library/core/src/../../stdarch/crates/core_arch/src/x86/avx512f.rs', lines 6923:0-6923:96
+    Name pattern: [core::core_arch::x86::avx512f::_mm512_ternarylogic_epi32]
+    Visibility: public -/
+@[rust_fun "core::core_arch::x86::avx512f::_mm512_ternarylogic_epi32"]
+def core.core_arch.x86.avx512f._mm512_ternarylogic_epi32
+  (IMM8 : Std.I32) :
+  core.core_arch.x86.__m512i → core.core_arch.x86.__m512i →
+    core.core_arch.x86.__m512i → Result core.core_arch.x86.__m512i :=
+  fun a b c => ok (Libssz.Merkle._mm512_ternarylogic_epi32 IMM8.bv.toNat a b c)
+
+/- Hand-written model: see `Libssz/Merkle/WideIntrinsics.lean`. -/
+/-- [core::core_arch::x86::avx512f::_mm512_ror_epi32]:
+    Source: '/rustc/library/core/src/../../stdarch/crates/core_arch/src/x86/avx512f.rs', lines 19623:0-19623:69
+    Name pattern: [core::core_arch::x86::avx512f::_mm512_ror_epi32]
+    Visibility: public -/
+@[rust_fun "core::core_arch::x86::avx512f::_mm512_ror_epi32"]
+def core.core_arch.x86.avx512f._mm512_ror_epi32
+  (IMM8 : Std.I32) :
+  core.core_arch.x86.__m512i → Result core.core_arch.x86.__m512i :=
+  fun a => ok (Libssz.Merkle._mm512_ror_epi32 IMM8.bv.toNat a)
+
+/- Hand-written model: see `Libssz/Merkle/WideIntrinsics.lean`. -/
+/-- [core::core_arch::x86::avx512f::_mm512_srli_epi32]:
+    Source: '/rustc/library/core/src/../../stdarch/crates/core_arch/src/x86/avx512f.rs', lines 20183:0-20183:70
+    Name pattern: [core::core_arch::x86::avx512f::_mm512_srli_epi32]
+    Visibility: public -/
+@[rust_fun "core::core_arch::x86::avx512f::_mm512_srli_epi32"]
+def core.core_arch.x86.avx512f._mm512_srli_epi32
+  (IMM8 : Std.U32) :
+  core.core_arch.x86.__m512i → Result core.core_arch.x86.__m512i :=
+  fun a => ok (Libssz.Merkle._mm512_srli_epi32 IMM8.bv.toNat a)
+
+/- Hand-written model: see `Libssz/Merkle/WideIntrinsics.lean`. -/
+/-- [core::core_arch::x86::avx512f::_mm512_extracti32x4_epi32]:
+    Source: '/rustc/library/core/src/../../stdarch/crates/core_arch/src/x86/avx512f.rs', lines 25967:0-25967:78
+    Name pattern: [core::core_arch::x86::avx512f::_mm512_extracti32x4_epi32]
+    Visibility: public -/
+@[rust_fun "core::core_arch::x86::avx512f::_mm512_extracti32x4_epi32"]
+def core.core_arch.x86.avx512f._mm512_extracti32x4_epi32
+  (IMM2 : Std.I32) :
+  core.core_arch.x86.__m512i → Result core.core_arch.x86.__m128i :=
+  fun a => ok (Libssz.Merkle._mm512_extracti32x4_epi32 IMM2.bv.toNat a)
+
+/- Hand-written model: see `Libssz/Merkle/WideIntrinsics.lean`. -/
+/-- [core::core_arch::x86::avx512f::_mm512_inserti32x4]:
+    Source: '/rustc/library/core/src/../../stdarch/crates/core_arch/src/x86/avx512f.rs', lines 26411:0-26411:83
+    Name pattern: [core::core_arch::x86::avx512f::_mm512_inserti32x4]
+    Visibility: public -/
+@[rust_fun "core::core_arch::x86::avx512f::_mm512_inserti32x4"]
+def core.core_arch.x86.avx512f._mm512_inserti32x4
+  (IMM8 : Std.I32) :
+  core.core_arch.x86.__m512i → core.core_arch.x86.__m128i → Result
+    core.core_arch.x86.__m512i :=
+  fun a b => ok (Libssz.Merkle._mm512_inserti32x4 IMM8.bv.toNat a b)
+
+/- Hand-written model: see `Libssz/Merkle/WideIntrinsics.lean`. -/
+/-- [core::core_arch::x86::avx512f::_mm512_unpackhi_epi32]:
+    Source: '/rustc/library/core/src/../../stdarch/crates/core_arch/src/x86/avx512f.rs', lines 26842:0-26842:69
+    Name pattern: [core::core_arch::x86::avx512f::_mm512_unpackhi_epi32]
+    Visibility: public -/
+@[rust_fun "core::core_arch::x86::avx512f::_mm512_unpackhi_epi32"]
+def core.core_arch.x86.avx512f._mm512_unpackhi_epi32
+  :
+  core.core_arch.x86.__m512i → core.core_arch.x86.__m512i → Result
+    core.core_arch.x86.__m512i :=
+  fun a b => ok (Libssz.Merkle._mm512_unpackhi_epi32 a b)
+
+/- Hand-written model: see `Libssz/Merkle/WideIntrinsics.lean`. -/
+/-- [core::core_arch::x86::avx512f::_mm512_unpackhi_epi64]:
+    Source: '/rustc/library/core/src/../../stdarch/crates/core_arch/src/x86/avx512f.rs', lines 26966:0-26966:69
+    Name pattern: [core::core_arch::x86::avx512f::_mm512_unpackhi_epi64]
+    Visibility: public -/
+@[rust_fun "core::core_arch::x86::avx512f::_mm512_unpackhi_epi64"]
+def core.core_arch.x86.avx512f._mm512_unpackhi_epi64
+  :
+  core.core_arch.x86.__m512i → core.core_arch.x86.__m512i → Result
+    core.core_arch.x86.__m512i :=
+  fun a b => ok (Libssz.Merkle._mm512_unpackhi_epi64 a b)
+
+/- Hand-written model: see `Libssz/Merkle/WideIntrinsics.lean`. -/
+/-- [core::core_arch::x86::avx512f::_mm512_unpacklo_epi32]:
+    Source: '/rustc/library/core/src/../../stdarch/crates/core_arch/src/x86/avx512f.rs', lines 27291:0-27291:69
+    Name pattern: [core::core_arch::x86::avx512f::_mm512_unpacklo_epi32]
+    Visibility: public -/
+@[rust_fun "core::core_arch::x86::avx512f::_mm512_unpacklo_epi32"]
+def core.core_arch.x86.avx512f._mm512_unpacklo_epi32
+  :
+  core.core_arch.x86.__m512i → core.core_arch.x86.__m512i → Result
+    core.core_arch.x86.__m512i :=
+  fun a b => ok (Libssz.Merkle._mm512_unpacklo_epi32 a b)
+
+/- Hand-written model: see `Libssz/Merkle/WideIntrinsics.lean`. -/
+/-- [core::core_arch::x86::avx512f::_mm512_unpacklo_epi64]:
+    Source: '/rustc/library/core/src/../../stdarch/crates/core_arch/src/x86/avx512f.rs', lines 27415:0-27415:69
+    Name pattern: [core::core_arch::x86::avx512f::_mm512_unpacklo_epi64]
+    Visibility: public -/
+@[rust_fun "core::core_arch::x86::avx512f::_mm512_unpacklo_epi64"]
+def core.core_arch.x86.avx512f._mm512_unpacklo_epi64
+  :
+  core.core_arch.x86.__m512i → core.core_arch.x86.__m512i → Result
+    core.core_arch.x86.__m512i :=
+  fun a b => ok (Libssz.Merkle._mm512_unpacklo_epi64 a b)
+
+/- Hand-written model: see `Libssz/Merkle/WideIntrinsics.lean`. -/
+/-- [core::core_arch::x86::avx512f::_mm512_zextsi128_si512]:
+    Source: '/rustc/library/core/src/../../stdarch/crates/core_arch/src/x86/avx512f.rs', lines 27996:0-27996:58
+    Name pattern: [core::core_arch::x86::avx512f::_mm512_zextsi128_si512]
+    Visibility: public -/
+@[rust_fun "core::core_arch::x86::avx512f::_mm512_zextsi128_si512"]
+def core.core_arch.x86.avx512f._mm512_zextsi128_si512
+  : core.core_arch.x86.__m128i → Result core.core_arch.x86.__m512i :=
+  fun a => ok (Libssz.Merkle._mm512_zextsi128_si512 a)
+
+/- Hand-written model: see `Libssz/Merkle/WideIntrinsics.lean`. -/
+/-- [core::core_arch::x86::avx512f::_mm512_broadcast_i32x4]:
+    Source: '/rustc/library/core/src/../../stdarch/crates/core_arch/src/x86/avx512f.rs', lines 28478:0-28478:58
+    Name pattern: [core::core_arch::x86::avx512f::_mm512_broadcast_i32x4]
+    Visibility: public -/
+@[rust_fun "core::core_arch::x86::avx512f::_mm512_broadcast_i32x4"]
+def core.core_arch.x86.avx512f._mm512_broadcast_i32x4
+  : core.core_arch.x86.__m128i → Result core.core_arch.x86.__m512i :=
+  fun a => ok (Libssz.Merkle._mm512_broadcast_i32x4 a)
+
+/- Hand-written model: see `Libssz/Merkle/WideIntrinsics.lean`. -/
+/-- [core::core_arch::x86::avx512f::_mm512_set1_epi32]:
+    Source: '/rustc/library/core/src/../../stdarch/crates/core_arch/src/x86/avx512f.rs', lines 31229:0-31229:49
+    Name pattern: [core::core_arch::x86::avx512f::_mm512_set1_epi32]
+    Visibility: public -/
+@[rust_fun "core::core_arch::x86::avx512f::_mm512_set1_epi32"]
+def core.core_arch.x86.avx512f._mm512_set1_epi32
+  : Std.I32 → Result core.core_arch.x86.__m512i :=
+  fun a => ok (Libssz.Merkle._mm512_set1_epi32 (Int32.ofBitVec a.bv))
+
 /-- [core::core_arch::x86::sha::_mm_sha256msg1_epu32]:
     Source: '/rustc/library/core/src/../../stdarch/crates/core_arch/src/x86/sha.rs', lines 109:0-109:62
     Name pattern: [core::core_arch::x86::sha::_mm_sha256msg1_epu32]
@@ -930,4 +1262,20 @@ def primitive_types.H256.as_fixed_bytes
 def primitive_types.H512.as_fixed_bytes
   : primitive_types.H512 → Result (Array Std.U8 64#usize) :=
   Libssz.EthTypesModel.as_fixed_bytes
+
+/- Hand-written model: see `Libssz/Merkle/WideIntrinsics.lean`. -/
+/-- [libssz_merkle::x86::load_bytes]:
+    Source: 'crates/ssz-merkle/src/x86.rs', lines 41:0-45:1 -/
+def x86.load_bytes
+  : Array Std.U8 16#usize → Result core.core_arch.x86.__m128i :=
+  fun bytes => ok (Libssz.Merkle.load_bytes fun i =>
+    UInt8.ofBitVec (bytes.val[i]?.getD 0#u8).bv)
+
+/- Hand-written model: see `Libssz/Merkle/WideIntrinsics.lean`. -/
+/-- [libssz_merkle::x86::store_bytes]:
+    Source: 'crates/ssz-merkle/src/x86.rs', lines 51:0-57:1 -/
+def x86.store_bytes
+  : core.core_arch.x86.__m128i → Result (Array Std.U8 16#usize) :=
+  fun a => ok (Array.from
+    (List.ofFn fun i : Fin 16 => ⟨(Libssz.Merkle.store_bytes a i.val).toBitVec⟩) (by simp))
 

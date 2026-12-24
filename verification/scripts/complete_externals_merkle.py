@@ -1,5 +1,5 @@
-"""Completes TypesExternal.lean and FunsExternal.lean of the SHA-NI kernel of libssz-merkle
-from the templates Aeneas generates.
+"""Completes TypesExternal.lean and FunsExternal.lean of the x86 kernels and the tree of
+libssz-merkle from the templates Aeneas generates.
 
 Usage: python3 complete_externals_merkle.py DIR
      (DIR has TypesExternal_Template.lean and FunsExternal_Template.lean; the script writes
@@ -7,7 +7,9 @@ Usage: python3 complete_externals_merkle.py DIR
      shape of the `ZERO_HASHES` table in Funs.lean: see below)
 
 `crates/ssz-merkle/src/shani.rs` uses eight intrinsics from `core::arch::x86_64`, the type
-`__m128i` and `core::hint::black_box`, and `src/lib.rs` uses three slice and `Option` functions.
+`__m128i` and `core::hint::black_box`; `avx2.rs` and `avx512.rs` use 29 more intrinsics, the
+types `__m256i` and `__m512i`, and the two memory accesses of `x86.rs`; and `src/lib.rs` uses
+three slice and `Option` functions.
 None of them has a Rust body Aeneas can translate, so it leaves them as `axiom`. Here each one
 is replaced by a hand-written definition:
 
@@ -15,6 +17,10 @@ is replaced by a hand-written definition:
 * the eight intrinsics: the models in `Libssz/Merkle/Intrinsics.lean`. None of them fails.
   The immediates (`IMM8`, a Rust const generic) arrive as a first `Std.I32` argument and are
   passed to the model as a natural number;
+* `__m256i` and `__m512i`: eight and sixteen 32-bit lanes (`M256`, `M512`);
+* the 29 intrinsics of the wide kernels: the models in `Libssz/Merkle/WideIntrinsics.lean`;
+* `x86::load_bytes` and `x86::store_bytes`, which Charon leaves opaque because they go through a
+  raw pointer: sixteen bytes as a vector and back (same file);
 * `black_box`: the identity. Rust documents it that way: it only hides the value from the
   optimizer;
 * `<[T]>::first`, `<[T]>::last` and `Option<&T>::copied`, which `mix_in_active_fields` uses:
@@ -62,7 +68,6 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import link  # noqa: E402
 
 M = "Libssz.Merkle"
-V = "core.core_arch.x86.__m128i"
 
 # (name, signature Aeneas generates, body added to it)
 FUNCTIONS = [
@@ -152,6 +157,67 @@ axiom core.option.OptionShared0T.copied
      "fun o => ok o"),
 ]
 
+X86 = "core.core_arch.x86."
+M128, M256, M512 = (f"{X86}__m{bits}i" for bits in (128, 256, 512))
+I32 = "Std.I32"
+
+
+def wide(module, name, args, result, imm=None, pre="", post=""):
+    """An intrinsic of the wide kernels: its Lean name, the signature Aeneas must give it (with
+    single spaces), and its body. `imm` is the name and type of the const generic."""
+    params = f" ({imm[0]} : {imm[1]})" if imm else ""
+    names = "abc"[:len(args)]
+    signature = f"{params} : " + " → ".join(args) + f" → Result {result}"
+    value = " ".join([f"{M}.{name}"] + ([f"{imm[0]}.bv.toNat"] if imm else [])
+                     + [f"(Int32.ofBitVec {n}.bv)" if t == I32 else n
+                        for n, t in zip(names, args)])
+    return f"{X86}{module}.{name}", signature, f"fun {' '.join(names)} => ok ({value})"
+
+
+IMM8 = ("IMM8", I32)
+WIDE = (
+    [wide("avx2", f"_mm256_{op}", [M256, M256], M256)
+     for op in ("add_epi32", "and_si256", "or_si256", "xor_si256", "shuffle_epi8",
+                "unpacklo_epi32", "unpackhi_epi32", "unpacklo_epi64", "unpackhi_epi64")]
+    + [wide("avx2", f"_mm256_{op}", [M256], M256, IMM8) for op in ("srli_epi32", "slli_epi32")]
+    + [wide("avx", "_mm256_set1_epi32", [I32], M256),
+       wide("avx", "_mm256_set_m128i", [M128, M128], M256),
+       wide("avx2", "_mm256_broadcastsi128_si256", [M128], M256),
+       wide("avx2", "_mm256_extracti128_si256", [M256], M128, ("IMM1", I32))]
+    + [wide("avx512f", f"_mm512_{op}", [M512, M512], M512)
+       for op in ("add_epi32", "unpacklo_epi32", "unpackhi_epi32",
+                  "unpacklo_epi64", "unpackhi_epi64")]
+    + [wide("avx512bw", "_mm512_shuffle_epi8", [M512, M512], M512),
+       wide("avx512f", "_mm512_ternarylogic_epi32", [M512, M512, M512], M512, IMM8),
+       wide("avx512f", "_mm512_ror_epi32", [M512], M512, IMM8),
+       wide("avx512f", "_mm512_srli_epi32", [M512], M512, ("IMM8", "Std.U32")),
+       wide("avx512f", "_mm512_set1_epi32", [I32], M512),
+       wide("avx512f", "_mm512_broadcast_i32x4", [M128], M512),
+       wide("avx512f", "_mm512_zextsi128_si512", [M128], M512),
+       wide("avx512f", "_mm512_inserti32x4", [M512, M128], M512, IMM8),
+       wide("avx512f", "_mm512_extracti32x4_epi32", [M512], M128, ("IMM2", I32))]
+    + [("x86.load_bytes", f" : Array Std.U8 16#usize → Result {M128}",
+        f"fun bytes => ok ({M}.load_bytes fun i =>\n    UInt8.ofBitVec (bytes.val[i]?.getD 0#u8).bv)"),
+       ("x86.store_bytes", f" : {M128} → Result (Array Std.U8 16#usize)",
+        f"fun a => ok (Array.from\n    (List.ofFn fun i : Fin 16 => ⟨({M}.store_bytes a i.val).toBitVec⟩) (by simp))")]
+)
+
+
+def complete_wide(src):
+    for name, signature, body in WIDE:
+        start = f"\naxiom {name}\n"
+        assert src.count(start) == 1, f"the template does not have one axiom {name}"
+        i = src.index(start)
+        j = src.index("\n\n", i) if "\n\n" in src[i:] else len(src)
+        found = " ".join(src[i:j].split())
+        assert found == f"axiom {name}{signature}", f"the signature of {name} changed: {found}"
+        definition = src[i:j].rstrip().replace("\naxiom ", "\ndef ", 1) + " :=\n  " + body
+        doc = src.rindex("\n/--", 0, i)
+        src = (src[:doc] + "\n/- Hand-written model: see `Libssz/Merkle/WideIntrinsics.lean`. -/"
+               + src[doc:i] + definition + (src[j:] or "\n"))
+    return src
+
+
 # With the `ethereum_types` feature, `as_fixed_bytes` of each hash of `n` bytes, from
 # `Libssz/EthTypesModel.lean`.
 HASHES = [("ethereum_types.hash.H32", 4), ("ethereum_types.hash.H64", 8),
@@ -196,6 +262,7 @@ def complete_functions(src):
         comment = (f"/- Hand-written model: {COMMENTS[name]}. -/\n" if name in COMMENTS else
                    "/- Hand-written model: see `Libssz/Merkle/Intrinsics.lean`. -/\n")
         src = src.replace(signature, comment + definition + " :=\n  " + body + "\n")
+    src = complete_wide(src)
     src = src.replace(imports, imports + "public import Libssz.EthTypesModel\n")
     for name, signature, body in ETH:
         old = f"\naxiom {name}\n  {signature}\n"
@@ -210,8 +277,14 @@ def complete_functions(src):
     return src
 
 
-TYPE = f"""@[rust_type "core::core_arch::x86::__m128i"]
-axiom {V} : Type
+# (Rust name, model, file of the model)
+TYPES = [("__m128i", "M128", "Intrinsics"), ("__m256i", "M256", "WideIntrinsics"),
+         ("__m512i", "M512", "WideIntrinsics")]
+
+
+def type_axiom(name):
+    return f"""@[rust_type "core::core_arch::x86::{name}"]
+axiom {X86}{name} : Type
 """
 
 
@@ -221,16 +294,18 @@ def complete_types(src):
         "-- Generated by scripts/complete_externals_merkle.py from the Aeneas template.")
     imports = "public import Aeneas\n"
     assert src.count(imports) == 1, "the header of the types template changed"
-    src = src.replace(imports, imports + f"public import {M}.Intrinsics\n")
-    assert src.count(TYPE) == 1, "the declaration of __m128i changed in the template"
+    src = src.replace(imports, imports + f"public import {M}.WideIntrinsics\n")
+    for name, _, _ in TYPES:
+        assert src.count(type_axiom(name)) == 1, f"{name} changed in the types template"
     # The name `__m128i` comes from Rust; Mathlib's naming linter complains about `__`.
     option = "set_option linter.internalConstructors false\n"
     assert src.count(option) == 1, "the header of the types template changed"
     src = src.replace(option, option + "set_option linter.style.nameCheck false\n")
     src = link.rename(link_codec(src, RENAMES), RENAMES)
-    src = src.replace(TYPE, f"""/- Hand-written model: see `Libssz/Merkle/Intrinsics.lean`. -/
-@[rust_type "core::core_arch::x86::__m128i"]
-abbrev {V} : Type := {M}.M128
+    for name, model, file in TYPES:
+        src = src.replace(type_axiom(name), f"""/- Hand-written model: see `Libssz/Merkle/{file}.lean`. -/
+@[rust_type "core::core_arch::x86::{name}"]
+abbrev {X86}{name} : Type := {M}.{model}
 """)
     assert "axiom" not in src, "an axiom was left without a model in TypesExternal"
     return src

@@ -1,78 +1,213 @@
+name: Publish to crates.io
+
+# Publishes the four crates when a release candidate is promoted to a final release. A version
+# on crates.io can never be replaced, so everything is checked before the first upload, and
+# every crate again around its own.
+# See RELEASE.md for the whole procedure.
+
 on:
+  # `released` fires when a pre-release becomes a final release, which is how a candidate is
+  # promoted. `published` does not: GitHub sends it for the pre-release.
   release:
-    types: [published]
+    types: [released]
+  # Recovery: publishes what is missing from crates.io for a tag that is already released.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Final release tag to publish, e.g. v1.0.0. Crates that are already on crates.io are skipped."
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-crates
+  cancel-in-progress: false
+
+env:
+  # In dependency order: every crate depends only on the ones before it.
+  CRATES: libssz-derive libssz libssz-merkle libssz-types
 
 jobs:
-  crates-publish:
+  # Compiles the crates and their dependencies, so it has no access to the crates.io token.
+  verify:
+    name: Check the release
+    if: ${{ !github.event.release.prerelease }}
     runs-on: ubuntu-latest
-    environment: crates-release-prod
+    permissions:
+      contents: read
+      attestations: read
+    outputs:
+      version: ${{ steps.tag.outputs.version }}
+      commit: ${{ steps.tag.outputs.commit }}
+      rust_version: ${{ steps.tag.outputs.rust_version }}
+    env:
+      TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.event.release.tag_name }}
     steps:
       - name: Checkout Code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          persist-credentials: false
 
       - name: Set Up Rust Toolchain
         uses: actions-rust-lang/setup-rust-toolchain@ecabd13d1c56bd1345c230e542e9144811ad706f # v2.0.0
         with:
           toolchain: stable
           override: true
+          cache: false
+          # The action denies warnings by default. A warning that a newer Cargo adds must not
+          # stop the promotion of a candidate that release.yml packaged without it.
+          build-warnings: warn
 
-      - name: Publish libssz
+      - name: Check the tag and the versions
+        id: tag
+        run: |
+          set -euo pipefail
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::'$TAG' is not a final release tag (vX.Y.Z)"
+            exit 1
+          fi
+          .github/scripts/check-release-version.sh "${TAG#v}"
+          {
+            echo "version=${TAG#v}"
+            echo "commit=$(git rev-parse HEAD)"
+            echo "rust_version=$(rustc --version | awk '{print $2}')"
+          } | tee -a "$GITHUB_OUTPUT"
+
+      # The release has the files of the candidate it was promoted from. Their attestations prove
+      # that release.yml built them from the commit of the final tag. The checksums are computed
+      # again from the verified files, so nothing here relies on an asset that was edited later.
+      - name: Verify the files of the candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.tag.outputs.version }}
+          COMMIT: ${{ steps.tag.outputs.commit }}
+        run: |
+          set -euo pipefail
+          files=(Cargo.lock)
+          for crate in $CRATES; do files+=("$crate-$VERSION.crate"); done
+          # A manual run can name any tag, so the condition of the job does not cover this.
+          unreleased=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" \
+            --json isDraft,isPrerelease --jq '.isDraft or .isPrerelease')
+          if [ "$unreleased" != false ]; then
+            echo "::error::the release $TAG is still a draft or a pre-release: promote it first (see RELEASE.md)"
+            exit 1
+          fi
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/candidate"
+          cd "$RUNNER_TEMP/candidate"
+          for file in "${files[@]}"; do
+            gh attestation verify "$file" --repo "$GITHUB_REPOSITORY" \
+              --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" \
+              --source-digest "$COMMIT"
+          done
+          sha256sum "${files[@]}" > SHA256SUMS
+          cat SHA256SUMS
+
+      - name: Keep the verified lockfile and checksums
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: candidate
+          path: |
+            ${{ runner.temp }}/candidate/Cargo.lock
+            ${{ runner.temp }}/candidate/SHA256SUMS
+          if-no-files-found: error
+
+      # With the lockfile of the candidate, which every archive contains, packaging gives the same
+      # bytes again. So what is uploaded to crates.io is what was tested and attested.
+      - name: Package and build the crates, and compare them with the candidate
+        run: |
+          set -euo pipefail
+          cp "$RUNNER_TEMP/candidate/Cargo.lock" .
+          packages=()
+          for crate in $CRATES; do packages+=(--package "$crate"); done
+          cargo package --locked "${packages[@]}"
+          cd target/package
+          grep '\.crate$' "$RUNNER_TEMP/candidate/SHA256SUMS" > SHA256SUMS
+          sha256sum --check --strict SHA256SUMS
+
+  crates-publish:
+    name: Publish the crates
+    needs: verify
+    runs-on: ubuntu-latest
+    environment: crates-release-prod
+    env:
+      VERSION: ${{ needs.verify.outputs.version }}
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.verify.outputs.commit }}
+          persist-credentials: false
+
+      - name: Set Up Rust Toolchain
+        uses: actions-rust-lang/setup-rust-toolchain@ecabd13d1c56bd1345c230e542e9144811ad706f # v2.0.0
+        with:
+          # Not `stable`: this job may wait days for an approval, and a newer Cargo could package
+          # the crates differently. `override` puts it before rust-toolchain.toml.
+          toolchain: ${{ needs.verify.outputs.rust_version }}
+          override: true
+          cache: false
+          build-warnings: warn
+
+      - name: Get the verified lockfile and checksums
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: candidate
+          path: ${{ runner.temp }}/candidate
+
+      # `--no-verify` because the job above built the crates: building them here would run the
+      # build scripts and macros of their dependencies next to the token.
+      - name: Publish the crates in dependency order
         env:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CRATES_IO_TOKEN }}
+          RUST_VERSION: ${{ needs.verify.outputs.rust_version }}
         run: |
-          OUTPUT=$(cargo publish --package libssz 2>&1) || {
-            if grep -q "already exists" <<<"$OUTPUT"; then
-              echo "libssz already published, continuing"
-            else
-              echo "$OUTPUT"
-              exit 1
-            fi
+          set -euo pipefail
+          installed=$(rustc --version | awk '{print $2}')
+          if [ "$installed" != "$RUST_VERSION" ]; then
+            echo "::error::Rust is $installed, but the crates were verified with $RUST_VERSION"
+            exit 1
+          fi
+          cp "$RUNNER_TEMP/candidate/Cargo.lock" .
+          mkdir "$RUNNER_TEMP/crates-io"
+
+          # Whether $archive in directory $1 has the bytes of the candidate's.
+          matches_candidate() {
+            (cd "$1" \
+              && grep -F "  $archive" "$RUNNER_TEMP/candidate/SHA256SUMS" > "$archive.sha256" \
+              && sha256sum --check --strict "$archive.sha256")
           }
 
-      - name: Wait for crates.io indexing
-        run: sleep 30
+          for crate in $CRATES; do
+            archive="$crate-$VERSION.crate"
 
-      - name: Publish libssz-merkle
-        env:
-          CARGO_REGISTRY_TOKEN: ${{ secrets.CRATES_IO_TOKEN }}
-        run: |
-          OUTPUT=$(cargo publish --package libssz-merkle 2>&1) || {
-            if grep -q "already exists" <<<"$OUTPUT"; then
-              echo "libssz-merkle already published, continuing"
-            else
-              echo "$OUTPUT"
+            cargo package --locked --no-verify --package "$crate"
+            if ! matches_candidate target/package; then
+              echo "::error::$archive differs from the candidate's, so it was not uploaded"
               exit 1
             fi
-          }
 
-      - name: Wait for crates.io indexing
-        run: sleep 30
-
-      - name: Publish libssz-types
-        env:
-          CARGO_REGISTRY_TOKEN: ${{ secrets.CRATES_IO_TOKEN }}
-        run: |
-          OUTPUT=$(cargo publish --package libssz-types 2>&1) || {
-            if grep -q "already exists" <<<"$OUTPUT"; then
-              echo "libssz-types already published, continuing"
+            if output=$(cargo publish --locked --no-verify --package "$crate" 2>&1); then
+              echo "$output"
+              pause=30
+            elif grep -qF "$crate@$VERSION already exists" <<< "$output"; then
+              echo "$crate $VERSION is already published, continuing"
+              pause=0
             else
-              echo "$OUTPUT"
+              echo "$output"
               exit 1
             fi
-          }
 
-      - name: Wait for crates.io indexing
-        run: sleep 30
-
-      - name: Publish libssz-derive
-        env:
-          CARGO_REGISTRY_TOKEN: ${{ secrets.CRATES_IO_TOKEN }}
-        run: |
-          OUTPUT=$(cargo publish --package libssz-derive 2>&1) || {
-            if grep -q "already exists" <<<"$OUTPUT"; then
-              echo "libssz-derive already published, continuing"
-            else
-              echo "$OUTPUT"
+            # The next crates depend on this one, so they wait until crates.io serves it as tested.
+            curl --fail --silent --show-error --location --retry 5 --retry-all-errors \
+              --output "$RUNNER_TEMP/crates-io/$archive" \
+              "https://static.crates.io/crates/$crate/$archive"
+            if ! matches_candidate "$RUNNER_TEMP/crates-io"; then
+              echo "::error::crates.io serves a different $archive, so no other crate was published"
               exit 1
             fi
-          }
+            echo "Waiting $pause seconds for crates.io to index $crate"
+            sleep "$pause"
+          done

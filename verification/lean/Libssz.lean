@@ -23,6 +23,12 @@ public import Libssz.Merkle.Proofs.Rounds
 public import Libssz.Merkle.Proofs.Pair
 public import Libssz.Merkle.Proofs.Kernel
 public import Libssz.Merkle.Proofs.Hasher
+public import Libssz.Merkle.WideIntrinsics
+public import Libssz.Merkle.Proofs.Lanes
+public import Libssz.Merkle.Proofs.WideNode
+public import Libssz.Merkle.Proofs.Avx2
+public import Libssz.Merkle.Proofs.Avx512
+public import Libssz.Merkle.Proofs.Dispatch
 public import Libssz.Merkle.Proofs.Zero
 public import Libssz.Merkle.Proofs.Tree
 public import Libssz.Merkle.Proofs.Pack

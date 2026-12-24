@@ -292,6 +292,51 @@ theorem hash_pair_loop1.spec (t : State) (quad : Std.Usize) (hq : quad.val ≤ 1
 termination_by 16 - quad.val
 decreasing_by scalar_decr_tac
 
+/-! The two loops of `hash_one`, which has the code of `hash_pair` in it: the same proofs. -/
+
+/-- The first 48 rounds of the first block: the ones that still compute the schedule. -/
+theorem hash_one_loop0.spec (s : State) (w : Window) (quad : Std.Usize) (hq : quad.val ≤ 12) :
+    shani.hash_one_loop0 (streamOf s w) quad ⦃ r =>
+      ∃ s' w', r = streamOf s' w' ∧
+        rounds (Kfrom (4 * quad.val)) w s = rounds (Kfrom 48) w' s' ⦄ := by
+  unfold shani.hash_one_loop0
+  spec_split
+  · step as ⟨ s1, hs1 ⟩
+    step as ⟨ quad1, hquad1 ⟩
+    rw [hs1]
+    apply WP.spec_mono (hash_one_loop0.spec _ _ quad1 (by scalar_tac))
+    intro r ⟨ s', w', hr, h ⟩
+    refine ⟨ s', w', hr, ?_ ⟩
+    rw [rounds_Kfrom quad.val (by scalar_tac), ← h, hquad1]
+    rfl
+  · simp only [WP.spec_ok]
+    have h12 : quad.val = 12 := by scalar_tac
+    exact ⟨ s, w, rfl, by rw [h12] ⟩
+termination_by 12 - quad.val
+decreasing_by scalar_decr_tac
+
+/-- The 64 rounds of the padding block. -/
+theorem hash_one_loop1.spec (t : State) (quad : Std.Usize) (hq : quad.val ≤ 16) :
+    shani.hash_one_loop1 (abef t) (cdgh t) quad ⦃ r =>
+      r = (abef (rounds (Kfrom (4 * quad.val)) (padW quad.val) t),
+        cdgh (rounds (Kfrom (4 * quad.val)) (padW quad.val) t)) ⦄ := by
+  unfold shani.hash_one_loop1
+  spec_split
+  · step as ⟨ a, ha ⟩
+    step as ⟨ mi, hmi ⟩
+    simp only [four_rounds_eq, bind_ok, uncurry_apply_pair]
+    step as ⟨ quad1, hquad1 ⟩
+    apply WP.spec_mono (hash_one_loop1.spec _ quad1 (by scalar_tac))
+    intro r hr
+    rw [hr, pad_quad quad.val (by scalar_tac), hquad1, hmi, ha,
+      getElem!_pos shani.PAD_WK.val quad.val (by scalar_tac)]
+  · simp only [WP.spec_ok]
+    have h16 : quad.val = 16 := by scalar_tac
+    rw [h16]
+    rfl
+termination_by 16 - quad.val
+decreasing_by scalar_decr_tac
+
 /-! ## The digest -/
 
 @[simp] theorem extract_eq (imm : Std.I32) (a : M128) :
@@ -421,7 +466,7 @@ theorem digest.spec (h t : State) :
   simp only [Array.make_val, hl, bytes, List.map_append, laneBytes_map]
   rfl
 
-/-- `hash_pair` calls `digest` through this function, which Rust does not inline. -/
+/-- `hash_pair` and `hash_one` call `digest` through this function, which Rust does not inline. -/
 theorem digest_apart.spec (h t : State) :
     shani.digest_apart (abef h) (cdgh h) (abef t) (cdgh t) ⦃ r =>
       bytes r.val = (digest (feed h t)).data ⦄ := by
@@ -598,6 +643,163 @@ theorem hash_pairs_x2.spec (a0 b0 a1 b1 : Array Std.U8 32#usize) :
   step with digest.spec as ⟨ y, hy ⟩
   rw [hx, hy, combine_eq, combine_eq, pairState, pairState, e0, e1]
   exact ⟨rfl, rfl⟩
+
+/-! ## Three pairs at once -/
+
+/-- The first 48 rounds of the first block of the three hashes, interleaved 16 at a time. -/
+theorem hash_pairs_x3_loop0.spec (scheduled : Std.Usize) (s0 s1 s2 : State)
+    (w0 w1 w2 : Window) (turn : Std.Usize) (hs : scheduled.val ≤ 3)
+    (ht : turn.val ≤ scheduled.val) :
+    shani.hash_pairs_x3_loop0 scheduled (streamOf s0 w0) (streamOf s1 w1) (streamOf s2 w2)
+      turn ⦃ r =>
+      ∃ s0' w0' s1' w1' s2' w2',
+        r = (streamOf s0' w0', streamOf s1' w1', streamOf s2' w2') ∧
+        rounds (Kfrom (4 * (4 * turn.val))) w0 s0
+          = rounds (Kfrom (4 * (4 * scheduled.val))) w0' s0' ∧
+        rounds (Kfrom (4 * (4 * turn.val))) w1 s1
+          = rounds (Kfrom (4 * (4 * scheduled.val))) w1' s1' ∧
+        rounds (Kfrom (4 * (4 * turn.val))) w2 s2
+          = rounds (Kfrom (4 * (4 * scheduled.val))) w2' s2' ⦄ := by
+  unfold shani.hash_pairs_x3_loop0
+  spec_split
+  · step as ⟨ i, hi ⟩
+    step as ⟨ s01, h01 ⟩
+    subst h01
+    step as ⟨ s11, h11 ⟩
+    subst h11
+    step as ⟨ s21, h21 ⟩
+    subst h21
+    step as ⟨ i1, hi1 ⟩
+    step as ⟨ s02, h02 ⟩
+    subst h02
+    step as ⟨ i2, hi2 ⟩
+    step as ⟨ s12, h12 ⟩
+    subst h12
+    step as ⟨ i3, hi3 ⟩
+    step as ⟨ s22, h22 ⟩
+    subst h22
+    step as ⟨ i4, hi4 ⟩
+    step as ⟨ s03, h03 ⟩
+    subst h03
+    step as ⟨ i5, hi5 ⟩
+    step as ⟨ s13, h13 ⟩
+    subst h13
+    step as ⟨ i6, hi6 ⟩
+    step as ⟨ s23, h23 ⟩
+    subst h23
+    step as ⟨ i7, hi7 ⟩
+    step as ⟨ s04, h04 ⟩
+    subst h04
+    step as ⟨ i8, hi8 ⟩
+    step as ⟨ s14, h14 ⟩
+    subst h14
+    step as ⟨ i9, hi9 ⟩
+    step as ⟨ s24, h24 ⟩
+    subst h24
+    step as ⟨ turn1, hturn1 ⟩
+    apply WP.spec_mono (hash_pairs_x3_loop0.spec scheduled _ _ _ _ _ _ turn1 hs (by scalar_tac))
+    intro r ⟨ s0', w0', s1', w1', s2', w2', hr, e0, e1, e2 ⟩
+    have e4 : 4 * turn1.val = 4 * turn.val + 4 := by scalar_tac
+    rw [e4, hi1, hi4, hi7, hi] at e0
+    rw [e4, hi2, hi5, hi8, hi] at e1
+    rw [e4, hi3, hi6, hi9, hi] at e2
+    refine ⟨ s0', w0', s1', w1', s2', w2', hr, ?_, ?_, ?_ ⟩
+    · rw [rounds_turn (4 * turn.val) (by scalar_tac)]
+      exact e0
+    · rw [rounds_turn (4 * turn.val) (by scalar_tac)]
+      exact e1
+    · rw [rounds_turn (4 * turn.val) (by scalar_tac)]
+      exact e2
+  · simp only [WP.spec_ok]
+    have hts : turn.val = scheduled.val := by scalar_tac
+    exact ⟨ s0, w0, s1, w1, s2, w2, rfl, by rw [hts], by rw [hts], by rw [hts] ⟩
+termination_by scheduled.val - turn.val
+decreasing_by scalar_decr_tac
+
+/-- The 64 rounds of the padding block of the three hashes, interleaved 16 at a time. -/
+theorem hash_pairs_x3_loop1.spec (padded : Std.Usize) (t0 t1 t2 : State) (turn : Std.Usize)
+    (hp : padded.val ≤ 4) (ht : turn.val ≤ padded.val) :
+    shani.hash_pairs_x3_loop1 padded (abef t0) (cdgh t0) (abef t1) (cdgh t1) (abef t2)
+      (cdgh t2) turn ⦃ r =>
+      ∃ t0' t1' t2', r = (abef t0', cdgh t0', abef t1', cdgh t1', abef t2', cdgh t2') ∧
+        rounds (Kfrom (4 * (4 * turn.val))) (padW (4 * turn.val)) t0
+          = rounds (Kfrom (4 * (4 * padded.val))) (padW (4 * padded.val)) t0' ∧
+        rounds (Kfrom (4 * (4 * turn.val))) (padW (4 * turn.val)) t1
+          = rounds (Kfrom (4 * (4 * padded.val))) (padW (4 * padded.val)) t1' ∧
+        rounds (Kfrom (4 * (4 * turn.val))) (padW (4 * turn.val)) t2
+          = rounds (Kfrom (4 * (4 * padded.val))) (padW (4 * padded.val)) t2' ⦄ := by
+  unfold shani.hash_pairs_x3_loop1
+  spec_split
+  · simp only [four_rounds_eq, bind_ok, uncurry_apply_pair]
+    step as ⟨ i, hi ⟩
+    step as ⟨ a, ha ⟩
+    step as ⟨ wk, hwk ⟩
+    step as ⟨ i1, hi1 ⟩
+    step as ⟨ a1, ha1 ⟩
+    step as ⟨ wk1, hwk1 ⟩
+    step as ⟨ i2, hi2 ⟩
+    step as ⟨ a2, ha2 ⟩
+    step as ⟨ wk2, hwk2 ⟩
+    step as ⟨ i3, hi3 ⟩
+    step as ⟨ a3, ha3 ⟩
+    step as ⟨ wk3, hwk3 ⟩
+    step as ⟨ turn1, hturn1 ⟩
+    have ek : wk = rowOf (shani.PAD_WK.val[4 * turn.val]!).val := by
+      rw [hwk, ha, ← getElem!_pos shani.PAD_WK.val i.val (by scalar_tac), hi]
+    have ek1 : wk1 = rowOf (shani.PAD_WK.val[4 * turn.val + 1]!).val := by
+      rw [hwk1, ha1, ← getElem!_pos shani.PAD_WK.val i1.val (by scalar_tac), hi1, hi]
+    have ek2 : wk2 = rowOf (shani.PAD_WK.val[4 * turn.val + 2]!).val := by
+      rw [hwk2, ha2, ← getElem!_pos shani.PAD_WK.val i2.val (by scalar_tac), hi2, hi]
+    have ek3 : wk3 = rowOf (shani.PAD_WK.val[4 * turn.val + 3]!).val := by
+      rw [hwk3, ha3, ← getElem!_pos shani.PAD_WK.val i3.val (by scalar_tac), hi3, hi]
+    apply WP.spec_mono (hash_pairs_x3_loop1.spec padded _ _ _ turn1 hp (by scalar_tac))
+    intro r ⟨ t0', t1', t2', hr, e0, e1, e2 ⟩
+    have e4 : 4 * turn1.val = 4 * turn.val + 4 := by scalar_tac
+    rw [e4, ek, ek1, ek2, ek3] at e0 e1 e2
+    refine ⟨ t0', t1', t2', hr, ?_, ?_, ?_ ⟩
+    · rw [pad_turn (4 * turn.val) (by scalar_tac)]
+      exact e0
+    · rw [pad_turn (4 * turn.val) (by scalar_tac)]
+      exact e1
+    · rw [pad_turn (4 * turn.val) (by scalar_tac)]
+      exact e2
+  · simp only [WP.spec_ok]
+    have htp : turn.val = padded.val := by scalar_tac
+    exact ⟨ t0, t1, t2, rfl, by rw [htp], by rw [htp], by rw [htp] ⟩
+termination_by padded.val - turn.val
+decreasing_by scalar_decr_tac
+
+/-- **`hash_pairs_x3` is three of the specification's `combine`.** -/
+@[step]
+theorem hash_pairs_x3.spec (a0 b0 a1 b1 a2 b2 : Array Std.U8 32#usize) :
+    shani.hash_pairs_x3 a0 b0 a1 b1 a2 b2 ⦃ x y z =>
+      bytes x.val = EthLib.Serialization.Ssz.combine (bytes a0.val) (bytes b0.val) ∧
+      bytes y.val = EthLib.Serialization.Ssz.combine (bytes a1.val) (bytes b1.val) ∧
+      bytes z.val = EthLib.Serialization.Ssz.combine (bytes a2.val) (bytes b2.val) ⦄ := by
+  unfold shani.hash_pairs_x3
+  simp only [black_box_eq, bind_ok]
+  step as ⟨ s0, hs0 ⟩
+  step as ⟨ s1, hs1 ⟩
+  step as ⟨ s2, hs2 ⟩
+  rw [hs0, hs1, hs2]
+  step with hash_pairs_x3_loop0.spec as ⟨ r0, r1, r2, s0', w0', s1', w1', s2', w2',
+    hr0, hr1, hr2, e0, e1, e2 ⟩
+  rw [hr0, hr1, hr2]
+  step as ⟨ abef00, cdgh00, h00, h01 ⟩
+  step as ⟨ abef10, cdgh10, h10, h11 ⟩
+  step as ⟨ abef20, cdgh20, h20, h21 ⟩
+  rw [h00, h01, h10, h11, h20, h21]
+  step with hash_pairs_x3_loop1.spec as
+    ⟨ ab0, cd0, ab1, cd1, ab2, cd2, t0', t1', t2', hab0, hcd0, hab1, hcd1, hab2, hcd2,
+      f0, f1, f2 ⟩
+  simp only [Nat.reduceMul, Kfrom_end, rounds] at e0 e1 e2 f0 f1 f2
+  subst f0 f1 f2
+  rw [hab0, hcd0, hab1, hcd1, hab2, hcd2]
+  step with digest.spec as ⟨ x, hx ⟩
+  step with digest.spec as ⟨ y, hy ⟩
+  step with digest.spec as ⟨ z, hz ⟩
+  rw [hx, hy, hz, combine_eq, combine_eq, combine_eq, pairState, pairState, pairState, e0, e1, e2]
+  exact ⟨rfl, rfl, rfl⟩
 
 /-! ## Four pairs at once -/
 
@@ -873,6 +1075,17 @@ theorem set4_getElem? (level : Slice Node) (k i9 i10 i8 : Std.Usize) (x y z w : 
   simp only [Slice.set_val_eq, List.getElem?_set, List.length_set, h9, h10, h8]
   split_ifs <;> first | rfl | (exfalso; omega)
 
+/-- Writing three consecutive slots, from `k` to `k + 2`. -/
+theorem set3_getElem? (level : Slice Node) (k i9 i8 : Std.Usize) (x y z : Node)
+    (h9 : i9.val = k.val + 1) (h8 : i8.val = k.val + 2) (hlen : k.val + 3 ≤ level.length)
+    (j : Nat) :
+    (((level.set k x).set i9 y).set i8 z).val[j]? =
+      if j = k.val then some x else if j = k.val + 1 then some y
+      else if j = k.val + 2 then some z else level.val[j]? := by
+  have hl : k.val + 3 ≤ level.val.length := hlen
+  simp only [Slice.set_val_eq, List.getElem?_set, List.length_set, h9, h8]
+  split_ifs <;> first | rfl | (exfalso; omega)
+
 /-- Node `j ≥ k` of the layer below, as read while hashing: it is the one in `src`. -/
 theorem src_node (below level : Slice Node) (in_place : Bool) (src : List Node) (k : Std.Usize)
     (hsrc : ∀ j, k.val ≤ j → (sourceOf in_place below level).val[j]? = src[j]?)
@@ -882,7 +1095,8 @@ theorem src_node (below level : Slice Node) (in_place : Bool) (src : List Node) 
   rw [← hsrc j hkj]
   exact getElem?_of_eq _ i.val j hi a ha hij
 
-/-- The loop of `hash_layer`: four parents per iteration. It reads from `src` (the layer below
+/-- The loop of `hash_layer`: four parents per iteration, until fewer than four or exactly five
+are left. It reads from `src` (the layer below
 as it was at the start) and writes the parents into `level`. When hashing in place, what has
 not been read yet (from `k` on) is still intact. -/
 theorem hash_layer_loop.spec (below level : Slice Node) (in_place : Bool) (zero : Node)
@@ -893,13 +1107,27 @@ theorem hash_layer_loop.spec (below level : Slice Node) (in_place : Bool) (zero 
     (hk : k.val ≤ total.val) (hlevel : total.val ≤ level.length) :
     shani.hash_layer_loop below level in_place zero total k ⦃ r =>
       ∃ level' k', r = (level', k') ∧ level'.length = level.length ∧
-        k.val ≤ k'.val ∧ k'.val ≤ total.val ∧ total.val < k'.val + 4 ∧
+        k.val ≤ k'.val ∧ k'.val ≤ total.val ∧
+        (total.val < k'.val + 4 ∨ total.val = k'.val + 5) ∧
         (∀ j, k.val ≤ j → j < k'.val →
           (level'.val[j]?.map fun n => bytes n.val) = some (parentOf src zero j)) ∧
         (∀ j, j < k.val ∨ k'.val ≤ j → level'.val[j]? = level.val[j]?) ⦄ := by
   unfold shani.hash_layer_loop
   step as ⟨ i, hi ⟩
-  spec_split
+  by_cases h4 : 4 ≤ i.val
+  swap
+  · rw [ite_eq_right (by scalar_tac)]
+    simp only [WP.spec_ok]
+    exact ⟨ level, k, rfl, rfl, Nat.le_refl _, hk, by omega, by intro j h1 h2; omega,
+      by intro j _; rfl ⟩
+  rw [ite_eq_left (by scalar_tac)]
+  by_cases h5 : i = 5#usize
+  · rw [ite_eq_right (by simp [h5])]
+    have hi5 : i.val = 5 := by rw [h5]; rfl
+    simp only [WP.spec_ok]
+    exact ⟨ level, k, rfl, rfl, Nat.le_refl _, hk, by omega, by intro j h1 h2; omega,
+      by intro j _; rfl ⟩
+  rw [ite_eq_left (by simpa using h5)]
   · simp only [source_eq, bind_ok]
     have hsl0 : (sourceOf in_place below level).val.length = src.length := hlen
     step as ⟨ i1, hi1 ⟩
@@ -986,50 +1214,125 @@ theorem hash_layer_loop.spec (below level : Slice Node) (in_place : Bool) (zero 
     · intro j hj
       rw [hrest j (by scalar_tac)]
       exact hget j (by scalar_tac)
-  · simp only [WP.spec_ok]
-    exact ⟨ level, k, rfl, rfl, Nat.le_refl _, hk, by scalar_tac, by intro j h1 h2; omega,
-      by intro j _; rfl ⟩
 termination_by total.val - k.val
 decreasing_by scalar_decr_tac
 
-/-- **A tree layer.** `hash_layer` reads the nodes of `level` (when hashing in place) or of
-`below`, and leaves in the first `⌈n / 2⌉` slots of `level` the parents according to EthLib's
-specification (`combine`, with `zero` as the sibling of the last node when `n` is odd). The
-rest of `level` is unchanged. It does not fail. -/
-theorem hash_layer.spec (below level : Slice Node) (in_place : Bool) (zero : Node)
-    (h : (sourceOf in_place below level).length / 2 +
-      (sourceOf in_place below level).length % 2 ≤ level.length) :
-    shani.hash_layer below level in_place zero ⦃ r =>
+/-- **A tree layer, from parent `start` on.** `src` is the layer below as it was at the start:
+what `hash_layer` still reads (from node `start` on, when hashing in place) is intact. It leaves
+in the slots `start` to `⌈n / 2⌉ - 1` of `level` the parents according to EthLib's
+specification (`combine`, with `zero` as the sibling of the last node when `n` is odd). The rest
+of `level` is unchanged. It does not fail. -/
+theorem hash_layer_from.spec (below level : Slice Node) (in_place : Bool) (zero : Node)
+    (start : Std.Usize) (src : List Node)
+    (hlen : (sourceOf in_place below level).length = src.length)
+    (hsrc : ∀ j, start.val ≤ j → (sourceOf in_place below level).val[j]? = src[j]?)
+    (hstart : start.val ≤ src.length / 2 + src.length % 2)
+    (h : src.length / 2 + src.length % 2 ≤ level.length) :
+    shani.hash_layer below level in_place zero start ⦃ r =>
       r.length = level.length ∧
-      (∀ j, j < (sourceOf in_place below level).length / 2 +
-            (sourceOf in_place below level).length % 2 →
-          (r.val[j]?.map fun n => bytes n.val) =
-            some (parentOf (sourceOf in_place below level).val zero j)) ∧
-      (∀ j, (sourceOf in_place below level).length / 2 +
-            (sourceOf in_place below level).length % 2 ≤ j →
+      (∀ j, start.val ≤ j → j < src.length / 2 + src.length % 2 →
+          (r.val[j]?.map fun n => bytes n.val) = some (parentOf src zero j)) ∧
+      (∀ j, j < start.val ∨ src.length / 2 + src.length % 2 ≤ j →
           r.val[j]? = level.val[j]?) ⦄ := by
   unfold shani.hash_layer
   simp only [source_eq, bind_ok]
   step as ⟨ i, hi ⟩
   step as ⟨ i1, hi1 ⟩
   step as ⟨ total, htotal ⟩
-  step with hash_layer_loop.spec below level in_place zero total 0#usize
-    (sourceOf in_place below level).val as
+  step with hash_layer_loop.spec below level in_place zero total start src as
     ⟨ r1, rk, level1, k, hr1, hrk, hl1, hkt, htk, hk0, hpar, hrest ⟩
   subst hr1 hrk
   have hsame : ∀ j, rk.val ≤ j →
-      (sourceOf in_place below r1).val[j]? = (sourceOf in_place below level).val[j]? :=
-    fun j hj => sourceOf_getElem? in_place below level r1 j (hrest j (Or.inr hj))
+      (sourceOf in_place below r1).val[j]? = src[j]? :=
+    fun j hj => (sourceOf_getElem? in_place below level r1 j (hrest j (Or.inr hj))).trans
+      (hsrc j (by omega))
   have hsl1 : (sourceOf in_place below r1).length = (sourceOf in_place below level).length :=
     sourceOf_length in_place below level r1 hl1
   step as ⟨ i2, hi2 ⟩
-  -- After the groups of four: one pair of parents, if two or three remain.
+  -- After the groups of four: three parents, if three or five remain.
   apply WP.spec_bind (Pₘ := fun p : Slice Node × Std.Usize =>
-    p.1.length = level.length ∧ rk.val ≤ p.2.val ∧ p.2.val ≤ total.val ∧
+    p.1.length = level.length ∧ start.val ≤ p.2.val ∧ p.2.val ≤ total.val ∧
+    total.val < p.2.val + 3 ∧
+    (∀ j, start.val ≤ j → j < p.2.val → (p.1.val[j]?.map fun n => bytes n.val) =
+      some (parentOf src zero j)) ∧
+    (∀ j, j < start.val ∨ p.2.val ≤ j → p.1.val[j]? = level.val[j]?))
+  · split
+    · step as ⟨ i3, hi3 ⟩
+      step as ⟨ a, ha ⟩
+      step as ⟨ i4, hi4 ⟩
+      step as ⟨ a1, ha1 ⟩
+      step as ⟨ i5, hi5 ⟩
+      step as ⟨ a2, ha2 ⟩
+      step as ⟨ i6, hi6 ⟩
+      step as ⟨ a3, ha3 ⟩
+      step as ⟨ i7, hi7 ⟩
+      step as ⟨ a4, ha4 ⟩
+      step as ⟨ i8, hi8 ⟩
+      step as ⟨ a5, ha5 ⟩
+      step as ⟨ x, y, z, hx, hy, hz ⟩
+      step as ⟨ level3, hlevel3 ⟩
+      step as ⟨ i9, hi9 ⟩
+      step as ⟨ level4, hlevel4 ⟩
+      have hl4 : level4.length = r1.length := by
+        rw [hlevel4, hlevel3]; simp only [Slice.length, Slice.set_val_eq, List.length_set]
+      step as ⟨ s1, hs1 ⟩
+      step as ⟨ k2, hk2 ⟩
+      have hkt3 : rk.val + 3 ≤ total.val := by scalar_tac
+      have hsrcAt := src_node below r1 in_place src rk hsame
+      have hs3 : ∀ j, s1.val[j]? =
+          if j = rk.val then some x else if j = rk.val + 1 then some y
+          else if j = rk.val + 2 then some z else r1.val[j]? := by
+        intro j
+        rw [hs1, hlevel4, hlevel3]
+        exact set3_getElem? r1 rk i9 i8 x y z (by scalar_tac) (by scalar_tac) (by scalar_tac) j
+      refine ⟨ ?_, by scalar_tac, by scalar_tac, by scalar_tac, ?_, ?_ ⟩
+      · rw [hs1, hlevel4, hlevel3]
+        simp only [Slice.length, Slice.set_val_eq, List.length_set]
+        exact hl1
+      · intro j hs hj
+        rw [hs3 j]
+        by_cases e0 : j = rk.val
+        · subst e0
+          simp only [ite_true, Option.map_some, hx]
+          rw [parentOf_eq _ zero rk.val a a1
+            (hsrcAt i3 _ (by scalar_tac) a ha (by scalar_tac) (by scalar_tac))
+            (by rw [hsrcAt i4 _ (by scalar_tac) a1 ha1 (by scalar_tac) (by scalar_tac)]; rfl)]
+        · by_cases e1 : j = rk.val + 1
+          · subst e1
+            simp only [e0, ite_false, ite_true, Option.map_some, hy]
+            rw [parentOf_eq _ zero (rk.val + 1) a2 a3
+              (hsrcAt i5 _ (by scalar_tac) a2 ha2 (by scalar_tac) (by scalar_tac))
+              (by rw [hsrcAt i6 _ (by scalar_tac) a3 ha3 (by scalar_tac) (by scalar_tac)]; rfl)]
+          · by_cases e2 : j = rk.val + 2
+            · subst e2
+              simp only [e0, e1, ite_false, ite_true, Option.map_some, hz]
+              rw [parentOf_eq _ zero (rk.val + 2) a4 a5
+                (hsrcAt i7 _ (by scalar_tac) a4 ha4 (by scalar_tac) (by scalar_tac))
+                (by rw [← hsame (2 * (rk.val + 2) + 1) (by omega), ha5, hi8])]
+            · simp only [e0, e1, e2, ite_false]
+              exact hpar j hs (by scalar_tac)
+      · intro j hj
+        rw [hs3 j, ite_eq_right (by scalar_tac), ite_eq_right (by scalar_tac),
+          ite_eq_right (by scalar_tac)]
+        exact hrest j (by scalar_tac)
+    · simp only [WP.spec_ok]
+      exact ⟨ hl1, hkt, htk, by scalar_tac, fun j hs hj => hpar j hs hj, fun j hj => hrest j hj ⟩
+  intro ⟨ r3, k0 ⟩ ⟨ hl3, hk0s, hk0t, hk0c, hpar3, hrest3 ⟩
+  dsimp only at hl3 hk0s hk0t hk0c hpar3 hrest3
+  have hsame3 : ∀ j, k0.val ≤ j →
+      (sourceOf in_place below r3).val[j]? = src[j]? :=
+    fun j hj => (sourceOf_getElem? in_place below level r3 j (hrest3 j (Or.inr hj))).trans
+      (hsrc j (by omega))
+  have hsl3 : (sourceOf in_place below r3).length = (sourceOf in_place below level).length :=
+    sourceOf_length in_place below level r3 hl3
+  step as ⟨ i2', hi2' ⟩
+  -- Then two, if two remain.
+  apply WP.spec_bind (Pₘ := fun p : Slice Node × Std.Usize =>
+    p.1.length = level.length ∧ start.val ≤ p.2.val ∧ k0.val ≤ p.2.val ∧ p.2.val ≤ total.val ∧
     total.val < p.2.val + 2 ∧
-    (∀ j, j < p.2.val → (p.1.val[j]?.map fun n => bytes n.val) =
-      some (parentOf (sourceOf in_place below level).val zero j)) ∧
-    (∀ j, p.2.val ≤ j → p.1.val[j]? = level.val[j]?))
+    (∀ j, start.val ≤ j → j < p.2.val → (p.1.val[j]?.map fun n => bytes n.val) =
+      some (parentOf src zero j)) ∧
+    (∀ j, j < start.val ∨ p.2.val ≤ j → p.1.val[j]? = level.val[j]?))
   · split
     · step as ⟨ i3, hi3 ⟩
       step as ⟨ a, ha ⟩
@@ -1043,39 +1346,40 @@ theorem hash_layer.spec (below level : Slice Node) (in_place : Bool) (zero : Nod
       step as ⟨ level3, hlevel3 ⟩
       step as ⟨ s1, hs1 ⟩
       step as ⟨ k2, hk2 ⟩
-      have hkt2 : rk.val + 2 ≤ total.val := by scalar_tac
-      have hsrcAt := src_node below r1 in_place (sourceOf in_place below level).val rk hsame
-      refine ⟨ ?_, by scalar_tac, by scalar_tac, by scalar_tac, ?_, ?_ ⟩
-      · rw [hs1, hlevel3]; simp only [Slice.length, Slice.set_val_eq, List.length_set]; exact hl1
-      · intro j hj
-        by_cases hjk : j = rk.val
+      have hkt2 : k0.val + 2 ≤ total.val := by scalar_tac
+      have hsrcAt := src_node below r3 in_place src k0 hsame3
+      refine ⟨ ?_, by omega, by omega, by omega, by omega, ?_, ?_ ⟩
+      · rw [hs1, hlevel3]; simp only [Slice.length, Slice.set_val_eq, List.length_set]; exact hl3
+      · intro j hs hj
+        by_cases hjk : j = k0.val
         · subst hjk
-          rw [hs1, hlevel3, set2_first r1 rk i6 x y (by scalar_tac) (by scalar_tac)]
+          rw [hs1, hlevel3, set2_first r3 k0 i6 x y (by scalar_tac) (by scalar_tac)]
           simp only [Option.map_some, hx]
-          rw [parentOf_eq _ zero rk.val a a1
+          rw [parentOf_eq _ zero k0.val a a1
             (hsrcAt i3 _ (by scalar_tac) a ha (by scalar_tac) (by scalar_tac))
             (by rw [hsrcAt i4 _ (by scalar_tac) a1 ha1 (by scalar_tac) (by scalar_tac)]; rfl)]
-        · by_cases hjk1 : j = rk.val + 1
+        · by_cases hjk1 : j = k0.val + 1
           · subst hjk1
-            rw [hs1, hlevel3, ← hi6, set2_second r1 rk i6 x y (by scalar_tac)]
+            rw [hs1, hlevel3, ← hi6, set2_second r3 k0 i6 x y (by scalar_tac)]
             simp only [Option.map_some, hy]
-            rw [hi6, parentOf_eq _ zero (rk.val + 1) a2 a3
+            rw [hi6, parentOf_eq _ zero (k0.val + 1) a2 a3
               (hsrcAt i5 _ (by scalar_tac) a2 ha2 (by scalar_tac) (by scalar_tac))
-              (by rw [← hsame (2 * (rk.val + 1) + 1) (by omega), ha3, hi6])]
-          · rw [hs1, hlevel3, set2_other r1 rk i6 x y j hjk (by scalar_tac)]
-            exact hpar j (Nat.zero_le _) (by scalar_tac)
+              (by rw [← hsame3 (2 * (k0.val + 1) + 1) (by omega), ha3, hi6])]
+          · rw [hs1, hlevel3, set2_other r3 k0 i6 x y j hjk (by scalar_tac)]
+            exact hpar3 j hs (by scalar_tac)
       · intro j hj
-        rw [hs1, hlevel3, set2_other r1 rk i6 x y j (by scalar_tac) (by scalar_tac)]
-        exact hrest j (Or.inr (by scalar_tac))
+        rw [hs1, hlevel3, set2_other r3 k0 i6 x y j (by scalar_tac) (by scalar_tac)]
+        exact hrest3 j (by scalar_tac)
     · simp only [WP.spec_ok]
-      exact ⟨ hl1, Nat.le_refl _, htk, by scalar_tac,
-        fun j hj => hpar j (Nat.zero_le _) hj, fun j hj => hrest j (Or.inr hj) ⟩
+      exact ⟨ hl3, hk0s, Nat.le_refl _, hk0t, by scalar_tac,
+        fun j hs hj => hpar3 j hs hj, fun j hj => hrest3 j hj ⟩
   · -- And one last parent, if one remains.
-    intro ⟨ r2, k1 ⟩ ⟨ hl2, hk1a, hk1b, hk1c, hpar2, hrest2 ⟩
-    dsimp only at hl2 hk1a hk1b hk1c hpar2 hrest2
+    intro ⟨ r2, k1 ⟩ ⟨ hl2, hk1s, hk1a, hk1b, hk1c, hpar2, hrest2 ⟩
+    dsimp only at hl2 hk1s hk1a hk1b hk1c hpar2 hrest2
     have hsame2 : ∀ j, k1.val ≤ j →
-        (sourceOf in_place below r2).val[j]? = (sourceOf in_place below level).val[j]? :=
-      fun j hj => sourceOf_getElem? in_place below level r2 j (hrest2 j hj)
+        (sourceOf in_place below r2).val[j]? = src[j]? :=
+      fun j hj => (sourceOf_getElem? in_place below level r2 j (hrest2 j (Or.inr hj))).trans
+        (hsrc j (by omega))
     have hsl2 : (sourceOf in_place below r2).length = (sourceOf in_place below level).length :=
       sourceOf_length in_place below level r2 hl2
     step as ⟨ i3, hi3 ⟩
@@ -1090,7 +1394,7 @@ theorem hash_layer.spec (below level : Slice Node) (in_place : Bool) (zero : Nod
       have hkk : k1.val + 1 = total.val := by omega
       refine ⟨ ?_, ?_, ?_ ⟩
       · rw [hr]; simp only [Slice.length, Slice.set_val_eq, List.length_set]; exact hl2
-      · intro j hj
+      · intro j hs hj
         by_cases hjk : j = k1.val
         · subst hjk
           rw [hr, Slice.set_val_eq, List.getElem?_set_self (by scalar_tac)]
@@ -1100,16 +1404,71 @@ theorem hash_layer.spec (below level : Slice Node) (in_place : Bool) (zero : Nod
             exact getElem?_of_eq _ i4.val _ (by scalar_tac) a ha (by scalar_tac)
           · rw [← hsame2 (2 * k1.val + 1) (by omega), ha1]
         · rw [hr, Slice.set_val_eq, List.getElem?_set_ne (Ne.symm hjk)]
-          exact hpar2 j (by scalar_tac)
+          exact hpar2 j hs (by scalar_tac)
       · intro j hj
         rw [hr, Slice.set_val_eq, List.getElem?_set_ne (by scalar_tac)]
         exact hrest2 j (by scalar_tac)
     · simp only [WP.spec_ok]
       have hkk : k1.val = total.val := by scalar_tac
       refine ⟨ hl2, ?_, ?_ ⟩
-      · intro j hj
-        exact hpar2 j (by scalar_tac)
+      · intro j hs hj
+        exact hpar2 j hs (by scalar_tac)
       · intro j hj
         exact hrest2 j (by scalar_tac)
+
+/-- **A layer of one pair.** From two nodes, `hash_one` leaves their parent in the first slot of
+`level`, and the rest of `level` unchanged. It does not fail. -/
+theorem hash_one.spec (below level : Slice Node) (in_place : Bool) (zero : Node)
+    (hlen : (sourceOf in_place below level).length = 2) (h : 1 ≤ level.length) :
+    shani.hash_one below level in_place ⦃ r =>
+      r.length = level.length ∧
+      (r.val[0]?.map fun n => bytes n.val) =
+        some (parentOf (sourceOf in_place below level).val zero 0) ∧
+      (∀ j, 1 ≤ j → r.val[j]? = level.val[j]?) ⦄ := by
+  unfold shani.hash_one
+  simp only [source_eq, bind_ok]
+  have hsl : (sourceOf in_place below level).val.length = 2 := hlen
+  step as ⟨ a, ha ⟩
+  step as ⟨ a1, ha1 ⟩
+  step as ⟨ s, hs ⟩
+  rw [hs]
+  step with hash_one_loop0.spec as ⟨ s1, s', w', hs1, hr ⟩
+  rw [hs1]
+  step as ⟨ abef0, cdgh0, h0, h1 ⟩
+  rw [h0, h1]
+  step with hash_one_loop1.spec as ⟨ ab, cd, hab, hcd ⟩
+  rw [hab, hcd]
+  step with digest_apart.spec as ⟨ parent, hparent ⟩
+  have hp : bytes parent.val =
+      EthLib.Serialization.Ssz.combine (bytes a.val) (bytes a1.val) := by
+    rw [hparent, combine_eq, pairState, ← hr]
+  step as ⟨ r, hr' ⟩
+  have hv : r.val = level.val.set 0 parent := by rw [hr']; simp
+  refine ⟨ by rw [hr']; simp, ?_, ?_ ⟩
+  · rw [hv, List.getElem?_set_self (by scalar_tac), Option.map_some, hp]
+    rw [parentOf_eq _ zero 0 a a1 (getElem?_of_eq _ 0 _ (by omega) a ha (by omega))
+      (by rw [getElem?_of_eq _ 1 _ (by omega) a1 ha1 (by omega)]; rfl)]
+  · intro j hj
+    rw [hv, List.getElem?_set_ne (by omega)]
+
+/-- **A tree layer.** `hash_layer` from the first parent reads the nodes of `level` (when hashing
+in place) or of `below`, and leaves in the first `⌈n / 2⌉` slots of `level` the parents according
+to EthLib's specification. The rest of `level` is unchanged. It does not fail. -/
+theorem hash_layer.spec (below level : Slice Node) (in_place : Bool) (zero : Node)
+    (h : (sourceOf in_place below level).length / 2 +
+      (sourceOf in_place below level).length % 2 ≤ level.length) :
+    shani.hash_layer below level in_place zero 0#usize ⦃ r =>
+      r.length = level.length ∧
+      (∀ j, j < (sourceOf in_place below level).length / 2 +
+            (sourceOf in_place below level).length % 2 →
+          (r.val[j]?.map fun n => bytes n.val) =
+            some (parentOf (sourceOf in_place below level).val zero j)) ∧
+      (∀ j, (sourceOf in_place below level).length / 2 +
+            (sourceOf in_place below level).length % 2 ≤ j →
+          r.val[j]? = level.val[j]?) ⦄ := by
+  apply WP.spec_mono (hash_layer_from.spec below level in_place zero 0#usize
+    (sourceOf in_place below level).val rfl (fun _ _ => rfl) (Nat.zero_le _) h)
+  intro r ⟨ hl, hpar, hrest ⟩
+  exact ⟨ hl, fun j hj => hpar j (Nat.zero_le _) hj, fun j hj => hrest j (Or.inr hj) ⟩
 
 end Libssz.Merkle
