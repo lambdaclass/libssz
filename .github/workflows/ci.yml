@@ -92,6 +92,20 @@ jobs:
           restore-keys: build-
       - run: cargo test --workspace --exclude spec-tests ${{ matrix.args }}
 
+  # An optimized build with AVX2 is where the compiler can slow the SHA-NI kernel down
+  # (see crates/ssz-merkle/src/shani.rs); the other jobs test neither.
+  test-avx2:
+    name: Test (optimized, x86-64-v3)
+    needs: clippy
+    runs-on: ubuntu-latest
+    env:
+      RUSTFLAGS: -Ctarget-cpu=x86-64-v3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: cargo test --release -p libssz-merkle
+
   doc:
     name: Doc
     needs: clippy

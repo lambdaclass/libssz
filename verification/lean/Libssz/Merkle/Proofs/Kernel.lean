@@ -466,6 +466,13 @@ theorem digest.spec (h t : State) :
   simp only [Array.make_val, hl, bytes, List.map_append, laneBytes_map]
   rfl
 
+/-- `hash_pair` and `hash_one` call `digest` through this function, which Rust does not inline. -/
+theorem digest_apart.spec (h t : State) :
+    shani.digest_apart (abef h) (cdgh h) (abef t) (cdgh t) ⦃ r =>
+      bytes r.val = (digest (feed h t)).data ⦄ := by
+  unfold shani.digest_apart
+  exact digest.spec h t
+
 /-! ## A pair of nodes -/
 
 /-- The specification's `combine`, on two 32-byte nodes: SHA-256 of a 64-byte message, that
@@ -494,7 +501,7 @@ theorem hash_pair.spec (a b : Array Std.U8 32#usize) :
   rw [h0, h1]
   step with hash_pair_loop1.spec as ⟨ ab, cd, hab, hcd ⟩
   rw [hab, hcd]
-  apply WP.spec_mono (digest.spec _ _)
+  apply WP.spec_mono (digest_apart.spec _ _)
   intro r hr'
   rw [hr', combine_eq, pairState, ← hr]
 
@@ -1431,7 +1438,7 @@ theorem hash_one.spec (below level : Slice Node) (in_place : Bool) (zero : Node)
   rw [h0, h1]
   step with hash_one_loop1.spec as ⟨ ab, cd, hab, hcd ⟩
   rw [hab, hcd]
-  step with digest.spec as ⟨ parent, hparent ⟩
+  step with digest_apart.spec as ⟨ parent, hparent ⟩
   have hp : bytes parent.val =
       EthLib.Serialization.Ssz.combine (bytes a.val) (bytes a1.val) := by
     rw [hparent, combine_eq, pairState, ← hr]

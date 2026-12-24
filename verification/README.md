@@ -47,7 +47,7 @@ terminates without panicking and its result `r` satisfies `P`. `P` compares `r` 
 | `SszList`, `SszVector` and `ProgressiveList` `hash_tree_root` of the derived containers: `Checkpoint`, `Fork`, `BeaconBlockHeader`, `Validator` and `AttestationData` of the tree, `Eth1Data`, `VoluntaryExit`, `SignedVoluntaryExit`, `SignedBeaconBlockHeader`, `ProposerSlashing`, `IndexedAttestation`, `AttesterSlashing`, `Attestation`, `PendingAttestation`, `DepositData`, `Withdrawal`; the rows of those that had none | `mCheckpoint.rows`, `SszVectorEth1Data.hash_tree_root.spec`, `ProgressiveListAttestation.hash_tree_root.spec`, … | `Libssz/SszTypes/Proofs/DerivedRoots.lean` |
 | constructors and mutators of `SszList`, `SszVector` and the bitfields keep their invariants (at most `N` items, exactly `N`, canonical bytes), and `get`, `set`, `push` and `count_ones` read, change, append and count bits; `ProgressiveBitlist::push` panics at `usize::MAX` bits | `SszBitlist.push.spec`, `ProgressiveBitlist.push.fails_of_max`, `SszBitlist.set.spec`, `SszBitlist.count_ones.spec`, `SszList.push.spec_ok`, … | `Libssz/SszTypes/Proofs/Invariants.lean` |
 
-`Axioms.lean` lists the main theorems (1103) and prints their axioms: only Lean's standard ones
+`Axioms.lean` lists the main theorems (1126) and prints their axioms: only Lean's standard ones
 (`propext`, `Classical.choice`, `Quot.sound`), no `sorry`. `make proofs` runs it and fails if
 any theorem is missing, replaced, repeated or uses another axiom (`scripts/check_axioms.py`).
 
@@ -160,6 +160,9 @@ make extract CHARON=/path/to/charon AENEAS=/path/to/aeneas
 `git diff lean/` then shows how the model changed, and `make proofs` whether the proofs still
 hold.
 
+CI does this on every change to the Rust code (`scripts/check_extraction.py`), so the committed
+model cannot fall behind.
+
 The cross-check against Kraken is a separate target, because Kraken pins another Lean toolchain:
 
 ```bash
@@ -167,9 +170,6 @@ make kraken-crosscheck   # lake build in kraken-crosscheck/ + the axioms check
 ```
 
 The first run downloads that toolchain and Kraken. It needs neither Mathlib nor Aeneas.
-
-CI does this on every change to the Rust code (`scripts/check_extraction.py`), so the committed
-model cannot fall behind.
 
 `make test-scripts` tests the axioms check itself, with Lean outputs that it must accept or
 reject. It only needs Python.
@@ -244,9 +244,10 @@ needs a CPU with SHA-NI, AVX2 and AVX-512, or Intel SDE. CI runs it every week.
     `vdupq_n_u32`, `vsetq_lane_u32`, `vgetq_lane_u32`, `vsha256su0q_u32`, `vsha256su1q_u32`,
     `vsha256hq_u32`, `vsha256h2q_u32`), from Arm's pseudocode, ACLE and `stdarch`.
 
-  `difftest-merkle` runs each instruction model against the real instruction (29,560 cases on
-  x86-64, on an AMD Zen 5; it caught 17 of 17 bugs planted in the SHA-NI models and 6 of 6 in the
-  AVX2 and AVX-512 ones). The Arm models are checked
+  `difftest-merkle` runs each instruction model against the real instruction (29,730 cases on
+  x86-64, on an AMD Zen 5). It catches the 6 bugs that `scripts/planted_bugs.py model` plants in
+  the AVX2 and AVX-512 models. The script plants none in the SHA-NI models: 17 planted there in a
+  separate manual run were all caught too. The Arm models are checked
   against vectors stored in `difftest-merkle/vectors/` by `tests/neon.rs`, which runs on an
   AArch64 machine (3,891 cases, no mismatches, on an Apple M4 Max).
 

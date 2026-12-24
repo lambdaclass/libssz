@@ -20,6 +20,14 @@
 //! Vectors are named by their lanes from the top one down, as Intel's documentation names
 //! them: `_mm_sha256rnds2_epu32` keeps the state as ABEF and CDGH.
 //!
+//! The SHA instructions exist only in the legacy SSE encoding, which some CPUs run very
+//! slowly while a 256-bit register is in use. In a build that enables AVX2
+//! (`-Ctarget-cpu=x86-64-v3`), the compiler swaps the bytes of a whole digest with a
+//! 256-bit mask. If the message is loaded in the same function, it takes the mask for
+//! that from the same register, and so holds it across every round between the two: one
+//! pair took 4.7 µs on an AMD Zen 2 instead of 52 ns. [`hash_pair`] and [`hash_one`]
+//! therefore leave the digest to a function that is not inlined, [`digest_apart`].
+//!
 //! The code is written to be translated by Aeneas, after the `crypto_simd` crate of
 //! gattaca-com/silver: `while` loops, and only intrinsics that take and return values, so
 //! there is no raw pointer and no `unsafe` here. The caller checks [`available`].
@@ -199,6 +207,14 @@ fn digest(abef0: __m128i, cdgh0: __m128i, abef: __m128i, cdgh: __m128i) -> Node 
     ]
 }
 
+/// [`digest`] in a function of its own, for [`hash_pair`] and [`hash_one`]: see the module
+/// documentation.
+#[inline(never)]
+#[target_feature(enable = "sha,sse2,ssse3,sse4.1")]
+fn digest_apart(abef0: __m128i, cdgh0: __m128i, abef: __m128i, cdgh: __m128i) -> Node {
+    digest(abef0, cdgh0, abef, cdgh)
+}
+
 /// SHA-256 of `$a ‖ $b`. A macro, because the compiler does not inline a function of this size:
 /// the call and the copy of its result are 7% of the time of [`hash_one`].
 macro_rules! pair {
@@ -216,7 +232,7 @@ macro_rules! pair {
             (abef, cdgh) = four_rounds(abef, cdgh, row(&PAD_WK[quad]));
             quad += 1;
         }
-        digest(abef0, cdgh0, abef, cdgh)
+        digest_apart(abef0, cdgh0, abef, cdgh)
     }};
 }
 
@@ -609,6 +625,38 @@ mod tests {
                 assert_eq!(unsafe { hash_pair(a, b) }, Plain.hash_pair(a, b));
             }
         }
+    }
+
+    /// One pair must not take several times as long as with the `sha2` crate, which uses the
+    /// same instructions: it took 60 times as long in builds with AVX2 (see the module
+    /// documentation). Only an optimized build has the code this is about, and only some CPUs
+    /// show it. The fastest of many rounds is compared, so that a busy machine does not matter.
+    #[cfg(not(debug_assertions))]
+    #[test]
+    fn hash_pair_is_not_slower_than_the_sha2_crate() {
+        use core::hint::black_box;
+        use std::time::{Duration, Instant};
+
+        fn fastest(all: &[Node], hash: impl Fn(&Node, &Node) -> Node) -> Duration {
+            let mut best = Duration::MAX;
+            for _ in 0..50 {
+                let start = Instant::now();
+                for pair in all.as_chunks::<2>().0 {
+                    black_box(hash(black_box(&pair[0]), black_box(&pair[1])));
+                }
+                best = best.min(start.elapsed());
+            }
+            best
+        }
+
+        assert!(available());
+        let all = nodes(512, 0x2468_ace0_1357_9bdf);
+        let kernel = fastest(&all, |a, b| unsafe { hash_pair(a, b) });
+        let plain = fastest(&all, |a, b| Plain.hash_pair(a, b));
+        assert!(
+            kernel < 5 * plain,
+            "256 pairs took {kernel:?} with the kernel and {plain:?} with the sha2 crate"
+        );
     }
 
     #[test]

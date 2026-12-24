@@ -186,7 +186,7 @@ structure HashTreeRoot (Self : Type _) where
     Std.U8 32#usize))
 
 /-- [libssz_merkle::shani::Stream]
-    Source: 'crates/ssz-merkle/src/shani.rs', lines 85:0-92:1 -/
+    Source: 'crates/ssz-merkle/src/shani.rs', lines 93:0-100:1 -/
 structure shani.Stream where
   abef : core.core_arch.x86.__m128i
   cdgh : core.core_arch.x86.__m128i
