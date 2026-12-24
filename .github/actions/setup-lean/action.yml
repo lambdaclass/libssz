@@ -7,17 +7,28 @@ runs:
     # elan installs the Lean version that verification/lean/lean-toolchain pins.
     - name: Install elan
       shell: bash
+      env:
+        ELAN_VERSION: v4.5.0
+        ELAN_SHA256: 797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4
       run: |
-        curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
-          | sh -s -- -y --default-toolchain none
+        dir="$(mktemp -d)"
+        curl -sSfL -o "$dir/elan.tar.gz" \
+          "https://github.com/leanprover/elan/releases/download/$ELAN_VERSION/elan-x86_64-unknown-linux-gnu.tar.gz"
+        echo "$ELAN_SHA256  $dir/elan.tar.gz" | sha256sum --check
+        tar -xzf "$dir/elan.tar.gz" -C "$dir"
+        "$dir/elan-init" -y --default-toolchain none
         echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
     # Keeps the dependencies and their builds (EthLib, Aeneas), which have no build cache
     # of their own. Mathlib's build is left out: `lake exe cache get` downloads it. So is
     # verification/lean/.lake/build, so that every proof is checked from source.
-    - uses: actions/cache@v6
+    # A directory that a pattern matches is saved whole, whatever is excluded inside it: hence
+    # the patterns for what `packages` and `mathlib` contain, not for the two directories.
+    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: |
-          verification/lean/.lake/packages
+          verification/lean/.lake/packages/*
+          !verification/lean/.lake/packages/mathlib
+          verification/lean/.lake/packages/mathlib/*
           !verification/lean/.lake/packages/mathlib/.lake
         key: lean-deps-${{ hashFiles('verification/lean/lean-toolchain', 'verification/lean/lake-manifest.json', 'verification/lean/lakefile.lean') }}
     # Clones the dependencies at the commits of lake-manifest.json, if the cache missed,

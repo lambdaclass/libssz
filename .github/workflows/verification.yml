@@ -29,7 +29,9 @@ jobs:
     name: Verification scripts
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - run: make -C verification test-scripts
 
   proofs:
@@ -37,7 +39,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/setup-lean
       - run: make -C verification proofs
       # The x86-64 instructions and kernels against their Lean models. SDE emulates the CPU, so
@@ -58,7 +62,9 @@ jobs:
       AENEAS_RELEASE: nightly-2026.11.09-5a392f4
       AENEAS_SHA256: 54982f0f6bb8ec7080ef9d2a23932aebe6e3c032f32015963bbccc43103f723a
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Install Charon and Aeneas
         run: |
           curl -sSfL -o "$RUNNER_TEMP/aeneas.tar.gz" \
